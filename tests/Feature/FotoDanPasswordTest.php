@@ -58,6 +58,9 @@ class FotoDanPasswordTest extends TestCase
     public function test_hapus_siswa_tidak_menghapus_default_png(): void
     {
         file_put_contents($this->publicDir.'/img/siswa/default.png', 'foto bawaan');
+        // Foreign key: siswa yang masih punya nilai/rapot tidak bisa dihapus.
+        DB::table('detnilai')->where('nisn', self::NISN_2)->delete();
+        DB::table('rapot')->where('nisn', self::NISN_2)->delete();
 
         $this->actingAs($this->admin, 'user')
             ->from('/siswa')
@@ -71,6 +74,8 @@ class FotoDanPasswordTest extends TestCase
     public function test_hapus_guru_yang_fotonya_sudah_tidak_ada_tidak_error(): void
     {
         DB::table('guru')->where('nip', self::NIP_GURU)->update(['foto' => 'hilang.jpg']);
+        // Foreign key: guru yang masih mengajar mapel tidak bisa dihapus.
+        DB::table('mapel')->where('nip', self::NIP_GURU)->delete();
 
         $this->actingAs($this->admin, 'user')
             ->from('/guru')

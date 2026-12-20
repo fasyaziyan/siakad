@@ -44,7 +44,7 @@ class Siswa extends Authenticatable
     ];
 
     public function rapot(){
-        return $this -> hashMany(Rapot::class);
+        return $this -> hasMany(Rapot::class, 'nisn', 'nisn');
     }
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');

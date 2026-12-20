@@ -14,13 +14,13 @@ class Kelas extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     public function siswa(){
-        return $this -> hashMany(Siswa::class);
+        return $this -> hasMany(Siswa::class, 'id_kelas', 'id_kelas');
     }
     public function mapel(){
-        return $this -> hashMany(Mapel::class);
+        return $this -> hasMany(Mapel::class, 'id_kelas', 'id_kelas');
     }
     public function rapot(){
-        return $this -> hashMany(Rapot::class);
+        return $this -> hasMany(Rapot::class, 'id_kelas', 'id_kelas');
     }
     public function guru(){
         return $this -> belongsTo(Guru::class, 'nip' );

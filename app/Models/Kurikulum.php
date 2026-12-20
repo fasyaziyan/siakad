@@ -14,12 +14,12 @@ class Kurikulum extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     public function rapot(){
-        return $this -> hashMany(Rapot::class);
+        return $this -> hasMany(Rapot::class, 'id_kuri', 'id_kuri');
     }
     public function kelas(){
-        return $this -> hashMany(Kelas::class);
+        return $this -> hasMany(Kelas::class, 'id_kuri', 'id_kuri');
     }
     public function nilai(){
-        return $this -> hashMany(Nilai::class);
+        return $this -> hasMany(Nilai::class, 'id_kuri', 'id_kuri');
     }
 }
