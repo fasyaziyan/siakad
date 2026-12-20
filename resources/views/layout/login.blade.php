@@ -33,19 +33,19 @@
                 </div>
 
                 <h2 class="text-2xl font-bold tracking-tight">Selamat datang</h2>
-                <p class="mt-1 mb-8 text-base-content/60">Masuk dengan akun admin, guru, atau siswa.</p>
+                <p class="mt-1 mb-8 text-base-content/60">Siswa masuk dengan NISN, guru dengan NIP atau email, admin dengan email.</p>
 
                 <form action="{{ route('postlogin') }}" method="post" class="flex flex-col gap-4">
                     @csrf
                     <div>
                         <label class="floating-label">
-                            <span>Email</span>
-                            <label @class(['input h-12 w-full', 'input-error' => $errors->has('email')])>
-                                <span class="icon-[lucide--mail] size-4 opacity-50"></span>
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" autocomplete="username" required autofocus>
+                            <span>Email, NISN atau NIP</span>
+                            <label @class(['input h-12 w-full', 'input-error' => $errors->has('login')])>
+                                <span class="icon-[lucide--user-round] size-4 opacity-50"></span>
+                                <input type="text" name="login" value="{{ old('login') }}" placeholder="Email, NISN atau NIP" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
                             </label>
                         </label>
-                        @error('email')
+                        @error('login')
                         <p class="mt-1 text-sm text-error">{{ $message }}</p>
                         @enderror
                     </div>
@@ -78,7 +78,7 @@
         Swal.fire({
             icon: 'error',
             title: 'Gagal masuk',
-            text: 'Email atau password salah.',
+            text: @json((string) session('error')),
         })
 
     </script>
@@ -87,7 +87,7 @@
         Swal.fire({
             icon: 'info',
             title: 'Akun tidak aktif',
-            text: 'Akun siswa ini sudah tidak aktif karena lulus atau keluar. Untuk rapot, hubungi wali kelas atau admin sekolah.',
+            text: @json(is_string(session('nonaktif')) ? session('nonaktif') : 'Akun siswa ini sudah tidak aktif karena lulus atau keluar. Untuk rapot, hubungi wali kelas atau admin sekolah.'),
         })
 
     </script>

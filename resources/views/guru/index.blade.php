@@ -7,6 +7,14 @@
     </a>
 </x-page-header>
 <x-card judul="Data Guru">
+    <x-slot:aksi>
+        <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_status">Tampilkan</label>
+        <select class="select select-sm w-36" id="filter_status">
+            <option value="aktif">Aktif</option>
+            <option value="nonaktif">Nonaktif</option>
+            <option value="semua">Semua</option>
+        </select>
+    </x-slot:aksi>
     <table class="table" id="table">
         <thead>
             <tr>
@@ -22,10 +30,13 @@
 @section('script')
 <script type="module">
     $(document).ready(function () {
-        $('#table').DataTable({
+        const tabel = $('#table').DataTable({
             processing: true,
             serverSide: true,
-            ajax: '{{ route('guru.index') }}',
+            ajax: {
+                url: '{{ route('guru.index') }}',
+                data: (d) => { d.status = $('#filter_status').val() },
+            },
             columns: [{
                     data: 'DT_RowIndex',
                     name: 'DT_RowIndex',
@@ -35,7 +46,8 @@
                 },
                 {
                     data: 'nama_guru',
-                    name: 'nama_guru'
+                    name: 'nama_guru',
+                    render: (data, type, row) => type === 'display' ? siakad.namaDenganStatus(data, row) : data
                 },
                 {
                     data: 'alamat',
@@ -55,6 +67,7 @@
                 }
             }]
         });
+        $('#filter_status').on('change', () => tabel.ajax.reload());
     });
 
 </script>

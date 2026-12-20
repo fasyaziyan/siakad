@@ -45,6 +45,7 @@ class HalamanTest extends TestCase
             'detail nilai mapel' => ['/nilai/mapel/detail/'.self::MAPEL_MTK],
             'jadwal' => ['/nilai/jadwal'],
             'identitas sekolah' => ['/pengaturan-sekolah'],
+            'ganti password' => ['/ganti-password'],
         ];
     }
 
@@ -53,7 +54,7 @@ class HalamanTest extends TestCase
         return [
             'dashboard' => ['/dashboard'],
             'profil' => ['/profileguru'],
-            'ganti password' => ['/guru/change_password'],
+            'ganti password' => ['/ganti-password'],
             'daftar mapel diajar' => ['/rapot/mapel'],
             'isi nilai mapel' => ['/rapot/mapel/'.self::MAPEL_BINDO],
         ];
@@ -75,6 +76,7 @@ class HalamanTest extends TestCase
             'profil' => ['/siswa/profil'],
             'daftar rapot' => ['/siswa/rapot'],
             'detail rapot' => ['/siswa/rapot/'.self::KURIKULUM],
+            'ganti password' => ['/ganti-password'],
         ];
     }
 

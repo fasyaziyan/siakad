@@ -32,13 +32,13 @@ class AdminController extends Controller
 
     public function store(Request $request){
         $this->cekEmail($request);
-        $levels = 'admin';
 
         $admin = new User;
         $admin->name = $request->name;
         $admin->email = $request->email;
         $admin->password = Hash::make($request['password']);
-        $admin->level = $levels;
+        // Password diketik admin lain: pemilik akun menggantinya saat login pertama.
+        $admin->harus_ganti_password = true;
         $admin->save();
 
         return redirect()->route('admin.index')->with('simpan', 'Data Berhasil Ditambah');

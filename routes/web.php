@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Auth\LoginController as AuthLoginController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KelasController;
@@ -10,6 +9,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
@@ -33,10 +33,8 @@ use Illuminate\Support\Facades\Route;
 
 
 
-// Route::get('/', [HomeController::class, 'index1'])->name('login');
-// Route::get('/', [AuthLoginController::class, 'showLoginForm'])->name('login');
-// Route::post('/', [AuthLoginController::class, 'login'])->name('login');
-Route::post('/logout', [AuthLoginController::class, 'logout'])->name('logout');
+// Login satu form untuk admin, guru dan siswa (email, NISN atau NIP).
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 // Tamu yang membuka halaman lain diarahkan ke route('login'). Dulu /login
 // menampilkan form bawaan Laravel UI yang mengirim ke route yang tidak ada;
 // sekarang sama dengan halaman login di "/".
@@ -47,7 +45,6 @@ Route::get('/login', function () {
     return view('layout.login');
 })->name('login');
 Route::post('/postlogin',[LoginController::class, 'postlogin'])->name('postlogin');
-Route::get('/logout',[LoginController::class, 'logout'])->name('logout');
 
 /*
 | Hak akses per role. Setiap grup memakai `auth:user,guru,siswa` (tamu
@@ -55,6 +52,13 @@ Route::get('/logout',[LoginController::class, 'logout'])->name('logout');
 | Nama dan URL route tidak berubah. Parameter seperti {siswa} dan {kelas}
 | memakai route model binding: id yang tidak ada menjadi 404.
 */
+
+// Semua peran: ganti password sendiri. Akun dengan password dari admin
+// diarahkan ke sini dulu (WajibGantiPassword).
+Route::middleware(['auth:user,guru,siswa', 'role:user,guru,siswa'])->group(function () {
+    Route::get('/ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::post('/ganti-password', [PasswordController::class, 'update'])->name('password.update');
+});
 
 // Admin dan guru: dashboard yang sama, isinya dibedakan di view.
 Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->group(function () {
@@ -72,6 +76,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{kelas}', [KelasController::class, 'edit'])->name('kelas.edit');
         Route::post('/update/{kelas}', [KelasController::class, 'update'])->name('kelas.update');
         Route::post('/delete/{kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
+        Route::post('/aktif/{kelas}', [KelasController::class, 'aktif'])->name('kelas.aktif');
         Route::get('/show/{kelas}', [KelasController::class, 'detail_kelas'])->name('kelas.detail_kelas');
         Route::get('/absen/{kelas}', [KelasController::class, 'absen'])->name('kelas.absen');
     });
@@ -82,6 +87,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{guru}', [GuruController::class, 'edit'])->name('guru.edit');
         Route::post('/update/{guru}', [GuruController::class, 'update'])->name('guru.update');
         Route::post('/delete/{guru}', [GuruController::class, 'destroy'])->name('guru.destroy');
+        Route::post('/aktif/{guru}', [GuruController::class, 'aktif'])->name('guru.aktif');
+        Route::post('/reset-password/{guru}', [PasswordController::class, 'resetGuru'])->name('guru.reset_password');
     });
 
     Route::prefix('mapel')->group(function () {
@@ -91,6 +98,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{mapel}', [MapelController::class, 'edit'])->name('mapel.edit');
         Route::post('/update/{mapel}', [MapelController::class, 'update'])->name('mapel.update');
         Route::post('/delete/{mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
+        Route::post('/aktif/{mapel}', [MapelController::class, 'aktif'])->name('mapel.aktif');
     });
 
     Route::prefix('kurikulum')->group(function () {
@@ -115,6 +123,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/status/{siswa}', [SiswaController::class, 'status'])->name('siswa.status');
         Route::post('/status/{siswa}', [SiswaController::class, 'simpan_status'])->name('siswa.simpan_status');
         Route::post('/aktifkan/{siswa}', [SiswaController::class, 'aktifkan'])->name('siswa.aktifkan');
+        Route::post('/reset-password/{siswa}', [PasswordController::class, 'resetSiswa'])->name('siswa.reset_password');
     });
 
     // Tutup semester (kunci rapot) dan kenaikan kelas.
@@ -136,6 +145,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{admin}', [AdminController::class, 'edit'])->name('admin.edit');
         Route::post('/update/{admin}', [AdminController::class, 'update'])->name('admin.update');
         Route::post('/delete/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
+        Route::post('/reset-password/{admin}', [PasswordController::class, 'resetAdmin'])->name('admin.reset_password');
     });
     Route::prefix('nilai')->group(function () {
         Route::get('/mapels', [NilaiController::class, 'nilaimapel'])->name('nilai.mapel');
@@ -165,7 +175,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
 // Guru, termasuk wali kelas (guard guru).
 Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
     Route::get('/profileguru', [GuruController::class, 'profile'])->name('profile.gur');
-    Route::get('/guru/change_password', [GuruController::class, 'change_password'])->name('guru.change_password');
+    // Alamat lama ganti password guru.
+    Route::redirect('/guru/change_password', '/ganti-password')->name('guru.change_password');
 
     // Mapel yang diajar. Akses per mapel dicek di MapelPolicy,
     // dan input nilai hanya saat ada jadwal aktif.
@@ -201,15 +212,6 @@ Route::middleware(['auth:user,guru,siswa', 'role:siswa', 'siswa.aktif'])->group(
     });
 });
 
-// Route::prefix('siswas')->name('siswas.')->group(function () {
-//     Route::view('/login', 'page.siswa.login')->name('login');
-//     Route::post('/check', [SiswaController::class, 'check'])->name('check');
-//     Route::middleware(['auth:siswa'])->group(function () {
-//         Route::view('/home', 'page.siswa.home')->name('home');
-//         Route::post('/logout', [SiswaController::class, 'logout'])->name('logout');
-//     });
-// });
-// Auth::routes();
 /*
 | Pengelola siakad (super admin): semua sekolah, di /pengelola. Kalau
 | SIAKAD_HOST_PENGELOLA diisi, hanya terbuka di alamat itu. Akun dibuat

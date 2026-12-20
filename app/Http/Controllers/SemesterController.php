@@ -61,7 +61,8 @@ class SemesterController extends Controller
     public function kenaikan(Request $request, KunciRapot $kunci)
     {
         $aktif = $kunci->semesterAktif();
-        $kelas = Kelas::with('tingkat')->whereIn('id_kuri', $aktif)->get()
+        // Kelas nonaktif tidak punya siswa aktif dan bukan tujuan kenaikan.
+        $kelas = Kelas::aktif()->with('tingkat')->whereIn('id_kuri', $aktif)->get()
             ->sortBy(fn (Kelas $k) => [$k->tingkat?->nama_tingkat, $k->nama_kelas])->values();
         $asal = $kelas->firstWhere('id_kelas', $request->query('kelas'));
 
@@ -96,7 +97,7 @@ class SemesterController extends Controller
         ], ['tanggal_lulus.date' => 'Tanggal lulus tidak valid!']);
 
         $asal = Kelas::findOrFail($request->input('kelas'));
-        $bolehTujuan = Kelas::where('id_kuri', $asal->id_kuri)->pluck('id_kelas')->map(fn ($id) => (string) $id);
+        $bolehTujuan = Kelas::aktif()->where('id_kuri', $asal->id_kuri)->pluck('id_kelas')->map(fn ($id) => (string) $id);
 
         $pindah = [];
         $ditolak = [];

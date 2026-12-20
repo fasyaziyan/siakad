@@ -10,7 +10,6 @@
 
     {{-- Tailwind CSS 4 + daisyUI 5 dan library JS, dibundel Vite (npm run build). --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
 </head>
 
 <body class="min-h-screen">
@@ -36,7 +35,6 @@
         </div>
         @include('layout.sidebar')
     </div>
-    @livewireScripts
     {{--
         Script di @section('script') ditulis sebagai <script type="module">,
         supaya jalan setelah resources/js/app.js memasang jQuery, DataTables,

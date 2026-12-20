@@ -70,7 +70,10 @@ class AuthTest extends TestCase
     {
         $this->actingAs($this->siswa, 'siswa');
 
-        $this->get('/logout')->assertRedirect('/');
+        $this->post('/logout')->assertRedirect('/');
         $this->assertGuest('siswa');
+
+        // Logout hanya lewat POST (form dengan token CSRF).
+        $this->actingAs($this->siswa, 'siswa')->get('/logout')->assertStatus(405);
     }
 }

@@ -31,18 +31,19 @@ class HomeController extends Controller
      */
     public function index(Request $request){
         $siswa = Siswa::aktif()->count();
-        $kelas = Kelas::count();
-        $guru = Guru::count();
-        $mapel = Mapel::count();
+        // Data master nonaktif tidak dihitung dan tidak ditampilkan.
+        $kelas = Kelas::aktif()->count();
+        $guru = Guru::aktif()->count();
+        $mapel = Mapel::aktif()->count();
 
-        $list_kelas = Kelas::leftJoin('tingkat', 'tingkat.id_tingkat', '=', 'kelas.id_tingkat')->select('kelas.id_kelas', 'kelas.nama_kelas', 'tingkat.nama_tingkat')->get();
+        $list_kelas = Kelas::aktif()->leftJoin('tingkat', 'tingkat.id_tingkat', '=', 'kelas.id_tingkat')->select('kelas.id_kelas', 'kelas.nama_kelas', 'tingkat.nama_tingkat')->get();
 
         // Jumlah siswa per kelas, urut id_kelas, dalam satu query (dulu satu query per kelas).
         $siswa_kelas_count = json_encode(
-            Kelas::withCount(['siswa' => fn ($query) => $query->aktif()])->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
+            Kelas::aktif()->withCount(['siswa' => fn ($query) => $query->aktif()])->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
         );
 
-        $data_kelas = Kelas::with('tingkat')->get();
+        $data_kelas = Kelas::aktif()->with('tingkat')->get();
 
         $date = Carbon::now('Asia/Jakarta');
         $date = $date->format('d-M-Y');

@@ -116,6 +116,7 @@ class SekolahController extends Controller
         $password = PasswordAwal::buat();
 
         $user->password = Hash::make($password);
+        $user->harus_ganti_password = true;
         $user->remember_token = Str::random(60);
         $user->save();
 

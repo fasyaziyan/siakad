@@ -23,7 +23,7 @@ class KelasController extends Controller
     {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Kelas::with('kurikulum', 'guru', 'tingkat'),
+                Kelas::with('kurikulum', 'guru', 'tingkat')->filterAktif($request->query('status')),
                 [
                     // Kolom "kelas.nama_kelas" di view sengaja tidak dipasang: engine lama
                     // mencarinya sebagai relasi `kelas` di baris Kelas, yang tidak ada,
@@ -43,7 +43,7 @@ class KelasController extends Controller
     public function create()
     {
         $kelas = Kelas::get();
-        $guru = Guru::get();
+        $guru = Guru::aktif()->get();
         $tingkat = Tingkat::get();
         $kurikulum = Kurikulum::get();
         return view('kelas.create',compact('kelas', 'guru', 'tingkat', 'kurikulum'));
@@ -65,7 +65,7 @@ class KelasController extends Controller
     }
 
     public function edit(Request $request, Kelas $kelas){
-        $guru = Guru::get();
+        $guru = Guru::untukPilihan($kelas->id_wali)->get();
         $tingkat = Tingkat::get();
         $kurikulum = Kurikulum::get();
         $semester_terkunci = $this->punyaNilai($kelas);
@@ -93,6 +93,24 @@ class KelasController extends Controller
     {
         return $kelas->id_kuri !== null && Nilai::where('id_kelas', $kelas->id_kelas)
             ->where('id_kuri', $kelas->id_kuri)->whereNotNull('nilai')->exists();
+    }
+
+    /** Nonaktifkan atau aktifkan lagi kelas. */
+    public function aktif(Request $request, Kelas $kelas){
+        $aktif = $request->boolean('aktif');
+
+        if (! $aktif) {
+            $siswa = Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->count();
+            if ($siswa > 0) {
+                return back()->withErrors(['status_master' => "Kelas {$kelas->nama_kelas} masih punya $siswa siswa aktif. "
+                    .'Pindahkan, naikkan atau luluskan siswanya dulu, lalu nonaktifkan lagi.']);
+            }
+        }
+
+        $kelas->aktif = $aktif;
+        $kelas->save();
+
+        return back()->with('status_master', $aktif ? 'Kelas diaktifkan lagi.' : 'Kelas dinonaktifkan.');
     }
 
     public function destroy(Kelas $kelas){

@@ -33,7 +33,6 @@ class RapotKosong
             ->whereNull('rapot.sakit')
             ->whereNull('rapot.izin')
             ->whereNull('rapot.alpa')
-            ->whereRaw("TRIM(COALESCE(rapot.n_tik, '')) = ''")
             ->when(Schema::hasColumn('rapot', 'kkm'), fn ($q) => $q->whereNull('rapot.kkm'))
             ->whereNotExists(function ($q) {
                 $q->select(DB::raw(1))->from('detnilai')
