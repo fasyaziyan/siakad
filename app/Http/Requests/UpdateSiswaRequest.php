@@ -27,7 +27,6 @@ class UpdateSiswaRequest extends FormRequest
             'telepon' => 'required',
             'agama' => 'required',
             'email' => 'required|email',
-            'id_kelas' => 'required',
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }

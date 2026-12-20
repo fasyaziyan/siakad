@@ -147,6 +147,13 @@
         </li>
 
 
+        <li class="nav-item @if (Request::segment(1)=='semester' ) nav-item-active active @endif">
+            <a class="nav-link" href="{{ route('semester.index') }}">
+                <span class="menu-title">Semester</span>
+                <i class="mdi mdi-calendar-check menu-icon"></i>
+            </a>
+        </li>
+
         <li class="nav-item @if (Request::segment(1)=='admin' ) nav-item-active active @endif">
             <a class="nav-link" href="{{ route('admin.index') }}">
                 <span class="menu-title">Admin</span>

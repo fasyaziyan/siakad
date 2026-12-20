@@ -110,15 +110,13 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label>Kelas</label>
-                            <select class="form-control" name="id_kelas">
-                                <option selected disabled>Pilih Kelas</option>
-                                @foreach ($kelas as $data)
-                                <option value="{{ $data->id_kelas }}"
-                                    {{ $data->id_kelas == $siswa->id_kelas ? 'selected' : '' }}>
-                                    {{ $data->tingkat->nama_tingkat }}
-                                    {{ $data->nama_kelas }}</option>
-                                @endforeach
-                            </select>
+                            {{-- Kelas diubah lewat Pindah kelas, supaya riwayat rapot tercatat. --}}
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="{{ $siswa->kelas?->tingkat?->nama_tingkat }} {{ $siswa->kelas?->nama_kelas }}" disabled>
+                                <div class="input-group-append">
+                                    <a href="{{ route('siswa.pindah', $siswa->nisn) }}" class="btn btn-outline-primary">Pindah kelas</a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-6">

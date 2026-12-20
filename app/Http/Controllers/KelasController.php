@@ -9,6 +9,7 @@ use App\Models\Guru;
 use App\Models\Siswa;
 use App\Models\Tingkat;
 use App\Models\Kurikulum;
+use App\Models\Nilai;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
@@ -67,10 +68,17 @@ class KelasController extends Controller
         $guru = Guru::get();
         $tingkat = Tingkat::get();
         $kurikulum = Kurikulum::get();
-        return view('kelas.edit', compact('kelas', 'guru', 'tingkat', 'kurikulum'));
+        $semester_terkunci = $this->punyaNilai($kelas);
+        return view('kelas.edit', compact('kelas', 'guru', 'tingkat', 'kurikulum', 'semester_terkunci'));
     }
 
     public function update(UpdateKelasRequest $request, Kelas $kelas){
+        // Semester kelas yang sudah punya nilai diganti lewat Tutup semester,
+        // supaya rapotnya dikunci dulu.
+        if ((string) $request->id_kuri !== (string) $kelas->id_kuri && $this->punyaNilai($kelas)) {
+            return back()->withInput()->withErrors(['id_kuri' => 'Kelas ini sudah punya nilai di semester sekarang. Ganti semester lewat menu Semester (Tutup semester).']);
+        }
+
         $kelas -> id_kelas = $request->id_kelas;
         $kelas -> nip = $request->nip;
         $kelas -> id_tingkat = $request->id_tingkat;
@@ -79,6 +87,12 @@ class KelasController extends Controller
 
         $kelas -> update();
         return redirect()->route('kelas.index')->with('edit', 'Data Berhasil Diubah');
+    }
+
+    private function punyaNilai(Kelas $kelas): bool
+    {
+        return $kelas->id_kuri !== null && Nilai::where('id_kelas', $kelas->id_kelas)
+            ->where('id_kuri', $kelas->id_kuri)->whereNotNull('nilai')->exists();
     }
 
     public function destroy(Kelas $kelas){
