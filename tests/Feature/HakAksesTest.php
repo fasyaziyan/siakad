@@ -23,7 +23,7 @@ use Tests\TestCase;
 class HakAksesTest extends TestCase
 {
     private const KELAS_LAIN = 'KLS-000002';
-    private const NISN_KELAS_LAIN = '0012345680';
+    private const SISWA_KELAS_LAIN = '0012345680';
 
     /** Halaman dan aksi yang hanya untuk admin. */
     public static function halamanAdmin(): array
@@ -33,22 +33,22 @@ class HakAksesTest extends TestCase
             'tambah admin' => ['get', '/admin/create'],
             'daftar guru' => ['get', '/guru'],
             'tambah guru' => ['get', '/guru/create'],
-            'edit guru' => ['get', '/guru/edit/'.self::NIP_GURU],
+            'edit guru' => ['get', '/guru/edit/'.self::GURU_MAPEL],
             'daftar siswa' => ['get', '/siswa'],
-            'edit siswa' => ['get', '/siswa/edit/'.self::NISN_1],
+            'edit siswa' => ['get', '/siswa/edit/'.self::SISWA_1],
             'daftar kelas' => ['get', '/kelas'],
             'absen kelas' => ['get', '/kelas/absen/'.self::KELAS],
             'daftar mapel' => ['get', '/mapel'],
             'daftar kurikulum' => ['get', '/kurikulum'],
             'daftar tingkat' => ['get', '/tingkat'],
             'rapot semua siswa' => ['get', '/nilai/show'],
-            'detail rapot siswa' => ['get', '/nilai/show/'.self::NISN_1],
+            'detail rapot siswa' => ['get', '/nilai/show/'.self::SISWA_1],
             'nilai per mapel' => ['get', '/nilai/mapels'],
             'jadwal' => ['get', '/nilai/jadwal'],
             'identitas sekolah' => ['get', '/pengaturan-sekolah'],
             'simpan identitas sekolah' => ['post', '/pengaturan-sekolah'],
-            'hapus siswa' => ['post', '/siswa/delete/'.self::NISN_2],
-            'hapus guru' => ['post', '/guru/delete/'.self::NIP_GURU],
+            'hapus siswa' => ['post', '/siswa/delete/'.self::SISWA_2],
+            'hapus guru' => ['post', '/guru/delete/'.self::GURU_MAPEL],
             'hapus kelas' => ['post', '/kelas/delete/'.self::KELAS],
             'hapus admin' => ['post', '/admin/delete/1'],
             'buka jadwal' => ['post', '/nilai/jadwal/update/1'],
@@ -56,14 +56,14 @@ class HakAksesTest extends TestCase
             'tutup semester' => ['post', '/semester/tutup'],
             'kenaikan kelas' => ['get', '/semester/kenaikan'],
             'simpan kenaikan kelas' => ['post', '/semester/kenaikan'],
-            'pindah kelas' => ['get', '/siswa/pindah/'.self::NISN_1],
-            'simpan pindah kelas' => ['post', '/siswa/pindah/'.self::NISN_1],
-            'lulus atau keluar' => ['get', '/siswa/status/'.self::NISN_1],
-            'simpan lulus atau keluar' => ['post', '/siswa/status/'.self::NISN_1],
-            'aktifkan lagi' => ['post', '/siswa/aktifkan/'.self::NISN_1],
-            'kunci rapot' => ['post', '/nilai/kunci/'.self::NISN_1],
-            'buka kunci rapot' => ['post', '/nilai/buka/'.self::NISN_1],
-            'koreksi rapot' => ['post', '/nilai/koreksi/'.self::NISN_1],
+            'pindah kelas' => ['get', '/siswa/pindah/'.self::SISWA_1],
+            'simpan pindah kelas' => ['post', '/siswa/pindah/'.self::SISWA_1],
+            'lulus atau keluar' => ['get', '/siswa/status/'.self::SISWA_1],
+            'simpan lulus atau keluar' => ['post', '/siswa/status/'.self::SISWA_1],
+            'aktifkan lagi' => ['post', '/siswa/aktifkan/'.self::SISWA_1],
+            'kunci rapot' => ['post', '/nilai/kunci/'.self::SISWA_1],
+            'buka kunci rapot' => ['post', '/nilai/buka/'.self::SISWA_1],
+            'koreksi rapot' => ['post', '/nilai/koreksi/'.self::SISWA_1],
         ];
     }
 
@@ -94,9 +94,9 @@ class HakAksesTest extends TestCase
     {
         return [
             'daftar kelas wali' => ['/wali'],
-            'detail rapot' => ['/wali/rapot/'.self::NISN_1],
-            'cetak rapot' => ['/wali/cetak/'.self::NISN_1],
-            'profil siswa' => ['/wali/profil/'.self::NISN_1],
+            'detail rapot' => ['/wali/rapot/'.self::SISWA_1],
+            'cetak rapot' => ['/wali/cetak/'.self::SISWA_1],
+            'profil siswa' => ['/wali/profil/'.self::SISWA_1],
         ];
     }
 
@@ -150,26 +150,26 @@ class HakAksesTest extends TestCase
     public function test_siswa_tidak_bisa_mencetak_rapot_siswa_lain(): void
     {
         $this->actingAs($this->siswa, 'siswa')
-            ->get('/wali/cetak/'.self::NISN_2)
+            ->get('/wali/cetak/'.self::SISWA_2)
             ->assertForbidden();
     }
 
     public function test_siswa_tidak_bisa_mengisi_nilai(): void
     {
         $this->actingAs($this->siswa, 'siswa')
-            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::NISN_1 => 100]))
+            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 100]))
             ->assertForbidden();
 
-        $this->assertNilai(self::NISN_1, self::MAPEL_BINDO, 70);
+        $this->assertNilai(self::SISWA_1, self::MAPEL_BINDO, 70);
     }
 
     public function test_siswa_tidak_bisa_mengisi_catatan_rapot(): void
     {
         $this->actingAs($this->siswa, 'siswa')
-            ->post('/wali/catatan', $this->formCatatan(self::NISN_1, 'Diisi sendiri'))
+            ->post('/wali/catatan', $this->formCatatan(self::SISWA_1, 'Diisi sendiri'))
             ->assertForbidden();
 
-        $this->assertSame('Pertahankan prestasimu.', Rapot::where('nisn', self::NISN_1)->value('keterangan'));
+        $this->assertSame('Pertahankan prestasimu.', Rapot::where('id_siswa', self::SISWA_1)->value('keterangan'));
     }
 
     // ------------------------------------------------------------------
@@ -212,18 +212,18 @@ class HakAksesTest extends TestCase
 
         $guru->get('/wali')->assertForbidden();
         $guru->get('/wali/'.self::KELAS, $this->ajaxHeaders())->assertForbidden();
-        $guru->get('/wali/rapot/'.self::NISN_1)->assertForbidden();
-        $guru->get('/wali/cetak/'.self::NISN_1)->assertForbidden();
-        $guru->get('/wali/profil/'.self::NISN_1)->assertForbidden();
+        $guru->get('/wali/rapot/'.self::SISWA_1)->assertForbidden();
+        $guru->get('/wali/cetak/'.self::SISWA_1)->assertForbidden();
+        $guru->get('/wali/profil/'.self::SISWA_1)->assertForbidden();
     }
 
     public function test_guru_bukan_wali_tidak_bisa_mengisi_catatan_rapot(): void
     {
         $this->actingAs($this->guru, 'guru')
-            ->post('/wali/catatan', $this->formCatatan(self::NISN_1, 'Bukan wali'))
+            ->post('/wali/catatan', $this->formCatatan(self::SISWA_1, 'Bukan wali'))
             ->assertForbidden();
 
-        $this->assertSame('Pertahankan prestasimu.', Rapot::where('nisn', self::NISN_1)->value('keterangan'));
+        $this->assertSame('Pertahankan prestasimu.', Rapot::where('id_siswa', self::SISWA_1)->value('keterangan'));
     }
 
     public function test_guru_tidak_bisa_membuka_input_nilai_mapel_guru_lain(): void
@@ -237,30 +237,30 @@ class HakAksesTest extends TestCase
     public function test_guru_tidak_bisa_menyimpan_nilai_mapel_guru_lain(): void
     {
         $this->actingAs($this->guru, 'guru')
-            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_MTK, [self::NISN_1 => 5, self::NISN_2 => 5]))
+            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_MTK, [self::SISWA_1 => 5, self::SISWA_2 => 5]))
             ->assertForbidden();
 
-        $this->assertNilai(self::NISN_1, self::MAPEL_MTK, 80);
-        $this->assertNilai(self::NISN_2, self::MAPEL_MTK, 90);
+        $this->assertNilai(self::SISWA_1, self::MAPEL_MTK, 80);
+        $this->assertNilai(self::SISWA_2, self::MAPEL_MTK, 90);
     }
 
     public function test_guru_tidak_bisa_menyelipkan_mapel_guru_lain_di_form_nilai(): void
     {
         // Baris pertama mapel miliknya, baris kedua mapel guru lain.
-        $form = $this->formNilai(self::MAPEL_BINDO, [self::NISN_1 => 60, self::NISN_2 => 5]);
+        $form = $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 60, self::SISWA_2 => 5]);
         $form['id_mapel'][1] = self::MAPEL_MTK;
 
         $this->actingAs($this->guru, 'guru')
             ->post('/rapot/mapel/create', $form)
             ->assertStatus(422);
 
-        $this->assertNilai(self::NISN_2, self::MAPEL_MTK, 90);
-        $this->assertNilai(self::NISN_1, self::MAPEL_BINDO, 70);
+        $this->assertNilai(self::SISWA_2, self::MAPEL_MTK, 90);
+        $this->assertNilai(self::SISWA_1, self::MAPEL_BINDO, 70);
     }
 
     public function test_kelas_dan_kurikulum_nilai_diambil_dari_mapel_bukan_dari_form(): void
     {
-        $form = $this->formNilai(self::MAPEL_BINDO, [self::NISN_1 => 88]);
+        $form = $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 88]);
         $form['id_kelas'] = ['KLS-PALSU'];
         $form['id_kuri'] = ['KRK-PALSU'];
 
@@ -268,7 +268,7 @@ class HakAksesTest extends TestCase
             ->post('/rapot/mapel/create', $form)
             ->assertRedirect(route('raport.mapel'));
 
-        $this->assertNilai(self::NISN_1, self::MAPEL_BINDO, 88);
+        $this->assertNilai(self::SISWA_1, self::MAPEL_BINDO, 88);
         $this->assertDatabaseMissing('detnilai', ['id_kelas' => 'KLS-PALSU']);
         $this->assertDatabaseMissing('detnilai', ['id_kuri' => 'KRK-PALSU']);
         $this->assertSame(4, Nilai::count());
@@ -279,10 +279,10 @@ class HakAksesTest extends TestCase
         $this->buatKelasLain();
 
         $this->actingAs($this->guru, 'guru')
-            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::NISN_KELAS_LAIN => 50]))
+            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::SISWA_KELAS_LAIN => 50]))
             ->assertStatus(422);
 
-        $this->assertDatabaseMissing('detnilai', ['nisn' => self::NISN_KELAS_LAIN]);
+        $this->assertDatabaseMissing('detnilai', ['id_siswa' => self::SISWA_KELAS_LAIN]);
     }
 
     // ------------------------------------------------------------------
@@ -295,9 +295,9 @@ class HakAksesTest extends TestCase
         $wali = $this->actingAs($this->wali, 'guru');
 
         $wali->get('/wali/'.self::KELAS_LAIN, $this->ajaxHeaders())->assertForbidden();
-        $wali->get('/wali/rapot/'.self::NISN_KELAS_LAIN)->assertForbidden();
-        $wali->get('/wali/cetak/'.self::NISN_KELAS_LAIN)->assertForbidden();
-        $wali->get('/wali/profil/'.self::NISN_KELAS_LAIN)->assertForbidden();
+        $wali->get('/wali/rapot/'.self::SISWA_KELAS_LAIN)->assertForbidden();
+        $wali->get('/wali/cetak/'.self::SISWA_KELAS_LAIN)->assertForbidden();
+        $wali->get('/wali/profil/'.self::SISWA_KELAS_LAIN)->assertForbidden();
     }
 
     public function test_wali_tidak_bisa_mengisi_catatan_siswa_kelas_lain(): void
@@ -305,15 +305,15 @@ class HakAksesTest extends TestCase
         $this->buatKelasLain();
 
         $this->actingAs($this->wali, 'guru')
-            ->post('/wali/catatan', $this->formCatatan(self::NISN_KELAS_LAIN, 'Bukan kelasku'))
+            ->post('/wali/catatan', $this->formCatatan(self::SISWA_KELAS_LAIN, 'Bukan kelasku'))
             ->assertForbidden();
 
-        $this->assertDatabaseMissing('rapot', ['nisn' => self::NISN_KELAS_LAIN]);
+        $this->assertDatabaseMissing('rapot', ['id_siswa' => self::SISWA_KELAS_LAIN]);
     }
 
     public function test_catatan_rapot_memakai_kelas_dan_kurikulum_siswa_bukan_dari_form(): void
     {
-        $form = $this->formCatatan(self::NISN_1, 'Catatan baru');
+        $form = $this->formCatatan(self::SISWA_1, 'Catatan baru');
         $form['id_kelas'] = 'KLS-PALSU';
         $form['id_kuri'] = 'KRK-PALSU';
 
@@ -321,7 +321,7 @@ class HakAksesTest extends TestCase
             ->post('/wali/catatan', $form)
             ->assertOk();
 
-        $this->assertSame('Catatan baru', Rapot::where('nisn', self::NISN_1)->sole()->keterangan);
+        $this->assertSame('Catatan baru', Rapot::where('id_siswa', self::SISWA_1)->sole()->keterangan);
         $this->assertDatabaseMissing('rapot', ['id_kuri' => 'KRK-PALSU']);
     }
 
@@ -334,10 +334,10 @@ class HakAksesTest extends TestCase
         $this->tutupJadwal();
 
         $this->actingAs($this->guru, 'guru')
-            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::NISN_1 => 5]))
+            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 5]))
             ->assertForbidden();
 
-        $this->assertNilai(self::NISN_1, self::MAPEL_BINDO, 70);
+        $this->assertNilai(self::SISWA_1, self::MAPEL_BINDO, 70);
     }
 
     public function test_guru_tidak_bisa_membuka_input_nilai_saat_jadwal_tutup(): void
@@ -357,13 +357,13 @@ class HakAksesTest extends TestCase
         $this->tutupJadwal();
 
         $this->actingAs($this->wali, 'guru')
-            ->post('/wali/catatan', $this->formCatatan(self::NISN_1, 'Lewat jadwal'))
+            ->post('/wali/catatan', $this->formCatatan(self::SISWA_1, 'Lewat jadwal'))
             ->assertForbidden();
 
-        $this->assertSame('Pertahankan prestasimu.', Rapot::where('nisn', self::NISN_1)->value('keterangan'));
+        $this->assertSame('Pertahankan prestasimu.', Rapot::where('id_siswa', self::SISWA_1)->value('keterangan'));
 
         // Rapot tetap bisa dilihat dan dicetak.
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)->assertOk();
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1)->assertOk();
     }
 
     public function test_jadwal_yang_belum_aktif_juga_menutup_input_nilai(): void
@@ -371,7 +371,7 @@ class HakAksesTest extends TestCase
         DB::table('jadwal')->update(['status' => 'Inactive']);
 
         $this->actingAs($this->guru, 'guru')
-            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::NISN_1 => 5]))
+            ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 5]))
             ->assertForbidden();
     }
 
@@ -406,7 +406,7 @@ class HakAksesTest extends TestCase
         $jumlah = count($nilaiPerNisn);
 
         return [
-            'nisn' => array_keys($nilaiPerNisn),
+            'id_siswa' => array_keys($nilaiPerNisn),
             'id_kelas' => array_fill(0, $jumlah, self::KELAS),
             'id_mapel' => array_fill(0, $jumlah, $idMapel),
             'id_kuri' => array_fill(0, $jumlah, self::KURIKULUM),
@@ -417,7 +417,7 @@ class HakAksesTest extends TestCase
     private function formCatatan(string $nisn, string $keterangan): array
     {
         return [
-            'nisn' => $nisn,
+            'id_siswa' => $nisn,
             'id_kelas' => self::KELAS,
             'id_kuri' => self::KURIKULUM,
             'keterangan' => $keterangan,
@@ -431,7 +431,7 @@ class HakAksesTest extends TestCase
     {
         $this->assertSame(
             $nilai,
-            (int) Nilai::where('nisn', $nisn)->where('id_mapel', $idMapel)->value('nilai'),
+            (int) Nilai::where('id_siswa', $nisn)->where('id_mapel', $idMapel)->value('nilai'),
         );
     }
 
@@ -448,13 +448,13 @@ class HakAksesTest extends TestCase
             'nama_kelas' => 'B',
             'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM,
-            'nip' => self::NIP_GURU,
+            'id_wali' => self::GURU_MAPEL,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         DB::table('siswa')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_KELAS_LAIN,
             'nama' => 'Andi Wijaya',
             'jenis_kelamin' => 'Laki-laki',
             'tempat_lahir' => 'Kediri',

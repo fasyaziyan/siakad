@@ -17,7 +17,7 @@
     @if ($kelas->isEmpty())
     <p class="mt-2 text-error">Tidak ada kelas lain di semester ini.</p>
     @else
-    <form action="{{ route('siswa.simpan_pindah', $siswa->nisn) }}" method="post" class="mt-2">
+    <form action="{{ route('siswa.simpan_pindah', $siswa->id_siswa) }}" method="post" class="mt-2">
         @csrf
         <x-select label="Pindah ke kelas" name="id_kelas">
             @foreach ($kelas as $item)
@@ -25,7 +25,7 @@
             @endforeach
         </x-select>
         <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
-            <a href="{{ route('siswa.edit', $siswa->nisn) }}" class="btn btn-ghost">Batal</a>
+            <a href="{{ route('siswa.edit', $siswa->id_siswa) }}" class="btn btn-ghost">Batal</a>
             <button type="submit" class="btn btn-primary">Pindahkan</button>
         </div>
     </form>

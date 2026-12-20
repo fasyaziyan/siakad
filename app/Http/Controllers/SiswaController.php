@@ -24,7 +24,7 @@ class SiswaController extends Controller
             return DataTablesSql::eloquent(
                 Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')),
                 DataTablesSql::kolomSiswa(),
-                ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
+                ['siswa.id_kelas', 'siswa.nama', 'siswa.id_siswa'],
             )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
@@ -156,7 +156,7 @@ class SiswaController extends Controller
         abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar. Batalkan dulu dari menu Lulus/Keluar.');
         $siswa->load('kelas.tingkat', 'kelas.kurikulum');
         $kelas = $this->kelasPindah($siswa);
-        $nilai_terisi = Nilai::where('nisn', $siswa->nisn)->where('id_kuri', $siswa->kelas?->id_kuri)
+        $nilai_terisi = Nilai::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $siswa->kelas?->id_kuri)
             ->where('id_kelas', $siswa->id_kelas)->whereNotNull('nilai')->count();
         return view('siswa.pindah', compact('siswa', 'kelas', 'nilai_terisi'));
     }
@@ -168,7 +168,7 @@ class SiswaController extends Controller
         if ($tujuan === null) {
             return back()->withErrors(['id_kelas' => 'Kelas tujuan harus kelas lain di semester yang sama.']);
         }
-        if ($kunci->terkunci($siswa->nisn, $tujuan->id_kuri)) {
+        if ($kunci->terkunci($siswa->id_siswa, $tujuan->id_kuri)) {
             return back()->withErrors(['id_kelas' => 'Rapot siswa ini di semester sekarang sudah dikunci.']);
         }
 

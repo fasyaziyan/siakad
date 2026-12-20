@@ -22,7 +22,7 @@ class StoreKelasRequest extends FormRequest
             'nama_kelas' => 'required',
             'id_tingkat' => ['required', SekolahAktif::exists('tingkat', 'id_tingkat'), new TingkatValidate],
             // Wali kelas dan semester harus milik sekolah yang sedang dibuka.
-            'nip' => ['required', SekolahAktif::exists('guru', 'nip')],
+            'id_wali' => ['required', SekolahAktif::exists('guru', 'id_guru')],
             'id_kuri' => ['nullable', SekolahAktif::exists('kurikulum', 'id_kuri')],
         ];
     }
@@ -30,11 +30,11 @@ class StoreKelasRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nip.exists' => 'Guru tidak ditemukan di sekolah ini.',
+            'id_wali.exists' => 'Guru tidak ditemukan di sekolah ini.',
             'id_tingkat.exists' => 'Tingkat tidak ditemukan di sekolah ini.',
             'id_kuri.exists' => 'Tahun ajaran tidak ditemukan di sekolah ini.',
             'nama_kelas.required' => 'Nama Kelas harus diisi!',
-            'nip.required' => 'NIP harus diisi!',
+            'id_wali.required' => 'Wali kelas harus dipilih!',
         ];
     }
 }

@@ -13,6 +13,6 @@ class MapelPolicy
     /** Guru hanya boleh mengisi nilai mapel yang dia ajar. */
     public function inputNilai(Guru $guru, Mapel $mapel): bool
     {
-        return $this->samaNip($guru, $mapel->nip);
+        return $this->samaNip($guru, $mapel->id_guru);
     }
 }

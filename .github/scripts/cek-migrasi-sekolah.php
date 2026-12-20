@@ -2,7 +2,8 @@
 
 /**
  * Bukti di MySQL dan MariaDB bahwa migration multi sekolah memindahkan data
- * lama ke sekolah pertama tanpa kehilangan baris (dipakai di CI).
+ * lama ke sekolah pertama tanpa kehilangan baris, dan migration ID internal
+ * menyalin NISN dan NIP lama (dipakai di CI).
  *
  *   php .github/scripts/cek-migrasi-sekolah.php isi   # data lama, sebelum migration
  *   php artisan migrate --force
@@ -77,6 +78,21 @@ if ($langkah === 'cek') {
         }
     }
 
+    // ID internal: kunci lama tetap, NISN dan NIP disalin ke kolom datanya.
+    $siswa = DB::table('siswa')->first();
+    if ($siswa->id_siswa !== '0012345678' || $siswa->nisn !== '0012345678') {
+        gagal('Siswa lama harus punya id_siswa dan nisn 0012345678.');
+    }
+    if (DB::table('guru')->value('nip') !== '198701012010011001' || DB::table('kelas')->value('id_wali') !== '198701012010011001'
+        || DB::table('mapel')->value('id_guru') !== '198701012010011001') {
+        gagal('NIP guru dan penunjuk wali/guru mapel harus tetap.');
+    }
+    foreach (['detnilai', 'rapot', 'riwayat_kelas', 'log_kunci_rapot', 'detail_kelas'] as $t) {
+        if (DB::table($t)->value('id_siswa') !== '0012345678') {
+            gagal("$t.id_siswa harus menunjuk siswa lama.");
+        }
+    }
+
     try {
         DB::table('jadwal')->insert(['judul' => 'Tanpa sekolah', 'tanggal_mulai' => now(), 'tanggal_selesai' => now(), 'status' => 'Inactive']);
         gagal('jadwal.sekolah_id seharusnya wajib diisi.');
@@ -85,14 +101,23 @@ if ($langkah === 'cek') {
     }
 
     try {
-        DB::table('guru')->insert(['nip' => '1', 'nama_guru' => 'X', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'X', 'tanggal_lahir' => 'X',
+        DB::table('siswa')->insert(['id_siswa' => 'baru', 'nisn' => '0012345678', 'nama' => 'X', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'X',
+            'tanggal_lahir' => 'X', 'nama_ayah' => 'X', 'nama_ibu' => 'X', 'alamat' => 'X', 'telepon' => 'X', 'agama' => 'X',
+            'id_kelas' => 'KLS-000001', 'email' => 'x@siakad.test', 'password' => 'x', 'sekolah_id' => $id]);
+        gagal('NISN seharusnya unik di satu sekolah.');
+    } catch (QueryException) {
+        // Ditolak database: benar.
+    }
+
+    try {
+        DB::table('guru')->insert(['id_guru' => 'baru', 'nip' => '2', 'nama_guru' => 'X', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'X', 'tanggal_lahir' => 'X',
             'alamat' => 'X', 'telepon' => 'X', 'agama' => 'X', 'pendidikan' => 'X', 'email' => 'wali@siakad.test', 'sekolah_id' => $id]);
         gagal('Email guru seharusnya unik di satu sekolah.');
     } catch (QueryException) {
         // Ditolak database: benar.
     }
 
-    echo "Semua baris lama milik sekolah pertama (id $id).\n";
+    echo "Semua baris lama milik sekolah pertama (id $id), NISN dan NIP tersalin.\n";
     exit(0);
 }
 

@@ -64,7 +64,7 @@
                             @if ($item->nilai_terisi > 0)
                             <span class="badge badge-ghost">Sudah punya nilai di semester ini</span>
                             @else
-                            <select class="select select-sm w-full tujuan {{ $item->naik ? 'naik' : '' }}" name="tujuan[{{ $item->siswa->nisn }}]" aria-label="Tujuan {{ $item->siswa->nama }}">
+                            <select class="select select-sm w-full tujuan {{ $item->naik ? 'naik' : '' }}" name="tujuan[{{ $item->siswa->id_siswa }}]" aria-label="Tujuan {{ $item->siswa->nama }}">
                                 <option value="tetap">Tetap di kelas ini</option>
                                 @foreach ($kelas as $pilihan)
                                 @if ($pilihan->id_kelas !== $asal->id_kelas)

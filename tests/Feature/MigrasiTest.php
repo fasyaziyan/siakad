@@ -27,9 +27,9 @@ class MigrasiTest extends TestCase
         }
 
         $this->assertFalse(Schema::hasColumn('kelas', 'tingkat'));
-        $this->assertFalse(Schema::hasColumn('users', 'nisn'));
-        $this->assertTrue(Schema::hasIndex('detnilai', ['nisn', 'id_mapel', 'id_kuri'], 'unique'));
-        $this->assertTrue(Schema::hasIndex('rapot', ['nisn', 'id_kelas', 'id_kuri'], 'unique'));
+        $this->assertFalse(Schema::hasColumn('users', 'id_siswa'));
+        $this->assertTrue(Schema::hasIndex('detnilai', ['id_siswa', 'id_mapel', 'id_kuri'], 'unique'));
+        $this->assertTrue(Schema::hasIndex('rapot', ['id_siswa', 'id_kelas', 'id_kuri'], 'unique'));
     }
 
     public function test_baseline_tidak_mengubah_tabel_yang_sudah_ada_dan_rollback_tidak_menghapus(): void
@@ -49,7 +49,7 @@ class MigrasiTest extends TestCase
         $this->expectException(QueryException::class);
 
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60,
         ]);
     }
@@ -58,7 +58,7 @@ class MigrasiTest extends TestCase
     {
         $this->expectException(QueryException::class);
 
-        DB::table('rapot')->insert(['sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM]);
+        DB::table('rapot')->insert(['sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM]);
     }
 
     public function test_nilai_tanpa_mapel_boleh_lebih_dari_satu(): void
@@ -66,7 +66,7 @@ class MigrasiTest extends TestCase
         // Mapel yang dihapus membuat id_mapel jadi NULL (nullOnDelete); baris seperti itu tidak bentrok.
         foreach ([1, 2] as $_) {
             DB::table('detnilai')->insert([
-                'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'id_mapel' => null,
+                'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'id_mapel' => null,
             ]);
         }
 
@@ -76,22 +76,22 @@ class MigrasiTest extends TestCase
     public function test_simpan_nilai_ulang_memperbarui_baris_yang_sama(): void
     {
         Nilai::updateOrCreate(
-            ['nisn' => self::NISN_1, 'id_mapel' => self::MAPEL_MTK, 'id_kuri' => self::KURIKULUM],
+            ['id_siswa' => self::SISWA_1, 'id_mapel' => self::MAPEL_MTK, 'id_kuri' => self::KURIKULUM],
             ['id_kelas' => self::KELAS, 'nilai' => 95],
         );
 
         $this->assertSame(4, DB::table('detnilai')->count());
-        $this->assertSame(95, (int) DB::table('detnilai')->where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->value('nilai'));
+        $this->assertSame(95, (int) DB::table('detnilai')->where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->value('nilai'));
     }
 
     public function test_migration_unique_berhenti_kalau_masih_ada_baris_ganda(): void
     {
         $unique = $this->migration(self::UNIQUE);
         $unique->down();
-        $this->assertFalse(Schema::hasIndex('detnilai', ['nisn', 'id_mapel', 'id_kuri'], 'unique'));
+        $this->assertFalse(Schema::hasIndex('detnilai', ['id_siswa', 'id_mapel', 'id_kuri'], 'unique'));
 
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60,
         ]);
 
@@ -104,12 +104,12 @@ class MigrasiTest extends TestCase
         }
 
         // Tidak ada index yang dipasang setengah jalan.
-        $this->assertFalse(Schema::hasIndex('detnilai', ['nisn', 'id_mapel', 'id_kuri'], 'unique'));
-        $this->assertFalse(Schema::hasIndex('rapot', ['nisn', 'id_kelas', 'id_kuri'], 'unique'));
+        $this->assertFalse(Schema::hasIndex('detnilai', ['id_siswa', 'id_mapel', 'id_kuri'], 'unique'));
+        $this->assertFalse(Schema::hasIndex('rapot', ['id_siswa', 'id_kelas', 'id_kuri'], 'unique'));
 
         DB::table('detnilai')->where('nilai', 60)->delete();
         $unique->up();
-        $this->assertTrue(Schema::hasIndex('detnilai', ['nisn', 'id_mapel', 'id_kuri'], 'unique'));
+        $this->assertTrue(Schema::hasIndex('detnilai', ['id_siswa', 'id_mapel', 'id_kuri'], 'unique'));
     }
 
     private function migration(string $file): object

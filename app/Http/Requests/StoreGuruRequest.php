@@ -18,7 +18,7 @@ class StoreGuruRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip' => 'required|numeric',
+            'nip' => ['required', 'numeric', SekolahAktif::unique('guru', 'nip')],
             'nama_guru' => 'required',
             'tempat_lahir' => 'required',
             'alamat' => 'required',
@@ -39,6 +39,7 @@ class StoreGuruRequest extends FormRequest
             'email.unique' => 'Email ini sudah dipakai guru lain di sekolah ini.',
             'nip.required' => 'NIP harus diisi!',
             'nip.numeric' => 'NIP harus berupa angka!',
+            'nip.unique' => 'NIP sudah terdaftar di sekolah ini!',
             'nama_guru.required' => 'Nama harus diisi!',
             'tempat_lahir.required' => 'Tempat lahir harus diisi!',
             'alamat.required' => 'Alamat harus diisi!',

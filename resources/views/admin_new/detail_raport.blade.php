@@ -15,7 +15,7 @@
         <span class="icon-[lucide--lock] mt-0.5 size-5 text-warning"></span>
         <p>Rapot ini dikunci {{ $riwayat->dikunci_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}@if ($riwayat->dikunci_oleh) oleh {{ $riwayat->dikunci_oleh }}@endif. Nilai dan catatan tidak bisa diubah.</p>
     </div>
-    <form action="{{ route('nilai.buka', ['siswa' => $siswa->nisn, 'kuri' => $id_kuri]) }}" method="post" class="mt-3 join w-full">
+    <form action="{{ route('nilai.buka', ['siswa' => $siswa->id_siswa, 'kuri' => $id_kuri]) }}" method="post" class="mt-3 join w-full">
         @csrf
         <input type="text" class="input join-item w-full" name="alasan" maxlength="255" placeholder="Alasan buka kunci, misalnya salah input nilai Matematika" autocomplete="off">
         <button type="submit" class="btn btn-error btn-outline join-item">Buka kunci</button>
@@ -26,7 +26,7 @@
             <span class="icon-[lucide--lock-open] mt-0.5 size-5 text-info"></span>
             <p>Kunci rapot ini sedang dibuka untuk koreksi. Kunci lagi setelah selesai.</p>
         </div>
-        <form action="{{ route('nilai.kunci', ['siswa' => $siswa->nisn, 'kuri' => $id_kuri]) }}" method="post">
+        <form action="{{ route('nilai.kunci', ['siswa' => $siswa->id_siswa, 'kuri' => $id_kuri]) }}" method="post">
             @csrf
             <button type="submit" class="btn btn-primary btn-outline">
                 <span class="icon-[lucide--lock] size-4"></span> Kunci lagi
@@ -51,7 +51,7 @@
 @include('rapot._identitas', ['hidden' => true])
 <x-card judul="Nilai">
     @if ($boleh_koreksi)
-    <form action="{{ route('nilai.koreksi', ['siswa' => $siswa->nisn, 'kuri' => $id_kuri]) }}" method="post">
+    <form action="{{ route('nilai.koreksi', ['siswa' => $siswa->id_siswa, 'kuri' => $id_kuri]) }}" method="post">
     @csrf
     @endif
     @include('rapot._tabel_nilai', ['koreksi' => $boleh_koreksi])

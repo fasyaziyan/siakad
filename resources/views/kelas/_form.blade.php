@@ -10,10 +10,10 @@
         <option value="{{ $item->id_tingkat }}" @selected(old('id_tingkat', $kelas?->id_tingkat) == $item->id_tingkat)>{{ $item->nama_tingkat }}</option>
         @endforeach
     </x-select>
-    <x-select label="Wali Kelas" name="nip" class="js-example-basic-single">
-        <option disabled @selected(! old('nip', $kelas?->nip))>Pilih Wali Kelas</option>
+    <x-select label="Wali Kelas" name="id_wali" class="js-example-basic-single">
+        <option disabled @selected(! old('id_wali', $kelas?->id_wali))>Pilih Wali Kelas</option>
         @foreach ($guru as $data)
-        <option value="{{ $data->nip }}" @selected(old('nip', $kelas?->nip) == $data->nip)>{{ $data->nama_guru }}</option>
+        <option value="{{ $data->id_guru }}" @selected(old('id_wali', $kelas?->id_wali) == $data->id_guru)>{{ $data->nama_guru }}</option>
         @endforeach
     </x-select>
     @if ($kelas && $semester_terkunci)

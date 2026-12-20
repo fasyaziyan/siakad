@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\SekolahAktif;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSiswaRequest extends FormRequest
@@ -17,6 +18,7 @@ class UpdateSiswaRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'nisn' => ['required', 'numeric', 'min:10', SekolahAktif::unique('siswa', 'nisn')->ignore($this->route('siswa')?->getKey(), 'id_siswa')],
             'nama' => 'required',
             'jenis_kelamin' => 'required',
             'tempat_lahir' => 'required',
@@ -34,6 +36,10 @@ class UpdateSiswaRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'nisn.required' => 'NISN harus diisi!',
+            'nisn.min' => 'NISN harus 10 karakter!',
+            'nisn.numeric' => 'NISN harus berupa angka!',
+            'nisn.unique' => 'NISN sudah terdaftar di sekolah ini!',
             'nama.required' => 'Nama harus diisi!',
             'jenis_kelamin.required' => 'Jenis kelamin harus diisi!',
             'tempat_lahir.required' => 'Tempat lahir harus diisi!',

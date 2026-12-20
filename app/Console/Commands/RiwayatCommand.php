@@ -79,22 +79,22 @@ class RiwayatCommand extends Command
     private function tulisCsv(string $path, RiwayatBackfill $hasil): void
     {
         $file = fopen($path, 'w');
-        fputcsv($file, ['jenis', 'nisn', 'id_kuri', 'id_kelas', 'keterangan'], escape: '');
+        fputcsv($file, ['jenis', 'id_siswa', 'id_kuri', 'id_kelas', 'keterangan'], escape: '');
 
         foreach ($hasil->rencana as $r) {
-            fputcsv($file, ['akan_dibuat', $r['nisn'], $r['id_kuri'], $r['id_kelas'], $r['sumber']], escape: '');
+            fputcsv($file, ['akan_dibuat', $r['id_siswa'], $r['id_kuri'], $r['id_kelas'], $r['sumber']], escape: '');
         }
         foreach ($hasil->konflik as $r) {
-            fputcsv($file, ['konflik', $r['nisn'], $r['id_kuri'], $r['kelas'], $r['alasan']], escape: '');
+            fputcsv($file, ['konflik', $r['id_siswa'], $r['id_kuri'], $r['kelas'], $r['alasan']], escape: '');
         }
         foreach ($hasil->pindahTengahSemester as $r) {
-            fputcsv($file, ['pindah_tengah_semester', $r['nisn'], $r['id_kuri'], $r['id_kelas'], 'nilai di kelas ini tidak tampil di rapot'], escape: '');
+            fputcsv($file, ['pindah_tengah_semester', $r['id_siswa'], $r['id_kuri'], $r['id_kelas'], 'nilai di kelas ini tidak tampil di rapot'], escape: '');
         }
         foreach ($hasil->barisRapotKosong as $r) {
-            fputcsv($file, ['rapot_kosong', $r['nisn'], $r['id_kuri'], $r['id_kelas'], ''], escape: '');
+            fputcsv($file, ['rapot_kosong', $r['id_siswa'], $r['id_kuri'], $r['id_kelas'], ''], escape: '');
         }
         foreach ($hasil->siswaTanpaSemester as $r) {
-            fputcsv($file, ['kelas_tanpa_kurikulum', $r['nisn'], '', $r['id_kelas'], $r['nama']], escape: '');
+            fputcsv($file, ['kelas_tanpa_kurikulum', $r['id_siswa'], '', $r['id_kelas'], $r['nama']], escape: '');
         }
 
         fclose($file);

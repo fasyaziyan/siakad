@@ -27,6 +27,12 @@ trait SeedsSiakadData
     protected const KELAS = 'KLS-000001';
     protected const MAPEL_MTK = 'MPL-000001';
     protected const MAPEL_BINDO = 'MPL-000002';
+    // ID internal siswa dan guru (kunci di URL dan tabel lain), sengaja
+    // berbeda dari NISN dan NIP-nya supaya kode yang tertukar ketahuan.
+    protected const GURU_WALI = '01JGURU0000000000000WALI01';
+    protected const GURU_MAPEL = '01JGURU000000000000MAPEL01';
+    protected const SISWA_1 = '01JSISWA000000000000BUDI01';
+    protected const SISWA_2 = '01JSISWA000000000000SITI01';
     protected const NIP_WALI = '198701012010011001';
     protected const NIP_GURU = '198902022012012002';
     protected const NISN_1 = '0012345678';
@@ -85,9 +91,8 @@ trait SeedsSiakadData
             'updated_at' => $now,
         ]);
 
-        // Guru tidak menyetel $incrementing = false, jadi setelah insert Eloquent
-        // mengganti nip di objek dengan ID auto-increment. Ambil ulang dari database.
         $this->wali = $this->createGuru([
+            'id_guru' => self::GURU_WALI,
             'nip' => self::NIP_WALI,
             'nama_guru' => 'Wali Kelas',
             'email' => 'wali@siakad.test',
@@ -95,6 +100,7 @@ trait SeedsSiakadData
         ]);
 
         $this->guru = $this->createGuru([
+            'id_guru' => self::GURU_MAPEL,
             'nip' => self::NIP_GURU,
             'nama_guru' => 'Guru Mapel',
             'email' => 'guru@siakad.test',
@@ -106,7 +112,7 @@ trait SeedsSiakadData
             'nama_kelas' => 'A',
             'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM,
-            'nip' => self::NIP_WALI,
+            'id_wali' => self::GURU_WALI,
             'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
@@ -116,7 +122,7 @@ trait SeedsSiakadData
             [
                 'id_mapel' => self::MAPEL_MTK,
                 'nama_mapel' => 'Matematika',
-                'nip' => self::NIP_WALI,
+                'id_guru' => self::GURU_WALI,
                 'id_kelas' => self::KELAS,
                 'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
@@ -125,7 +131,7 @@ trait SeedsSiakadData
             [
                 'id_mapel' => self::MAPEL_BINDO,
                 'nama_mapel' => 'Bahasa Indonesia',
-                'nip' => self::NIP_GURU,
+                'id_guru' => self::GURU_MAPEL,
                 'id_kelas' => self::KELAS,
                 'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
@@ -133,8 +139,8 @@ trait SeedsSiakadData
             ],
         ]);
 
-        $this->siswa = $this->createSiswa(self::NISN_1, 'Budi Santoso', 'budi@siakad.test', $password);
-        $this->createSiswa(self::NISN_2, 'Siti Aminah', 'siti@siakad.test', $password);
+        $this->siswa = $this->createSiswa(self::SISWA_1, self::NISN_1, 'Budi Santoso', 'budi@siakad.test', $password);
+        $this->createSiswa(self::SISWA_2, self::NISN_2, 'Siti Aminah', 'siti@siakad.test', $password);
 
         DB::table('kkm')->insert([
             'id' => 1,
@@ -145,13 +151,13 @@ trait SeedsSiakadData
         ]);
 
         $nilai = [
-            self::NISN_1 => [self::MAPEL_MTK => 80, self::MAPEL_BINDO => 70],
-            self::NISN_2 => [self::MAPEL_MTK => 90, self::MAPEL_BINDO => 85],
+            self::SISWA_1 => [self::MAPEL_MTK => 80, self::MAPEL_BINDO => 70],
+            self::SISWA_2 => [self::MAPEL_MTK => 90, self::MAPEL_BINDO => 85],
         ];
         foreach ($nilai as $nisn => $perMapel) {
             foreach ($perMapel as $idMapel => $angka) {
                 DB::table('detnilai')->insert([
-                    'nisn' => $nisn,
+                    'id_siswa' => $nisn,
                     'id_kelas' => self::KELAS,
                     'id_kuri' => self::KURIKULUM,
                     'id_mapel' => $idMapel,
@@ -163,7 +169,7 @@ trait SeedsSiakadData
             }
 
             DB::table('rapot')->insert([
-                'nisn' => $nisn,
+                'id_siswa' => $nisn,
                 'id_kuri' => self::KURIKULUM,
                 'id_kelas' => self::KELAS,
                 'keterangan' => 'Pertahankan prestasimu.',
@@ -192,14 +198,15 @@ trait SeedsSiakadData
     {
         Guru::factory()->create($attributes);
 
-        return Guru::findOrFail($attributes['nip']);
+        return Guru::findOrFail($attributes['id_guru']);
     }
 
-    private function createSiswa(string $nisn, string $nama, string $email, string $password): Siswa
+    private function createSiswa(string $id, string $nisn, string $nama, string $email, string $password): Siswa
     {
         $now = now();
 
         DB::table('siswa')->insert([
+            'id_siswa' => $id,
             'nisn' => $nisn,
             'nama' => $nama,
             'jenis_kelamin' => 'Laki-laki',
@@ -220,7 +227,7 @@ trait SeedsSiakadData
             'updated_at' => $now,
         ]);
 
-        return Siswa::findOrFail($nisn);
+        return Siswa::findOrFail($id);
     }
 
     /** sekolah_id untuk insert lewat DB::table di tes. */

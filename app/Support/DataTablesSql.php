@@ -69,11 +69,11 @@ final class DataTablesSql
     }
 
     /**
-     * Subquery nama guru yang nip-nya ada di $kolomNip.
+     * Subquery nama guru yang ID-nya ada di $kolomGuru.
      */
-    public static function namaGuru(string $kolomNip): QueryBuilder
+    public static function namaGuru(string $kolomGuru): QueryBuilder
     {
-        return DB::table('guru')->whereColumn('guru.nip', $kolomNip)->select('guru.nama_guru');
+        return DB::table('guru')->whereColumn('guru.id_guru', $kolomGuru)->select('guru.nama_guru');
     }
 
     /**

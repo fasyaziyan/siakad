@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Kelas seorang siswa di satu semester (kurikulum). Satu baris per siswa per
- * semester (unique nisn + id_kuri).
+ * semester (unique id_siswa + id_kuri).
  *
  * Label (nama kelas, tingkat, wali, tahun ajaran, semester) dibekukan saat
  * semester itu lewat. Selama masih kosong, label diambil dari data kelas dan
@@ -29,7 +29,7 @@ class RiwayatKelas extends Model
     protected $table = 'riwayat_kelas';
 
     protected $fillable = [
-        'nisn', 'id_kuri', 'id_kelas', 'nama_kelas', 'nama_tingkat', 'nip_wali', 'nama_wali',
+        'id_siswa', 'id_kuri', 'id_kelas', 'nama_kelas', 'nama_tingkat', 'id_wali', 'nama_wali',
         'tahun_ajaran', 'semester', 'status', 'sumber',
     ];
 
@@ -53,7 +53,7 @@ class RiwayatKelas extends Model
 
     public function siswa()
     {
-        return $this->belongsTo(Siswa::class, 'nisn', 'nisn');
+        return $this->belongsTo(Siswa::class, 'id_siswa', 'id_siswa');
     }
 
     public function kelas()
@@ -104,7 +104,7 @@ class RiwayatKelas extends Model
         return [
             'nama_kelas' => $kelas?->nama_kelas,
             'nama_tingkat' => $kelas?->tingkat?->nama_tingkat,
-            'nip_wali' => $kelas?->getRawOriginal('nip'),
+            'id_wali' => $kelas?->id_wali,
             'nama_wali' => $kelas?->guru?->nama_guru,
             'tahun_ajaran' => $kurikulum?->tahun_ajaran,
             'semester' => $kurikulum?->semester,
@@ -134,7 +134,7 @@ class RiwayatKelas extends Model
             return null;
         }
 
-        $riwayat = static::firstOrNew(['nisn' => $siswa->nisn, 'id_kuri' => $idKuri]);
+        $riwayat = static::firstOrNew(['id_siswa' => $siswa->id_siswa, 'id_kuri' => $idKuri]);
         if ($riwayat->exists && $riwayat->dikunci_at !== null) {
             return $riwayat;
         }
@@ -147,7 +147,7 @@ class RiwayatKelas extends Model
         $riwayat->status = self::AKTIF;
         $riwayat->save();
 
-        static::where('nisn', $siswa->nisn)
+        static::where('id_siswa', $siswa->id_siswa)
             ->where('id_kuri', '!=', $idKuri)
             ->where('status', self::AKTIF)
             ->get()
@@ -161,13 +161,13 @@ class RiwayatKelas extends Model
      * tandai selesai dan bekukan labelnya. Kalau sudah tercatat di kelas lain
      * untuk semester itu, kelasnya tidak diubah.
      */
-    public static function tutupSemester(string $nisn, ?string $idKelas, ?string $idKuri): void
+    public static function tutupSemester(string $idSiswa, ?string $idKelas, ?string $idKuri): void
     {
         if ($idKelas === null || $idKuri === null) {
             return;
         }
 
-        $riwayat = static::firstOrNew(['nisn' => $nisn, 'id_kuri' => $idKuri]);
+        $riwayat = static::firstOrNew(['id_siswa' => $idSiswa, 'id_kuri' => $idKuri]);
         if (! $riwayat->exists) {
             $riwayat->id_kelas = $idKelas;
         }

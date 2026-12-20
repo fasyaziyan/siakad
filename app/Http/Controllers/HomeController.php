@@ -65,7 +65,7 @@ class HomeController extends Controller
 
         $total = Nilai::query()
             ->join('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
-            ->whereColumn('detnilai.nisn', 'siswa.nisn')
+            ->whereColumn('detnilai.id_siswa', 'siswa.id_siswa')
             ->where('mapel.id_kelas', $request->id_kelas)
             ->where('detnilai.id_kuri', $id_kuri)
             ->selectRaw('SUM(detnilai.nilai)');
