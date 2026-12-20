@@ -35,6 +35,7 @@
                 ['Penugasan Mengajar', 'mapel.index', 'icon-[lucide--book-open]', ['mapel.*']],
                 ['Kurikulum', 'kurikulum.index', 'icon-[lucide--layers]', ['kurikulum.*']],
                 ['Tingkat', 'tingkat.index', 'icon-[lucide--chart-no-axes-column]', ['tingkat.*']],
+                ['Impor Excel', 'impor.index', 'icon-[lucide--file-spreadsheet]', ['impor.*']],
             ],
             'Nilai & Rapot' => [
                 ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
