@@ -427,6 +427,8 @@ class KunciRapotTest extends TestCase
         $this->actingAs($this->admin, 'user')->get('/semester/kenaikan?kelas='.self::KELAS)
             ->assertOk()
             ->assertSee('Budi Santoso')
+            // Nama semester tanpa spasi sebelum tanda kurung tutup.
+            ->assertSee('(2026/2027 Genap).', false)
             ->assertSee('Naik ke VIII - A')
             ->assertSee('tujuan naik', false);
 

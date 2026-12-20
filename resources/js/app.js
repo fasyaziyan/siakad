@@ -17,6 +17,34 @@ import Swal from 'sweetalert2';
 
 select2(window, $);
 
+// Teks DataTables (Show entries, Search, Previous/Next, dst.) dalam bahasa
+// Indonesia untuk semua tabel. Halaman masih bisa menimpa teks tertentu.
+$.extend(true, $.fn.dataTable.defaults, {
+    language: {
+        decimal: ',',
+        thousands: '.',
+        emptyTable: 'Tidak ada data',
+        info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+        infoEmpty: 'Menampilkan 0 sampai 0 dari 0 data',
+        infoFiltered: '(disaring dari _MAX_ data)',
+        lengthMenu: 'Tampilkan _MENU_ data',
+        loadingRecords: 'Memuat...',
+        processing: 'Memproses...',
+        search: 'Cari:',
+        zeroRecords: 'Data tidak ditemukan',
+        paginate: {
+            first: 'Pertama',
+            last: 'Terakhir',
+            next: 'Berikutnya',
+            previous: 'Sebelumnya',
+        },
+        aria: {
+            sortAscending: ': urutkan naik',
+            sortDescending: ': urutkan turun',
+        },
+    },
+});
+
 window.PerfectScrollbar = PerfectScrollbar;
 window.Pikaday = Pikaday;
 window.Chart = Chart;
