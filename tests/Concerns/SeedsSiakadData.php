@@ -154,6 +154,12 @@ trait SeedsSiakadData
         // Kriteria bawaan sekolah 75 (dulu satu KKM untuk semua mapel).
         Penilaian::simpan($this->sekolah, ['kriteria' => 75]);
 
+        // Rapor kelas contoh sudah diterbitkan, jadi siswa bisa membukanya.
+        DB::table('penerbitan_rapor')->insert([
+            'sekolah_id' => $this->sekolah->id, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'tanggal' => '2026-12-19', 'oleh' => 'Admin', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+
         $nilai = [
             self::SISWA_1 => [self::MAPEL_MTK => 80, self::MAPEL_BINDO => 70],
             self::SISWA_2 => [self::MAPEL_MTK => 90, self::MAPEL_BINDO => 85],

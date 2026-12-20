@@ -9,6 +9,7 @@ use App\Models\Kokurikuler;
 use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\NilaiKokurikuler;
+use App\Models\PenerbitanRapor;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Scopes\SekolahScope;
@@ -342,7 +343,8 @@ class RapotService
             ->first();
 
         return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat,
-            $this->ekskul($siswa, $idKuri), $this->kokurikuler($siswa, $idKuri), PengaturanRapor::untuk());
+            $this->ekskul($siswa, $idKuri), $this->kokurikuler($siswa, $idKuri), PengaturanRapor::untuk(),
+            PenerbitanRapor::untuk($idKelas, $idKuri));
     }
 
     /**

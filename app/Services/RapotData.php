@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PenerbitanRapor;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Support\PengaturanRapor;
@@ -23,6 +24,8 @@ use Illuminate\Support\Collection;
  * ekskul = kegiatan ekstrakurikuler siswa di semester itu (nama, predikat,
  * keterangan). kokurikuler = kegiatan kokurikuler dengan deskripsi capaiannya.
  * rapor = bentuk rapor sekolah (komponen yang dipakai, kertas, tempat).
+ * penerbitan = rapor kelas itu di semester itu sudah diterbitkan admin
+ * (tampil ke siswa), dengan tanggal rapornya; null kalau belum.
  */
 final class RapotData
 {
@@ -39,7 +42,14 @@ final class RapotData
         public readonly Collection $ekskul = new Collection(),
         public readonly Collection $kokurikuler = new Collection(),
         public readonly ?PengaturanRapor $rapor = null,
+        public readonly ?PenerbitanRapor $penerbitan = null,
     ) {
+    }
+
+    /** Rapor sudah diterbitkan admin, jadi boleh dibuka siswa. */
+    public function terbit(): bool
+    {
+        return $this->penerbitan !== null;
     }
 
     public function terkunci(): bool
@@ -77,6 +87,8 @@ final class RapotData
             'ekskul' => $this->ekskul,
             'kokurikuler' => $this->kokurikuler,
             'rapor' => $this->rapor ?? PengaturanRapor::untuk(),
+            'penerbitan' => $this->penerbitan,
+            'tanggal_rapor' => $this->penerbitan?->tanggalRapor(),
         ];
     }
 }

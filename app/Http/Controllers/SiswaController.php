@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Nilai;
 use App\Services\KunciRapot;
+use App\Models\PenerbitanRapor;
+use App\Services\RapotData;
 use App\Services\RapotService;
 use App\Services\StatusSiswa;
 use App\Support\DataTablesSql;
@@ -199,7 +201,12 @@ class SiswaController extends Controller
     public function index_rapot (Request $request, RapotService $rapot) {
         if ($request->ajax()) {
             // Semua semester siswa dari riwayat kelas, dengan label semester itu.
+            // Hanya semester yang rapor kelasnya sudah diterbitkan sekolah.
+            $terbit = PenerbitanRapor::query()->get(['id_kelas', 'id_kuri'])
+                ->map(fn ($p) => $p->id_kelas.'|'.$p->id_kuri)->flip();
             $data = $rapot->daftarSemester(Auth::guard('siswa')->user())
+                ->filter(fn ($riwayat) => $terbit->has($riwayat->id_kelas.'|'.$riwayat->id_kuri))
+                ->values()
                 ->map(fn ($riwayat) => [
                     'id_kuri' => $riwayat->id_kuri,
                     'kurikulum' => ['tahun_ajaran' => $riwayat->tahunAjaran(), 'semester' => $riwayat->namaSemester()],
@@ -214,11 +221,21 @@ class SiswaController extends Controller
 
     public function rapot_detail (RapotService $rapot, $id_kuri){
         $siswa = Auth::guard('siswa')->user();
-        return view('siswa.detail', $rapot->semester($siswa, $id_kuri)->toView() + compact('siswa'));
+        $data = $this->rapotTerbit($rapot, $siswa, $id_kuri);
+        return view('siswa.detail', $data->toView() + compact('siswa'));
     }
 
     public function rapot_cetak (RapotService $rapot, $id_kuri){
         $siswa = Auth::guard('siswa')->user();
-        return $rapot->cetak($siswa, $rapot->semester($siswa, $id_kuri));
+        return $rapot->cetak($siswa, $this->rapotTerbit($rapot, $siswa, $id_kuri));
+    }
+
+    /** Rapor yang belum diterbitkan sekolah tidak bisa dibuka siswa. */
+    private function rapotTerbit(RapotService $rapot, Siswa $siswa, $id_kuri): RapotData
+    {
+        $data = $rapot->semester($siswa, $id_kuri);
+        abort_unless($data->terbit(), 403, 'Rapor semester ini belum diterbitkan sekolah.');
+
+        return $data;
     }
 }
