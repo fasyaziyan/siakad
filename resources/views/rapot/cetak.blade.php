@@ -110,6 +110,11 @@
                 <td></td>
                 <td></td>
             </tr>
+            @if ($nilai->isEmpty())
+            <tr>
+                <td colspan="6" class="tengah">Belum ada nilai untuk semester ini.</td>
+            </tr>
+            @else
             <tr>
                 <td rowspan="5" align="center">{{ $no++ }}</td>
                 <td style="text-align: left; font-weight: bold; font-size : 12px;">Pendidikan Agama</td>
@@ -162,6 +167,7 @@
                         </tr>
                         @endif
                         @endforeach
+                        @endif
                         <tr>
                             <td align="center" colspan="3" style="font-weight: bold;">JUMLAH</td>
                             <td align="center">{{ $total }}</td>
@@ -192,24 +198,24 @@
                     <tr>
                         <td class="tebal" width="150px">Sakit</td>
                         <td class="tebal" width="25px">:</td>
-                        <td class="tebal tengah" width="25px">{{ $data->sakit }}</td>
+                        <td class="tebal tengah" width="25px">{{ $catatan?->sakit }}</td>
                     </tr>
                     <tr>
                         <td class="tebal">Izin</td>
                         <td class="tebal">:</td>
-                        <td class="tebal tengah">{{ $data->izin }}</td>
+                        <td class="tebal tengah">{{ $catatan?->izin }}</td>
                     </tr>
                     <tr>
                         <td class="tebal">Tanpa Keterangan</td>
                         <td class="tebal">:</td>
-                        <td class="tebal tengah">{{ $data->alpa }}</td>
+                        <td class="tebal tengah">{{ $catatan?->alpa }}</td>
                     </tr>
                 </table>
             </td>
             <td>
                 <table style="border: 1px solid black;">
                     <tr>
-                        <td width="200px" height="40px">{{ $data->keterangan }}</td>
+                        <td width="200px" height="40px">{{ $catatan?->keterangan }}</td>
                         <td></td>
                         <td></td>
                     </tr>

@@ -116,6 +116,11 @@ class RapotService
         $total = $nilai->sum('nilai');
         $rataRata = $nilai->isEmpty() ? 0 : $total / $nilai->count();
 
-        return new RapotData($nilai, $total, $rataRata, $this->kkm());
+        $catatan = Rapot::where('nisn', $siswa->nisn)
+            ->where('id_kelas', $idKelas)
+            ->where('id_kuri', $idKuri)
+            ->first();
+
+        return new RapotData($nilai, $total, $rataRata, $this->kkm(), $catatan);
     }
 }
