@@ -28,6 +28,7 @@ class SekolahTest extends TestCase
     // Membuat index unik dengan sekolah_id, jadi di-rollback lebih dulu.
     private const MIGRATION_KELENGKAPAN = '2026_12_29_000000_kelengkapan_data_siswa_guru.php';
     private const MIGRATION_KRITERIA = '2026_12_30_000000_kriteria_penilaian.php';
+    private const MIGRATION_RINCIAN = '2026_12_31_000000_rincian_penilaian.php';
 
     public function test_satu_sekolah_dibuka_dari_alamat_mana_pun(): void
     {
@@ -210,6 +211,8 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $rincian = require database_path('migrations/'.self::MIGRATION_RINCIAN);
+        $rincian->down();
         $kriteria = require database_path('migrations/'.self::MIGRATION_KRITERIA);
         $kriteria->down();
         (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
@@ -225,6 +228,7 @@ class SekolahTest extends TestCase
         $idInternal->up();
         $pengelola->up();
         $kriteria->up();
+        $rincian->up();
 
         // Satu sekolah dengan identitas yang dulu ditulis di kode.
         $this->assertSame(1, DB::table('sekolah')->count());
@@ -262,6 +266,8 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $rincian = require database_path('migrations/'.self::MIGRATION_RINCIAN);
+        $rincian->down();
         $kriteria = require database_path('migrations/'.self::MIGRATION_KRITERIA);
         $kriteria->down();
         (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
@@ -276,6 +282,7 @@ class SekolahTest extends TestCase
         $idInternal->up();
         $pengelola->up();
         $kriteria->up();
+        $rincian->up();
 
         $this->assertSame(0, DB::table('sekolah')->count());
         $this->assertTrue(Schema::hasColumn('siswa', 'sekolah_id'));

@@ -22,6 +22,10 @@
             font-weight: bold;
         }
 
+        td.kecil {
+            font-size: 11px;
+        }
+
         th {
             font-weight: bold;
             font-size: 15px;
@@ -100,75 +104,47 @@
         </tr>
     </table>
 
-    <table border="1" width="100%" cellspacing="0">
+    {{--
+        Intrakurikuler (format Kurikulum Merdeka): nilai akhir dan capaian
+        kompetensi tiap mata pelajaran, dikelompokkan menurut kelompok di
+        katalog mata pelajaran dan urut sesuai urutan rapor.
+    --}}
+    @php
+        $kelompokRapor = \App\Models\MataPelajaran::KELOMPOK;
+        $perKelompok = $nilai->groupBy(fn ($data) => $data->kelompok_mapel ?? 'umum');
+    @endphp
+    <p style="font-weight: bold; margin-bottom: 4px;">A. INTRAKURIKULER</p>
+    <table border="1" width="100%" cellspacing="0" cellpadding="4">
         <thead>
-            <tr style="background-color: #DDE73D;">
-                <td class="tengah tebal">NO</td>
-                <td class="tengah tebal">MATA PELAJARAN</td>
-                <td class="tengah tebal">KRITERIA</td>
-                <td class="tengah tebal">NILAI</td>
-                <td class="tengah tebal">KETERANGAN PENCAPAIAN</td>
-                <td class="tengah tebal">PREDIKAT</td>
+            <tr style="background-color: #E5E7EB;">
+                <td class="tengah tebal" width="30px">NO</td>
+                <td class="tengah tebal" width="170px">MATA PELAJARAN</td>
+                <td class="tengah tebal" width="60px">NILAI AKHIR</td>
+                <td class="tengah tebal">CAPAIAN KOMPETENSI</td>
             </tr>
-            <tr style="background-color: #E1E77F;">
-                <td align="center" style="font-weight: bold;">A</td>
-                <td style="text-align: left; font-weight: bold;">MATA PELAJARAN</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
+        </thead>
+        <tbody>
             @if ($nilai->isEmpty())
             <tr>
-                <td colspan="6" class="tengah">Belum ada nilai untuk semester ini.</td>
+                <td colspan="4" class="tengah">Belum ada nilai untuk semester ini.</td>
             </tr>
-            @else
+            @endif
+            @foreach ($perKelompok as $kelompok => $barisKelompok)
+            @if ($perKelompok->count() > 1)
+            <tr style="background-color: #F3F4F6;">
+                <td colspan="4" class="tebal">{{ $kelompokRapor[$kelompok] ?? $kelompok }}</td>
+            </tr>
+            @endif
+            @foreach ($barisKelompok as $data)
             <tr>
-                <td rowspan="5" align="center">{{ $no++ }}</td>
-                <td style="text-align: left; font-weight: bold; font-size : 12px;">Pendidikan Agama</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td class="tengah">{{ $no++ }}</td>
+                <td>{{ $data->nama_mapel }}</td>
+                <td class="tengah">{{ $data->nilai ?? '-' }}</td>
+                <td class="kecil">{{ $data->deskripsi_capaian }}</td>
             </tr>
-            @foreach($nilai as $data)
-            @if($loop->iteration >=1 && $loop->iteration <=4) <tr>
-                <td style="text-align: left; font-weight: bold; font-size : 12px;">{{ $data->nama_mapel}}</td>
-                <td class="tengah">{{ $data->kriteria }}</td>
-                <td class="tengah">{{ $data->nilai }}</td>
-                <td class="tengah">{{ $data->nilai < $data->kriteria ? 'TIDAK TUNTAS' : 'TUNTAS' }}</td>
-                <td align="center">{{ $data->predikat ?? 'D' }}</td>
-                        </tr>
-                        @else
-                        <tr>
-                            <td align="center" style="font-weight: bold; font-size : 12px;">{{ $no++ }}</td>
-                            <td style="text-align: left; font-weight: bold; font-size : 12px;">
-                                {{ $data->nama_mapel}}</td>
-                            <td class="tengah">{{ $data->kriteria }}</td>
-                            @if ($data->nilai == null)
-                            <td style="background-color: red" class="tengah"></td>
-                            @else
-                            <td class="tengah">{{ $data->nilai }}</td>
-                            @endif
-                            <td class="tengah">{{ $data->nilai < $data->kriteria ? 'TIDAK TUNTAS' : 'TUNTAS' }}</td>
-                            <td align="center">{{ $data->predikat ?? 'D' }}</td>
-                        </tr>
-                        @endif
-                        @endforeach
-                        @endif
-                        <tr>
-                            <td align="center" colspan="3" style="font-weight: bold;">JUMLAH</td>
-                            <td align="center">{{ $total }}</td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td align="center" colspan="3" style="font-weight: bold;">RATA-RATA</td>
-                            <td align="center">{{ $rata_rata}}</td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-        </thead>
+            @endforeach
+            @endforeach
+        </tbody>
     </table>
     <br>
     <table>

@@ -103,7 +103,8 @@ class RapotTanpaNilaiTest extends TestCase
         $html = view('rapot.cetak', $data->toView() + ['siswa' => $siswa, 'no' => 1])->render();
 
         $this->assertStringNotContainsString(self::PESAN, $html);
-        $this->assertStringContainsString('Pendidikan Agama', $html);
+        $this->assertStringContainsString('INTRAKURIKULER', $html);
+        $this->assertStringContainsString('CAPAIAN KOMPETENSI', $html);
         $this->assertStringContainsString('Matematika', $html);
         $this->assertStringContainsString('Pertahankan prestasimu.', $html);
     }

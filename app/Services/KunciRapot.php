@@ -120,7 +120,8 @@ class KunciRapot
     }
 
     /**
-     * Salin nama mapel, NIP guru dan kriteria mapel ke baris nilai, dan
+     * Salin nama mapel, NIP guru, kriteria mapel dan deskripsi capaian
+     * otomatis ke baris nilai, dan
      * kriteria bawaan sekolah ke baris rapot itu. Yang sudah tersalin tidak
      * diubah. updated_at tidak ikut berubah.
      */
@@ -141,6 +142,16 @@ class KunciRapot
             (clone $mapelIni)->whereNull('snapshot_kriteria')
                 ->toBase()
                 ->update(['snapshot_kriteria' => $penilaian->kriteriaMapel($mapel->mataPelajaran?->kriteria)]);
+        }
+
+        // Deskripsi capaian otomatis dibekukan juga, supaya tujuan pembelajaran
+        // yang diubah kemudian tidak mengubah rapor lama.
+        $kriteria = (clone $baris)->whereNull('deskripsi')->whereNotNull('id_mapel')->toBase()
+            ->pluck('snapshot_kriteria', 'id_mapel')->map(fn ($k) => (int) $k)->all();
+        if ($kriteria !== []) {
+            foreach (app(RincianNilai::class)->deskripsiSiswa($riwayat->id_siswa, $riwayat->id_kuri, $kriteria, $penilaian) as $idMapel => $deskripsi) {
+                (clone $baris)->where('id_mapel', $idMapel)->whereNull('deskripsi')->toBase()->update(['deskripsi' => $deskripsi]);
+            }
         }
 
         $kunciRapot = ['id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
