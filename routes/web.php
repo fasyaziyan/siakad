@@ -12,12 +12,14 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\MataPelajaranController;
+use App\Http\Controllers\ModulController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PengaturanRaporController;
 use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
+use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
@@ -98,6 +100,17 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('rapor-kel
     Route::get('/{kelas}', [RaporKelasController::class, 'show'])->name('show');
     Route::get('/{kelas}/cetak', [RaporKelasController::class, 'cetak'])->name('cetak');
     Route::get('/{kelas}/leger', [RaporKelasController::class, 'leger'])->name('leger');
+});
+
+// Presensi harian (modul presensi): admin semua kelas, wali kelas kelasnya,
+// guru piket semua kelas (dicek di controller). Tidak bergantung pada jadwal
+// input nilai.
+Route::middleware(['auth:user,guru,siswa', 'role:user,guru', 'modul:presensi'])->prefix('presensi')->name('presensi.')->group(function () {
+    Route::get('/', [PresensiController::class, 'index'])->name('index');
+    Route::get('/kelas/{kelas}', [PresensiController::class, 'isi'])->name('isi');
+    Route::post('/kelas/{kelas}', [PresensiController::class, 'simpan'])->name('simpan');
+    Route::post('/kelas/{kelas}/hapus', [PresensiController::class, 'hapus'])->name('hapus');
+    Route::get('/kelas/{kelas}/rekap', [PresensiController::class, 'rekap'])->name('rekap');
 });
 
 // Admin (guard user).
@@ -231,6 +244,11 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::post('/penerbitan-rapor/terbitkan', [RaporKelasController::class, 'terbitkan'])->name('rapor_kelas.terbitkan');
     Route::post('/penerbitan-rapor/batalkan', [RaporKelasController::class, 'batalkan'])->name('rapor_kelas.batalkan');
 
+    // Modul tambahan yang dipakai sekolah (presensi harian).
+    Route::get('/pengaturan-modul', [ModulController::class, 'edit'])->name('modul.edit');
+    Route::post('/pengaturan-modul', [ModulController::class, 'update'])->name('modul.update');
+    Route::post('/presensi/piket', [PresensiController::class, 'piket'])->middleware('modul:presensi')->name('presensi.piket');
+
     // Komponen rapor, kolom tambahan, ukuran kertas dan tempat tanda tangan.
     Route::get('/pengaturan-rapor', [PengaturanRaporController::class, 'edit'])->name('pengaturan-rapor.edit');
     Route::post('/pengaturan-rapor', [PengaturanRaporController::class, 'update'])->name('pengaturan-rapor.update');
@@ -312,6 +330,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:siswa', 'siswa.aktif'])->group(
         Route::get('/rapot/{id_kuri}', [SiswaController::class, 'rapot_detail'])->name('siswa.rapot_detail');
         Route::get('/rapot_cetak/{id_kuri}', [SiswaController::class, 'rapot_cetak'])->name('siswa.rapot_cetak');
     });
+    Route::get('/presensi-saya', [PresensiController::class, 'siswa'])->middleware('modul:presensi')->name('presensi.siswa');
 });
 
 /*

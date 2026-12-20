@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Sekolah;
+
+/**
+ * Modul tambahan yang dinyalakan satu sekolah, dari
+ * sekolah.pengaturan['modul']. Modul yang mati tidak muncul di menu dan
+ * halamannya membalas 404, tapi datanya tetap tersimpan.
+ *
+ * - presensi: presensi harian per siswa. Rekap sakit, izin dan alpa
+ *   semester berjalan mengisi rapor; wali tidak mengetik angkanya lagi.
+ *
+ * Semua modul bawaannya mati, supaya sekolah yang sudah berjalan tidak
+ * berubah sampai admin menyalakannya.
+ */
+final class ModulSekolah
+{
+    public const MODUL = [
+        'presensi' => 'Presensi harian',
+    ];
+
+    public const KETERANGAN = [
+        'presensi' => 'Wali kelas, guru piket atau admin mengisi hadir, sakit, izin dan alpa setiap hari. Angka ketidakhadiran di rapor dihitung dari presensi, tidak diketik lagi oleh wali.',
+    ];
+
+    private function __construct(private readonly array $data)
+    {
+    }
+
+    /** Modul sekolah itu; tanpa sekolah: sekolah aktif. */
+    public static function untuk(?Sekolah $sekolah = null): self
+    {
+        $sekolah ??= SekolahAktif::get();
+
+        return self::dari($sekolah?->pengaturan['modul'] ?? []);
+    }
+
+    public static function dari(array $data): self
+    {
+        $hasil = [];
+        foreach (array_keys(self::MODUL) as $modul) {
+            $hasil[$modul] = (bool) ($data[$modul] ?? false);
+        }
+
+        return new self($hasil);
+    }
+
+    public static function nyala(string $modul, ?Sekolah $sekolah = null): bool
+    {
+        return self::untuk($sekolah)->pakai($modul);
+    }
+
+    public function pakai(string $modul): bool
+    {
+        return $this->data[$modul] ?? false;
+    }
+
+    public function toArray(): array
+    {
+        return $this->data;
+    }
+
+    /** Simpan modul sekolah. Modul yang tidak dikirim tetap seperti yang tersimpan. */
+    public static function simpan(Sekolah $sekolah, array $data): self
+    {
+        $pengaturan = $sekolah->pengaturan ?? [];
+        $baru = self::dari(array_merge(
+            self::dari($pengaturan['modul'] ?? [])->toArray(),
+            array_intersect_key($data, self::MODUL),
+        ));
+
+        $pengaturan['modul'] = $baru->toArray();
+        $sekolah->forceFill(['pengaturan' => $pengaturan])->save();
+
+        return $baru;
+    }
+}

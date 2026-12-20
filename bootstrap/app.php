@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AreaPengelola;
 use App\Http\Middleware\EnsureJadwalAktif;
+use App\Http\Middleware\EnsureModulAktif;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'jadwal.aktif' => EnsureJadwalAktif::class,
             'siswa.aktif' => EnsureSiswaAktif::class,
             'area.pengelola' => AreaPengelola::class,
+            'modul' => EnsureModulAktif::class,
         ]);
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,
