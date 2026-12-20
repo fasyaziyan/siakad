@@ -39,6 +39,7 @@ trait SeedsSekolahLain
     protected Sekolah $sekolahB;
     protected User $adminB;
     protected int $jadwalB;
+    protected int $bMataPelajaran;
 
     protected function seedSekolahLain(): void
     {
@@ -77,8 +78,11 @@ trait SeedsSekolahLain
             'id_kelas' => self::B_KELAS, 'nama_kelas' => 'Lain', 'id_tingkat' => self::B_TINGKAT,
             'id_kuri' => self::B_KURIKULUM, 'id_wali' => self::B_GURU,
         ]);
+        $this->bMataPelajaran = DB::table('mata_pelajaran')->insertGetId($b + [
+            'kode' => 'FIS', 'nama' => 'Fisika Sekolah Lain', 'kelompok' => 'umum', 'urutan' => 10, 'aktif' => true,
+        ]);
         DB::table('mapel')->insert($b + [
-            'id_mapel' => self::B_MAPEL, 'nama_mapel' => 'Fisika Sekolah Lain', 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
+            'id_mapel' => self::B_MAPEL, 'id_mata_pelajaran' => $this->bMataPelajaran, 'nama_mapel' => 'Fisika Sekolah Lain', 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
         ]);
         DB::table('siswa')->insert($b + [
             'id_siswa' => self::B_SISWA, 'nisn' => self::B_NISN, 'nama' => self::B_NAMA_SISWA, 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',

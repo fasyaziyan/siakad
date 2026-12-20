@@ -27,6 +27,9 @@ trait SeedsSiakadData
     protected const KELAS = 'KLS-000001';
     protected const MAPEL_MTK = 'MPL-000001';
     protected const MAPEL_BINDO = 'MPL-000002';
+    // Id katalog mata pelajaran (tabel mata_pelajaran).
+    protected int $mpMtk;
+    protected int $mpBindo;
     // ID internal siswa dan guru (kunci di URL dan tabel lain), sengaja
     // berbeda dari NISN dan NIP-nya supaya kode yang tertukar ketahuan.
     protected const GURU_WALI = '01JGURU0000000000000WALI01';
@@ -117,9 +120,14 @@ trait SeedsSiakadData
             'updated_at' => $now,
         ]);
 
+        $katalog = ['sekolah_id' => $this->sekolah->id, 'kelompok' => 'umum', 'aktif' => true, 'created_at' => $now, 'updated_at' => $now];
+        $this->mpMtk = DB::table('mata_pelajaran')->insertGetId($katalog + ['kode' => 'MTK', 'nama' => 'Matematika', 'urutan' => 100]);
+        $this->mpBindo = DB::table('mata_pelajaran')->insertGetId($katalog + ['kode' => 'BIND', 'nama' => 'Bahasa Indonesia', 'urutan' => 90]);
+
         DB::table('mapel')->insert([
             [
                 'id_mapel' => self::MAPEL_MTK,
+                'id_mata_pelajaran' => $this->mpMtk,
                 'nama_mapel' => 'Matematika',
                 'id_guru' => self::GURU_WALI,
                 'id_kelas' => self::KELAS,
@@ -129,6 +137,7 @@ trait SeedsSiakadData
             ],
             [
                 'id_mapel' => self::MAPEL_BINDO,
+                'id_mata_pelajaran' => $this->mpBindo,
                 'nama_mapel' => 'Bahasa Indonesia',
                 'id_guru' => self::GURU_MAPEL,
                 'id_kelas' => self::KELAS,
@@ -190,6 +199,15 @@ trait SeedsSiakadData
             'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
+        ]);
+    }
+
+    /** Tambah mata pelajaran ke katalog sekolah pertama; mengembalikan id-nya. */
+    protected function mataPelajaranBaru(string $nama, string $kode, int $urutan = 500): int
+    {
+        return DB::table('mata_pelajaran')->insertGetId([
+            'sekolah_id' => $this->sekolah->id, 'kode' => $kode, 'nama' => $nama, 'kelompok' => 'umum',
+            'urutan' => $urutan, 'aktif' => true, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 
