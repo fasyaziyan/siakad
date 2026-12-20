@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\KurikulumRequest;
 use App\Models\Kurikulum;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 
 use Illuminate\Http\Request;
 
@@ -14,8 +14,14 @@ class KurikulumController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Kurikulum::get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Kurikulum::query(),
+                [
+                    'tahun_ajaran' => 'kurikulum.tahun_ajaran',
+                    'semester' => 'kurikulum.semester',
+                ],
+                ['kurikulum.id_kuri'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);

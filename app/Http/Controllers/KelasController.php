@@ -12,7 +12,8 @@ use App\Models\Kurikulum;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
+use Illuminate\Support\Facades\DB;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 
 class KelasController extends Controller
@@ -20,12 +21,20 @@ class KelasController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Kelas::with('kurikulum', 'guru', 'tingkat')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Kelas::with('kurikulum', 'guru', 'tingkat'),
+                [
+                    // Kolom "kelas.nama_kelas" di view sengaja tidak dipasang: engine lama
+                    // mencarinya sebagai relasi `kelas` di baris Kelas, yang tidak ada,
+                    // jadi kolom itu tidak pernah ikut dicari atau diurutkan.
+                    'kurikulum.tahun_ajaran' => DB::table('kurikulum')->whereColumn('kurikulum.id_kuri', 'kelas.id_kuri')->select('kurikulum.tahun_ajaran'),
+                    'guru.nama_guru' => DataTablesSql::namaGuru('kelas.nip'),
+                ],
+                ['kelas.id_kelas'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
-            dd($data);
         }
         return view('kelas.index');
     }

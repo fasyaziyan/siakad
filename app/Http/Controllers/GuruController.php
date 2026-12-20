@@ -11,18 +11,24 @@ use App\Models\Detail_guru;
 use App\Models\Jadwal;
 use App\Models\Siswa;
 use App\Models\Nilai;
-use Yajra\DataTables\DataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Support\DataTablesSql;
 use App\Support\PasswordAwal;
 
 class GuruController extends Controller
 {
     public function index(Request $request) {
         if ($request->ajax()) {
-            $data = Guru::get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Guru::query(),
+                [
+                    'nama_guru' => 'guru.nama_guru',
+                    'alamat' => 'guru.alamat',
+                ],
+                ['guru.nip'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
@@ -114,14 +120,20 @@ class GuruController extends Controller
     }
     public function raport (Request $request){
         $nip = Auth::guard('guru')->user()->nip;
-        $jadwal = Jadwal::where('status', 'Active')->get();
         if ($request->ajax()) {
-            $data = Mapel::where('nip', $nip)->with('kelas.tingkat')->orderBy('id_kelas', 'asc')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Mapel::where('mapel.nip', $nip)->with('kelas.tingkat'),
+                [
+                    'nama_mapel' => 'mapel.nama_mapel',
+                    'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
+                ],
+                ['mapel.id_kelas', 'mapel.id_mapel'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
         }
+        $jadwal = Jadwal::where('status', 'Active')->get();
         // $cek = Kelas::where('nip', $nip)->exists();
         // dd($cek);
         return view('guru_new.raport', compact('jadwal'));

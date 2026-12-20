@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TingkatRequest;
 use App\Models\Tingkat;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
 
@@ -13,13 +13,19 @@ class TingkatController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Tingkat::get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Tingkat::query(),
+                [
+                    'id_tingkat' => 'tingkat.id_tingkat',
+                    'nama_tingkat' => 'tingkat.nama_tingkat',
+                ],
+                ['tingkat.id_tingkat'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $tingkat = Tingkat::get()->count();
+        $tingkat = Tingkat::count();
         return view('tingkat.index', compact('tingkat'));
     }
 
