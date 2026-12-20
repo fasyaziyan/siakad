@@ -19,4 +19,22 @@ class Controller extends BaseController
     {
         return str_replace(['/', '\\'], '-', $filename);
     }
+
+    /**
+     * Hapus foto profil di public/{folder}. Nama file selalu diambil dari
+     * database (bukan dari request) dan dipotong dengan basename(), jadi
+     * tidak bisa dipakai untuk menghapus file di luar folder foto.
+     * default.png dipakai bersama semua siswa, jadi tidak pernah dihapus.
+     */
+    protected function hapusFoto(string $folder, ?string $filename): void
+    {
+        if (! $filename || basename($filename) === 'default.png') {
+            return;
+        }
+
+        $path = public_path($folder.'/'.basename($filename));
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
 }

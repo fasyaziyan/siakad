@@ -166,4 +166,18 @@
     });
 
 </script>
+@if (Session::has('password_awal'))
+@php($akun = Session::get('password_awal'))
+<script>
+    Swal.fire({
+        icon: 'info',
+        title: 'Password awal akun baru',
+        html: 'Email: <b>' + @json($akun['email']).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') + '</b><br>' +
+            'Password: <b style="font-family: monospace; font-size: 1.2em;">' + @json($akun['password']) + '</b><br><br>' +
+            'Password ini hanya ditampilkan sekali. Catat dan berikan ke pemilik akun.',
+        allowOutsideClick: false,
+        confirmButtonText: 'Sudah dicatat',
+    })
+</script>
+@endif
 @endsection
