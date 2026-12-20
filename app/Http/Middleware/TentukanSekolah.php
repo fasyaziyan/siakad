@@ -19,11 +19,26 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Alamat yang tidak cocok dengan sekolah mana pun membalas 404. Sekolah yang
  * dinonaktifkan membalas 403.
+ *
+ * Halaman pengelola (/pengelola) tidak memakai sekolah: di sana semua sekolah
+ * terlihat. Alamat pengelola (SIAKAD_HOST_PENGELOLA) tidak membuka sekolah
+ * mana pun dan diarahkan ke /pengelola.
  */
 class TentukanSekolah
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (self::areaPengelola($request)) {
+            SekolahAktif::set(null);
+
+            return $next($request);
+        }
+
+        $hostPengelola = strtolower((string) config('siakad.host_pengelola'));
+        if ($hostPengelola !== '' && strtolower($request->getHost()) === $hostPengelola) {
+            return redirect('/pengelola');
+        }
+
         $sekolah = self::dariHost($request->getHost());
 
         if ($sekolah === null) {
@@ -36,6 +51,11 @@ class TentukanSekolah
         SekolahAktif::set($sekolah);
 
         return $next($request);
+    }
+
+    public static function areaPengelola(Request $request): bool
+    {
+        return $request->is('pengelola', 'pengelola/*');
     }
 
     public static function dariHost(string $host): ?Sekolah

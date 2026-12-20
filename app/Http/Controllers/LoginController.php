@@ -32,7 +32,7 @@ class LoginController extends Controller
     return redirect('/')->with('error', 'Email or Password is incorrect');
 }
 public function logout(Request $request){
-    // dd($request-> all());
+    MasukPengelolaController::catatSelesai($request);
     if (Auth::guard('user')->check()){
         Auth::guard('user')->logout();
     }
