@@ -2,10 +2,11 @@
 @section('title', 'Siakad | Profile Guru')
 @section('content')
 <x-page-header judul="Profil Guru" icon="icon-[lucide--user-round]" />
-<x-profil :nama="$guru->nama_guru" :keterangan="'NIP ' . $guru->nip"
+<x-profil :nama="$guru->nama_guru" :keterangan="$guru->nip ? 'NIP '.$guru->nip : ($guru->nuptk ? 'NUPTK '.$guru->nuptk : $guru->email)"
     :foto="$guru->foto ? asset('img/guru/' . $guru->foto) : null"
     :data="[
         'NIP' => $guru->nip,
+        'NUPTK' => $guru->nuptk,
         'Nama Lengkap' => $guru->nama_guru,
         'Jenis Kelamin' => $guru->jenis_kelamin,
         'Tempat Lahir' => $guru->tempat_lahir,

@@ -18,7 +18,9 @@ class StoreGuruRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip' => ['required', 'numeric', SekolahAktif::unique('guru', 'nip')],
+            // Guru honorer belum tentu punya NIP: boleh kosong, login dengan email.
+            'nip' => ['nullable', 'numeric', SekolahAktif::unique('guru', 'nip')],
+            'nuptk' => ['nullable', 'digits:16', SekolahAktif::unique('guru', 'nuptk')],
             'nama_guru' => 'required',
             'tempat_lahir' => 'required',
             'alamat' => 'required',
@@ -28,7 +30,7 @@ class StoreGuruRequest extends FormRequest
             'agama' => 'required',
             'pendidikan' => 'required',
             // Email login unik di sekolah ini (sekolah lain boleh memakai email yang sama).
-            'email' => ['required', 'email:rfc,dns', SekolahAktif::unique('guru', 'email')],
+            'email' => ['required', config('siakad.cek_dns_email') ? 'email:rfc,dns' : 'email:rfc', SekolahAktif::unique('guru', 'email')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -37,7 +39,8 @@ class StoreGuruRequest extends FormRequest
     {
         return [
             'email.unique' => 'Email ini sudah dipakai guru lain di sekolah ini.',
-            'nip.required' => 'NIP harus diisi!',
+            'nuptk.digits' => 'NUPTK harus 16 angka!',
+            'nuptk.unique' => 'NUPTK sudah terdaftar di sekolah ini!',
             'nip.numeric' => 'NIP harus berupa angka!',
             'nip.unique' => 'NIP sudah terdaftar di sekolah ini!',
             'nama_guru.required' => 'Nama harus diisi!',

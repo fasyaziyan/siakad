@@ -20,7 +20,11 @@ class StoreSiswaRequest extends FormRequest
         return [
             // NISN unik di sekolah ini; siswa yang pindah ke sekolah klien lain boleh
             // terdaftar lagi dengan NISN yang sama.
-            'nisn' => ['required', 'numeric', 'min:10', SekolahAktif::unique('siswa', 'nisn')],
+            'nisn' => ['required', 'digits:10', SekolahAktif::unique('siswa', 'nisn')],
+            'nis' => ['nullable', 'string', 'max:30', SekolahAktif::unique('siswa', 'nis')],
+            'nik' => ['nullable', 'digits:16'],
+            'tanggal_masuk' => ['nullable', 'date'],
+            'telepon_ortu' => ['nullable', 'regex:/^[0-9\s\-\+\(\)]{8,20}$/'],
             'nama' => 'required',
             'jenis_kelamin' => 'required',
             'tempat_lahir' => 'required',
@@ -41,7 +45,11 @@ class StoreSiswaRequest extends FormRequest
         return [
             'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini atau sudah nonaktif.',
             'nisn.required' => 'NISN harus diisi!',
-            'nisn.min' => 'NISN harus 10 karakter!',
+            'nisn.digits' => 'NISN harus 10 angka!',
+            'nis.unique' => 'NIS sudah dipakai siswa lain di sekolah ini!',
+            'nik.digits' => 'NIK harus 16 angka!',
+            'tanggal_masuk.date' => 'Tanggal masuk tidak valid!',
+            'telepon_ortu.regex' => 'Nomor HP orang tua harus berupa angka, 8 sampai 20 karakter.',
             'nisn.unique' => 'NISN sudah terdaftar di sekolah ini!',
             'nisn.numeric' => 'NISN harus berupa angka!',
             'nama.required' => 'Nama harus diisi!',
