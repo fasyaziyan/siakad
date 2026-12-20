@@ -79,9 +79,11 @@ class NilaiController extends Controller
         return view('admin_new.raport', compact('kkm'));
     }
 
-    public function shownilaiadmin (RapotService $rapot, Siswa $siswa){
+    public function shownilaiadmin (Request $request, RapotService $rapot, Siswa $siswa){
         $rapot->siapkanBaris($siswa);
-        return view('admin_new.detail_raport', $rapot->kelasSekarang($siswa)->toView() + compact('siswa'));
+        $daftar_semester = $rapot->daftarSemester($siswa);
+        return view('admin_new.detail_raport', $rapot->semester($siswa, $this->semesterDipilih($request))->toView()
+            + compact('siswa', 'daftar_semester'));
     }
 
     public function nilaimapel (){

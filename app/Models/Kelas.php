@@ -13,6 +13,25 @@ class Kelas extends Model
 
     public $incrementing = false;
     protected $keyType = 'string';
+    /**
+     * Saat kurikulum (semester) kelas diganti, semester lama siswanya ditutup
+     * di kelas ini dan semester baru dicatat.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (Kelas $kelas) {
+            if (! $kelas->wasChanged('id_kuri')) {
+                return;
+            }
+
+            $kuriLama = $kelas->getOriginal('id_kuri');
+            Siswa::where('id_kelas', $kelas->id_kelas)->get()->each(function (Siswa $siswa) use ($kelas, $kuriLama) {
+                RiwayatKelas::tutupSemester($siswa->nisn, $kelas->id_kelas, $kuriLama);
+                RiwayatKelas::catatSekarang($siswa);
+            });
+        });
+    }
+
     public function siswa(){
         return $this -> hasMany(Siswa::class, 'id_kelas', 'id_kelas');
     }

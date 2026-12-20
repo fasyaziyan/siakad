@@ -23,6 +23,12 @@
     <i class="mdi mdi-alert-circle"></i> Jadwal Input Raport Belum Ditentukan Oleh Admin
   </div>
 @endif
+@include('rapot._pilih_semester', ['rute' => 'wali.detail_rapot'])
+@unless ($semester_sekarang)
+<div class="alert alert-info" role="alert">
+    <i class="mdi mdi-information"></i> Rapot semester lalu hanya bisa dilihat dan dicetak.
+</div>
+@endunless
     <div class="grid-margin stretch-card">
         <div class="card">
             <div class="card-body">
@@ -34,7 +40,7 @@
                         <input type="hidden" name="nisn" value="{{ $siswa->nisn }}">
                         <th width="200px">Kelas</th>
                         <th width="10px">:</th>
-                        <th>{{ $siswa->kelas->tingkat->nama_tingkat }} - {{ $siswa->kelas->nama_kelas }}</th>
+                        <th>{{ $label['tingkat'] }} - {{ $label['kelas'] }}</th>
                         <input type="hidden" name="id_kelas" value="{{ $siswa->id_kelas }}">
                     </tr>
                     <tr>
@@ -43,8 +49,8 @@
                         <th>{{ $siswa->nama }}</th>
                         <th>Semester</th>
                         <th>:</th>
-                        <th>{{ $siswa->kelas->kurikulum->semester }}</th>
-                        <input type="hidden" name="id_kuri" value="{{ $siswa->kelas->id_kuri }}">
+                        <th>{{ $label['semester'] }}</th>
+                        <input type="hidden" name="id_kuri" value="{{ $id_kuri }}">
                     </tr>
                 </table>
             </div>
@@ -90,37 +96,38 @@
                 <div class="form-group">
                     <label>Catatan Wali Kelas</label>
                     <textarea class="form-control" autocomplete="off" name="keterangan"
-                        value="{{ $catatan?->keterangan }}">{{ $catatan?->keterangan }}</textarea>
+                        value="{{ $catatan?->keterangan }}" @disabled(! $semester_sekarang)>{{ $catatan?->keterangan }}</textarea>
                 </div>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Sakit</label>
                             <input class="form-control" type="text" autocomplete="off" name="sakit"
-                                value="{{ $catatan?->sakit }}" style="text-align: center">
+                                value="{{ $catatan?->sakit }}" style="text-align: center" @disabled(! $semester_sekarang)>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Izin</label>
                             <input class="form-control" type="text" autocomplete="off" name="izin"
-                                value="{{ $catatan?->izin }}" style="text-align: center">
+                                value="{{ $catatan?->izin }}" style="text-align: center" @disabled(! $semester_sekarang)>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Alfa</label>
                             <input class="form-control" type="text" autocomplete="off" name="alpa"
-                                value="{{ $catatan?->alpa }}" style="text-align: center">
+                                value="{{ $catatan?->alpa }}" style="text-align: center" @disabled(! $semester_sekarang)>
                         </div>
                     </div>
                 </div>
-                @if( $jadwal->count() == !0 )
+                @if (! $semester_sekarang)
+                @elseif( $jadwal->count() == !0 )
                 <a type="button" class="btn btn-primary btn-icon-text float-right simpan_ket">Simpan</a>
                 @else
                 <button type="button" class="btn btn-secondary btn-icon-text float-right" disabled>Simpan</button>
                 @endif
-                <a href="{{ route('wali.cetak', $siswa->nisn) }}" type="button"
+                <a href="{{ $semester_sekarang ? route('wali.cetak', $siswa->nisn) : route('wali.cetak', ['siswa' => $siswa->nisn, 'kuri' => $id_kuri]) }}" type="button"
                     class="btn btn-success btn-icon-text float-right cetak" style="margin-right: 10px"> Cetak <i
                         class="mdi mdi-printer btn-icon-append"></i>
                 </a>
@@ -129,6 +136,7 @@
     </div>
 @endsection
 @section('script')
+@if ($semester_sekarang)
 <script>
     $('.simpan_ket').click(function () {
         var nisn = $('input[name="nisn"]').val();
@@ -174,4 +182,5 @@
     });
 
 </script>
+@endif
 @endsection
