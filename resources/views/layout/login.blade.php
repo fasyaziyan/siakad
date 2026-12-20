@@ -76,6 +76,15 @@
         })
 
     </script>
+    @elseif (Session::has('nonaktif'))
+    <script>
+        Swal.fire({
+            icon: 'info',
+            title: 'Akun tidak aktif',
+            text: 'Akun siswa ini sudah tidak aktif karena lulus atau keluar. Untuk rapot, hubungi wali kelas atau admin sekolah.',
+        })
+
+    </script>
     @endif
 </body>
 

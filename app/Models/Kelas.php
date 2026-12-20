@@ -25,7 +25,7 @@ class Kelas extends Model
             }
 
             $kuriLama = $kelas->getOriginal('id_kuri');
-            Siswa::where('id_kelas', $kelas->id_kelas)->get()->each(function (Siswa $siswa) use ($kelas, $kuriLama) {
+            Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->get()->each(function (Siswa $siswa) use ($kelas, $kuriLama) {
                 RiwayatKelas::tutupSemester($siswa->nisn, $kelas->id_kelas, $kuriLama);
                 RiwayatKelas::catatSekarang($siswa);
             });

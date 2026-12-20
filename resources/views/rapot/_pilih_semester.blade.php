@@ -1,4 +1,10 @@
 {{-- Pilihan semester di halaman rapot wali kelas dan admin. --}}
+@if (! $siswa->isAktif())
+<div class="alert alert-secondary" role="alert">
+    <i class="mdi mdi-school"></i> {{ $siswa->nama }} sudah {{ strtolower($siswa->namaStatus()) }}@if ($siswa->tanggal_keluar) pada {{ $siswa->tanggal_keluar->format('d-m-Y') }}@endif.@if ($siswa->keterangan_keluar) Keterangan: {{ $siswa->keterangan_keluar }}.@endif
+    Rapotnya hanya bisa dilihat dan dicetak.
+</div>
+@endif
 @if ($daftar_semester->count() > 1)
 <div class="grid-margin stretch-card">
     <div class="card">

@@ -112,9 +112,12 @@
                             <label>Kelas</label>
                             {{-- Kelas diubah lewat Pindah kelas, supaya riwayat rapot tercatat. --}}
                             <div class="input-group">
-                                <input type="text" class="form-control" value="{{ $siswa->kelas?->tingkat?->nama_tingkat }} {{ $siswa->kelas?->nama_kelas }}" disabled>
+                                <input type="text" class="form-control" value="{{ $siswa->isAktif() ? '' : $siswa->namaStatus().', kelas terakhir ' }}{{ $siswa->kelas?->tingkat?->nama_tingkat }} {{ $siswa->kelas?->nama_kelas }}" disabled>
                                 <div class="input-group-append">
+                                    @if ($siswa->isAktif())
                                     <a href="{{ route('siswa.pindah', $siswa->nisn) }}" class="btn btn-outline-primary">Pindah kelas</a>
+                                    @endif
+                                    <a href="{{ route('siswa.status', $siswa->nisn) }}" class="btn btn-outline-secondary">Lulus/Keluar</a>
                                 </div>
                             </div>
                         </div>

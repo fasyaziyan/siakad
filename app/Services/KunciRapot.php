@@ -189,7 +189,7 @@ class KunciRapot
             $kelas = Kelas::where('id_kuri', $asal)->get();
 
             // Pastikan semua siswa tercatat di semester asal sebelum dikunci.
-            Siswa::whereIn('id_kelas', $kelas->pluck('id_kelas'))->get()
+            Siswa::aktif()->whereIn('id_kelas', $kelas->pluck('id_kelas'))->get()
                 ->each(fn (Siswa $siswa) => RiwayatKelas::catatSekarang($siswa));
 
             $dikunci = 0;

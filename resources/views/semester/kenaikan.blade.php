@@ -16,7 +16,8 @@
                 (@foreach ($semester as $item){{ $item->tahun_ajaran }} {{ $item->semester }}@if (! $loop->last), @endif @endforeach).
                 Lakukan setelah <a href="{{ route('semester.index') }}">Tutup semester</a> dan sebelum nilai semester baru diisi.
                 Mulai dari tingkat tertinggi, supaya siswa yang baru naik tidak tercampur dengan siswa lama di kelas yang sama.</p>
-            <p class="text-muted">Siswa yang lulus atau keluar belum bisa dicatat di halaman ini.</p>
+            <p class="text-muted">Untuk kelas tingkat akhir, pilih Lulus sebagai tujuan. Siswa yang keluar atau pindah sekolah
+                dicatat per siswa dari menu <a href="{{ route('siswa.index') }}">Siswa</a> (tombol Lulus/Keluar).</p>
             <form method="get" action="{{ route('semester.kenaikan') }}" class="form-inline">
                 <label class="mr-2">Kelas asal</label>
                 <select class="form-control mr-2" name="kelas">
@@ -45,8 +46,14 @@
                         <option value="{{ $item->id_kelas }}">{{ $item->tingkat?->nama_tingkat }} - {{ $item->nama_kelas }}</option>
                         @endif
                         @endforeach
+                        <option value="lulus">Lulus</option>
                     </select>
                     <button type="button" class="btn btn-outline-secondary" id="pakai_semua">Pakai untuk siswa yang naik</button>
+                </div>
+                <div class="form-inline mb-3">
+                    <label class="mr-2">Tanggal lulus</label>
+                    <input type="date" class="form-control" name="tanggal_lulus" value="{{ old('tanggal_lulus', now('Asia/Jakarta')->format('Y-m-d')) }}">
+                    <small class="text-muted ml-2">Hanya dipakai untuk siswa yang dipilih Lulus.</small>
                 </div>
                 <table class="table table-bordered">
                     <tr>
@@ -71,6 +78,7 @@
                                 <option value="{{ $pilihan->id_kelas }}">Naik ke {{ $pilihan->tingkat?->nama_tingkat }} - {{ $pilihan->nama_kelas }}</option>
                                 @endif
                                 @endforeach
+                                <option value="lulus">Lulus</option>
                             </select>
                             @endif
                         </td>

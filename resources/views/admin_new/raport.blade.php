@@ -26,6 +26,15 @@
                 </div>
             </div>
             <br>
+            <div class="form-inline mb-3">
+                <label class="mr-2" for="filter_status">Tampilkan</label>
+                <select class="form-control" id="filter_status">
+                    <option value="aktif">Siswa aktif</option>
+                    <option value="lulus">Lulus</option>
+                    <option value="keluar">Keluar</option>
+                    <option value="semua">Semua</option>
+                </select>
+            </div>
             <table class="display compact cell-border" id="table">
                 <thead>
                     <tr>
@@ -43,10 +52,13 @@
 @section('script')
 <script>
     $(document).ready(function () {
-        $('#table').DataTable({
+        const tabel = $('#table').DataTable({
             processing: true,
             serverSide: true,
-            ajax: '{{ route('nilai.show2') }}',
+            ajax: {
+                url: '{{ route('nilai.show2') }}',
+                data: (d) => { d.status = $('#filter_status').val() },
+            },
             columns: [{
                     data: 'DT_RowIndex',
                     name: 'DT_RowIndex',
@@ -60,8 +72,11 @@
                 },
                 {
                     data: (data, type, row, meta) => {
-                        return data.kelas.tingkat.nama_tingkat + '-' + data.kelas
-                            .nama_kelas
+                        const kelas = data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
+                        // Siswa lulus atau keluar: kelas terakhirnya.
+                        return data.status && data.status !== 'aktif'
+                            ? (data.status === 'lulus' ? 'Lulus' : 'Keluar') + ' (' + kelas + ')'
+                            : kelas
                     },
                     name: 'kelas.tingkat.nama_tingkat',
                     className: 'text-center'
@@ -77,6 +92,7 @@
                 }
             }]
         });
+        $('#filter_status').on('change', () => tabel.ajax.reload());
     });
 
 </script>
