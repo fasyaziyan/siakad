@@ -43,8 +43,13 @@ jobs:
       - name: composer install
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # Tanpa .env setiap tes memunculkan warning file_get_contents(.env).
+      # Nilai di phpunit.xml dan env job tetap menang atas isi .env.
+      - name: Siapkan .env
+        run: cp .env.example .env
+
       - name: Jalankan tes
-        run: php artisan test
+        run: php artisan test --fail-on-warning
 
   mysql:
     name: Tes (${{ matrix.nama }})
@@ -104,10 +109,15 @@ jobs:
       - name: composer install
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # Tanpa .env setiap tes memunculkan warning file_get_contents(.env).
+      # Nilai di phpunit.xml dan env job tetap menang atas isi .env.
+      - name: Siapkan .env
+        run: cp .env.example .env
+
       - name: Migration di database kosong
         run: |
           php artisan migrate --force --no-interaction
           php artisan migrate:status
 
       - name: Jalankan tes
-        run: php artisan test
+        run: php artisan test --fail-on-warning

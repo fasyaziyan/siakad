@@ -12,7 +12,7 @@ Tes memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak menyentuh databas
 
 ## CI
 
-GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Bisa juga dijalankan manual dari tab Actions (Run workflow).
+GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Bisa juga dijalankan manual dari tab Actions (Run workflow).
 
 ## Data tes
 
