@@ -1,0 +1,42 @@
+/*
+ * select2 dengan tampilan kotak isian daisyUI.
+ */
+@import 'select2/dist/css/select2.css';
+
+.select2-container .select2-selection--single {
+    @apply h-10 rounded-field border border-base-content/20 bg-base-100 text-sm;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    @apply px-3 leading-10 text-base-content;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    @apply h-10 right-2;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+    @apply border-primary outline-2 outline-offset-2 outline-primary/30;
+}
+
+.select2-dropdown {
+    @apply overflow-hidden rounded-field border-base-300 shadow-lg;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    @apply rounded-field border-base-300 px-2 py-1;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    @apply bg-primary text-primary-content;
+}
+
+.select2-container--default .select2-results__option--selected {
+    @apply bg-base-200;
+}
+
+.select2-container .select2-results__option,
+.select2-container .select2-search__field {
+    @apply text-sm;
+}

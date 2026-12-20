@@ -1,10 +1,125 @@
 /*
- * Dimuat setelah public/css/style.css. Urutannya sama dengan tag <link>
- * lama di layout: Bootstrap 4.6, Pikaday, DataTables, datetimepicker.
+ * Satu file CSS untuk semua halaman: Tailwind CSS 4 + daisyUI 5.
+ * Kelas yang dipakai diambil Tailwind dari view Blade dan file JS di bawah,
+ * jadi setelah mengubah view jalankan npm run build lagi.
  */
-@import 'bootstrap/dist/css/bootstrap.css';
+@import 'tailwindcss' source(none);
+@source '../views';
+@source '../js';
+@source '../../app/View';
+
+@import '@fontsource-variable/inter';
+
+@plugin 'daisyui' {
+    themes: false;
+}
+
+@plugin 'daisyui/theme' {
+    name: 'siakad';
+    default: true;
+    color-scheme: light;
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(97.5% 0.003 247);
+    --color-base-300: oklch(92.5% 0.006 247);
+    --color-base-content: oklch(25% 0.02 260);
+    --color-primary: oklch(55% 0.15 155);
+    --color-primary-content: oklch(99% 0.01 155);
+    --color-secondary: oklch(55% 0.12 230);
+    --color-secondary-content: oklch(99% 0 0);
+    --color-accent: oklch(72% 0.15 75);
+    --color-accent-content: oklch(25% 0.05 75);
+    --color-neutral: oklch(30% 0.02 260);
+    --color-neutral-content: oklch(98% 0 0);
+    --color-info: oklch(62% 0.14 240);
+    --color-info-content: oklch(99% 0 0);
+    --color-success: oklch(62% 0.16 150);
+    --color-success-content: oklch(99% 0 0);
+    --color-warning: oklch(78% 0.16 75);
+    --color-warning-content: oklch(25% 0.05 75);
+    --color-error: oklch(60% 0.2 25);
+    --color-error-content: oklch(99% 0 0);
+    --radius-selector: 0.5rem;
+    --radius-field: 0.5rem;
+    --radius-box: 0.9rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+/* Ikon Lucide sebagai kelas CSS, misalnya icon-[lucide--users]. */
+@plugin '@iconify/tailwind4';
+
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@import './datatables.css';
+@import './select2.css';
+@import './nilai.css';
+
 @import 'pikaday/css/pikaday.css';
-@import 'datatables.net-dt/css/jquery.dataTables.css';
 @import 'jquery-datetimepicker/build/jquery.datetimepicker.min.css';
 
-@import './nilai.css';
+@layer base {
+    body {
+        @apply bg-base-200 text-base-content antialiased;
+    }
+}
+
+/* SweetAlert2 memakai warna dan sudut daisyUI. */
+.swal2-popup {
+    border-radius: var(--radius-box) !important;
+    font-family: var(--font-sans) !important;
+}
+
+.swal2-styled.swal2-confirm {
+    background-color: var(--color-primary) !important;
+}
+
+.swal2-styled.swal2-cancel {
+    background-color: var(--color-base-300) !important;
+    color: var(--color-base-content) !important;
+}
+
+.swal2-styled.swal2-deny {
+    background-color: var(--color-error) !important;
+}
+
+.swal2-styled.swal2-confirm.swal2-bahaya {
+    background-color: var(--color-error) !important;
+}
+
+/* Sidebar diciutkan di layar lebar (tombol di navbar, resources/js/layout.js). */
+@media (width >= 64rem) {
+    html.sidebar-ciut .drawer > .drawer-side {
+        display: none;
+    }
+
+    html.sidebar-ciut .drawer {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Menu aktif di sidebar berwarna tema, bukan abu gelap bawaan daisyUI. */
+.drawer-side .menu li > a.menu-active {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+}
+
+/* Garis fokus isian berwarna tema. */
+.input:focus,
+.input:focus-within,
+.select:focus,
+.select:focus-within,
+.textarea:focus,
+.file-input:focus-within {
+    --input-color: var(--color-primary);
+}
+
+/* Teks peringatan kuning yang lebih gelap supaya terbaca di latar terang. */
+.alert-soft.alert-warning,
+.badge-soft.badge-warning {
+    color: oklch(48% 0.12 60);
+}

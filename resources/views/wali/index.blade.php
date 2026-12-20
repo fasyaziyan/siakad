@@ -1,88 +1,73 @@
 @extends('layout.master')
 @section('title', 'Siakad | Nilai & Raport')
 @section('content')
-<style>
-    div.hide {
-        display: none;
-    }
-
-</style>
-<x-page-header judul="Raport Siswa Per Kelas" icon="mdi-account-card-details" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <label>Pilih Kelas</label>
-                    <select class="form-control" id="id_kelas">
-                        <option disabled selected>Pilih Kelas</option>
-                        @foreach ($kelas as $data)
-                        <option value="{{ $data->id_kelas }}">{{ $data->tingkat->nama_tingkat }} -
-                            {{ $data->nama_kelas }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-6" style="margin-top: 30px">
-                    <a class="btn btn-success btn-md" id="cari">Cari</a>
-                </div>
-            </div>
-        </div>
+<x-page-header judul="Rapot Siswa per Kelas" icon="icon-[lucide--clipboard-list]" :breadcrumb="['Wali kelas', 'Rapot Siswa']" />
+<x-card judul="Daftar siswa" keterangan="Pilih kelas yang Anda walikan.">
+    <x-slot:aksi>
+        <select class="select select-sm w-44" id="id_kelas" aria-label="Pilih kelas">
+            <option disabled selected>Pilih Kelas</option>
+            @foreach ($kelas as $data)
+            <option value="{{ $data->id_kelas }}">{{ $data->tingkat->nama_tingkat }} - {{ $data->nama_kelas }}</option>
+            @endforeach
+        </select>
+    </x-slot:aksi>
+    <div id="petunjuk" class="py-10 text-center text-base-content/50">
+        <span class="icon-[lucide--school] mx-auto mb-2 block size-8"></span>
+        Pilih kelas untuk melihat siswanya.
     </div>
-</div>
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body hide">
-            <div class="tampung">
-                <table class="display compact cell-border" id="table">
-                    <thead>
-                        <tr>
-                            <th >No</th>
-                            <th style="text-align:center">NISN</th>
-                            <th style="text-align:center">Nama Siswa</th>
-                            <th style="text-align:center">Aksi</th>
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-@if ($lulus_keluar->isNotEmpty())
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <h4 class="card-title">Siswa lulus atau keluar</h4>
-            <p class="text-muted">Siswa yang Anda walikan di semester terakhirnya. Rapotnya tetap bisa dibuka dan dicetak.</p>
-            <table class="table table-bordered">
+    <div class="tampung hidden">
+        <table class="table" id="table">
+            <thead>
                 <tr>
-                    <th width="20px">No</th>
+                    <th class="w-12 text-center">No</th>
+                    <th class="w-40">NISN</th>
+                    <th>Nama Siswa</th>
+                    <th class="w-28 text-center">Aksi</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+</x-card>
+@if ($lulus_keluar->isNotEmpty())
+<x-card judul="Siswa lulus atau keluar" keterangan="Siswa yang Anda walikan di semester terakhirnya. Rapotnya tetap bisa dibuka dan dicetak." class="mt-6">
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th class="w-12">No</th>
                     <th>Nama</th>
                     <th>Status</th>
                     <th>Kelas terakhir</th>
-                    <th width="80px" style="text-align:center">Rapot</th>
+                    <th class="w-20 text-center">Rapot</th>
                 </tr>
+            </thead>
+            <tbody>
                 @foreach ($lulus_keluar as $item)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $item->siswa->nama }}</td>
+                    <td class="font-medium">{{ $item->siswa->nama }}</td>
                     <td>{{ $item->siswa->namaStatus() }} {{ $item->siswa->tanggal_keluar?->format('d-m-Y') }}</td>
                     <td>{{ $item->terakhir ? $item->terakhir->namaTingkat().' - '.$item->terakhir->namaKelas().', '.$item->terakhir->tahunAjaran().' '.$item->terakhir->namaSemester() : '-' }}</td>
-                    <td style="text-align:center"><a href="{{ route('wali.detail_rapot', $item->siswa->nisn) }}" class="btn btn-primary btn-sm"><i class="mdi mdi-eye"></i></a></td>
+                    <td class="text-center">
+                        <a href="{{ route('wali.detail_rapot', $item->siswa->nisn) }}" class="btn btn-ghost btn-sm btn-square" title="Lihat rapot" aria-label="Lihat rapot">
+                            <span class="icon-[lucide--eye] size-4"></span>
+                        </a>
+                    </td>
                 </tr>
                 @endforeach
-            </table>
-        </div>
+            </tbody>
+        </table>
     </div>
-</div>
+</x-card>
 @endif
 @endsection
 @section('script')
 <script type="module">
     $(document).ready(function () {
-        $('#cari').click(function () {
-            $('.card-body').removeClass('hide');
-            var id_kelas = $('#id_kelas').val();
+        $('#id_kelas').on('change', function () {
+            $('#petunjuk').addClass('hidden');
+            $('.tampung').removeClass('hidden');
+            const id_kelas = $(this).val();
             $('#table').DataTable().destroy();
             $('#table').DataTable({
                 ajax: '{{ route('wali.index_kelas',':id_kelas') }}'.replace(':id_kelas', id_kelas),
@@ -94,15 +79,12 @@
                         orderable: false,
                         searchable: true,
                         className: 'text-center',
-                        width: '10px',
                     },
                     {
                         data: 'nisn',
                         name: 'nisn',
                         orderable: false,
                         searchable: true,
-                        width: '40px',
-                        className: 'text-center',
                     },
                     {
                         data: 'nama',
@@ -112,16 +94,18 @@
                     }
                 ],
                 columnDefs: [{
-                targets: 3,
-                className: 'text-center',
-                orderable: false,
-                render: function (data, type, row) {
-                    return `
-                    <a href="{{ route('wali.profil_siswa', ':nisn') }}" class='btn btn-warning'><i class="mdi mdi-account"></i></a>
-                    <a href="{{ route('wali.detail_rapot', ':nisn') }}" class='btn btn-primary'><i class="mdi mdi-eye"></i></a>
-                    `.replace(/:nisn/g, row.nisn);
-                }
-            }]
+                    targets: 3,
+                    className: 'text-center',
+                    orderable: false,
+                    render: function (data, type, row) {
+                        return siakad.tombolAksi({
+                            lain: [
+                                { url: siakad.isiUrl('{{ route('wali.profil_siswa', '__id__') }}', row.nisn), judul: 'Profil siswa', ikon: 'icon-[lucide--user-round]' },
+                                { url: siakad.isiUrl('{{ route('wali.detail_rapot', '__id__') }}', row.nisn), judul: 'Lihat rapot', ikon: 'icon-[lucide--eye]' },
+                            ],
+                        });
+                    }
+                }]
             });
         });
     });

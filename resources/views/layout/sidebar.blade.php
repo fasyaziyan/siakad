@@ -1,166 +1,76 @@
-<nav class="sidebar sidebar-offcanvas" id="sidebar">
-    <ul class="nav">
-        @if(Auth::guard('siswa')->user())
-
-        <li class="nav-item @if (Request::segment(1)=='dashboard2' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('dashboard2') }}">
-                <span class="menu-title">Dashboard</span>
-                <i class="mdi mdi-home menu-icon"></i>
-            </a>
-        </li>
-
-        <li
-            class="nav-item @if (Request::segment(1)=='siswa' && Request::segment(2)=='profil' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('siswa.profile') }}">
-                <span class="menu-title">Profile</span>
-                <i class="mdi mdi-account menu-icon"></i>
-            </a>
-        </li>
-
-        <li
-            class="nav-item @if (Request::segment(1)=='siswa' && Request::segment(1)=='rapot' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('siswa.index_rapot') }}">
-                <span class="menu-title">Rapot</span>
-                <i class="mdi mdi-book-multiple-variant
-              menu-icon"></i>
-            </a>
-        </li>
-
-        @elseif(Auth::guard('guru')->user())
-        <li class="nav-item @if (Request::segment(1)=='dashboard' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('dashboard') }}">
-                <span class="menu-title">Dashboard</span>
-                <i class="mdi mdi-home menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='profileguru' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('profile.gur') }}">
-                <span class="menu-title">Profile</span>
-                <i class="mdi mdi-account menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='rapot' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('raport.mapel') }}">
-                <span class="menu-title">Daftar Pelajaran</span>
-                <i class="mdi mdi-book-multiple-variant
-              menu-icon"></i>
-            </a>
-        </li>
-
-        @php
-        $wali = DB::table('kelas')->where('nip', Auth::guard('guru')->user()->nip)->exists();
-        @endphp
-
-        @if(Auth::guard('guru')->user()->nip == $wali)
-        <li class="nav-item @if (Request::segment(1)=='wali' ) nav-item-active active @endif">
-            <hr style="border: 1px solid rgba(71, 70, 70, 0.733);">
-            <a class="nav-link collapsed" data-toggle="collapse" href="#ui-basic" aria-expanded="false"
-                aria-controls="ui-basic">
-                <span class="menu-title">Nilai & Raport</span>
-                <i class="menu-arrow"></i>
-                <i class="mdi mdi-crosshairs-gps menu-icon"></i>
-            </a>
-            <div class="collapse @if (Request::segment(1)=='wali' ) collapse show @endif" id="ui-basic" style="">
-                <ul class="nav flex-column sub-menu">
-                    <li class="nav-item"> <a class="nav-link @if (Request::segment(1)=='wali') nav-link active @endif"
-                            href="{{ route('wali.index_rapot') }}">Rapot Siswa</a></li>
-                </ul>
+@php
+    // Menu per peran. 'aktif' berisi pola nama route yang menandai menu itu.
+    if (Auth::guard('siswa')->check()) {
+        $grup = [
+            '' => [
+                ['Dashboard', 'dashboard2', 'icon-[lucide--layout-dashboard]', ['dashboard2']],
+                ['Profil', 'siswa.profile', 'icon-[lucide--user-round]', ['siswa.profile']],
+                ['Rapot', 'siswa.index_rapot', 'icon-[lucide--book-open-check]', ['siswa.index_rapot', 'siswa.rapot_detail']],
+            ],
+        ];
+    } elseif (Auth::guard('guru')->check()) {
+        $nip = Auth::guard('guru')->user()->getRawOriginal('nip');
+        $grup = [
+            '' => [
+                ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
+                ['Profil', 'profile.gur', 'icon-[lucide--user-round]', ['profile.gur', 'guru.change_password']],
+                ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show']],
+            ],
+        ];
+        if (DB::table('kelas')->where('nip', $nip)->exists()) {
+            $grup['Wali kelas'] = [
+                ['Rapot Siswa', 'wali.index_rapot', 'icon-[lucide--clipboard-list]', ['wali.*']],
+            ];
+        }
+    } else {
+        $grup = [
+            '' => [
+                ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
+            ],
+            'Data master' => [
+                ['Guru', 'guru.index', 'icon-[lucide--contact-round]', ['guru.*']],
+                ['Siswa', 'siswa.index', 'icon-[lucide--users-round]', ['siswa.*']],
+                ['Kelas', 'kelas.index', 'icon-[lucide--school]', ['kelas.*']],
+                ['Mata Pelajaran', 'mapel.index', 'icon-[lucide--book-open]', ['mapel.*']],
+                ['Kurikulum', 'kurikulum.index', 'icon-[lucide--layers]', ['kurikulum.*']],
+                ['Tingkat', 'tingkat.index', 'icon-[lucide--chart-no-axes-column]', ['tingkat.*']],
+            ],
+            'Nilai & Rapot' => [
+                ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
+                ['Rapot Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
+                ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
+            ],
+            'Pengaturan' => [
+                ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
+                ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
+            ],
+        ];
+    }
+@endphp
+<aside class="drawer-side z-30">
+    <label for="sidebar" aria-label="Tutup menu" class="drawer-overlay"></label>
+    <div class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
+        <a href="{{ Auth::guard('siswa')->check() ? route('dashboard2') : route('dashboard') }}" class="flex h-16 shrink-0 items-center gap-3 px-5">
+            <img src="{{ asset('images/Logo.png') }}" alt="" class="h-9 w-auto">
+            <div class="leading-tight">
+                <div class="font-bold tracking-tight">SIAKAD</div>
+                <div class="text-xs text-base-content/50">MTs Al Fajar Kandat</div>
             </div>
-        </li>
-        @endif
-
-        @elseif(Auth::guard('user')->user())
-
-        <li class="nav-item @if (Request::segment(1)=='dashboard' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('dashboard') }}">
-                <span class="menu-title">Dashboard</span>
-                <i class="mdi mdi-home menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='guru' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('guru.index') }}">
-                <span class="menu-title">Guru</span>
-                <i class="mdi mdi-account-card-details menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='siswa' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('siswa.index') }}">
-                <span class="menu-title">Siswa</span>
-                <i class="mdi mdi-account-box menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='kelas' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('kelas.index') }}">
-                <span class="menu-title">Kelas</span>
-                <i class="mdi mdi-bank menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='mapel' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('mapel.index') }}">
-                <span class="menu-title">Mata Pelajaran</span>
-                <i class="mdi mdi-clipboard
-              menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='kurikulum' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('kurikulum.index') }}">
-                <span class="menu-title">Kurikulum</span>
-                <i class="mdi mdi-apps-box
-              menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='tingkat' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('tingkat.index') }}">
-                <span class="menu-title">Tingkat</span>
-                <i class="mdi mdi-chart-bar menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='nilai' ) nav-item-active active @endif">
-            <a class="nav-link collapsed" data-toggle="collapse" href="#ui-basic" aria-expanded="false"
-                aria-controls="ui-basic">
-                <span class="menu-title">Nilai & Raport</span>
-                <i class="menu-arrow"></i>
-                <i class="mdi mdi-crosshairs-gps menu-icon"></i>
-            </a>
-            <div class="collapse @if (Request::segment(1)=='nilai' ) collapse show @endif" id="ui-basic" style="">
-                <ul class="nav flex-column sub-menu">
-                    <li class="nav-item"> <a
-                            class="nav-link @if (Request::segment(1)=='nilai' && Request::segment(2)=='mapel') nav-link active @endif"
-                            href="{{ route('nilai.mapel') }}">Nilai Siswa Per Mapel</a></li>
-                    <li class="nav-item"> <a
-                            class="nav-link @if (Request::segment(1)=='nilai' && Request::segment(2)=='show') nav-link active @endif"
-                            href="{{ route('nilai.show2') }}">Rapot Siswa</a></li>
-                    <li class="nav-item"> <a
-                            class="nav-link @if (Request::segment(1)=='nilai' && Request::segment(2)=='jadwal') nav-link active @endif"
-                            href="{{ route('nilai.jadwal') }}">Jadwal Input Nilai</a></li>
-                </ul>
-            </div>
-        </li>
-
-
-        <li class="nav-item @if (Request::segment(1)=='semester' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('semester.index') }}">
-                <span class="menu-title">Semester</span>
-                <i class="mdi mdi-calendar-check menu-icon"></i>
-            </a>
-        </li>
-
-        <li class="nav-item @if (Request::segment(1)=='admin' ) nav-item-active active @endif">
-            <a class="nav-link" href="{{ route('admin.index') }}">
-                <span class="menu-title">Admin</span>
-                <i class="mdi mdi-account-plus menu-icon"></i>
-            </a>
-        </li>
-
-        @endif
-    </ul>
-</nav>
+        </a>
+        <ul class="menu w-full gap-0.5 px-3 pb-6">
+            @foreach ($grup as $judul => $menu)
+            @if ($judul !== '')
+            <li class="menu-title mt-3">{{ $judul }}</li>
+            @endif
+            @foreach ($menu as [$label, $route, $ikon, $aktif])
+            <li>
+                <a href="{{ route($route) }}" @class(['menu-active' => Request::routeIs(...$aktif)])>
+                    <span class="{{ $ikon }} size-[1.1rem]"></span>
+                    {{ $label }}
+                </a>
+            </li>
+            @endforeach
+            @endforeach
+        </ul>
+    </div>
+</aside>

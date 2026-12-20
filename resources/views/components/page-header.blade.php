@@ -1,30 +1,36 @@
-@props(['judul', 'icon' => 'mdi-account-card-details', 'breadcrumb' => []])
+@props(['judul', 'icon' => 'icon-[lucide--layout-dashboard]', 'breadcrumb' => [], 'keterangan' => null])
 {{--
-    Judul halaman dengan ikon, dan breadcrumb atau isi lain di kanan.
-    <x-page-header judul="Guru" icon="mdi-account-card-details" :breadcrumb="['Guru', 'Home']" />
-    Isi slot (misalnya tanggal di dashboard) menggantikan breadcrumb.
+    Judul halaman dengan ikon, breadcrumb di atasnya, dan isi lain (misalnya
+    tombol) di kanan.
+    <x-page-header judul="Guru" icon="icon-[lucide--contact-round]" :breadcrumb="['Guru']">
+        <a class="btn btn-primary" ...>Tambah</a>
+    </x-page-header>
+    icon ditulis sebagai kelas lengkap supaya Tailwind menemukannya saat build.
 --}}
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi {{ $icon }}"></i>
-        </span> {{ $judul }}
-    </h3>
-    @if ($slot->isNotEmpty())
-    <nav aria-label="breadcrumb">
-        {{ $slot }}
-    </nav>
-    @elseif ($breadcrumb)
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            @foreach ($breadcrumb as $item)
-            @if ($loop->last)
-            <li class="breadcrumb-item active" aria-current="page">{{ $item }}</li>
-            @else
-            <li class="breadcrumb-item"><a href="#">{{ $item }}</a></li>
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="flex items-center gap-4">
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <span class="{{ $icon }} size-6"></span>
+        </span>
+        <div>
+            @if ($breadcrumb)
+            <div class="breadcrumbs p-0 text-xs text-base-content/50">
+                <ul>
+                    @foreach ($breadcrumb as $item)
+                    <li>{{ $item }}</li>
+                    @endforeach
+                </ul>
+            </div>
             @endif
-            @endforeach
-        </ol>
-    </nav>
+            <h1 class="text-2xl font-bold tracking-tight">{{ $judul }}</h1>
+            @if ($keterangan)
+            <p class="text-sm text-base-content/60">{{ $keterangan }}</p>
+            @endif
+        </div>
+    </div>
+    @if ($slot->isNotEmpty())
+    <div class="flex flex-wrap items-center gap-2">
+        {{ $slot }}
+    </div>
     @endif
 </div>

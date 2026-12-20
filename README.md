@@ -29,7 +29,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 - **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM, Livewire 4
 - **Database:** MySQL
-- **Frontend:** Blade components, Bootstrap 4, jQuery, DataTables (server-side via `yajra/laravel-datatables`), bundled with **Vite**
+- **Frontend:** Blade components, **Tailwind CSS 4** + **daisyUI 5**, Lucide icons, jQuery, DataTables (server-side via `yajra/laravel-datatables`), bundled with **Vite**
 - **PDF:** `barryvdh/laravel-dompdf`
 
 ## Running locally
@@ -56,6 +56,8 @@ npm run build   # or `npm run dev` while working on the assets
 ```
 
 Commit `public/build` together with the change. CI fails if `public/build` doesn't match a fresh build.
+
+Tailwind only generates the classes it finds in `resources/views` and `resources/js`, so **run `npm run build` after changing a Blade view too**, not just after changing JS or CSS. Icons are CSS classes such as `icon-[lucide--users]`; write the full class name in the view (not built from a variable) so the build can find it. The theme colours (green primary, etc.) are set in `resources/css/app.css`. Shared pieces of the UI are Blade components in `resources/views/components` (`x-card`, `x-input`, `x-select`, `x-page-header`, `x-stat`, ...).
 
 ## Author
 

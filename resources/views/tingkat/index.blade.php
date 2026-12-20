@@ -1,34 +1,29 @@
 @extends('layout.master')
 @section('title', 'Siakad | Tingkat')
 @section('content')
-<x-page-header judul="Tingkat" icon="mdi-account-card-details" :breadcrumb="['Tingkat', 'Home']" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Tingkat</h4>
-        </div>
-        <div class="card-body">
-            @if($tingkat)
-            <a class='btn btn-info btn-gradient-info tingkat' href="#"><i class='mdi mdi-plus menu-icon'></i>
-                Tambah Tingkat</a>
-            @else
-            <a class='btn btn-info btn-gradient-info create' href="{{ route('tingkat.create') }}"><i class='mdi mdi-plus menu-icon'></i>
-                Tambah Tingkat</a>
-            @endif
-            <br><br>
-            <table class="display compact cell-border" id="table">
-                <thead>
-                    <tr>
-                        <th width="20px"> No </th>
-                        <th> ID Tingkat </th>
-                        <th> Nama Tingkat </th>
-                        <th style="text-align: center;"> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Data master', 'Tingkat']">
+    @if($tingkat)
+    <a class="btn btn-primary tingkat" href="#">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Tingkat
+    </a>
+    @else
+    <a class="btn btn-primary create" href="{{ route('tingkat.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Tingkat
+    </a>
+    @endif
+</x-page-header>
+<x-card judul="Data Tingkat">
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>ID Tingkat</th>
+                <th>Nama Tingkat</th>
+                <th class="w-28 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
@@ -47,12 +42,12 @@
                 {
                     data: 'id_tingkat',
                     name: 'id_tingkat',
-                    className: 'text-center'
+                    className: 'text-base-content/60'
                 },
                 {
                     name: 'nama_tingkat',
                     data: 'nama_tingkat',
-                    className: 'text-center'
+                    className: 'font-medium'
                 }
             ],
             columnDefs: [{
@@ -75,8 +70,8 @@
     $(document).on('click', '.tingkat', function () {
         Swal.fire({
             icon: 'error',
-            title: 'Oops...',
-            text: 'Hanya dapat menambahkan data 3 tingkat!',
+            title: 'Tingkat sudah lengkap',
+            text: 'Hanya dapat menambahkan data 3 tingkat.',
         })
     });
 </script>

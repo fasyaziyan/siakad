@@ -1,271 +1,119 @@
 @extends('layout.master')
-@section('page-name','Dashboard')
+@section('title', 'Siakad | Dashboard')
 @section('content')
-@include('layout.style_dashboard')
-<x-page-header judul="Dashboard" icon="mdi-home">
-        <div class="d-flex flex-row align-items-center">
-            <i class="mdi mdi-av-timer icon-md text-danger"></i>
-            <h6 class="mb-0 ml-1"> {{ $date }}</h6>
-        </div>
-</x-page-header>
-<div class="row">
-    <div class="col-sm-12">
-        <div class="card grid-margin" style="background-color: rgb(181, 211, 245);">
-            <div class="card-body">
-                <div class="d-lg-flex justify-content-between align-items-center mb-2">
-                    <div>
-                        <h4 style="color: #075fa5">Sistem Informasi Akademik E-Rapot</h4>
-                        <h5 class="m-0" style="width: 80%">E-Raport adalah sebuah aplikasi sistem penilaian berbasis Web
-                            yang digunakan untuk mengubah pola penilaian manual dari Guru terhadap Peserta Didik ke pola
-                            digital.</h5>
-                    </div>
-                    <img src="{{ asset('images/Logo2.png') }}" alt="profile" class="ecommerce-banner-image-position"
-                        style="width: 230px; position: absolute; right: 40px; bottom: 0;">
-                </div>
-            </div>
+<x-page-header judul="Dashboard" icon="icon-[lucide--layout-dashboard]" keterangan="Ringkasan data sekolah hari ini." />
+
+<x-sambutan judul="Sistem Informasi Akademik E-Rapot">
+    E-Rapot mengubah penilaian manual dari guru terhadap peserta didik menjadi penilaian digital.
+</x-sambutan>
+
+@if (Auth::guard('guru')->check() && $jadwal->isNotEmpty())
+<div class="mb-6 space-y-3">
+    @foreach ($jadwal as $data)
+    <div role="alert" class="alert alert-warning alert-soft items-start">
+        <span class="icon-[lucide--calendar-clock] size-5"></span>
+        <div>
+            <h3 class="font-semibold">{{ $data->judul }}</h3>
+            <p class="text-sm">{{ $data->keterangan }}</p>
+            <p class="mt-1 text-sm">Tanggal mulai: <b>{{ $data->tanggal_mulai }}</b> &middot; Tanggal selesai: <b>{{ $data->tanggal_selesai }}</b></p>
         </div>
     </div>
-</div>
-@if (Auth::guard('guru')->check())
-@if ($jadwal->count() == !0)
-<div class="row">
-    <div class="col-sm-12">
-        <div class="card grid-margin" style="background-color: rgb(221, 247, 128);">
-            <div class="card-body" style="padding: 20px;">
-                <div class="d-lg-flex justify-content-between align-items-center">
-                    <div>
-                        @foreach ($jadwal as $data)
-                        <h4 style="color: #075fa5">{{ $data->judul }}</h4>
-                        <h5>{{ $data->keterangan }}</h5>
-                        <h5>Tanggal Mulai : {{ $data->tanggal_mulai}}</h5>
-                        <h5>Tanggal Selesai : {{ $data->tanggal_selesai }}</h5>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    @endforeach
 </div>
 @endif
-@endif
-<div class="row">
-    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 grid-margin stretch-card">
-        <div class="card card-statistics card1">
-            <div class="card-body">
-                <div class="clearfix">
-                    <div class="float-left">
-                        <i class="mdi mdi-account-multiple text-danger icon-lg"></i>
-                    </div>
-                    <div class="float-right">
-                        <p class="mb-0 text-right">Jumlah Siswa</p>
-                        <div class="fluid-container">
-                            <h3 class="font-weight-medium text-right mb-0">{{ $siswa }}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 grid-margin stretch-card">
-        <div class="card card-statistics card1">
-            <div class="card-body">
-                <div class="clearfix">
-                    <div class="float-left">
-                        <i class="mdi mdi-worker text-warning icon-lg"></i>
-                    </div>
-                    <div class="float-right">
-                        <p class="mb-0 text-right">Jumlah Guru</p>
-                        <div class="fluid-container">
-                            <h3 class="font-weight-medium text-right mb-0">{{ $guru }}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 grid-margin stretch-card">
-        <div class="card card-statistics card1">
-            <div class="card-body">
-                <div class="clearfix">
-                    <div class="float-left">
-                        <i class="mdi mdi-book-open-page-variant text-success icon-lg"></i>
-                    </div>
-                    <div class="float-right">
-                        <p class="mb-0 text-right">Jumlah Mapel</p>
-                        <div class="fluid-container">
-                            <h3 class="font-weight-medium text-right mb-0">{{ $mapel}}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 grid-margin stretch-card">
-        <div class="card card-statistics card1">
-            <div class="card-body">
-                <div class="clearfix">
-                    <div class="float-left">
-                        <i class="mdi mdi-bank text-info icon-lg"></i>
-                    </div>
-                    <div class="float-right">
-                        <p class="mb-0 text-right">Jumlah Kelas</p>
-                        <div class="fluid-container">
-                            <h3 class="font-weight-medium text-right mb-0">{{ $kelas}}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+
+<div class="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <x-stat label="Jumlah Siswa" :nilai="$siswa" icon="icon-[lucide--users-round]" warna="bg-emerald-100 text-emerald-700" />
+    <x-stat label="Jumlah Guru" :nilai="$guru" icon="icon-[lucide--contact-round]" warna="bg-sky-100 text-sky-700" />
+    <x-stat label="Jumlah Mapel" :nilai="$mapel" icon="icon-[lucide--book-open]" warna="bg-amber-100 text-amber-700" />
+    <x-stat label="Jumlah Kelas" :nilai="$kelas" icon="icon-[lucide--school]" warna="bg-violet-100 text-violet-700" />
 </div>
-<div class="row">
-    <div class="col-lg-6 grid-margin stretch-card">
-        <div class="card">
-            <div class="card-body">
-                <div class="chartjs-size-monitor">
-                    <div class="chartjs-size-monitor-expand">
-                        <div class=""></div>
-                    </div>
-                    <div class="chartjs-size-monitor-shrink">
-                        <div class=""></div>
-                    </div>
-                </div>
-                <h4 class="card-title">Grafik Siswa Setiap Kelas</h4>
-                <canvas id="myChart"></canvas>
-            </div>
+
+<div class="grid gap-5 xl:grid-cols-5">
+    <x-card judul="Grafik Siswa Setiap Kelas" class="xl:col-span-3">
+        <div class="h-72">
+            <canvas id="myChart"></canvas>
         </div>
-    </div>
-    <div class="col-lg-6 grid-margin stretch-card">
-        <div class="card">
-            <div class="card-body">
-                <a type="button" class="btn btn-success float-right" id="cari">Filter</a>
-                <div class="row">
-                    <div class="col-md-6">
-                        <h4 class="card-title">Peringkat Kelas</h4>
-                    </div>
-                    <div class="col-md-">
-                        <select class="form-control" name="id_kelas">
-                            <option selected disabled>Pilih Kelas</option>
-                            @foreach ($data_kelas as $data)
-                            <option value="{{ $data->id_kelas }}"
-                                {{ old('id_kelas') == $data->id_kelas ? 'selected' : ''}}>
-                                {{ $data->tingkat->nama_tingkat }} -
-                                {{ $data->nama_kelas }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="table" id="mytable">
-                        <thead>
-                            <tr>
-                                <th> # </th>
-                                <th> Nama </th>
-                                <th> Total Nilai </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    </x-card>
+    <x-card judul="Peringkat Kelas" keterangan="Total nilai semester berjalan" class="xl:col-span-2">
+        <x-slot:aksi>
+            <select class="select select-sm w-40" name="id_kelas" aria-label="Pilih kelas">
+                <option selected disabled>Pilih Kelas</option>
+                @foreach ($data_kelas as $data)
+                <option value="{{ $data->id_kelas }}" {{ old('id_kelas') == $data->id_kelas ? 'selected' : ''}}>
+                    {{ $data->tingkat->nama_tingkat }} - {{ $data->nama_kelas }}</option>
+                @endforeach
+            </select>
+        </x-slot:aksi>
+        <table class="table" id="mytable">
+            <thead>
+                <tr>
+                    <th class="w-12">#</th>
+                    <th>Nama</th>
+                    <th class="text-right">Total Nilai</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </x-card>
 </div>
 @endsection
 @section('script')
 <script type="module">
-    var list_kelas = {!! $list_kelas !!};
-    var siswa_kelas_count = {!! $siswa_kelas_count !!};
+    const list_kelas = {!! $list_kelas !!};
+    const siswa_kelas_count = {!! $siswa_kelas_count !!};
 
-    const data = {
-        labels: list_kelas.map(item => item.nama_tingkat + '-' + item.nama_kelas),
-        datasets: [{
-            label: 'Jumlah Siswa',
-            backgroundColor: [
-                'rgba(255, 99, 132, 0.2)',
-                'rgba(255, 159, 64, 0.2)',
-                'rgba(255, 205, 86, 0.2)',
-                'rgba(75, 192, 192, 0.2)',
-                'rgba(54, 162, 235, 0.2)',
-                'rgba(153, 102, 255, 0.2)',
-                'rgba(201, 203, 207, 0.2)'
-            ],
-            borderColor: [
-                'rgb(255, 99, 132)',
-                'rgb(255, 159, 64)',
-                'rgb(255, 205, 86)',
-                'rgb(75, 192, 192)',
-                'rgb(54, 162, 235)',
-                'rgb(153, 102, 255)',
-                'rgb(201, 203, 207)'
-            ],
-            borderWidth: 1,
-            data: siswa_kelas_count
-        }]
-    };
-
-    const config = {
+    new Chart(document.getElementById('myChart'), {
         type: 'bar',
-        data: data,
+        data: {
+            labels: list_kelas.map(item => item.nama_tingkat + '-' + item.nama_kelas),
+            datasets: [{
+                label: 'Jumlah Siswa',
+                backgroundColor: ['#10b981', '#34d399', '#0ea5e9', '#f59e0b', '#8b5cf6', '#14b8a6', '#f43f5e'],
+                borderRadius: 8,
+                maxBarThickness: 56,
+                data: siswa_kelas_count
+            }]
+        },
         options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: {
-                    beginAtZero: true
-                }
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f2f4' }, border: { display: false } },
+                x: { grid: { display: false }, border: { display: false } }
             }
         },
-    };
-    const myChart = new Chart(
-        document.getElementById('myChart'),
-        config
-    );
-
-</script>
-<script type="module">
-    $(document).ready(function(){
-        $('#mytable').DataTable({
-            "lengthChange": false,
-            "searching": false,
-        });
     });
-    $('#cari').click(function () {
-        var id_kelas = $('select[name="id_kelas"]').val();
+
+    const opsi = {
+        lengthChange: false,
+        searching: false,
+        ordering: false,
+        pageLength: 5,
+        language: { emptyTable: 'Pilih kelas untuk melihat peringkat' },
+        columnDefs: [
+            { targets: 0, orderable: false, render: (no) => `<span class="badge badge-sm ${no === 1 ? 'badge-warning' : (no <= 3 ? 'badge-soft badge-warning' : 'badge-ghost')}">${no}</span>` },
+            { targets: 2, className: 'text-right font-semibold tabular-nums' },
+        ],
+    };
+    let table = $('#mytable').DataTable(opsi);
+
+    $('select[name="id_kelas"]').on('change', function () {
         $.ajax({
             url: '{{ route('peringkat') }}',
             type: 'GET',
-            data: {
-                id_kelas: id_kelas,
-            },
+            data: { id_kelas: $(this).val() },
             success: function (data) {
-                //destroy datatable
-                $('#mytable').DataTable().destroy();
-                var table = $('#mytable').DataTable({
-                    "paging": true,
-                    "lengthChange": false,
-                    "searching": false,
-                    "ordering": true,
-                    "info": true,
-                    "autoWidth": false,
-                    "responsive": true,
-                    "pageLength": 5,
-                    "language": {
-                        "emptyTable": "Tidak Ada Data Tersedia"
-                    }
+                table.destroy();
+                table = $('#mytable').DataTable({ ...opsi, language: { emptyTable: 'Belum ada siswa di kelas ini' } });
+                let no = 1;
+                $.each(data, function (nama, total) {
+                    table.row.add([no++, $('<div>').text(nama).html(), total]);
                 });
-                table.clear().draw();
-                var no = 1;
-                $.each(data, function (key, value) {
-                    table.row.add([
-                        no,
-                        key,
-                        value
-                    ]).draw();
-                    no++;
-                });
+                table.draw();
             }
         });
     });
-
 </script>
 @endsection

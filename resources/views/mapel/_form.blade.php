@@ -1,0 +1,19 @@
+{{-- Isian mapel, dipakai halaman tambah dan ubah. $mapel null saat tambah. --}}
+<div class="grid gap-x-6 md:grid-cols-2">
+    @if ($mapel)
+    <x-input label="ID Mapel" name="id_mapel" :value="$mapel->id_mapel" disabled penuh />
+    @endif
+    <x-input label="Nama Mapel" name="nama_mapel" :value="old('nama_mapel', $mapel?->nama_mapel)" />
+    <x-select label="Kelas" name="id_kelas">
+        <option disabled @selected(! old('id_kelas', $mapel?->id_kelas))>Pilih Kelas</option>
+        @foreach ($kelas as $data)
+        <option value="{{ $data->id_kelas }}" @selected(old('id_kelas', $mapel?->id_kelas) == $data->id_kelas)>{{ $data->tingkat->nama_tingkat }} {{ $data->nama_kelas }}</option>
+        @endforeach
+    </x-select>
+    <x-select label="Guru Pengajar" name="nip" class="js-example-basic-single" penuh>
+        <option disabled @selected(! old('nip', $mapel?->nip))>Pilih Guru</option>
+        @foreach ($guru as $data)
+        <option value="{{ $data->nip }}" @selected(old('nip', $mapel?->nip) == $data->nip)>{{ $data->nama_guru }}</option>
+        @endforeach
+    </x-select>
+</div>

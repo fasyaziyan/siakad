@@ -1,30 +1,23 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kurikulum')
 @section('content')
-<x-page-header judul="Kurikulum" icon="mdi-account-card-details" :breadcrumb="['Kurikulum', 'Home']" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Kurikulum</h4>
-        </div>
-        <div class="card-body">
-            <a class='btn btn-info  btn-gradient-info' href="{{ route('kurikulum.create') }}"><i
-                    class='mdi mdi-plus menu-icon'></i>
-                Tambah Kurikulum</a>
-            <br><br>
-            <table class="display compact cell-border" id="table">
-                <thead>
-                    <tr>
-                        <th width="20px"> No </th>
-                        <th> Tahun Ajaran </th>
-                        <th style="text-align: center"> Semester </th>
-                        <th> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Kurikulum" icon="icon-[lucide--layers]" :breadcrumb="['Data master', 'Kurikulum']">
+    <a class="btn btn-primary" href="{{ route('kurikulum.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Kurikulum
+    </a>
+</x-page-header>
+<x-card judul="Data Kurikulum">
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>Tahun Ajaran</th>
+                <th>Semester</th>
+                <th class="w-28 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
@@ -35,14 +28,11 @@
             ajax: '{{ route('kurikulum.index') }}',
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', searchable: false, orderable: false, className: 'text-center' },
-                { data: 'tahun_ajaran', name: 'tahun_ajaran', className: 'text-center'},
-                { data: 'semester', name: 'semester', className: 'text-center', render: function(data, type, row) {
-                    if (data == 1) {
-                        return 'Semseter Ganjil ';
-                    } else {
-                        return 'Semester Genap';
-                    }
-                } },
+                { data: 'tahun_ajaran', name: 'tahun_ajaran', className: 'font-medium' },
+                // Kolom semester berisi "Ganjil" atau "Genap" (dulu dibandingkan dengan 1, jadi selalu tampil Genap).
+                { data: 'semester', name: 'semester', render: (data) => data === 'Ganjil'
+                    ? '<span class="badge badge-soft badge-primary">Semester Ganjil</span>'
+                    : '<span class="badge badge-soft badge-secondary">Semester Genap</span>' },
                 { data: 'action', name: 'action', searchable: false, orderable: false, className: 'text-center' }
             ],
             columnDefs: [{

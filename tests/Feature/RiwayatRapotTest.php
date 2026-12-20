@@ -73,7 +73,7 @@ class RiwayatRapotTest extends TestCase
         $this->actingAs($siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
             ->assertSee('Matematika')
-            ->assertSee('<th style="text-align: center">150</th>', false)
+            ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertSee('Ganjil')
             ->assertDontSee('Belum ada nilai untuk semester ini.');
@@ -123,7 +123,7 @@ class RiwayatRapotTest extends TestCase
 
         $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">150</th>', false)
+            ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertSee('Ganjil');
 
@@ -141,7 +141,7 @@ class RiwayatRapotTest extends TestCase
 
         $this->actingAs($this->guru, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">150</th>', false)
+            ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertSee('Pertahankan prestasimu.')
             ->assertDontSee('simpan_ket');
@@ -158,13 +158,13 @@ class RiwayatRapotTest extends TestCase
         // Header rapot (bukan tombol pilihan semester, yang menampilkan keduanya).
         $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">150</th>', false)
-            ->assertSee('<th>Ganjil</th>', false)
-            ->assertDontSee('<th>Genap</th>', false);
+            ->assertSee('<th class="text-center">150</th>', false)
+            ->assertSee('<dd class="mt-1 font-semibold">Ganjil</dd>', false)
+            ->assertDontSee('<dd class="mt-1 font-semibold">Genap</dd>', false);
 
         $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)
             ->assertOk()
-            ->assertSee('<th>Genap</th>', false)
+            ->assertSee('<dd class="mt-1 font-semibold">Genap</dd>', false)
             ->assertSee('simpan_ket');
 
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)

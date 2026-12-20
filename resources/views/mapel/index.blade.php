@@ -1,31 +1,24 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Mapel" icon="mdi-account-card-details" :breadcrumb="['Mapel', 'Home']" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Mapel</h4>
-        </div>
-        <div class="card-body">
-            <a class='btn btn-info  btn-gradient-info' href="{{ route('mapel.create') }}"><i
-                    class='mdi mdi-plus menu-icon'></i>
-                Tambah Mapel</a>
-            <br><br>
-            <table class="display compact cell-border" id="table">
-                <thead>
-                    <tr>
-                        <th width="20px"> No </th>
-                        <th> Nama Mapel </th>
-                        <th> Kelas </th>
-                        <th> Nama Pengajar </th>
-                        <th style="text-align: center;"> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Mata Pelajaran" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Mata Pelajaran']">
+    <a class="btn btn-primary" href="{{ route('mapel.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Mapel
+    </a>
+</x-page-header>
+<x-card judul="Data Mapel">
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>Nama Mapel</th>
+                <th>Kelas</th>
+                <th>Nama Pengajar</th>
+                <th class="w-28 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
@@ -43,14 +36,14 @@
                 },
                 {
                     data: 'nama_mapel',
-                    name: 'nama_mapel'
+                    name: 'nama_mapel',
+                    className: 'font-medium'
                 },
                 {
                     data: (data, type, row, meta) => {
                         return data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
                     },
-                    name: 'kelas.tingkat.nama_tingkat',
-                    className: 'text-center'
+                    name: 'kelas.tingkat.nama_tingkat'
                 },
                 {
                     data: 'guru.nama_guru',

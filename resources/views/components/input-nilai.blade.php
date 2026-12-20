@@ -13,8 +13,8 @@
     name="{{ $name }}" value="{{ $value }}" data-nilai
     @if ($label) aria-label="{{ $label }}" @endif
     @if ($error) data-error-server="1" @endif
-    {{ $attributes->class(['form-control', 'nilai-kosong' => $kosong, 'nilai-kurang' => $kurang, 'is-invalid' => $error]) }}>
+    {{ $attributes->class(['input input-sm w-24', 'nilai-kosong' => $kosong, 'nilai-kurang' => $kurang, 'is-invalid' => $error]) }}>
 @if ($error)
-<div class="invalid-feedback d-block">{{ $error }}</div>
+<p class="mt-1 text-xs text-error">{{ $error }}</p>
 @endif
 <small class="info-nilai" data-info-nilai>@if ($kurang) Di bawah KKM ({{ $kkm }}) @endif</small>

@@ -1,41 +1,33 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<x-page-header judul="Siswa" icon="mdi-account-box" :breadcrumb="['Siswa', 'Home']" />
-
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Siswa</h4>
-        </div>
-        <div class="card-body">
-            <a class='btn btn-info  btn-gradient-info' href="{{ route('siswa.create') }}"><i
-                    class='mdi mdi-plus menu-icon'></i>
-                Tambah Siswa</a>
-            <br><br>
-            <div class="form-inline mb-3">
-                <label class="mr-2" for="filter_status">Tampilkan</label>
-                <select class="form-control" id="filter_status">
-                    <option value="aktif">Siswa aktif</option>
-                    <option value="lulus">Lulus</option>
-                    <option value="keluar">Keluar</option>
-                    <option value="semua">Semua</option>
-                </select>
-            </div>
-            <table class="display cell-border compact" id="table">
-                <thead>
-                    <tr>
-                        <th style="text-align: center;" width="30px"> No </th>
-                        <th> Nama </th>
-                        <th> Jenis Kelamin </th>
-                        <th> Kelas </th>
-                        <th> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Data master', 'Siswa']">
+    <a class="btn btn-primary" href="{{ route('siswa.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Siswa
+    </a>
+</x-page-header>
+<x-card judul="Data Siswa">
+    <x-slot:aksi>
+        <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_status">Tampilkan</label>
+        <select class="select select-sm w-36" id="filter_status">
+            <option value="aktif">Siswa aktif</option>
+            <option value="lulus">Lulus</option>
+            <option value="keluar">Keluar</option>
+            <option value="semua">Semua</option>
+        </select>
+    </x-slot:aksi>
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>Nama</th>
+                <th>Jenis Kelamin</th>
+                <th class="text-center">Kelas</th>
+                <th class="w-36 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
@@ -67,7 +59,7 @@
                         const kelas = data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
                         // Siswa lulus atau keluar: kelas terakhirnya.
                         return data.status && data.status !== 'aktif'
-                            ? (data.status === 'lulus' ? 'Lulus' : 'Keluar') + ' (' + kelas + ')'
+                            ? `<span class="badge badge-soft ${data.status === 'lulus' ? 'badge-success' : 'badge-neutral'}">${data.status === 'lulus' ? 'Lulus' : 'Keluar'} (${kelas})</span>`
                             : kelas
                     },
                     name: 'kelas.tingkat.nama_tingkat',
@@ -80,9 +72,11 @@
                 orderable: false,
                 render: function (data, type, row) {
                     const id = row.nisn;
-                    const aksi = siakad.tombolAksi({ ubah: siakad.isiUrl('{{ route('siswa.edit', '__id__') }}', id) });
-                    const lain = `<a href="${siakad.isiUrl('{{ route('siswa.status', '__id__') }}', id)}" class="btn btn-outline-secondary btn-sm" title="Lulus/Keluar"><i class="mdi mdi-school"></i></a> `;
-                    return aksi + lain + siakad.tombolAksi({ hapus: siakad.isiUrl('{{ route('siswa.destroy', '__id__') }}', id) });
+                    return siakad.tombolAksi({
+                        ubah: siakad.isiUrl('{{ route('siswa.edit', '__id__') }}', id),
+                        lain: [{ url: siakad.isiUrl('{{ route('siswa.status', '__id__') }}', id), judul: 'Lulus/Keluar', ikon: 'icon-[lucide--graduation-cap]' }],
+                        hapus: siakad.isiUrl('{{ route('siswa.destroy', '__id__') }}', id),
+                    });
                 }
             }]
         });
