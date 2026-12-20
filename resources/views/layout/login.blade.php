@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <title>SIAKAD</title>
@@ -7,11 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <link href="https://fonts.googleapis.com/css?family=Lato:300,400,700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-
+    @vite('resources/css/login.css')
     <link rel="stylesheet" href="{{asset('login/css/style.css')}}">
-
+    @vite('resources/js/login.js')
 </head>
 
 <body>
@@ -23,7 +21,7 @@
                 <div class="col-md-7 col-lg-5">
                     <div class="wrap">
                         {{-- <div class="img" style="background-image: url({{asset('images/Logo.png')}});"></div> --}}
-                    <img src="{{asset('images/logo.png')}}" alt="" style="height: 50%; width: 50%; margin-left: 25%;">
+                    <img src="{{asset('images/Logo.png')}}" alt="" style="height: 50%; width: 50%; margin-left: 25%;">
                     <div class="login-wrap p-4 p-md-5">
                         <div class="d-flex">
                             <div class="w-100">
@@ -58,17 +56,12 @@
                     </div>
                 </div>
             </div>
-        </div>;''
+        </div>
         </div>
     </section>
 
-    <script src="{{asset('login/js/jquery.min.js')}}"></script>
-    <script src="{{asset('login/js/popper.js')}}"></script>
-    <script src="{{asset('login/js/bootstrap.min.js')}}"></script>
-    <script src="{{asset('login/js/main.js')}}"></script>
-    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (Session::has('error'))
-    <script>
+    <script type="module">
         Swal.fire({
             icon: 'error',
             title: 'Oops...',
@@ -77,7 +70,7 @@
 
     </script>
     @elseif (Session::has('nonaktif'))
-    <script>
+    <script type="module">
         Swal.fire({
             icon: 'info',
             title: 'Akun tidak aktif',

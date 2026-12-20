@@ -1,0 +1,48 @@
+/* Form input nilai guru. */
+.tabel-nilai th,
+.tabel-nilai td {
+    border: 1px solid #888585;
+    color: #000;
+    vertical-align: middle;
+}
+
+.tabel-nilai thead th {
+    background-color: #c1c1b7;
+}
+
+.tabel-nilai .kolom-no {
+    width: 50px;
+    text-align: center;
+}
+
+.tabel-nilai .kolom-nilai {
+    width: 140px;
+    text-align: center;
+}
+
+.tabel-nilai input[data-nilai] {
+    text-align: center;
+}
+
+/* Belum dinilai: garis merah seperti tampilan lama. */
+.tabel-nilai input.nilai-kosong {
+    border: 1px solid #fe7c96;
+}
+
+/* Di bawah KKM. */
+.tabel-nilai input.nilai-kurang {
+    background-color: #fff3cd;
+    border-color: #ffc107;
+}
+
+.tabel-nilai .info-nilai {
+    display: block;
+    min-height: 1em;
+    font-size: 0.75rem;
+    color: #b45309;
+}
+
+.tabel-detail-kelas th {
+    padding: 4px 8px;
+    white-space: nowrap;
+}

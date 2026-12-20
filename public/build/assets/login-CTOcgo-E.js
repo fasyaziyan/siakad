@@ -1,0 +1,1 @@
+import{a as e,i as t,l as n,r,t as i}from"./siakad-DyMhuiRN.js";t();var a=n(r(),1);window.Swal=a.default,e(`.toggle-password`).on(`click`,function(){e(this).toggleClass(`fa-eye fa-eye-slash`);let t=e(e(this).attr(`toggle`));t.attr(`type`,t.attr(`type`)===`password`?`text`:`password`)}),i();

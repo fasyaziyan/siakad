@@ -2,19 +2,7 @@
 @section('title', 'Siakad | Admin')
 
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Tambah Data Admin
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Admin</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Tambah Data Admin</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Tambah Data Admin" icon="mdi-account-card-details" :breadcrumb="['Admin', 'Tambah Data Admin']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -41,7 +29,7 @@
 </div>
 @endsection()
 @section('script')
-<script>
+<script type="module">
     var picker = new Pikaday({
         field: document.getElementById('datepicker'),
         format: 'D/MM/YYYY',

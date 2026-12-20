@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Rapot')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Daftar Raport
-    </h3>
-</div>
+<x-page-header judul="Daftar Raport" icon="mdi-account-card-details" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -27,7 +21,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         $('#table').DataTable({
             processing: true,
@@ -67,15 +61,5 @@
     });
 
 </script>
-@if (Session::has('success'))
-<script>
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil',
-        text: '{{ Session::get('success') }}',
-        showConfirmButton: false,
-        timer: 1500
-    })
-    </script>
-@endif
+<x-flash-sukses gaya="popup" />
 @endsection

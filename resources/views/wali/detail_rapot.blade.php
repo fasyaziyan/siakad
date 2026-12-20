@@ -11,13 +11,7 @@
     }
 
 </style>
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Detail Raport Siswa
-    </h3>
-</div>
+<x-page-header judul="Detail Raport Siswa" icon="mdi-account-card-details" />
 @if( $jadwal->count() == 0 )
 <div class="alert alert-danger" role="alert">
     <i class="mdi mdi-alert-circle"></i> Jadwal Input Raport Belum Ditentukan Oleh Admin
@@ -142,7 +136,7 @@
 @endsection
 @section('script')
 @if ($semester_sekarang && ! $rapot_terkunci)
-<script>
+<script type="module">
     $('.simpan_ket').click(function () {
         var nisn = $('input[name="nisn"]').val();
         var id_kelas = $('input[name="id_kelas"]').val();

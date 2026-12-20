@@ -2,19 +2,7 @@
 @section('title', 'Siakad | Kurikulum')
 
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Edit Data Kurikulum
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Kurikulum</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Edit Data Kurikulum</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Edit Data Kurikulum" icon="mdi-account-card-details" :breadcrumb="['Kurikulum', 'Edit Data Kurikulum']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">

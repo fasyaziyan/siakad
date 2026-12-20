@@ -1,32 +1,35 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
- */
-
-require('./bootstrap');
-
-window.Vue = require('vue');
-
-/**
- * The following block of code may be used to automatically register your
- * Vue components. It will recursively scan this directory for the Vue
- * components and automatically register them with their "basename".
+/*
+ * Aset untuk semua halaman yang memakai layout.master.
  *
- * Eg. ./components/ExampleComponent.vue -> <example-component></example-component>
+ * Library dulu dimuat dari folder public/ dan CDN; sekarang dari npm dan
+ * dibundel Vite. Yang dipakai script di halaman dipasang di window, jadi
+ * script halaman tidak perlu berubah selain menjadi <script type="module">.
  */
+import $ from './jquery-global';
+import 'bootstrap';
+import PerfectScrollbar from 'perfect-scrollbar';
+import 'datatables.net-dt';
+import select2 from 'select2';
+import 'jquery-datetimepicker';
+import Pikaday from 'pikaday';
+import Chart from 'chart.js/auto';
+import Swal from 'sweetalert2';
 
-// const files = require.context('./', true, /\.vue$/i)
-// files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
+select2(window, $);
 
-Vue.component('example-component', require('./components/ExampleComponent.vue').default);
+window.PerfectScrollbar = PerfectScrollbar;
+window.Pikaday = Pikaday;
+window.Chart = Chart;
+window.Swal = Swal;
 
-/**
- * Next, we will create a fresh Vue application instance and attach it to
- * the page. Then, you may begin adding components to this application
- * or customize the JavaScript scaffolding to fit your unique needs.
- */
+// Script tema Purple Admin (sidebar, tombol menu).
+import './template/off-canvas';
+import './template/hoverable-collapse';
+import './template/misc';
 
-const app = new Vue({
-    el: '#app',
-});
+import { pasangFlash, pasangHapus } from './siakad';
+import { pasangFormNilai } from './form-nilai';
+
+pasangFlash();
+pasangHapus();
+pasangFormNilai();

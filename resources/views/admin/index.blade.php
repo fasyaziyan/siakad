@@ -1,19 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Admin')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Admin
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Admin</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Home</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Admin" icon="mdi-account-card-details" :breadcrumb="['Admin', 'Home']" />
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-header">
@@ -39,7 +27,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         $('#table').DataTable({
             processing: true,
@@ -66,94 +54,16 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `
-                    <a href="{{ route('admin.edit', ':id') }}" class='btn btn-warning  btn-sm'><i
-                                class="mdi mdi-table-edit"></i> </a>
-                        <a href="#" class='btn btn-danger  btn-sm delete' data-id="${row.id}"><i
-                                class="mdi mdi-delete"></i> </a>
-                    `.replace(/:id/g, row.id);
+                    const id = row.id;
+                    return siakad.tombolAksi({
+                        ubah: siakad.isiUrl('{{ route('admin.edit', '__id__') }}', id),
+                        hapus: siakad.isiUrl('{{ route('admin.destroy', '__id__') }}', id),
+                    });
                 }
             }]
         });
     });
 
 </script>
-@if(Session::has('simpan'))
-<script>
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener('mouseenter', Swal.stopTimer)
-            toast.addEventListener('mouseleave', Swal.resumeTimer)
-        }
-    })
-
-    Toast.fire({
-        icon: 'success',
-        title: 'Data Berhasil Ditambah'
-    })
-
-</script>
-@elseif(Session::has('edit'))
-<script>
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener('mouseenter', Swal.stopTimer)
-            toast.addEventListener('mouseleave', Swal.resumeTimer)
-        }
-    })
-
-    Toast.fire({
-        icon: 'success',
-        title: 'Data Berhasil Diubah'
-    })
-
-</script>
-@endif
-<script>
-    $(document).on('click', '.delete', function () {
-        var id = $(this).attr('data-id');
-        Swal.fire({
-            title: 'Apakah Anda Yakin?',
-            text: "Data yang dihapus tidak dapat dikembalikan!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Ya, Hapus!'
-        }).then((result) => {
-            if (result.value) {
-                $.ajax({
-                    url: "{{ route('admin.destroy', ':id') }}".replace(':id', id),
-                    type: "POST",
-                    data: {
-                        '_token': "{{ csrf_token() }}",
-                        '_method': 'POST'
-                    },
-                    success: function (data) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Data Berhasil Dihapus',
-                            showConfirmButton: false,
-                            timer: 1500
-                        })
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1500);
-                    }
-                });
-            }
-        })
-    });
-
-</script>
+<x-flash />
 @endsection
