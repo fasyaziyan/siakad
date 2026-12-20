@@ -22,6 +22,12 @@
             <nav class="hidden gap-1 sm:flex">
                 <a href="{{ route('pengelola.index') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.index', 'pengelola.sekolah.*')])>Sekolah</a>
                 <a href="{{ route('pengelola.log') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.log')])>Log</a>
+                <a href="{{ route('pengelola.error') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.error')])>
+                    Error
+                    @if ($jumlahError = \App\Models\LogError::baru())
+                    <span class="badge badge-error badge-sm">{{ $jumlahError }}</span>
+                    @endif
+                </a>
             </nav>
         </div>
         <div class="flex items-center gap-3">
@@ -37,10 +43,12 @@
     <nav class="flex gap-1 border-b border-base-300 bg-base-100 px-4 py-2 sm:hidden">
         <a href="{{ route('pengelola.index') }}" class="btn btn-ghost btn-sm">Sekolah</a>
         <a href="{{ route('pengelola.log') }}" class="btn btn-ghost btn-sm">Log</a>
+        <a href="{{ route('pengelola.error') }}" class="btn btn-ghost btn-sm">Error</a>
     </nav>
     <main class="mx-auto max-w-6xl p-4 sm:p-8">
         @yield('content')
     </main>
+    <footer class="mx-auto max-w-6xl px-4 pb-6 text-xs text-base-content/50 sm:px-8">Siakad versi {{ config('siakad.versi') }}</footer>
     @yield('script')
 </body>
 
