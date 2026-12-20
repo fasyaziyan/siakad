@@ -17,48 +17,43 @@ use Illuminate\Support\Carbon;
 class NilaiController extends Controller
 {
     public function store(Request $request){
-        $reqnilai = $request->nilai;
-        $reqnisn = $request->nisn;
-        $reqmapel = $request->id_mapel;
-        $reqkelas = $request->id_kelas;
-        $data = $request->all();
+        $request->validate([
+            'id_mapel' => 'required|array|min:1',
+            'nisn' => 'required|array',
+            'nilai' => 'required|array',
+        ]);
 
-        // for ($i = 0; $i < count($reqnilai); $i++){
-        //     $save =[
-        //         $detnilai = new Nilai,
-        //         $detnilai->nisn = $reqnisn,
-        //         $detnilai->id_kelas = $reqmapel,
-        //         $detnilai->id_mapel = $reqkelas,
-        //         $detnilai->nilai = $reqnilai,
-        //     ];
-        //     $detnilai->save($save);
-        // }
-        // if (count($request-> nilai) > 0){
-        //     foreach($request-> nilai as $item => $value) {
-        //         $data2 = array(
-        //             // $detnilai = Nilai::where(['nisn' => $data['nisn'], 'id_kelas' => $data['id_kelas'], 'id_mapel' => $data['id_mapel'] ]),
-        //             $detnilai = new Nilai,
-        //             $detnilai->nisn = $data['nisn'][$item],
-        //             $detnilai->id_kelas = $data ['id_kelas'][$item],
-        //             $detnilai->id_mapel = $data['id_mapel'][$item],
-        //             $detnilai->nilai = $data['nilai'][$item],
-        //         );
-        //         if (Nilai::where(['nisn' => $data['nisn'][$item], 'id_kelas' => $data['id_kelas'][$item], 'id_mapel' => $data['id_mapel'][$item]])->exists()){
-        //             $detnilai->nilai = $data['nilai'][$item];
-        //             $detnilai->update($data2);
-        //         } else {
-        //             $detnilai->save($data2);
-        //         }
-        //     }
-        // }
-        foreach ($request-> nilai as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $data['nisn'][$item], 'id_kelas' => $data['id_kelas'][$item], 'id_mapel' => $data['id_mapel'][$item], 'id_kuri' => $data['id_kuri'][$item]], ['nilai' => $data['nilai'][$item]]);
-        }        
+        // Form mengirim id_mapel per baris; semuanya harus mapel yang sama.
+        $idMapel = collect($request->input('id_mapel'))->unique()->values();
+        if ($idMapel->count() !== 1) {
+            abort(422, 'Satu form nilai hanya untuk satu mapel.');
+        }
+
+        $mapel = Mapel::findOrFail($idMapel->first());
+        $this->authorize('inputNilai', $mapel);
+
+        // Kelas dan kurikulum diambil dari mapel di server, bukan dari hidden input.
+        $id_kelas = $mapel->id_kelas;
+        $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
+        $nisnKelas = Siswa::where('id_kelas', $id_kelas)->pluck('nisn')->map(fn ($nisn) => (string) $nisn)->all();
+
+        $nisn = $request->input('nisn');
+        $nilai = $request->input('nilai');
+        foreach ($nilai as $item => $value) {
+            if (! in_array((string) ($nisn[$item] ?? ''), $nisnKelas, true)) {
+                abort(422, 'Siswa tidak terdaftar di kelas mapel ini.');
+            }
+        }
+
+        foreach ($nilai as $item => $value) {
+            Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_kelas' => $id_kelas, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['nilai' => $value]);
+        }
         return redirect()->route('raport.mapel')->with('success', 'Data Nilai Berhasil Ditambahkan');
     }
     
     public function shownilai (Request $request, $id_mapel){
-        $mapel = Mapel::find($id_mapel);
+        $mapel = Mapel::findOrFail($id_mapel);
+        $this->authorize('inputNilai', $mapel);
         $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
         foreach ($siswa2 as $item => $value) {

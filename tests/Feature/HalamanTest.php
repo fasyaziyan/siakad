@@ -61,7 +61,7 @@ class HalamanTest extends TestCase
             'profil' => ['/profileguru'],
             'ganti password' => ['/guru/change_password'],
             'daftar mapel diajar' => ['/rapot/mapel'],
-            'isi nilai mapel' => ['/rapot/mapel/'.self::MAPEL_MTK],
+            'isi nilai mapel' => ['/rapot/mapel/'.self::MAPEL_BINDO],
         ];
     }
 

@@ -34,6 +34,8 @@ Skema tidak dibuat dari migration karena `php artisan migrate` di database koson
 | `GantiPasswordGuruTest` | Komponen Livewire ganti password guru, termasuk validasinya |
 | `NilaiRapotTest` | Guru simpan nilai, wali simpan catatan rapot, admin ubah KKM, total dan rata-rata rapot |
 | `UpdateStatusJadwalTest` | Perintah `update:status` dan jadwalnya tiap menit |
+| `HakAksesTest` | Tiap role hanya bisa membuka menunya sendiri (role lain 403): siswa dan guru tidak bisa membuka menu admin, guru hanya mengisi nilai mapelnya sendiri, wali kelas hanya membuka siswa kelasnya, input nilai dan catatan rapot ditolak saat jadwal tidak aktif |
+| `FotoDanPasswordTest` | Input `oldfoto` tidak bisa menghapus file lain, `default.png` tidak ikut terhapus, password awal akun baru acak, perintah `siakad:password-default` |
 
 ## Belum dites (sudah rusak sejak sebelum upgrade)
 
