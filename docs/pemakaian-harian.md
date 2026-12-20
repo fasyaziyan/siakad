@@ -33,3 +33,25 @@ Migration: `2027_01_04_000000_create_presensi` (hanya membuat tabel baru, tidak 
 3. Modul presensi masih mati. Nyalakan di Pengaturan → Modul kalau sekolah mau memakainya, lalu pilih guru piket di halaman Presensi Harian kalau perlu.
 
 Rollback: matikan modul dulu, lalu `php artisan migrate:rollback --step=1` menghapus tabel `presensi`. Angka ketidakhadiran yang sudah ditulis ke rapot tetap ada.
+
+## Pengumuman dan agenda
+
+Bagian 2 tahap 4, modul **Pengumuman dan agenda**.
+
+- **Pengumuman** (`/pengumuman`, admin): tulis, ubah dan hapus pengumuman. Isiannya judul, isi (teks biasa, baris baru tetap), sasaran (guru, siswa, orang tua; minimal satu), kelas (kosong: semua kelas; diisi: siswa dan orang tua kelas itu saja, guru tetap membacanya kalau sasarannya guru), tampil mulai dan sampai (kosong: terus tampil), tanggal kegiatan, dan tanda penting (selalu di urutan teratas).
+- **Agenda:** pengumuman dengan tanggal kegiatan yang belum lewat, terdekat dulu. Ini pengganti kalender akademik sederhana.
+- **Guru dan siswa** membaca di menu **Pengumuman** (`/papan-pengumuman`) dan di dashboard (5 pengumuman terbaru dan agenda). Pengumuman yang bukan untuk mereka, sudah lewat, atau belum mulai tampil membalas 404.
+- **Dashboard siswa** juga menampilkan kehadiran semester ini kalau modul presensi nyala. Grafik rata-rata kelas per mapel tetap ada.
+- Sasaran orang tua sudah bisa dipilih; orang tua membacanya setelah bagian akun orang tua.
+
+Tabel baru: `pengumuman`.
+
+### Deploy
+
+Migration: `2027_01_05_000000_create_pengumuman` (hanya tabel baru).
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Nyalakan modul Pengumuman dan agenda di Pengaturan → Modul kalau sekolah mau memakainya.
+
+Rollback: matikan modul, lalu `php artisan migrate:rollback --step=1`.
