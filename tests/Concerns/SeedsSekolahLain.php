@@ -44,6 +44,8 @@ trait SeedsSekolahLain
 
     protected int $bEkskul;
 
+    protected int $bKokurikuler;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -107,6 +109,13 @@ trait SeedsSekolahLain
         DB::table('anggota_ekskul')->insert($b + [
             'id_ekskul' => $this->bEkskul, 'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'predikat' => 'B', 'keterangan' => 'Ekskul sekolah lain',
         ]);
+        $this->bKokurikuler = DB::table('kokurikuler')->insertGetId($b + [
+            'id_kuri' => self::B_KURIKULUM, 'nama' => 'Kokurikuler Sekolah Lain', 'id_koordinator' => self::B_GURU, 'dimensi' => json_encode(['kolaborasi']),
+        ]);
+        DB::table('kokurikuler_kelas')->insert(['id_kokurikuler' => $this->bKokurikuler, 'id_kelas' => self::B_KELAS]);
+        DB::table('nilai_kokurikuler')->insert($b + [
+            'id_kokurikuler' => $this->bKokurikuler, 'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'capaian' => json_encode(['kolaborasi' => 'BSH']),
+        ]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -120,7 +129,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),

@@ -31,6 +31,7 @@
 @include('rapot._identitas', ['hidden' => true])
 <x-card judul="Nilai dan catatan">
     @include('rapot._tabel_nilai')
+    @include('rapot._kokurikuler')
     @include('rapot._ekskul')
     @include('rapot._catatan', ['bisa_ubah' => $boleh_ubah])
     @if ($boleh_ubah)

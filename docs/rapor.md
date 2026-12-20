@@ -66,7 +66,7 @@ Bagian 3 tahap 3.
 - **Nilai & Rapot → Ekstrakurikuler** (`/ekstrakurikuler`, admin): daftar kegiatan dengan pembina (guru) dan tanda **Wajib** (Permendikdasmen 13/2025 mewajibkan sekolah menyediakan minimal Pramuka). Nama unik per sekolah (huruf besar/kecil diabaikan). Kegiatan yang sudah punya anggota tidak bisa dihapus; nonaktifkan saja.
 - **Anggota** (`/ekstrakurikuler/anggota/{id}`): siswa aktif yang ikut di semester berjalan, ditambah per kelas sekaligus atau dipilih satu per satu. Tiap anggota diberi predikat (Sangat Baik, Baik, Cukup, Kurang) dan keterangan, atau dikeluarkan. Semester anggota adalah semester kelas siswa saat ditambahkan, jadi setelah tutup semester daftar anggota mulai kosong lagi.
 - **Guru pembina** mendapat menu **Ekstrakurikuler** (`/ekskul-saya`) dan bisa mengisi anggota, predikat dan keterangan kegiatan yang dia bina, selama jadwal input nilai aktif (di luar jadwal hanya bisa melihat). Admin bisa kapan saja. Guru lain tidak bisa membuka kegiatan yang bukan binaannya.
-- **Rapor**: halaman rapor admin, wali kelas dan siswa punya tabel Ekstrakurikuler, dan cetak rapor punya bagian **B. Ekstrakurikuler** (kegiatan, predikat, keterangan; kegiatan wajib di atas).
+- **Rapor**: halaman rapor admin, wali kelas dan siswa punya tabel Ekstrakurikuler, dan cetak rapor punya bagian **C. Ekstrakurikuler** (kegiatan, predikat, keterangan; kegiatan wajib di atas).
 - Tutup semester menyalin nama kegiatan ke rapor yang dikunci, dan anggota yang rapornya dikunci tidak bisa diubah atau dikeluarkan.
 
 Tabel baru: `ekstrakurikuler` (nama, id_pembina, wajib, aktif) dan `anggota_ekskul` (id_ekskul, id_siswa, id_kuri, predikat, keterangan, snapshot_nama).
@@ -80,3 +80,25 @@ Migration: `2027_01_01_000000_create_ekstrakurikuler` (tabel baru saja).
 3. Tambahkan kegiatan ekstrakurikuler sekolah dan pembinanya, lalu anggota semester ini.
 
 Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel.
+
+## Kokurikuler
+
+Bagian 4 tahap 3. Kokurikuler menggantikan P5 sejak tahun ajaran 2025/2026 dan dinilai dengan deskripsi per siswa.
+
+- **Nilai & Rapot → Kokurikuler** (`/kokurikuler`, admin): kegiatan per semester dengan nama, tema, koordinator (guru), kelas peserta, dan dimensi yang dinilai. Pilihannya delapan dimensi profil lulusan (Keimanan dan Ketakwaan terhadap Tuhan YME, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi); madrasah juga mendapat Panca Cinta (Cinta Allah dan Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri dan Sesama, Cinta Tanah Air). Kegiatan yang sudah punya nilai tidak bisa dihapus atau dipindah semester.
+- **Nilai** (`/kokurikuler/nilai/{id}`): peserta adalah siswa aktif di kelas peserta yang semesternya sama dengan kegiatan. Tiap siswa diberi capaian per dimensi: MB (Mulai Berkembang), SB (Sedang Berkembang), BSH (Berkembang Sesuai Harapan), SAB (Sangat Berkembang), dan deskripsi. Deskripsi yang dikosongkan dibuat otomatis dari dimensi dengan capaian tertinggi dan terendah ("Ananda sangat berkembang dalam dimensi … Masih mulai berkembang dalam dimensi …"). Siswa yang semua capaian dan deskripsinya dikosongkan dihapus nilainya.
+- **Guru koordinator** mendapat menu **Kokurikuler** (`/kokurikuler-saya`) dan mengisi capaian selama jadwal input nilai aktif (di luar jadwal hanya melihat). Admin bisa kapan saja.
+- **Rapor**: halaman rapor menampilkan kegiatan dan deskripsinya; cetak rapor punya bagian **B. Kokurikuler** di antara A. Intrakurikuler dan C. Ekstrakurikuler (urutan rapor Kurikulum Merdeka).
+- Tutup semester menyalin nama kegiatan dan deskripsi otomatis ke rapor yang dikunci.
+
+Tabel baru: `kokurikuler` (id_kuri, nama, tema, id_koordinator, dimensi), `kokurikuler_kelas`, dan `nilai_kokurikuler` (capaian per dimensi, deskripsi, snapshot_nama).
+
+### Deploy
+
+Migration: `2027_01_02_000000_create_kokurikuler` (tabel baru saja).
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Tambahkan kegiatan kokurikuler semester ini, kelas dan dimensinya, lalu koordinator mengisi capaian.
+
+Rollback: `php artisan migrate:rollback --step=1` menghapus ketiga tabel.
