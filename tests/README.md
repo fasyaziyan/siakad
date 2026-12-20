@@ -30,20 +30,18 @@ Skema tidak dibuat dari migration karena `php artisan migrate` di database koson
 | `AuthTest` | Login admin, guru, wali kelas dan siswa, password salah, tamu diarahkan ke login, logout |
 | `HalamanTest` | Halaman utama tiap role terbuka (200), plus isi rapot siswa dan peringkat kelas |
 | `DataTablesTest` | Semua endpoint ajax DataTables membalas JSON dengan jumlah baris yang benar |
-| `CetakPdfTest` | 4 PDF: rapot oleh siswa, rapot oleh wali kelas, rapot dari menu admin, absensi kelas |
+| `CetakPdfTest` | 3 PDF: rapot oleh siswa, rapot oleh wali kelas, absensi kelas |
 | `GantiPasswordGuruTest` | Komponen Livewire ganti password guru, termasuk validasinya |
 | `NilaiRapotTest` | Guru simpan nilai, wali simpan catatan rapot, admin ubah KKM, total dan rata-rata rapot |
 | `UpdateStatusJadwalTest` | Perintah `update:status` dan jadwalnya tiap menit |
 | `HakAksesTest` | Tiap role hanya bisa membuka menunya sendiri (role lain 403): siswa dan guru tidak bisa membuka menu admin, guru hanya mengisi nilai mapelnya sendiri, wali kelas hanya membuka siswa kelasnya, input nilai dan catatan rapot ditolak saat jadwal tidak aktif |
+| `ModulLamaTest` | URL modul lama yang sudah dihapus (`/rapot/create`, `/coba`, `/spp`, dst.) membalas 404 |
 | `FotoDanPasswordTest` | Input `oldfoto` tidak bisa menghapus file lain, `default.png` tidak ikut terhapus, password awal akun baru acak, perintah `siakad:password-default` |
 
-## Belum dites (sudah rusak sejak sebelum upgrade)
+## Belum dites
 
-Halaman ini error dengan data yang sekarang, jadi tidak dimasukkan ke tes:
+Modul rapot lama (`RaportController`, `/rapot`, `/rapot/create*`, `/rapot/cetak`, `/rapot/nilaikurang`), `/coba`, `/mapel/json`, `/spp`, `/staff` dan `/users` sudah dihapus karena rusak dan tidak dipakai lagi. Rapot sekarang lewat menu nilai (admin), wali kelas dan siswa.
 
-- `/rapot`, `/rapot/edit/{id}` dan `/rapot/index2`: view-nya memakai kolom lama `id_rapot`, sehingga `route('raport.edit' / 'raport.update' / 'raport.cetakpdf')` dapat id kosong. `RaportController@store`, `@update` dan `@nilai_kurang` juga memakai kolom nilai lama (`n_hadits`, dst.) yang tidak ada lagi di tabel `rapot`.
-- `/mapel/json`: method `MapelController::json` tidak ada.
-- `/coba`: variabel `$siswa_kelas` tidak didefinisikan.
 - Form tambah/edit/hapus (guru, siswa, kelas, mapel, dst.) belum dites.
 - `php artisan migrate` di database kosong gagal: migration `2021_12_08_010046_edii_table_siswa` menambah `email`/`password` ke `siswa` untuk kedua kalinya, dan dua migration `rapot` dari Des 2021 jalan sebelum `create_rapot` (2022).
 
