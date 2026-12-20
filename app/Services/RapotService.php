@@ -184,7 +184,8 @@ class RapotService
 
         Nilai::siapkanBaris(
             [$siswa->id_siswa],
-            Mapel::where('id_kelas', $siswa->id_kelas)->pluck('id_mapel'),
+            // Mapel nonaktif tidak ditambahkan; nilainya yang sudah ada tetap tampil.
+            Mapel::aktif()->where('id_kelas', $siswa->id_kelas)->pluck('id_mapel'),
             $idKuri,
             $siswa->id_kelas,
         );
@@ -359,7 +360,7 @@ class RapotService
         return Rapot::where('id_siswa', $idSiswa)->where('id_kuri', $idKuri)
             ->where(function ($query) {
                 $query->whereNotNull('keterangan')->where('keterangan', '!=', '')
-                    ->orWhereNotNull('sakit')->orWhereNotNull('izin')->orWhereNotNull('alpa')->orWhereNotNull('n_tik');
+                    ->orWhereNotNull('sakit')->orWhereNotNull('izin')->orWhereNotNull('alpa');
             })
             ->orderBy('id')
             ->value('id_kelas');

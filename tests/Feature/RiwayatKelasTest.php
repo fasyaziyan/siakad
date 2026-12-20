@@ -84,7 +84,7 @@ class RiwayatKelasTest extends TestCase
             'id_siswa' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C',
             'telepon' => '0812', 'agama' => 'Islam', 'id_kelas' => self::KELAS, 'email' => 'andi@siakad.test',
-            'password' => 'x', 'level' => 'siswa',
+            'password' => 'x',
         ])->save();
 
         $riwayat = $this->riwayat('0099999999', self::KURIKULUM);
@@ -144,7 +144,7 @@ class RiwayatKelasTest extends TestCase
             'id_siswa' => '0099999999', 'nisn' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C',
             'telepon' => '0812', 'agama' => 'Islam', 'id_kelas' => self::KELAS, 'email' => 'andi@siakad.test',
-            'password' => 'x', 'level' => 'siswa',
+            'password' => 'x',
         ])->save();
 
         // NISN hanya data: riwayat tetap menunjuk ID internal siswa.

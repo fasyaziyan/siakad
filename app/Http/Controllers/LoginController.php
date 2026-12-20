@@ -2,46 +2,110 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Guru;
+use App\Models\Siswa;
+use App\Support\SekolahAktif;
+use App\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 
+/**
+ * Login semua peran dari satu form di sekolah yang sedang dibuka:
+ *
+ * - dengan email: admin, lalu siswa, lalu guru (seperti dulu);
+ * - tanpa @: NISN siswa atau NIP guru, karena banyak siswa tidak punya email.
+ *
+ * Siswa lulus atau keluar dan guru nonaktif tidak bisa login. Percobaan
+ * yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP.
+ */
 class LoginController extends Controller
 {
-    public function postLogin(Request $request){
-    $creds = ['email' => $request->email, 'password' => $request->password];
-    $siswaNonaktif = false;
+    public const MAKS_PERCOBAAN = 5;
 
-           if(Auth::guard('user')->attempt($creds)){
-        return redirect('/dashboard');  
-    }
-    // Siswa yang sudah lulus atau keluar tidak bisa login lagi.
-    if (Auth::guard('siswa')->validate($creds)) {
-        $siswa = Auth::guard('siswa')->getLastAttempted();
-        if ($siswa->isAktif()) {
-            Auth::guard('siswa')->login($siswa);
-            return redirect('/dashboard2');
+    public function postLogin(Request $request)
+    {
+        $login = trim((string) $request->input('login', $request->input('email', '')));
+        $password = (string) $request->input('password', '');
+
+        if ($login === '' || $password === '') {
+            return redirect('/')->withInput(['login' => $login])->with('error', 'Isi email, NISN atau NIP, dan password.');
         }
-        $siswaNonaktif = true;
+
+        $kunci = 'login:'.SekolahAktif::id().'|'.mb_strtolower($login).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+            return redirect('/')->withInput(['login' => $login])
+                ->with('error', 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($kunci).' detik.');
+        }
+
+        $nonaktif = null;
+        foreach ($this->calon($login) as [$guard, $kolom]) {
+            $creds = [$kolom => $login, 'password' => $password];
+            if (! Auth::guard($guard)->validate($creds)) {
+                continue;
+            }
+
+            $akun = Auth::guard($guard)->getLastAttempted();
+            if ($alasan = $this->alasanNonaktif($akun)) {
+                $nonaktif ??= $alasan;
+
+                continue;
+            }
+
+            RateLimiter::clear($kunci);
+            $request->session()->regenerate();
+            Auth::guard($guard)->login($akun);
+
+            return redirect($guard === 'siswa' ? '/dashboard2' : '/dashboard');
+        }
+
+        RateLimiter::hit($kunci, 60);
+
+        if ($nonaktif !== null) {
+            return redirect('/')->with('nonaktif', $nonaktif);
+        }
+
+        return redirect('/')->withInput(['login' => $login])->with('error', 'Email, NISN atau NIP, atau password salah.');
     }
-    if(Auth::guard('guru')->attempt($creds)){
-        return redirect('/dashboard');
+
+    /**
+     * Guard dan kolom yang dicoba, berurutan.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function calon(string $login): array
+    {
+        if (str_contains($login, '@')) {
+            return [['user', 'email'], ['siswa', 'email'], ['guru', 'email']];
+        }
+
+        return [['siswa', 'nisn'], ['guru', 'nip']];
     }
-    if ($siswaNonaktif) {
-        return redirect('/')->with('nonaktif', true);
+
+    private function alasanNonaktif(Authenticatable $akun): ?string
+    {
+        if ($akun instanceof Siswa && ! $akun->isAktif()) {
+            return 'Akun siswa ini sudah tidak aktif karena lulus atau keluar. Untuk rapot, hubungi wali kelas atau admin sekolah.';
+        }
+        if ($akun instanceof Guru && ! $akun->aktif) {
+            return 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.';
+        }
+
+        return null;
     }
-    return redirect('/')->with('error', 'Email or Password is incorrect');
-}
-public function logout(Request $request){
-    MasukPengelolaController::catatSelesai($request);
-    if (Auth::guard('user')->check()){
-        Auth::guard('user')->logout();
+
+    public function logout(Request $request)
+    {
+        // Pengelola yang sedang membantu: catat kapan bantuannya selesai.
+        MasukPengelolaController::catatSelesai($request);
+
+        foreach (['user', 'guru', 'siswa'] as $guard) {
+            Auth::guard($guard)->logout();
+        }
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
-    elseif (Auth::guard('siswa')->check()){
-        Auth::guard('siswa')->logout();
-    }
-    elseif (Auth::guard('guru')->check()){
-        Auth::guard('guru')->logout();
-    }
-    return redirect('/');
-}
 }

@@ -21,7 +21,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'email', 'password', 'id','level'
+        'name', 'email', 'password', 'id'
     ];
 
     /**
@@ -40,5 +40,6 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'harus_ganti_password' => 'boolean',
     ];
 }

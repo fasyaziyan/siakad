@@ -13,6 +13,8 @@
         </div>
     </x-card>
 </form>
+@include('partials.status-master', ['aksi' => route('kelas.aktif', $kelas->id_kelas), 'aktif' => $kelas->aktif, 'jenis' => 'kelas',
+    'akibat' => 'Kelas nonaktif tidak muncul di pilihan kelas siswa dan kenaikan kelas. Pindahkan dulu siswa aktif di kelas ini.'])
 @endsection
 @section('script')
 <script type="module">

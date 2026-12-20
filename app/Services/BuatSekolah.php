@@ -86,7 +86,7 @@ class BuatSekolah
                 $admin->name = $data['admin_nama'];
                 $admin->email = $data['admin_email'];
                 $admin->password = Hash::make($password);
-                $admin->level = 'admin';
+                $admin->harus_ganti_password = true;
                 $admin->save();
 
                 return $admin;

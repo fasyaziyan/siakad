@@ -72,13 +72,12 @@ class SiswaController extends Controller
     }
 
     public function create(){
-        $kelas = Kelas::with('tingkat')->get();
+        $kelas = Kelas::aktif()->with('tingkat')->get();
         return view('siswa.add', compact('kelas'));
     }
 
     public function store(StoreSiswaRequest $request)
     {
-        $levels = 'siswa';
         $pass = PasswordAwal::buat();
         $bypass = Hash::make($pass);
 
@@ -96,7 +95,7 @@ class SiswaController extends Controller
         $siswa->id_kelas = $request->id_kelas;
         $siswa->email = $request->email;
         $siswa->password = $bypass;
-        $siswa->level = $levels;
+        $siswa->harus_ganti_password = true;
 
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
@@ -111,10 +110,10 @@ class SiswaController extends Controller
         $siswa->save();
         return redirect()->route('siswa.index')
             ->with('simpan', 'Data Berhasil Ditambah')
-            ->with('password_awal', ['email' => $siswa->email, 'password' => $pass]);
+            ->with('password_awal', ['email' => $siswa->nisn, 'password' => $pass]);
     }
     public function edit(Request $request, Siswa $siswa){
-        $kelas = Kelas::with('tingkat')->get();
+        $kelas = Kelas::untukPilihan($siswa->id_kelas)->with('tingkat')->get();
         return view('siswa.edit', compact('siswa', 'kelas'));
     }
 
@@ -180,7 +179,7 @@ class SiswaController extends Controller
     private function kelasPindah(Siswa $siswa)
     {
         $idKuri = Kelas::whereKey($siswa->id_kelas)->value('id_kuri');
-        return Kelas::with('tingkat')->where('id_kuri', $idKuri)->whereNotNull('id_kuri')
+        return Kelas::aktif()->with('tingkat')->where('id_kuri', $idKuri)->whereNotNull('id_kuri')
             ->where('id_kelas', '!=', $siswa->id_kelas)->get();
     }
 
@@ -193,28 +192,6 @@ class SiswaController extends Controller
         $siswa = Auth::guard('siswa')->user();
         // dd($siswa);
         return view('siswa.profile', compact('siswa'));
-    }
-
-    //craete function validate check
-    public function check(Request $request){
-        $request->validate([
-            'email' => 'required|exists:siswa,email',
-            'password' => 'required'
-        ]);
-
-        $creds = $request->only('email', 'password');
-
-        if( Auth::guard('siswa')->attempt($creds)){
-            return redirect()->route('siswas.home');
-        }else {
-            return redirect()->route('siswas.login')->with('fail', 'Incorrect Credentials');
-        }
-    }
-
-    //create function Logout
-    public function logout(){
-        Auth::guard('siswa')->logout();
-        return redirect()->route('siswas.login');
     }
 
     public function index_rapot (Request $request, RapotService $rapot) {

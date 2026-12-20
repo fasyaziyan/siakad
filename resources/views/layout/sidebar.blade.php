@@ -13,7 +13,7 @@
         $grup = [
             '' => [
                 ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
-                ['Profil', 'profile.gur', 'icon-[lucide--user-round]', ['profile.gur', 'guru.change_password']],
+                ['Profil', 'profile.gur', 'icon-[lucide--user-round]', ['profile.gur', 'password.edit']],
                 ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show']],
             ],
         ];

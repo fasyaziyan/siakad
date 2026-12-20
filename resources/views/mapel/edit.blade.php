@@ -13,6 +13,8 @@
         </div>
     </x-card>
 </form>
+@include('partials.status-master', ['aksi' => route('mapel.aktif', $mapel->id_mapel), 'aktif' => $mapel->aktif, 'jenis' => 'mapel',
+    'akibat' => 'Mapel nonaktif tidak muncul di daftar pelajaran guru dan tidak ditambahkan ke rapot baru. Nilai yang sudah ada tetap di rapot.'])
 @endsection
 @section('script')
 <script type="module">

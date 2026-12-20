@@ -89,12 +89,11 @@ class RiwayatBackfill
 
         $rapot = DB::table('rapot')
             ->whereNotNull('id_kuri')->whereNotNull('id_kelas')
-            ->get(['id_siswa', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'n_tik', ...$this->kolomKkm()])
+            ->get(['id_siswa', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', ...$this->kolomKkm()])
             ->map(function ($r) {
                 // Baris yang menyimpan KKM rapot yang dikunci bukan baris kosong.
                 $r->kosong = ($r->keterangan === null || trim($r->keterangan) === '')
                     && $r->sakit === null && $r->izin === null && $r->alpa === null
-                    && ($r->n_tik === null || trim($r->n_tik) === '')
                     && ($r->kkm ?? null) === null;
 
                 return $r;

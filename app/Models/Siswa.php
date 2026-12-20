@@ -26,7 +26,7 @@ class Siswa extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'nisn', 'email', 'password', 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'telepon','agama','nama_ayah','nama_ibu', 'id_kelas', 'level', 'foto'
+        'nisn', 'email', 'password', 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'telepon','agama','nama_ayah','nama_ibu', 'id_kelas', 'foto'
     ];
 
     /**
@@ -46,6 +46,7 @@ class Siswa extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'tanggal_keluar' => 'date',
+        'harus_ganti_password' => 'boolean',
     ];
 
     public const AKTIF = 'aktif';

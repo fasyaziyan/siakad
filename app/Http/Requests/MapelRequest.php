@@ -20,16 +20,17 @@ class MapelRequest extends FormRequest
         return [
             'nama_mapel' => 'required',
             // Guru dan kelas harus milik sekolah yang sedang dibuka.
-            'id_guru' => ['required', SekolahAktif::exists('guru', 'id_guru')],
-            'id_kelas' => ['required', SekolahAktif::exists('kelas', 'id_kelas')],
+            // Hanya guru dan kelas aktif, kecuali yang sudah dipilih sebelumnya.
+            'id_guru' => ['required', SekolahAktif::existsAktif('guru', 'id_guru', $this->route('mapel')?->id_guru)],
+            'id_kelas' => ['required', SekolahAktif::existsAktif('kelas', 'id_kelas', $this->route('mapel')?->id_kelas)],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'id_guru.exists' => 'Guru tidak ditemukan di sekolah ini.',
-            'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini.',
+            'id_guru.exists' => 'Guru tidak ditemukan di sekolah ini atau sudah nonaktif.',
+            'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini atau sudah nonaktif.',
             'nama_mapel.required' => 'Nama mapel harus diisi!',
             'id_guru.required' => 'Guru pengajar harus dipilih!',
             'id_kelas.required' => 'Kelas harus diisi!',

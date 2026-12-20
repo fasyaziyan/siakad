@@ -14,4 +14,7 @@
         </div>
     </x-card>
 </form>
+@if (! $admin->is(auth('user')->user()))
+@include('partials.reset-password', ['aksi' => route('admin.reset_password', $admin->id)])
+@endif
 @endsection
