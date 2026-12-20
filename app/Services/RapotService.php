@@ -286,6 +286,7 @@ class RapotService
                     ->where('rapot.id_kuri', '=', $idKuri)
                     ->where('rapot.id_kelas', '=', $idKelas);
             })
+            ->leftJoin('mata_pelajaran', 'mata_pelajaran.id', '=', 'mapel.id_mata_pelajaran')
             ->where('detnilai.id_kelas', '=', $idKelas)
             ->where('detnilai.id_siswa', '=', $siswa->id_siswa)
             ->where('detnilai.id_kuri', '=', $idKuri)
@@ -294,6 +295,12 @@ class RapotService
             ->select('mapel.*', 'detnilai.*', 'rapot.*')
             ->selectRaw('COALESCE(detnilai.snapshot_nama_mapel, mapel.nama_mapel) AS nama_mapel')
             ->selectRaw('detnilai.id AS id_detnilai')
+            ->selectRaw('mata_pelajaran.kode AS kode_mapel')
+            // Urutan rapor dari katalog mata pelajaran; mapel tanpa katalog di belakang.
+            ->orderByRaw('CASE WHEN mata_pelajaran.urutan IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('mata_pelajaran.urutan')
+            ->orderByRaw('COALESCE(detnilai.snapshot_nama_mapel, mapel.nama_mapel)')
+            ->orderBy('detnilai.id')
             ->get();
 
         $total = $nilai->sum('nilai');

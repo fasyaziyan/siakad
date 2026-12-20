@@ -23,7 +23,8 @@ class RapotServiceTest extends TestCase
     {
         $data = $this->rapot()->kelasSekarang(Siswa::findOrFail(self::SISWA_2));
 
-        $this->assertSame(['Matematika', 'Bahasa Indonesia'], $data->nilai->pluck('nama_mapel')->all());
+        // Urutan dari katalog: Bahasa Indonesia (90) sebelum Matematika (100).
+        $this->assertSame(['Bahasa Indonesia', 'Matematika'], $data->nilai->pluck('nama_mapel')->all());
         $this->assertEquals(175, $data->total);
         $this->assertEquals(87.5, $data->rataRata);
         $this->assertEquals(75, $data->kkm);

@@ -1,11 +1,26 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Mata Pelajaran" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Mata Pelajaran']">
+<x-page-header judul="Penugasan Mengajar" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Penugasan Mengajar']"
+    keterangan="Mapel yang diajarkan di tiap kelas dan gurunya. Pilihan mapel diambil dari katalog Mata Pelajaran.">
     <a class="btn btn-primary" href="{{ route('mapel.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Mapel
     </a>
 </x-page-header>
+<x-card judul="Atur per kelas" keterangan="Centang mapel kelas itu dan pilih gurunya dalam satu halaman." class="mb-6">
+    @if ($kelas->isEmpty())
+    <p class="text-sm text-base-content/60">Belum ada kelas aktif.</p>
+    @else
+    <div class="flex flex-wrap gap-2">
+        @foreach ($kelas as $k)
+        <a href="{{ route('mapel.kelas', $k) }}" class="btn btn-sm btn-outline">
+            {{ $k->tingkat?->nama_tingkat }} {{ $k->nama_kelas }}
+            <span class="badge badge-sm">{{ $k->mapel_count }}</span>
+        </a>
+        @endforeach
+    </div>
+    @endif
+</x-card>
 <x-card judul="Data Mapel">
     <x-slot:aksi>
         <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_status">Tampilkan</label>

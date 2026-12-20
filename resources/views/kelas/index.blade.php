@@ -71,7 +71,10 @@
                     const id = row.id_kelas;
                     return siakad.tombolAksi({
                         ubah: siakad.isiUrl('{{ route('kelas.edit', '__id__') }}', id),
-                        lain: [{ url: siakad.isiUrl('{{ route('kelas.detail_kelas', '__id__') }}', id), judul: 'Detail kelas', ikon: 'icon-[lucide--info]' }],
+                        lain: [
+                            { url: siakad.isiUrl('{{ route('kelas.detail_kelas', '__id__') }}', id), judul: 'Detail kelas', ikon: 'icon-[lucide--info]' },
+                            { url: siakad.isiUrl('{{ route('mapel.kelas', '__id__') }}', id), judul: 'Mapel dan guru', ikon: 'icon-[lucide--book-open]' },
+                        ],
                         hapus: siakad.isiUrl('{{ route('kelas.destroy', '__id__') }}', id),
                     });
                 }

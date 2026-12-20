@@ -94,6 +94,13 @@ if ($langkah === 'cek') {
         }
     }
 
+    // Mapel lama masuk katalog mata pelajaran sekolah pertama.
+    $katalog = DB::table('mata_pelajaran')->get();
+    if ($katalog->count() !== 1 || $katalog[0]->nama !== 'Matematika' || $katalog[0]->kode !== 'MTK' || (int) $katalog[0]->sekolah_id !== (int) $id
+        || (int) DB::table('mapel')->value('id_mata_pelajaran') !== (int) $katalog[0]->id) {
+        gagal('Mapel lama harus menunjuk mata pelajaran Matematika (MTK) di katalog sekolah pertama.');
+    }
+
     // Data lama tetap aktif dan tidak dipaksa ganti password; kolom lama sudah dihapus.
     foreach (['guru', 'kelas', 'mapel'] as $t) {
         if (DB::table($t)->where('aktif', true)->count() !== 1) {
