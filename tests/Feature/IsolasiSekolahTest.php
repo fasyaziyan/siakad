@@ -7,6 +7,7 @@ use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Siswa;
+use App\Support\ModulSekolah;
 use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use Illuminate\Routing\Route;
@@ -32,6 +33,11 @@ class IsolasiSekolahTest extends TestCase
         parent::setUp();
 
         $this->seedSekolahLain();
+
+        // Modul tambahan nyala di kedua sekolah, supaya halamannya ikut diuji.
+        foreach ([$this->sekolah, $this->sekolahB] as $sekolah) {
+            ModulSekolah::simpan($sekolah, array_fill_keys(array_keys(ModulSekolah::MODUL), true));
+        }
     }
 
     /** Parameter route diisi ID data sekolah B. */
@@ -132,7 +138,7 @@ class IsolasiSekolahTest extends TestCase
                 // Siswa perlu perhatian tanpa ?id_kelas= membalas 404.
                 $this->assertContains($response->getStatusCode(), $route->getName() === 'perhatian' ? [404] : [200, 302], $route->uri());
                 $isi = (string) $response->getContent();
-                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', self::B_KELAS] as $teks) {
+                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', 'Presensi Sekolah Lain', self::B_KELAS] as $teks) {
                     $this->assertStringNotContainsString($teks, $isi, $route->uri());
                 }
             }
@@ -406,7 +412,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(22, $tabel);
+        $this->assertCount(23, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

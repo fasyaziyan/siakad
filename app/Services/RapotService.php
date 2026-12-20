@@ -15,6 +15,7 @@ use App\Models\RiwayatKelas;
 use App\Models\Scopes\SekolahScope;
 use App\Models\Siswa;
 use App\Support\NamaFilePdf;
+use App\Support\ModulSekolah;
 use App\Support\PengaturanRapor;
 use App\Support\Penilaian;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -218,8 +219,22 @@ class RapotService
 
         Rapot::updateOrCreate(
             ['id_siswa' => $siswa->id_siswa, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri],
-            PengaturanRapor::untuk()->saringCatatan($catatan),
+            $this->saringPresensi(PengaturanRapor::untuk()->saringCatatan($catatan)),
         );
+    }
+
+    /**
+     * Sekolah dengan presensi harian: angka sakit, izin dan alpa semester
+     * berjalan dihitung dari presensi (App\Services\PresensiHarian), jadi
+     * isian dari form catatan wali tidak dipakai.
+     */
+    private function saringPresensi(array $catatan): array
+    {
+        if (ModulSekolah::nyala('presensi')) {
+            unset($catatan['sakit'], $catatan['izin'], $catatan['alpa']);
+        }
+
+        return $catatan;
     }
 
     /**
