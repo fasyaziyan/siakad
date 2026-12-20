@@ -93,11 +93,18 @@ final class Penilaian
         return $this->data;
     }
 
-    /** Simpan ke pengaturan sekolah, tanpa mengubah pengaturan lain. */
+    /**
+     * Simpan ke pengaturan sekolah. Kunci yang tidak dikirim tetap seperti
+     * yang tersimpan; pengaturan lain sekolah tidak diubah.
+     */
     public static function simpan(Sekolah $sekolah, array $data): void
     {
         $pengaturan = $sekolah->pengaturan ?? [];
-        $pengaturan['penilaian'] = array_merge($pengaturan['penilaian'] ?? [], self::dari($data)->toArray());
+        $lama = $pengaturan['penilaian'] ?? [];
+        if (isset($data['predikat'])) {
+            $data['predikat'] = array_merge((array) ($lama['predikat'] ?? []), (array) $data['predikat']);
+        }
+        $pengaturan['penilaian'] = array_merge($lama, self::dari(array_merge($lama, $data))->toArray());
         $sekolah->pengaturan = $pengaturan;
         $sekolah->save();
     }
