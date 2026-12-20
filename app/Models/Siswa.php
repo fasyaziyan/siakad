@@ -14,6 +14,7 @@ class Siswa extends Authenticatable
 
     protected $primaryKey = 'nisn';
     public $incrementing = false;
+    protected $keyType = 'string';
 
     /**
      * The attributes that are mass assignable.

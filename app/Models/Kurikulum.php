@@ -12,6 +12,7 @@ class Kurikulum extends Model
 
     protected $fillable = ['tahun_ajaran', 'semester'];
     public $incrementing = false;
+    protected $keyType = 'string';
     public function rapot(){
         return $this -> hashMany(Rapot::class);
     }
