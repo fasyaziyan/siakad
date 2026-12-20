@@ -103,8 +103,8 @@ class SiswaController extends Controller
 
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . '.' . $extension;
+            $extension = $file->extension();
+            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
             $file->move(public_path('img/siswa'), $filename);
             $siswa->foto = $filename;
         } else {
@@ -141,8 +141,8 @@ class SiswaController extends Controller
             // Foto lama diambil dari database, bukan dari input oldfoto.
             $this->hapusFoto('img/siswa', $siswa->getOriginal('foto'));
             $file = $request->file('foto');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . '.' . $extension;
+            $extension = $file->extension();
+            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
             $file->move(public_path('img/siswa'), $filename);
             $siswa->foto = $filename;
         }

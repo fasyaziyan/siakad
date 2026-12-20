@@ -30,7 +30,7 @@ class UpdateGuruRequest extends FormRequest
             'agama' => 'required',
             'pendidikan' => 'required',
             'email' => ['required', config('siakad.cek_dns_email') ? 'email:rfc,dns' : 'email:rfc', SekolahAktif::unique('guru', 'email')->ignore($this->route('guru')?->getKey(), 'id_guru')],
-            'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'foto' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 

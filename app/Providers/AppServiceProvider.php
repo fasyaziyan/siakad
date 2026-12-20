@@ -7,6 +7,7 @@ use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Siswa;
 use App\Observers\JadwalObserver;
+use App\Observers\SiswaObserver;
 use App\Policies\KelasPolicy;
 use App\Policies\MapelPolicy;
 use App\Policies\SiswaPolicy;
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Dipindah dari EventServiceProvider (dihapus sejak struktur Laravel 11+).
         Jadwal::observe(JadwalObserver::class);
+        // Log akses data pribadi siswa (UU PDP).
+        Siswa::observe(SiswaObserver::class);
 
         Gate::policy(Kelas::class, KelasPolicy::class);
         Gate::policy(Mapel::class, MapelPolicy::class);

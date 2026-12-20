@@ -63,8 +63,8 @@ class GuruController extends Controller
 
         if ($request->file('foto')) {
             $file = $request->file('foto');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . '.' . $extension;
+            $extension = $file->extension();
+            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
             $file->move(public_path('img/guru'), $filename);
             $guru->foto = $filename;
         }
@@ -101,8 +101,8 @@ class GuruController extends Controller
             // Foto lama diambil dari database, bukan dari input oldfoto.
             $this->hapusFoto('img/guru', $guru->getOriginal('foto'));
             $file = $request->file('foto');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time() . '.' . $extension;
+            $extension = $file->extension();
+            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
             $file->move(public_path('img/guru'), $filename);
             $guru->foto = $filename;
         }

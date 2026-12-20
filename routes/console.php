@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Dipindah dari app/Console/Kernel.php (dihapus sejak struktur Laravel 11+).
 Schedule::command('update:status')->everyMinute();
+
+// Hapus log akses data pribadi yang sudah lewat masa simpannya
+// (config siakad.log_akses_hari).
+Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->dailyAt('01:30');

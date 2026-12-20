@@ -36,7 +36,7 @@ class StoreSiswaRequest extends FormRequest
             'agama' => 'required',
             'email' => 'nullable|email',
             'id_kelas' => ['required', SekolahAktif::existsAktif('kelas', 'id_kelas')],
-            'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'foto' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 
