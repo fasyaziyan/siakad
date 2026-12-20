@@ -12,6 +12,7 @@ use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
@@ -105,6 +106,11 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/kelas/{kelas}', [MapelController::class, 'kelas'])->name('mapel.kelas');
         Route::post('/kelas/{kelas}', [MapelController::class, 'simpanKelas'])->name('mapel.simpan_kelas');
     });
+
+    // Langkah menyiapkan sekolah baru.
+    Route::get('/persiapan', [PersiapanController::class, 'index'])->name('persiapan.index');
+    Route::post('/persiapan/tingkat', [PersiapanController::class, 'tingkat'])->name('persiapan.tingkat');
+    Route::post('/persiapan/katalog', [PersiapanController::class, 'katalog'])->name('persiapan.katalog');
 
     // Impor guru dan siswa dari Excel.
     Route::prefix('impor')->name('impor.')->group(function () {

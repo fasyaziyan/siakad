@@ -14,6 +14,7 @@ class KatalogMapel
 {
     /** Nama yang sudah dinormalkan => [kode, kelompok]. */
     public const DIKENAL = [
+        'pendidikan agama dan budi pekerti' => ['PABP', 'agama'],
         'pendidikan agama islam' => ['PAI', 'agama'],
         'pendidikan agama islam dan budi pekerti' => ['PAI', 'agama'],
         'al quran hadis' => ['QH', 'agama'],
@@ -42,6 +43,14 @@ class KatalogMapel
         'ilmu pengetahuan alam dan sosial' => ['IPAS', 'umum'],
         'ipas' => ['IPAS', 'umum'],
         'bahasa inggris' => ['BING', 'umum'],
+        'fisika' => ['FIS', 'umum'],
+        'kimia' => ['KIM', 'umum'],
+        'biologi' => ['BIO', 'umum'],
+        'sejarah' => ['SEJ', 'umum'],
+        'sejarah indonesia' => ['SEJ', 'umum'],
+        'geografi' => ['GEO', 'umum'],
+        'ekonomi' => ['EKO', 'umum'],
+        'sosiologi' => ['SOS', 'umum'],
         'pendidikan jasmani olahraga dan kesehatan' => ['PJOK', 'umum'],
         'penjaskes' => ['PJOK', 'umum'],
         'pjok' => ['PJOK', 'umum'],
@@ -59,9 +68,47 @@ class KatalogMapel
 
     /** Urutan bawaan di rapor menurut kode. Kode lain menyusul di belakang. */
     public const URUTAN = [
-        'PAI', 'QH', 'AA', 'FIK', 'SKI', 'BAR', 'PP', 'PKN', 'BIND', 'MTK', 'IPA', 'IPS', 'IPAS', 'BING',
-        'PJOK', 'SBD', 'SBDP', 'PRK', 'INF', 'TIK', 'KKA', 'BJW', 'BDR',
+        'PABP', 'PAI', 'QH', 'AA', 'FIK', 'SKI', 'BAR', 'PP', 'PKN', 'BIND', 'MTK', 'IPA', 'FIS', 'KIM', 'BIO',
+        'IPS', 'SEJ', 'GEO', 'EKO', 'SOS', 'IPAS', 'BING', 'PJOK', 'SBD', 'SBDP', 'PRK', 'INF', 'TIK', 'KKA', 'BJW', 'BDR',
     ];
+
+    /**
+     * Mata pelajaran bawaan untuk sekolah baru menurut jenjang dan naungan
+     * (struktur Kurikulum Merdeka). Hanya usulan awal: admin bisa
+     * mengubah, menonaktifkan atau menambah sendiri.
+     *
+     * @return list<string>
+     */
+    public static function bawaan(string $jenjang, string $naungan): array
+    {
+        $agama = $naungan === 'kemenag'
+            ? ["Al-Qur'an Hadis", 'Akidah Akhlak', 'Fikih', 'Sejarah Kebudayaan Islam', 'Bahasa Arab']
+            : ['Pendidikan Agama dan Budi Pekerti'];
+        $mulok = ['Bahasa Daerah'];
+
+        $umum = match ($jenjang) {
+            'sd' => ['Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'Ilmu Pengetahuan Alam dan Sosial', 'Bahasa Inggris',
+                'Pendidikan Jasmani, Olahraga dan Kesehatan', 'Seni Budaya'],
+            'smp' => ['Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'Ilmu Pengetahuan Alam', 'Ilmu Pengetahuan Sosial',
+                'Bahasa Inggris', 'Pendidikan Jasmani, Olahraga dan Kesehatan', 'Informatika', 'Seni Budaya', 'Prakarya'],
+            'sma' => ['Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'Fisika', 'Kimia', 'Biologi', 'Sejarah', 'Geografi',
+                'Ekonomi', 'Sosiologi', 'Bahasa Inggris', 'Pendidikan Jasmani, Olahraga dan Kesehatan', 'Informatika', 'Seni Budaya'],
+            default => ['Pendidikan Pancasila', 'Bahasa Indonesia', 'Matematika', 'Sejarah', 'Bahasa Inggris',
+                'Pendidikan Jasmani, Olahraga dan Kesehatan', 'Informatika', 'Seni Budaya'],
+        };
+
+        return array_merge($agama, $umum, $mulok);
+    }
+
+    /** Tingkat kelas menurut jenjang. @return list<string> */
+    public static function tingkat(string $jenjang): array
+    {
+        return match ($jenjang) {
+            'sd' => ['I', 'II', 'III', 'IV', 'V', 'VI'],
+            'smp' => ['VII', 'VIII', 'IX'],
+            default => ['X', 'XI', 'XII'],
+        };
+    }
 
     /** Bentuk nama untuk dibandingkan: huruf kecil, tanpa tanda baca, spasi tunggal. */
     public static function normal(string $nama): string
