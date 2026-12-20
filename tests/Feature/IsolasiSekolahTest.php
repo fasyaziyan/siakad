@@ -7,6 +7,7 @@ use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Siswa;
+use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Auth;
@@ -126,8 +127,8 @@ class IsolasiSekolahTest extends TestCase
                 $response = $this->actingAs($akun, $guard)->get(self::HOST_A.'/'.ltrim($route->uri(), '/'), $header);
                 $diuji++;
 
-                // Peringkat tanpa ?id_kelas= membalas 404.
-                $this->assertContains($response->getStatusCode(), $route->getName() === 'peringkat' ? [404] : [200, 302], $route->uri());
+                // Siswa perlu perhatian tanpa ?id_kelas= membalas 404.
+                $this->assertContains($response->getStatusCode(), $route->getName() === 'perhatian' ? [404] : [200, 302], $route->uri());
                 $isi = (string) $response->getContent();
                 foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', self::B_KELAS] as $teks) {
                     $this->assertStringNotContainsString($teks, $isi, $route->uri());
@@ -152,10 +153,10 @@ class IsolasiSekolahTest extends TestCase
         }
     }
 
-    public function test_peringkat_kelas_sekolah_lain_404(): void
+    public function test_siswa_perlu_perhatian_kelas_sekolah_lain_404(): void
     {
-        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/peringkat?id_kelas='.self::B_KELAS)->assertNotFound();
-        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/peringkat?id_kelas='.self::KELAS)->assertOk();
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/perhatian?id_kelas='.self::B_KELAS)->assertNotFound();
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/perhatian?id_kelas='.self::KELAS)->assertOk();
     }
 
     public function test_sekolah_lain_bisa_membuka_datanya_sendiri(): void
@@ -293,27 +294,40 @@ class IsolasiSekolahTest extends TestCase
         $this->assertEquals($sebelum, $this->dataSekolahB());
     }
 
-    public function test_kkm_dan_jadwal_per_sekolah(): void
+    public function test_pengaturan_penilaian_dan_jadwal_per_sekolah(): void
     {
-        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/nilai/setkkm', ['set_kkm' => 80])->assertRedirect();
-        $this->assertSame(80, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahId())->value('set_kkm'));
-        $this->assertSame(60, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->value('set_kkm'));
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/pengaturan-penilaian', [
+            'kriteria' => 80, 'predikat' => ['A' => 92, 'B' => 82, 'C' => 72],
+            // Mata pelajaran sekolah B diabaikan.
+            'kriteria_mapel' => [$this->mataPelajaranB() => 10],
+        ])->assertRedirect();
+        $this->assertSame(80, Penilaian::untuk($this->sekolah->fresh())->kriteria());
+        $this->assertSame(60, Penilaian::untuk($this->sekolahB->fresh())->kriteria());
+        $this->assertNull(DB::table('mata_pelajaran')->where('id', $this->mataPelajaranB())->value('kriteria'));
 
         // Jadwal aktif sekolah B tidak membuka input nilai di sekolah A.
         DB::table('jadwal')->where('sekolah_id', $this->sekolahId())->update(['status' => 'Disabled']);
         $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/rapot/mapel/'.self::MAPEL_MTK)->assertForbidden();
     }
 
-    public function test_sekolah_baru_tanpa_kkm_tetap_bisa_dibuka_lalu_mengatur_kkm(): void
+    public function test_sekolah_baru_tanpa_pengaturan_penilaian_memakai_bawaan_lalu_mengaturnya(): void
     {
-        DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->delete();
+        $this->sekolahB->forceFill(['pengaturan' => null])->save();
 
         $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show')->assertOk();
-        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show/'.self::B_SISWA)->assertOk();
-        $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/nilai/setkkm', ['set_kkm' => 70])->assertRedirect();
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show/'.self::B_SISWA)->assertOk()->assertSee('Kriteria');
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/pengaturan-penilaian')->assertOk()->assertSee('name="kriteria" value="75"', false);
+        $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/pengaturan-penilaian', [
+            'kriteria' => 70, 'predikat' => ['A' => 90, 'B' => 75, 'C' => 70],
+        ])->assertRedirect();
 
-        $this->assertSame(70, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->value('set_kkm'));
-        $this->assertSame(75, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahId())->value('set_kkm'));
+        $this->assertSame(70, Penilaian::untuk($this->sekolahB->fresh())->kriteria());
+        $this->assertSame(75, Penilaian::untuk($this->sekolah->fresh())->kriteria());
+    }
+
+    private function mataPelajaranB(): int
+    {
+        return $this->bMataPelajaran;
     }
 
     public function test_data_baru_masuk_ke_sekolah_yang_dibuka(): void
@@ -390,7 +404,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(16, $tabel);
+        $this->assertCount(15, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

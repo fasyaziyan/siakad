@@ -22,10 +22,13 @@ class MigrasiTest extends TestCase
     public function test_migration_membuat_semua_tabel_di_database_kosong(): void
     {
         foreach (['users', 'password_resets', 'failed_jobs', 'guru', 'kurikulum', 'tingkat', 'kelas', 'mapel',
-            'siswa', 'detail_kelas', 'detail_guru', 'kkm', 'rapot', 'detnilai', 'jadwal'] as $tabel) {
+            'siswa', 'detail_kelas', 'detail_guru', 'rapot', 'detnilai', 'jadwal', 'mata_pelajaran'] as $tabel) {
             $this->assertTrue(Schema::hasTable($tabel), "Tabel $tabel tidak ada");
         }
 
+        // KKM global diganti kriteria per mata pelajaran (pengaturan sekolah).
+        $this->assertFalse(Schema::hasTable('kkm'));
+        $this->assertTrue(Schema::hasColumn('mata_pelajaran', 'kriteria'));
         $this->assertFalse(Schema::hasColumn('kelas', 'tingkat'));
         $this->assertFalse(Schema::hasColumn('users', 'id_siswa'));
         $this->assertTrue(Schema::hasIndex('detnilai', ['id_siswa', 'id_mapel', 'id_kuri'], 'unique'));

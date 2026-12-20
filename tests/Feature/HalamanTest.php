@@ -114,13 +114,15 @@ class HalamanTest extends TestCase
             ->assertSee('Budi Santoso');
     }
 
-    public function test_peringkat_kelas_urut_dari_nilai_tertinggi(): void
+    public function test_siswa_perlu_perhatian_dari_nilai_di_bawah_kriteria(): void
     {
         $response = $this->actingAs($this->admin, 'user')
-            ->get('/dashboard/peringkat?id_kelas='.self::KELAS)
+            ->get('/dashboard/perhatian?id_kelas='.self::KELAS)
             ->assertOk();
 
-        // Siti: 90 + 85 = 175, Budi: 80 + 70 = 150.
-        $this->assertSame(['Siti Aminah' => 175, 'Budi Santoso' => 150], $response->json());
+        // Kriteria 75: Budi 70 di Bahasa Indonesia. Siti (90, 85) tidak masuk.
+        $this->assertSame([
+            ['nama' => 'Budi Santoso', 'di_bawah' => 1, 'mapel' => 'Bahasa Indonesia', 'alpa' => 0],
+        ], $response->json());
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Nilai;
 use App\Models\Rapot;
+use App\Support\Penilaian;
 use App\User;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -125,7 +126,7 @@ class HakAksesTest extends TestCase
     public function test_siswa_tidak_bisa_membuka_dashboard_admin_dan_guru(): void
     {
         $this->actingAs($this->siswa, 'siswa')->get('/dashboard')->assertForbidden();
-        $this->actingAs($this->siswa, 'siswa')->get('/dashboard/peringkat?id_kelas='.self::KELAS)->assertForbidden();
+        $this->actingAs($this->siswa, 'siswa')->get('/dashboard/perhatian?id_kelas='.self::KELAS)->assertForbidden();
     }
 
     public function test_siswa_tidak_bisa_membuat_akun_admin(): void
@@ -138,13 +139,14 @@ class HakAksesTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
-    public function test_siswa_tidak_bisa_mengubah_kkm(): void
+    public function test_siswa_tidak_bisa_mengubah_pengaturan_penilaian(): void
     {
+        $this->actingAs($this->siswa, 'siswa')->get('/pengaturan-penilaian')->assertForbidden();
         $this->actingAs($this->siswa, 'siswa')
-            ->post('/nilai/setkkm', ['set_kkm' => 10])
+            ->post('/pengaturan-penilaian', ['kriteria' => 10, 'predikat' => ['A' => 90, 'B' => 80, 'C' => 70]])
             ->assertForbidden();
 
-        $this->assertDatabaseHas('kkm', ['id' => 1, 'set_kkm' => 75]);
+        $this->assertSame(75, Penilaian::untuk($this->sekolah->fresh())->kriteria());
     }
 
     public function test_siswa_tidak_bisa_mencetak_rapot_siswa_lain(): void
@@ -197,13 +199,14 @@ class HakAksesTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
-    public function test_guru_tidak_bisa_mengubah_kkm(): void
+    public function test_guru_tidak_bisa_mengubah_pengaturan_penilaian(): void
     {
+        $this->actingAs($this->guru, 'guru')->get('/pengaturan-penilaian')->assertForbidden();
         $this->actingAs($this->guru, 'guru')
-            ->post('/nilai/setkkm', ['set_kkm' => 10])
+            ->post('/pengaturan-penilaian', ['kriteria' => 10, 'predikat' => ['A' => 90, 'B' => 80, 'C' => 70]])
             ->assertForbidden();
 
-        $this->assertDatabaseHas('kkm', ['id' => 1, 'set_kkm' => 75]);
+        $this->assertSame(75, Penilaian::untuk($this->sekolah->fresh())->kriteria());
     }
 
     public function test_guru_bukan_wali_tidak_bisa_membuka_menu_wali(): void

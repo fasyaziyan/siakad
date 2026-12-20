@@ -10,4 +10,7 @@
     </x-select>
     <x-input label="Urutan di rapor" name="urutan" type="number" min="0" max="9999" :value="old('urutan', $mataPelajaran?->urutan ?? $urutan ?? null)"
         bantuan="Angka kecil tampil lebih dulu di rapor." />
+    <x-input label="Kriteria ketercapaian" name="kriteria" type="number" min="0" max="100" :value="old('kriteria', $mataPelajaran?->kriteria)"
+        :placeholder="\App\Support\Penilaian::untuk()->kriteria()"
+        bantuan="Kosongkan untuk memakai kriteria bawaan sekolah (Pengaturan → Penilaian)." />
 </div>

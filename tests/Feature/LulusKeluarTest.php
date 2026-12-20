@@ -137,7 +137,7 @@ class LulusKeluarTest extends TestCase
         $this->assertSame('lulus', $json['status']);
     }
 
-    public function test_siswa_keluar_tidak_muncul_di_kelas_input_nilai_dan_peringkat(): void
+    public function test_siswa_keluar_tidak_muncul_di_kelas_input_nilai_dan_daftar_perhatian(): void
     {
         $this->catat(self::SISWA_1, 'keluar', 'Pindah sekolah');
 
@@ -159,9 +159,11 @@ class LulusKeluarTest extends TestCase
             ->pluck('nama')->all();
         $this->assertSame(['Siti Aminah'], $wali);
 
-        // Peringkat, detail kelas dan nilai per mapel admin.
-        $peringkat = $this->actingAs($this->admin, 'user')->get('/dashboard/peringkat?id_kelas='.self::KELAS)->json();
-        $this->assertSame(['Siti Aminah'], array_keys($peringkat));
+        // Siswa perlu perhatian, detail kelas dan nilai per mapel admin. Budi
+        // (70 di Bahasa Indonesia) sudah keluar; Siti diberi nilai kurang.
+        Nilai::where('id_siswa', self::SISWA_2)->where('id_mapel', self::MAPEL_MTK)->update(['nilai' => 50]);
+        $perhatian = $this->actingAs($this->admin, 'user')->get('/dashboard/perhatian?id_kelas='.self::KELAS)->json();
+        $this->assertSame(['Siti Aminah'], array_column($perhatian, 'nama'));
         $this->actingAs($this->admin, 'user')->get('/kelas/show/'.self::KELAS)
             ->assertOk()->assertSee('Siti Aminah')->assertDontSee('Budi Santoso');
         $this->actingAs($this->admin, 'user')->get('/nilai/mapel/detail/'.self::MAPEL_MTK)

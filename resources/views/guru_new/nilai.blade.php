@@ -7,7 +7,7 @@
     $bisaDiisi = $detnilai->reject(fn ($data) => in_array((string) $data->id_siswa, $terkunci, true))->values();
     $nilaiAwal = $bisaDiisi->map(fn ($data, $i) => old('nilai.'.$i, $data->nilai));
     $belumDinilai = $nilaiAwal->filter(fn ($n) => $n === null || $n === '')->count();
-    $diBawahKkm = $kkm === null ? 0 : $nilaiAwal->filter(fn ($n) => is_numeric($n) && $n < $kkm)->count();
+    $diBawahKriteria = $nilaiAwal->filter(fn ($n) => is_numeric($n) && $n < $kriteria)->count();
     $nomorInput = 0;
 @endphp
 <x-page-header :judul="'Input Nilai '.$mapel->nama_mapel" icon="icon-[lucide--pencil-line]" :breadcrumb="['Daftar Pelajaran', 'Input Nilai']">
@@ -19,9 +19,9 @@
     <x-stat label="Kelas" :nilai="$mapel->kelas->tingkat->nama_tingkat.' - '.$mapel->kelas->nama_kelas" icon="icon-[lucide--school]" warna="bg-violet-100 text-violet-700" />
     <x-stat label="Jumlah Siswa" :nilai="$jml.' Siswa'" icon="icon-[lucide--users-round]" warna="bg-emerald-100 text-emerald-700" />
     <x-stat label="Laki-laki / Perempuan" :nilai="$siswa->where('jenis_kelamin', 'Laki-laki')->count().' / '.$siswa->where('jenis_kelamin', 'Perempuan')->count()" icon="icon-[lucide--venus-and-mars]" warna="bg-sky-100 text-sky-700" />
-    <x-stat label="KKM" :nilai="$kkm ?? '-'" icon="icon-[lucide--target]" warna="bg-amber-100 text-amber-700" />
+    <x-stat label="Kriteria" :nilai="$kriteria" icon="icon-[lucide--target]" warna="bg-amber-100 text-amber-700" />
 </div>
-<form action="{{ route('nilai.store') }}" method="post" data-form-nilai data-kkm="{{ $kkm }}">
+<form action="{{ route('nilai.store') }}" method="post" data-form-nilai data-kriteria="{{ $kriteria }}">
     @csrf
     <input type="hidden" name="id_mapel[]" value="{{ $mapel->id_mapel }}">
     <x-card :judul="'Mata Pelajaran '.$mapel->nama_mapel">
@@ -35,11 +35,7 @@
         @if ($bisaDiisi->isNotEmpty())
         <div class="mb-4 flex flex-wrap items-center gap-2 text-sm" data-ringkasan>
             <span class="badge badge-error badge-soft"><span data-jumlah="kosong">{{ $belumDinilai }}</span> belum dinilai</span>
-            @if ($kkm !== null)
-            <span class="badge badge-warning badge-soft"><span data-jumlah="kurang">{{ $diBawahKkm }}</span> di bawah KKM ({{ $kkm }})</span>
-            @else
-            <span class="hidden" data-jumlah="kurang">0</span>
-            @endif
+            <span class="badge badge-warning badge-soft"><span data-jumlah="kurang">{{ $diBawahKriteria }}</span> di bawah kriteria ({{ $kriteria }})</span>
             <span class="text-base-content/60">dari {{ $bisaDiisi->count() }} siswa. Isi angka bulat 0 sampai 100, kosongkan kalau belum ada nilai. Tekan Enter untuk pindah ke siswa berikutnya.</span>
         </div>
         @endif
@@ -73,7 +69,7 @@
                         </td>
                         <td class="text-center">
                             <div class="inline-flex flex-col items-center">
-                                <x-input-nilai :name="'nilai['.$i.']'" :value="old('nilai.'.$i, $data->nilai)" :kkm="$kkm"
+                                <x-input-nilai :name="'nilai['.$i.']'" :value="old('nilai.'.$i, $data->nilai)" :kriteria="$kriteria"
                                     :error="$errors->first('nilai.'.$i)" :label="'Nilai '.$data->nama" />
                             </div>
                         </td>

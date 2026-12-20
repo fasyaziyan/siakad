@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Kelas;
-use App\Models\KKM;
+use App\Models\MataPelajaran;
 use App\Models\LogKunciRapot;
 use App\Models\Nilai;
 use App\Models\Rapot;
@@ -11,6 +11,7 @@ use App\Models\RiwayatKelas;
 use App\Models\Siswa;
 use App\Services\KunciRapot;
 use App\Services\RapotService;
+use App\Support\Penilaian;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -121,20 +122,38 @@ class KunciRapotTest extends TestCase
         $this->assertSame(2, LogKunciRapot::where('aksi', 'kunci')->where('id_kuri', self::KURIKULUM)->count());
     }
 
-    public function test_rapot_terkunci_tidak_berubah_saat_mapel_dan_kkm_diubah(): void
+    public function test_tutup_semester_menyalin_kriteria_tiap_mata_pelajaran(): void
+    {
+        MataPelajaran::whereKey($this->mpMtk)->update(['kriteria' => 80]);
+
+        $this->tutupSemester();
+
+        $this->assertSame([80], Nilai::where('id_mapel', self::MAPEL_MTK)->distinct()->pluck('snapshot_kriteria')->all());
+        $this->assertSame([75], Nilai::where('id_mapel', self::MAPEL_BINDO)->distinct()->pluck('snapshot_kriteria')->all());
+
+        // Rapot yang dikunci sebelum ada kriteria per mapel memakai rapot.kkm.
+        Nilai::where('id_kuri', self::KURIKULUM)->update(['snapshot_kriteria' => null]);
+        Rapot::where('id_kuri', self::KURIKULUM)->update(['kkm' => 65]);
+        $data = app(RapotService::class)->semester(Siswa::findOrFail(self::SISWA_1), self::KURIKULUM);
+        $this->assertSame([65, 65], $data->nilai->pluck('kriteria')->all());
+    }
+
+    public function test_rapot_terkunci_tidak_berubah_saat_mapel_dan_kriteria_diubah(): void
     {
         $this->tutupSemester();
 
         DB::table('mapel')->where('id_mapel', self::MAPEL_MTK)->update(['nama_mapel' => 'Matematika Baru']);
         DB::table('mapel')->where('id_mapel', self::MAPEL_BINDO)->delete();
         DB::table('kelas')->where('id_kelas', self::KELAS)->update(['nama_kelas' => 'Z']);
-        KKM::whereKey(1)->update(['set_kkm' => 90]);
+        Penilaian::simpan($this->sekolah, ['kriteria' => 90]);
+        MataPelajaran::whereKey($this->mpMtk)->update(['kriteria' => 85]);
 
         $siswa = Siswa::findOrFail(self::SISWA_1);
         $data = app(RapotService::class)->semester($siswa, self::KURIKULUM);
         $this->assertSame(['Matematika', 'Bahasa Indonesia'], $data->nilai->pluck('nama_mapel')->sort()->reverse()->values()->all());
         $this->assertEquals(150, $data->total);
-        $this->assertEquals(75, $data->kkm);
+        // Kriteria tiap mapel disalin saat dikunci.
+        $this->assertSame([75, 75], $data->nilai->pluck('kriteria')->all());
         $this->assertSame('A', $data->label['kelas']);
 
         $this->actingAs($siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
@@ -145,7 +164,7 @@ class KunciRapotTest extends TestCase
             ->assertSee('VII - A');
 
         // Semester berjalan memakai data sekarang.
-        $this->assertEquals(90, app(RapotService::class)->kelasSekarang($siswa)->kkm);
+        $this->assertSame(90, app(RapotService::class)->kelasSekarang($siswa)->penilaian->kriteria());
     }
 
     public function test_tutup_semester_menolak_tujuan_yang_sudah_punya_nilai(): void

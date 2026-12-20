@@ -5,7 +5,6 @@ use App\Models\Nilai;
 use App\Models\Mapel;
 use App\Models\Siswa;
 use App\Models\Kelas;
-use App\Models\KKM;
 use App\Models\Jadwal;
 use App\Models\LogKunciRapot;
 use App\Models\RiwayatKelas;
@@ -13,6 +12,7 @@ use App\Services\KunciRapot;
 use App\Services\RapotService;
 use Illuminate\Support\Facades\Auth;
 use App\Support\DataTablesSql;
+use App\Support\Penilaian;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Exists;
@@ -69,21 +69,25 @@ class NilaiController extends Controller
 
     /**
      * Ringkasan setelah simpan nilai, misalnya
-     * "Nilai Matematika disimpan: 28 siswa dinilai, 2 belum dinilai, 3 di bawah KKM (75)."
+     * "Nilai Matematika disimpan: 28 siswa dinilai, 2 belum dinilai, 3 di bawah kriteria (75)."
      */
     private function ringkasanNilai(Mapel $mapel, array $nilai): string
     {
         $terisi = collect($nilai)->reject(fn ($n) => $n === null || $n === '');
-        $kkm = KKM::nilai();
+        $kriteria = $this->kriteria($mapel);
         $pesan = 'Nilai '.$mapel->nama_mapel.' disimpan: '.$terisi->count().' siswa dinilai';
         if (($kosong = count($nilai) - $terisi->count()) > 0) {
             $pesan .= ', '.$kosong.' belum dinilai';
         }
-        if ($kkm !== null) {
-            $pesan .= ', '.$terisi->filter(fn ($n) => $n < $kkm)->count().' di bawah KKM ('.$kkm.')';
-        }
+        $pesan .= ', '.$terisi->filter(fn ($n) => $n < $kriteria)->count().' di bawah kriteria ('.$kriteria.')';
 
         return $pesan.'.';
+    }
+
+    /** Kriteria mata pelajaran mapel ini, atau kriteria bawaan sekolah. */
+    private function kriteria(Mapel $mapel): int
+    {
+        return Penilaian::untuk()->kriteriaMapel($mapel->mataPelajaran?->kriteria);
     }
     
     public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
@@ -97,9 +101,8 @@ class NilaiController extends Controller
         $siswa = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
         $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.id_siswa', '=', 'siswa.id_siswa')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
-        // dd($id_kuri);
-        $kkm = KKM::nilai();
-        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kkm'));
+        $kriteria = $this->kriteria($mapel);
+        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kriteria'));
     }
 
     public function show (Request $request){
@@ -113,8 +116,7 @@ class NilaiController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $kkm = KKM::nilai();
-        return view('admin_new.raport', compact('kkm'));
+        return view('admin_new.raport');
     }
 
     public function shownilaiadmin (Request $request, RapotService $rapot, Siswa $siswa){
@@ -223,16 +225,6 @@ class NilaiController extends Controller
         })->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);
         return view('admin_new.nilai_mapel_detail', compact('nilai', 'mapel', 'siswa'));
-    }
-
-    public function setkkm (Request $request)
-    {
-        // Satu baris KKM per sekolah; sekolah baru mendapat barisnya saat
-        // pertama kali mengatur KKM.
-        $kkm = KKM::orderBy('id')->firstOrNew();
-        $kkm->set_kkm = $request->set_kkm;
-        $kkm->save();
-        return redirect()->back();
     }
 
     public function jadwal (Request $request){

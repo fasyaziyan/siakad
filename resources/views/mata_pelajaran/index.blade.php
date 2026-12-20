@@ -34,6 +34,7 @@
                     <th class="w-28">Kode</th>
                     <th>Nama</th>
                     <th>Kelompok</th>
+                    <th class="text-center">Kriteria</th>
                     <th class="text-center">Diajarkan di</th>
                     <th class="w-28 text-center">Aksi</th>
                 </tr>
@@ -50,6 +51,7 @@
                         @endunless
                     </td>
                     <td>{{ $mp->namaKelompok() }}</td>
+                    <td class="text-center tabular-nums">{{ $mp->kriteria ?? $kriteriaBawaan }}@if ($mp->kriteria === null) <span class="text-xs text-base-content/50">(bawaan)</span>@endif</td>
                     <td class="text-center">{{ $mp->jumlah_kelas }} kelas</td>
                     <td>
                         <div class="flex justify-center gap-1">
@@ -60,7 +62,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="py-10 text-center text-base-content/60">
+                    <td colspan="7" class="py-10 text-center text-base-content/60">
                         Belum ada mata pelajaran. Tambahkan dulu sebelum mengatur mapel tiap kelas.
                     </td>
                 </tr>
