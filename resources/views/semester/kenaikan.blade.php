@@ -7,7 +7,7 @@
     <div class="card">
         <div class="card-body">
             <p>Kenaikan kelas memindahkan siswa ke kelas barunya di semester berjalan
-                (@foreach ($semester as $item){{ $item->tahun_ajaran }} {{ $item->semester }}@if (! $loop->last), @endif @endforeach).
+                ({{ $semester->map(fn ($item) => $item->tahun_ajaran.' '.$item->semester)->implode(', ') }}).
                 Lakukan setelah <a href="{{ route('semester.index') }}">Tutup semester</a> dan sebelum nilai semester baru diisi.
                 Mulai dari tingkat tertinggi, supaya siswa yang baru naik tidak tercampur dengan siswa lama di kelas yang sama.</p>
             <p class="text-muted">Untuk kelas tingkat akhir, pilih Lulus sebagai tujuan. Siswa yang keluar atau pindah sekolah

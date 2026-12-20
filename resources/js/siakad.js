@@ -74,6 +74,7 @@ export function konfirmasiPost(url, opsi = {}) {
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
         confirmButtonText: opsi.tombol || 'Ya, Hapus!',
+        cancelButtonText: 'Batal',
     }).then((result) => {
         if (!result.value) {
             return;

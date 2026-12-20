@@ -1,6 +1,6 @@
 {
-  "_siakad-DyMhuiRN.js": {
-    "file": "assets/siakad-DyMhuiRN.js",
+  "_siakad-uSPGCf6s.js": {
+    "file": "assets/siakad-uSPGCf6s.js",
     "name": "siakad"
   },
   "node_modules/font-awesome/fonts/fontawesome-webfont.eot": {
@@ -58,21 +58,21 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-Cn86-BxR.js",
+    "file": "assets/app-B4vzpdmc.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_siakad-DyMhuiRN.js"
+      "_siakad-uSPGCf6s.js"
     ]
   },
   "resources/js/login.js": {
-    "file": "assets/login-CTOcgo-E.js",
+    "file": "assets/login-C5Dlc-bq.js",
     "name": "login",
     "src": "resources/js/login.js",
     "isEntry": true,
     "imports": [
-      "_siakad-DyMhuiRN.js"
+      "_siakad-uSPGCf6s.js"
     ]
   }
 }
