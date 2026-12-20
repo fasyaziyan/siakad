@@ -9,7 +9,7 @@ use App\Models\Kelas;
 use App\Models\Nilai;
 use App\Models\KKM;
 use App\Models\Rapot;
-use Barryvdh\DomPDF\Facade as PDF;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
@@ -255,6 +255,6 @@ class SiswaController extends Controller
         $judul = $siswa->kelas->tingkat->nama_tingkat.'-'.$siswa->kelas->nama_kelas.'_'.$siswa->nama.'_'.$siswa->kelas->kurikulum->semester;
         // return view('siswa.cetak', compact('nilai', 'no', 'total', 'rata_rata', 'kkm', 'siswa'));
         $pdf = PDF::loadview('siswa.cetak',compact('nilai', 'no', 'total', 'rata_rata', 'kkm', 'siswa'));
-        return $pdf->stream($judul.".pdf");
+        return $pdf->stream($this->pdfFilename($judul.".pdf"));
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use Livewire\Component;
 use App\Rules\CheckPassword;
@@ -49,11 +49,11 @@ class GuruChangePassword extends Component
         $guru->password = Hash::make($this->newPassword);
         $guru->update();
 
-        $this->dispatchBrowserEvent('swal:modal', [
-            'title' => 'Berhasil',
-            'text' => 'Password berhasil diubah',
-            'icon' => 'success',
-            'timer' => 2000,
-        ]);
+        $this->dispatch('swal:modal',
+            title: 'Berhasil',
+            text: 'Password berhasil diubah',
+            icon: 'success',
+            timer: 2000,
+        );
     }
 }
