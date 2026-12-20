@@ -42,6 +42,8 @@ trait SeedsSekolahLain
     protected int $jadwalB;
     protected int $bMataPelajaran;
 
+    protected int $bEkskul;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -101,6 +103,10 @@ trait SeedsSekolahLain
             'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'id_kelas' => self::B_KELAS, 'status' => 'aktif', 'sumber' => 'input',
         ]);
         Penilaian::simpan($this->sekolahB, ['kriteria' => 60]);
+        $this->bEkskul = DB::table('ekstrakurikuler')->insertGetId($b + ['nama' => 'Pramuka Sekolah Lain', 'id_pembina' => self::B_GURU, 'wajib' => true, 'aktif' => true]);
+        DB::table('anggota_ekskul')->insert($b + [
+            'id_ekskul' => $this->bEkskul, 'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'predikat' => 'B', 'keterangan' => 'Ekskul sekolah lain',
+        ]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -114,7 +120,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),

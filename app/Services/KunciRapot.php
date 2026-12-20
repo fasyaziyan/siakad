@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\AnggotaEkskul;
+use App\Models\Ekstrakurikuler;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\LogKunciRapot;
@@ -10,8 +12,8 @@ use App\Models\Nilai;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
-use Illuminate\Support\Collection;
 use App\Support\Penilaian;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -153,6 +155,10 @@ class KunciRapot
                 (clone $baris)->where('id_mapel', $idMapel)->whereNull('deskripsi')->toBase()->update(['deskripsi' => $deskripsi]);
             }
         }
+
+        // Nama kegiatan ekstrakurikuler juga, supaya nama baru tidak mengubah rapor lama.
+        AnggotaEkskul::where('id_siswa', $riwayat->id_siswa)->where('id_kuri', $riwayat->id_kuri)->whereNull('snapshot_nama')->get()
+            ->each(fn (AnggotaEkskul $anggota) => $anggota->update(['snapshot_nama' => Ekstrakurikuler::withoutGlobalScopes()->whereKey($anggota->id_ekskul)->value('nama')]));
 
         $kunciRapot = ['id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
         $adaRapot = Rapot::where($kunciRapot)->exists();

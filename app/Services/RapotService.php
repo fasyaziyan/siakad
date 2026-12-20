@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\AnggotaEkskul;
+use App\Models\Ekstrakurikuler;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Nilai;
@@ -333,7 +335,34 @@ class RapotService
             ->where('id_kuri', $idKuri)
             ->first();
 
-        return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat);
+        return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat,
+            $this->ekskul($siswa, $idKuri));
+    }
+
+    /**
+     * Ekstrakurikuler siswa di semester itu: nama (yang disalin saat dikunci,
+     * atau nama kegiatan sekarang), predikat dan keterangan.
+     *
+     * @return Collection<int, object{nama: string, predikat: ?string, keterangan: ?string}>
+     */
+    private function ekskul(Siswa $siswa, ?string $idKuri): Collection
+    {
+        if ($idKuri === null) {
+            return collect();
+        }
+
+        return AnggotaEkskul::query()
+            ->join('ekstrakurikuler', 'ekstrakurikuler.id', '=', 'anggota_ekskul.id_ekskul')
+            ->where('anggota_ekskul.id_siswa', $siswa->id_siswa)
+            ->where('anggota_ekskul.id_kuri', $idKuri)
+            ->orderByDesc('ekstrakurikuler.wajib')->orderBy('ekstrakurikuler.nama')
+            ->toBase()
+            ->get(['anggota_ekskul.snapshot_nama', 'ekstrakurikuler.nama', 'anggota_ekskul.predikat', 'anggota_ekskul.keterangan'])
+            ->map(fn ($baris) => (object) [
+                'nama' => $baris->snapshot_nama ?? $baris->nama,
+                'predikat' => Ekstrakurikuler::PREDIKAT[$baris->predikat] ?? null,
+                'keterangan' => $baris->keterangan,
+            ]);
     }
 
     /**

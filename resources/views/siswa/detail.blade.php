@@ -12,6 +12,7 @@
 @include('rapot._identitas')
 <x-card judul="Nilai">
     @include('rapot._tabel_nilai')
+    @include('rapot._ekskul')
     @include('rapot._catatan', ['bisa_ubah' => false])
 </x-card>
 @endsection
