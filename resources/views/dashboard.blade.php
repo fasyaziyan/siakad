@@ -30,6 +30,18 @@
 </div>
 @endif
 
+@if (isset($pengumuman))
+<div class="mb-6 grid gap-5 xl:grid-cols-3">
+    <x-card judul="Pengumuman" :padding="false" class="xl:col-span-2">
+        <x-slot:aksi><a href="{{ route('pengumuman.papan') }}" class="btn btn-ghost btn-sm">Semua</a></x-slot:aksi>
+        @include('pengumuman._daftar')
+    </x-card>
+    <x-card judul="Agenda" :padding="false">
+        @include('pengumuman._agenda')
+    </x-card>
+</div>
+@endif
+
 <div class="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
     <x-stat label="Jumlah Siswa" :nilai="$siswa" icon="icon-[lucide--users-round]" warna="bg-emerald-100 text-emerald-700" />
     <x-stat label="Jumlah Guru" :nilai="$guru" icon="icon-[lucide--contact-round]" warna="bg-sky-100 text-sky-700" />
