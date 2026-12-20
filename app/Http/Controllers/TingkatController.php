@@ -1,12 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Http\Requests\TingkatRequest;
 use App\Models\Tingkat;
-use App\Rules\TingkatRule;
 use Yajra\DataTables\DataTables;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
-
 
 class TingkatController extends Controller
 {
@@ -28,15 +28,8 @@ class TingkatController extends Controller
         return view('tingkat.create', compact('tingkat'));
     }
 
-    public function store(Request $request){
+    public function store(TingkatRequest $request){
         $id = IdGenerator::generate(['table' => 'tingkat', 'field' => 'id_tingkat', 'length' => 8, 'prefix' =>'TKT-']);
-
-        $request->validate([
-            'nama_tingkat' => ['required', new TingkatRule],
-        ], [
-            'nama_tingkat.required' => 'Nama tingkat harus diisi!',
-            'nama_tingkat.unique' => 'Nama tingkat Sudah ada!',
-        ]);
 
         $tingkat = new Tingkat;
         $tingkat->id_tingkat = $id;
@@ -46,21 +39,11 @@ class TingkatController extends Controller
         return redirect()->route('tingkat.index')->with('simpan', 'Data Berhasil Ditambah');
     }
 
-    public function edit(Request $request, $id_tingkat){
-        $tingkat = Tingkat::findorFail($id_tingkat);
+    public function edit(Request $request, Tingkat $tingkat){
         return view('tingkat.edit', compact('tingkat'));
     }
 
-    public function update(Request $request, $id_tingkat){
-        $tingkat = Tingkat::findorFail($id_tingkat);
-
-        $request->validate([
-            'nama_tingkat' => ['required', new TingkatRule],
-        ], [
-            'nama_tingkat.required' => 'Nama tingkat harus diisi!',
-            'nama_tingkat.unique' => 'Nama tingkat Sudah ada!',
-        ]);
-
+    public function update(TingkatRequest $request, Tingkat $tingkat){
         $tingkat->id_tingkat = $request->id_tingkat;
         $tingkat->nama_tingkat = $request->nama_tingkat;
         $tingkat->update();
@@ -68,8 +51,7 @@ class TingkatController extends Controller
         return redirect()->route('tingkat.index')->with('edit', 'Data Berhasil Diubah');
     }
 
-    public function destroy($id_tingkat){
-        $tingkat = Tingkat::find($id_tingkat);
+    public function destroy(Tingkat $tingkat){
         $tingkat -> delete();
         return redirect()->back();
     }

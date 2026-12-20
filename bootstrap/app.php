@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureWaliKelas;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'wali' => EnsureWaliKelas::class,
             'jadwal.aktif' => EnsureJadwalAktif::class,
         ]);
+
+        // Cek role, wali kelas dan jadwal sebelum route model binding, supaya
+        // role lain mendapat 403 (bukan 404) dan tidak bisa menebak id yang ada.
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureJadwalAktif::class);
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureWaliKelas::class);
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureRole::class);
 
         // Sama seperti Kernel lama: grup api dibatasi 60 request per menit.
         $middleware->throttleApi('60,1');
