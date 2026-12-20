@@ -8,21 +8,27 @@ use App\Models\Jadwal;
 use App\Services\RapotService;
 use Illuminate\Support\Facades\Auth;
 
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 use Illuminate\Http\Request;
 
 class WaliController extends Controller
 {
     public function index_rapot (Request $request){
-        $kelas = Kelas::where('nip', Auth::guard('guru')->user()->nip)->get();
+        $kelas = Kelas::with('tingkat')->where('nip', Auth::guard('guru')->user()->nip)->get();
         return view('wali.index', compact('kelas'));
     }
 
     public function index_kelas (Request $request, Kelas $kelas){
         $this->authorize('wali', $kelas);
         if ($request->ajax()) {
-            $data = Siswa::where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Siswa::where('siswa.id_kelas', $kelas->id_kelas),
+                [
+                    'nisn' => 'siswa.nisn',
+                    'nama' => 'siswa.nama',
+                ],
+                ['siswa.nama', 'siswa.nisn'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);

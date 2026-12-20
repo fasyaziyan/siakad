@@ -7,7 +7,7 @@ use App\Models\Mapel;
 use App\Models\Guru;
 use App\Models\Kelas;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 use Illuminate\Http\Request;
 
 class MapelController extends Controller
@@ -15,8 +15,15 @@ class MapelController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = Mapel::with('kelas.tingkat', 'guru')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Mapel::with('kelas.tingkat', 'guru'),
+                [
+                    'nama_mapel' => 'mapel.nama_mapel',
+                    'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
+                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.nip'),
+                ],
+                ['mapel.id_mapel'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
@@ -28,7 +35,7 @@ class MapelController extends Controller
     {
         $mapel = Mapel::get();
         $guru = Guru::get();
-        $kelas = Kelas::get();
+        $kelas = Kelas::with('tingkat')->get();
         return view('mapel.add',compact('guru', 'mapel', 'kelas'));
     }
     public function store(MapelRequest $request)
@@ -55,7 +62,7 @@ class MapelController extends Controller
     }
     public function edit(Request $request, Mapel $mapel){
         $guru = Guru::get();
-        $kelas = Kelas::get();
+        $kelas = Kelas::with('tingkat')->get();
         return view('mapel.edit', compact('mapel', 'guru', 'kelas'));
     }
     public function update(MapelRequest $request, Mapel $mapel){

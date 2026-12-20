@@ -51,12 +51,12 @@ class RapotService
     {
         $idKuri = $this->kurikulumSekarang($siswa);
 
-        foreach (Mapel::where('id_kelas', $siswa->id_kelas)->pluck('id_mapel') as $idMapel) {
-            Nilai::firstOrCreate(
-                ['nisn' => $siswa->nisn, 'id_mapel' => $idMapel, 'id_kuri' => $idKuri],
-                ['id_kelas' => $siswa->id_kelas],
-            );
-        }
+        Nilai::siapkanBaris(
+            [$siswa->nisn],
+            Mapel::where('id_kelas', $siswa->id_kelas)->pluck('id_mapel'),
+            $idKuri,
+            $siswa->id_kelas,
+        );
 
         $this->siapkanBarisRapot($siswa, $idKuri);
     }

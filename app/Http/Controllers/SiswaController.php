@@ -11,6 +11,7 @@ use App\Models\Nilai;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Services\RapotService;
+use App\Support\DataTablesSql;
 use App\Support\PasswordAwal;
 use Yajra\DataTables\DataTables;
 
@@ -18,8 +19,11 @@ class SiswaController extends Controller
 {
     public function index(Request $request) {
         if ($request->ajax()) {
-            $data = Siswa::with('kelas.tingkat')->orderBy('id_kelas', 'asc')->orderBy('nama', 'asc')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Siswa::query()->with('kelas.tingkat'),
+                DataTablesSql::kolomSiswa(),
+                ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
@@ -28,7 +32,7 @@ class SiswaController extends Controller
     }
 
     public function create(){
-        $kelas = Kelas::get();
+        $kelas = Kelas::with('tingkat')->get();
         return view('siswa.add', compact('kelas'));
     }
 
@@ -70,7 +74,7 @@ class SiswaController extends Controller
             ->with('password_awal', ['email' => $siswa->email, 'password' => $pass]);
     }
     public function edit(Request $request, Siswa $siswa){
-        $kelas = Kelas::get();
+        $kelas = Kelas::with('tingkat')->get();
         return view('siswa.edit', compact('siswa', 'kelas'));
     }
 

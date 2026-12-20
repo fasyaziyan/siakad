@@ -8,7 +8,7 @@ use App\Models\Kelas;
 use App\Models\KKM;
 use App\Models\Jadwal;
 use App\Services\RapotService;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Exists;
@@ -55,9 +55,7 @@ class NilaiController extends Controller
         $this->authorize('inputNilai', $mapel);
         $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
-        foreach ($siswa2 as $item => $value) {
-            Nilai::firstOrCreate(['nisn' => $value->nisn, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri->id_kuri], ['id_kelas' => $mapel->id_kelas]);
-        }
+        Nilai::siapkanBaris($siswa2->pluck('nisn'), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
         $siswa = Siswa::where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
         // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
@@ -68,8 +66,11 @@ class NilaiController extends Controller
 
     public function show (Request $request){
         if ($request->ajax()) {
-            $data = Siswa::with('kelas.tingkat')->orderBy('id_kelas', 'asc')->orderBy('nama', 'asc')->get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Siswa::query()->with('kelas.tingkat'),
+                DataTablesSql::kolomSiswa(),
+                ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
@@ -84,15 +85,20 @@ class NilaiController extends Controller
     }
 
     public function nilaimapel (){
-        $kelas = Kelas::get();
+        $kelas = Kelas::with('tingkat')->get();
         return view('admin_new.nilai_mapel', compact('kelas'));
     }
 
     public function showmapel (Request $request, $id_kelas){
         if ($request->ajax()) {
-            $data = Mapel::where('id_kelas', $id_kelas)->with('guru')->get();
-            $kkm = Kkm::first()->set_kkm;
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Mapel::where('mapel.id_kelas', $id_kelas)->with('guru'),
+                [
+                    'nama_mapel' => 'mapel.nama_mapel',
+                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.nip'),
+                ],
+                ['mapel.id_mapel'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
@@ -101,16 +107,10 @@ class NilaiController extends Controller
     }
 
     public function showmapel_detail (Mapel $mapel){
-        $id_kelas = Mapel::where('id_mapel', $mapel->id_mapel)->value('id_kelas');
+        $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
         $siswa = Siswa::where('id_kelas', $id_kelas)->get();
-        $siswa2 = [];
-        foreach ($siswa as $item => $value) {
-            $siswa2[] = $value->nisn;
-        }
-        foreach ($siswa2 as $item => $value) {
-            Nilai::firstOrCreate(['nisn' => $value, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
-        }
+        Nilai::siapkanBaris($siswa->pluck('nisn'), [$mapel->id_mapel], $id_kuri, $id_kelas);
         $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);
         return view('admin_new.nilai_mapel_detail', compact('nilai', 'mapel', 'siswa'));
@@ -126,8 +126,19 @@ class NilaiController extends Controller
 
     public function jadwal (Request $request){
         if ($request->ajax()) {
-            $data = Jadwal::get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                Jadwal::query(),
+                [
+                    'judul' => 'jadwal.judul',
+                    'keterangan' => 'jadwal.keterangan',
+                    'tanggal_mulai' => 'jadwal.tanggal_mulai',
+                    'tanggal_selesai' => 'jadwal.tanggal_selesai',
+                    // Kolom status di view tidak punya `data`, jadi DataTables mengirim
+                    // indeksnya ("5"); engine lama memetakannya ke key ke-6 baris, yaitu status.
+                    '5' => 'jadwal.status',
+                ],
+                ['jadwal.id'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);

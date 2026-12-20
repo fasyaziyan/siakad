@@ -7,6 +7,7 @@ use App\Models\Guru;
 use App\Models\Mapel;
 use App\Models\Tingkat;
 use App\Models\Jadwal;
+use App\Models\Nilai;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,13 +37,12 @@ class HomeController extends Controller
 
         $list_kelas = Kelas::leftJoin('tingkat', 'tingkat.id_tingkat', '=', 'kelas.id_tingkat')->select('kelas.id_kelas', 'kelas.nama_kelas', 'tingkat.nama_tingkat')->get();
 
-        $id_kelas = Kelas::orderBy('id_kelas', 'asc')->get()->pluck('id_kelas')->toArray();
-        foreach ($id_kelas as $id_kelas) {
-            $siswa_kelas_count[] = Siswa::where('id_kelas', $id_kelas)->count();
-        }
-        $siswa_kelas_count = json_encode($siswa_kelas_count);
-        
-        $data_kelas = Kelas::get();
+        // Jumlah siswa per kelas, urut id_kelas, dalam satu query (dulu satu query per kelas).
+        $siswa_kelas_count = json_encode(
+            Kelas::withCount('siswa')->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
+        );
+
+        $data_kelas = Kelas::with('tingkat')->get();
 
         $date = Carbon::now('Asia/Jakarta');
         $date = $date->format('d-M-Y');
@@ -51,32 +51,37 @@ class HomeController extends Controller
         return view('dashboard', compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal'));
     }
 
+    /**
+     * Total nilai tiap siswa di kelas (mapel kelas itu, kurikulum kelas sekarang),
+     * sebagai JSON {nama: total} dari total terbesar. Siswa tanpa nilai bernilai 0.
+     *
+     * Satu query agregat (dulu satu query per siswa). Bentuk hasilnya sengaja sama
+     * dengan versi lama: siswa diurutkan nama dulu, nilai seri tetap urut nama
+     * (arsort stabil), dan dua siswa dengan nama sama tergabung jadi satu key.
+     */
     public function peringkat (Request $request){
         $id_kuri = Kelas::find($request->id_kelas)->id_kuri;
-        $data_siswa = Siswa::where('id_kelas', $request->id_kelas)->orderBy('nama', 'asc')->select('nisn')->get();
-        $data2 = [];
-        foreach ($data_siswa as $item => $value) {
-            $data2[] = $value->nisn;
-        }
-        //Data Araay Namma
-        $data_siswa_nama = Siswa::where('id_kelas', $request->id_kelas)->orderBy('nama', 'asc')->select('nama')->get();
-        $data3 = [];
-        foreach ($data_siswa_nama as $item => $value) {
-            $data3[] = $value->nama;
-        }
 
-        foreach ($data2 as $item => $value) {
-            $siswa_kelas[] = Siswa::leftJoin('detnilai', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.nisn', '=', $value)->leftJoin('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')->where('mapel.id_kelas', '=', $request->id_kelas)->where('detnilai.id_kuri', '=', $id_kuri)->get();
+        $total = Nilai::query()
+            ->join('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
+            ->whereColumn('detnilai.nisn', 'siswa.nisn')
+            ->where('mapel.id_kelas', $request->id_kelas)
+            ->where('detnilai.id_kuri', $id_kuri)
+            ->selectRaw('SUM(detnilai.nilai)');
+
+        $siswa = Siswa::where('id_kelas', $request->id_kelas)
+            ->orderBy('nama', 'asc')
+            ->orderBy('nisn', 'asc')
+            ->select('nama')
+            ->selectSub($total, 'total_nilai')
+            ->toBase()
+            ->get();
+
+        $array_gabung = [];
+        foreach ($siswa as $value) {
+            // SUM di MySQL dikembalikan sebagai string; + 0 menjadikannya angka seperti sum() collection.
+            $array_gabung[$value->nama] = $value->total_nilai === null ? 0 : $value->total_nilai + 0;
         }
-        $nilai = [];
-        foreach ($siswa_kelas as $key => $value) {
-            $nilai[] = $value->sum('nilai');
-        }
-        $data = [];
-        foreach ($data3 as $item => $value) {
-            $data[] = $value;
-        }
-        $array_gabung = array_combine($data, $nilai);
         arsort($array_gabung);
         return $array_gabung;
     }
@@ -100,20 +105,21 @@ class HomeController extends Controller
         $mapel = json_encode($mapel);
 
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-        $id_mapel = [];
-        foreach ($list_mapel as $item => $value) {
-            $id_mapel[] = $value->id_mapel;
-        }
-        foreach ($id_mapel as $item => $value) {
-            $nilai[] = Mapel::leftJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')->where('detnilai.id_mapel', '=', $value)->where('detnilai.id_kuri', '=', $id_kuri)->where('detnilai.id_kelas', '=', $id_kelas)->get();
-        }
-        $nilai_mapel = [];
-        foreach ($nilai as $item => $value) {
-            $nilai_mapel[] = $value->sum('nilai');
-        }
+
+        // Total nilai per mapel kelas ini dalam satu query (dulu satu query per mapel).
+        $total_mapel = Nilai::where('id_kuri', $id_kuri)
+            ->where('id_kelas', $id_kelas)
+            ->whereIn('id_mapel', $list_mapel->pluck('id_mapel'))
+            ->groupBy('id_mapel')
+            ->selectRaw('id_mapel, SUM(nilai) as total')
+            ->toBase()
+            ->pluck('total', 'id_mapel');
+
         $jumlah_siswa = Siswa::where('id_kelas', $id_kelas)->count();
-        foreach ($nilai_mapel as $item => $value) {
-            $nilai_rata[] = $value / $jumlah_siswa;
+        $nilai_rata = [];
+        foreach ($list_mapel as $value) {
+            $total = $total_mapel[$value->id_mapel] ?? null;
+            $nilai_rata[] = ($total === null ? 0 : $total + 0) / $jumlah_siswa;
         }
         $nilai_rata = json_encode($nilai_rata);
         return view('dashboard2', compact('date', 'mapel', 'nilai_rata'));
