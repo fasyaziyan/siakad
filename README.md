@@ -26,6 +26,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 - Teachers enter grades per subject for their classes.
 - Mastery criteria (kriteria ketercapaian) per subject with a school default, and grade bands (A to D) set per school. See [docs/rapor.md](docs/rapor.md).
 - Learning objectives (tujuan pembelajaran), end-of-semester summative scores, final grades weighted per school, and achievement descriptions generated from the highest and lowest objectives.
+- Co-curricular projects (kokurikuler) per semester with the graduate-profile dimensions (plus Panca Cinta for madrasahs) and generated descriptions.
 - Extracurricular activities with advisors, members per semester and grades on the report card.
 - Homeroom teachers review each student's report card and add notes.
 - Report cards generated automatically and exported to **PDF**.

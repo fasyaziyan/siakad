@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * satu-satunya yang catatannya boleh diubah wali kelas, selama belum dikunci.
  * riwayat = kelas siswa di semester itu, dengan status kuncinya.
  * ekskul = kegiatan ekstrakurikuler siswa di semester itu (nama, predikat,
- * keterangan).
+ * keterangan). kokurikuler = kegiatan kokurikuler dengan deskripsi capaiannya.
  */
 final class RapotData
 {
@@ -35,6 +35,7 @@ final class RapotData
         public readonly bool $sekarang = true,
         public readonly ?RiwayatKelas $riwayat = null,
         public readonly Collection $ekskul = new Collection(),
+        public readonly Collection $kokurikuler = new Collection(),
     ) {
     }
 
@@ -71,6 +72,7 @@ final class RapotData
             'boleh_koreksi' => $this->bolehDikoreksi(),
             'riwayat' => $this->riwayat,
             'ekskul' => $this->ekskul,
+            'kokurikuler' => $this->kokurikuler,
         ];
     }
 }

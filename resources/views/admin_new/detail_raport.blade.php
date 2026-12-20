@@ -55,6 +55,7 @@
     @csrf
     @endif
     @include('rapot._tabel_nilai', ['koreksi' => $boleh_koreksi])
+    @include('rapot._kokurikuler')
     @include('rapot._ekskul')
     @include('rapot._catatan', ['bisa_ubah' => $boleh_koreksi])
     @if ($boleh_koreksi)
