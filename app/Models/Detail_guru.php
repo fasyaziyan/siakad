@@ -10,8 +10,8 @@ class Detail_guru extends Model
     use MilikSekolah;
 
     protected $table = 'detail_guru';
-    protected $primaryKey = 'nip';
-    protected $fillable = ['nip', 'id_mapel'];
+    protected $primaryKey = 'id_guru';
+    protected $fillable = ['id_guru', 'id_mapel'];
     protected $guarded = [];
 
     public $incrementing = false;

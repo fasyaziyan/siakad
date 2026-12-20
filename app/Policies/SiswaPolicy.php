@@ -20,23 +20,23 @@ class SiswaPolicy
     public function wali(Guru $guru, Siswa $siswa): bool
     {
         if (! $siswa->isAktif()) {
-            return $this->samaNip($guru, self::nipWaliTerakhir($siswa));
+            return $this->samaNip($guru, self::idWaliTerakhir($siswa));
         }
 
-        return $this->samaNip($guru, Kelas::where('id_kelas', $siswa->id_kelas)->value('nip'));
+        return $this->samaNip($guru, Kelas::where('id_kelas', $siswa->id_kelas)->value('id_wali'));
     }
 
     /**
-     * NIP wali kelas di semester terakhir siswa: label yang dibekukan di
+     * ID guru wali kelas di semester terakhir siswa: label yang dibekukan di
      * riwayat, atau wali kelas itu sekarang kalau labelnya belum dibekukan.
      */
-    public static function nipWaliTerakhir(Siswa $siswa): ?string
+    public static function idWaliTerakhir(Siswa $siswa): ?string
     {
         $terakhir = app(RapotService::class)->daftarSemester($siswa)->last();
         if ($terakhir === null) {
-            return Kelas::where('id_kelas', $siswa->id_kelas)->value('nip');
+            return Kelas::where('id_kelas', $siswa->id_kelas)->value('id_wali');
         }
 
-        return $terakhir->nip_wali ?? Kelas::where('id_kelas', $terakhir->id_kelas)->value('nip');
+        return $terakhir->id_wali ?? Kelas::where('id_kelas', $terakhir->id_kelas)->value('id_wali');
     }
 }

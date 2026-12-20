@@ -10,7 +10,7 @@ class Detail_kelas extends Model
     use MilikSekolah;
 
     protected $table = 'detail_kelas';
-    protected $fillable = ['nisn', 'id_kelas'];
+    protected $fillable = ['id_siswa', 'id_kelas'];
 
     public $incrementing = false;
 }

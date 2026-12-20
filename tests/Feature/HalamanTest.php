@@ -22,10 +22,10 @@ class HalamanTest extends TestCase
             'edit admin' => ['/admin/edit/1'],
             'daftar guru' => ['/guru'],
             'tambah guru' => ['/guru/create'],
-            'edit guru' => ['/guru/edit/'.self::NIP_GURU],
+            'edit guru' => ['/guru/edit/'.self::GURU_MAPEL],
             'daftar siswa' => ['/siswa'],
             'tambah siswa' => ['/siswa/create'],
-            'edit siswa' => ['/siswa/edit/'.self::NISN_1],
+            'edit siswa' => ['/siswa/edit/'.self::SISWA_1],
             'daftar kelas' => ['/kelas'],
             'tambah kelas' => ['/kelas/create'],
             'edit kelas' => ['/kelas/edit/'.self::KELAS],
@@ -40,7 +40,7 @@ class HalamanTest extends TestCase
             'tambah tingkat' => ['/tingkat/create'],
             'edit tingkat' => ['/tingkat/edit/'.self::TINGKAT],
             'rapot semua siswa' => ['/nilai/show'],
-            'detail rapot siswa' => ['/nilai/show/'.self::NISN_1],
+            'detail rapot siswa' => ['/nilai/show/'.self::SISWA_1],
             'nilai per mapel' => ['/nilai/mapels'],
             'detail nilai mapel' => ['/nilai/mapel/detail/'.self::MAPEL_MTK],
             'jadwal' => ['/nilai/jadwal'],
@@ -63,8 +63,8 @@ class HalamanTest extends TestCase
     {
         return [
             'daftar kelas wali' => ['/wali'],
-            'detail rapot siswa' => ['/wali/rapot/'.self::NISN_1],
-            'profil siswa' => ['/wali/profil/'.self::NISN_1],
+            'detail rapot siswa' => ['/wali/rapot/'.self::SISWA_1],
+            'profil siswa' => ['/wali/profil/'.self::SISWA_1],
         ];
     }
 

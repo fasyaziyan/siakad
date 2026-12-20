@@ -32,7 +32,8 @@ return new class extends Migration
             );
         }
 
-        foreach (BarisGanda::KUNCI as $tabel => $kolom) {
+        foreach (array_keys(BarisGanda::KUNCI) as $tabel) {
+            $kolom = BarisGanda::kunci($tabel);
             if (! Schema::hasIndex($tabel, $kolom, 'unique')) {
                 Schema::table($tabel, function (Blueprint $table) use ($tabel, $kolom) {
                     $table->unique($kolom, BarisGanda::NAMA_INDEX[$tabel]);
@@ -51,9 +52,11 @@ return new class extends Migration
             // MySQL/MariaDB memakai unique index ini untuk foreign key nisn
             // (index bawaan foreign key-nya dibuang saat unique dipasang), jadi
             // pasang index nisn biasa dulu supaya unique boleh di-drop.
-            if (! Schema::hasIndex($tabel, ['nisn'])) {
-                Schema::table($tabel, function (Blueprint $table) {
-                    $table->index('nisn');
+            // (nisn, atau id_siswa setelah migration ID internal)
+            $siswa = BarisGanda::kunci($tabel)[0];
+            if (! Schema::hasIndex($tabel, [$siswa])) {
+                Schema::table($tabel, function (Blueprint $table) use ($siswa) {
+                    $table->index($siswa);
                 });
             }
 

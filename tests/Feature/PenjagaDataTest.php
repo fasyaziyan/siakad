@@ -37,7 +37,7 @@ class PenjagaDataTest extends TestCase
     {
         $now = now();
         DB::table('mapel')->insert([
-            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Seni Budaya', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Seni Budaya', 'id_guru' => self::GURU_MAPEL,
             'id_kelas' => self::KELAS, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -47,7 +47,7 @@ class PenjagaDataTest extends TestCase
         $now = now();
         DB::table('kelas')->insert([
             'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT,
-            'id_kuri' => self::KURIKULUM, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
+            'id_kuri' => self::KURIKULUM, 'id_wali' => self::GURU_MAPEL, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
 
@@ -87,7 +87,7 @@ class PenjagaDataTest extends TestCase
         $this->buatMapelBaru();
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
             'id_mapel' => self::MAPEL_BARU, 'nilai' => 60, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -98,7 +98,7 @@ class PenjagaDataTest extends TestCase
     public function test_mapel_tanpa_nilai_terisi_bisa_dihapus_beserta_baris_kosongnya(): void
     {
         $this->buatMapelBaru();
-        Nilai::siapkanBaris([self::NISN_1, self::NISN_2], [self::MAPEL_BARU], self::KURIKULUM, self::KELAS);
+        Nilai::siapkanBaris([self::SISWA_1, self::SISWA_2], [self::MAPEL_BARU], self::KURIKULUM, self::KELAS);
         $this->assertSame(2, Nilai::where('id_mapel', self::MAPEL_BARU)->whereNull('nilai')->count());
 
         $this->hapus('/mapel/delete/'.self::MAPEL_BARU)->assertOk();
@@ -113,7 +113,7 @@ class PenjagaDataTest extends TestCase
         // Form edit tidak mengirim id_mapel (kolomnya disabled).
         $this->actingAs($this->admin, 'user')
             ->post('/mapel/update/'.self::MAPEL_MTK, [
-                'nama_mapel' => 'Matematika Wajib', 'nip' => self::NIP_WALI, 'id_kelas' => self::KELAS,
+                'nama_mapel' => 'Matematika Wajib', 'id_guru' => self::GURU_WALI, 'id_kelas' => self::KELAS,
             ])
             ->assertRedirect(route('mapel.index'));
 
@@ -148,7 +148,7 @@ class PenjagaDataTest extends TestCase
     {
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
         $riwayat = RiwayatKelas::create([
-            'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM_LAMA, 'id_kelas' => self::KELAS,
+            'id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM_LAMA, 'id_kelas' => self::KELAS,
             'status' => RiwayatKelas::SELESAI, 'sumber' => 'input',
         ]);
         $this->assertFalse(Kurikulum::findOrFail(self::KURIKULUM_LAMA)->sudahDipakai());
@@ -202,7 +202,7 @@ class PenjagaDataTest extends TestCase
     {
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
         RiwayatKelas::create([
-            'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM_LAMA, 'id_kelas' => self::KELAS,
+            'id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM_LAMA, 'id_kelas' => self::KELAS,
             'status' => RiwayatKelas::SELESAI, 'sumber' => 'input',
         ]);
 
@@ -224,9 +224,9 @@ class PenjagaDataTest extends TestCase
     {
         // Mapel dan kelas yang sama pernah dipakai di semester lain.
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
-        foreach ([self::NISN_1 => 55, self::NISN_2 => 65] as $nisn => $angka) {
+        foreach ([self::SISWA_1 => 55, self::SISWA_2 => 65] as $nisn => $angka) {
             DB::table('detnilai')->insert([
-                'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
+                'sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
                 'id_mapel' => self::MAPEL_MTK, 'nilai' => $angka, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
@@ -253,8 +253,8 @@ class PenjagaDataTest extends TestCase
     /** Siswa tambahan di kelas A, dengan riwayatnya. */
     private function siswaLain(string $nisn): string
     {
-        $data = (array) DB::table('siswa')->where('nisn', self::NISN_2)->first();
-        DB::table('siswa')->insert(array_merge($data, ['sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'email' => $nisn.'@siakad.test', 'nama' => 'Andi']));
+        $data = (array) DB::table('siswa')->where('id_siswa', self::SISWA_2)->first();
+        DB::table('siswa')->insert(array_merge($data, ['sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'nisn' => $nisn, 'email' => $nisn.'@siakad.test', 'nama' => 'Andi']));
         RiwayatKelas::catatSekarang(Siswa::findOrFail($nisn));
 
         return $nisn;
@@ -263,12 +263,12 @@ class PenjagaDataTest extends TestCase
     /** Baris rapot kosong untuk kelas lain di semester sekarang, seperti yang dulu dibuat saat halaman dibuka. */
     private function barisKosong(string $nisn, array $isi = []): int
     {
-        if (! RiwayatKelas::where('nisn', $nisn)->exists()) {
+        if (! RiwayatKelas::where('id_siswa', $nisn)->exists()) {
             $this->isiRiwayat();
         }
 
         return DB::table('rapot')->insertGetId(array_merge([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN,
             'created_at' => now(), 'updated_at' => now(),
         ], $isi));
     }
@@ -276,7 +276,7 @@ class PenjagaDataTest extends TestCase
     public function test_laporan_rapot_kosong_tidak_menghapus_apa_pun(): void
     {
         $this->buatKelasLain();
-        $this->barisKosong(self::NISN_1);
+        $this->barisKosong(self::SISWA_1);
         $csv = sys_get_temp_dir().'/rapot-kosong-laporan-'.uniqid().'.csv';
 
         $this->artisan('siakad:rapot-kosong', ['--csv' => $csv])
@@ -293,15 +293,15 @@ class PenjagaDataTest extends TestCase
     {
         $this->buatKelasLain();
         $siswa3 = $this->siswaLain('0012345680');
-        $kosong = $this->barisKosong(self::NISN_1);
-        $berisi = $this->barisKosong(self::NISN_2, ['keterangan' => 'Catatan dari kelas B']);
+        $kosong = $this->barisKosong(self::SISWA_1);
+        $berisi = $this->barisKosong(self::SISWA_2, ['keterangan' => 'Catatan dari kelas B']);
         $bernilai = $this->barisKosong($siswa3);
         DB::table('mapel')->insert([
-            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Matematika', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Matematika', 'id_guru' => self::GURU_MAPEL,
             'id_kelas' => self::KELAS_LAIN, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => $siswa3, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => $siswa3, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_BARU, 'nilai' => 70, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -319,7 +319,7 @@ class PenjagaDataTest extends TestCase
         $this->assertCount(2, $isi);
         $baris = array_combine($isi[0], $isi[1]);
         $this->assertSame((string) $kosong, $baris['id']);
-        $this->assertSame(self::NISN_1, $baris['nisn']);
+        $this->assertSame(self::SISWA_1, $baris['id_siswa']);
         $this->assertSame(self::KELAS_LAIN, $baris['id_kelas']);
         $this->assertSame(self::KELAS, $baris['kelas_riwayat']);
         @unlink($csv);
@@ -328,10 +328,10 @@ class PenjagaDataTest extends TestCase
     public function test_rapot_kosong_di_kelas_riwayat_sendiri_tidak_dihapus(): void
     {
         // Rapot semester sekarang yang belum diisi wali bukan sampah.
-        DB::table('rapot')->where('nisn', self::NISN_1)->update([
+        DB::table('rapot')->where('id_siswa', self::SISWA_1)->update([
             'keterangan' => null, 'sakit' => null, 'izin' => null, 'alpa' => null,
         ]);
-        DB::table('detnilai')->where('nisn', self::NISN_1)->update(['nilai' => null]);
+        DB::table('detnilai')->where('id_siswa', self::SISWA_1)->update(['nilai' => null]);
         $this->isiRiwayat();
 
         $this->artisan('siakad:rapot-kosong', ['--jalankan' => true])
@@ -344,7 +344,7 @@ class PenjagaDataTest extends TestCase
     public function test_jalankan_tanpa_csv_menyimpan_salinan_di_storage(): void
     {
         $this->buatKelasLain();
-        $this->barisKosong(self::NISN_1);
+        $this->barisKosong(self::SISWA_1);
         $folder = storage_path('app/rapot-kosong');
         $sebelum = glob($folder.'/*.csv') ?: [];
 

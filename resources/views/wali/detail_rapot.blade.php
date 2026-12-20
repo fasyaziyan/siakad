@@ -5,7 +5,7 @@
     <a href="{{ route('wali.index_rapot') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>
-    <a href="{{ $semester_sekarang ? route('wali.cetak', $siswa->nisn) : route('wali.cetak', ['siswa' => $siswa->nisn, 'kuri' => $id_kuri]) }}" class="btn btn-outline border-base-300 cetak">
+    <a href="{{ $semester_sekarang ? route('wali.cetak', $siswa->id_siswa) : route('wali.cetak', ['siswa' => $siswa->id_siswa, 'kuri' => $id_kuri]) }}" class="btn btn-outline border-base-300 cetak">
         <span class="icon-[lucide--printer] size-4"></span> Cetak
     </a>
 </x-page-header>
@@ -49,7 +49,7 @@
 @if ($semester_sekarang && ! $rapot_terkunci)
 <script type="module">
     $('.simpan_ket').click(function () {
-        var nisn = $('input[name="nisn"]').val();
+        var id_siswa = $('input[name="id_siswa"]').val();
         var id_kelas = $('input[name="id_kelas"]').val();
         var id_kuri = $('input[name="id_kuri"]').val();
         var keterangan = $('textarea[name="keterangan"]').val();
@@ -60,7 +60,7 @@
             url: '{{ route('wali.set_catatan') }}',
             method: 'post',
             data: {
-                nisn: nisn,
+                id_siswa: id_siswa,
                 id_kelas: id_kelas,
                 id_kuri: id_kuri,
                 keterangan: keterangan,

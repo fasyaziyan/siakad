@@ -22,6 +22,7 @@ class SekolahTest extends TestCase
     use SeedsSekolahLain;
 
     private const MIGRATION = '2026_12_24_000000_create_sekolah_dan_sekolah_id.php';
+    private const MIGRATION_ID_INTERNAL = '2026_12_25_000000_id_internal_siswa_guru.php';
 
     public function test_satu_sekolah_dibuka_dari_alamat_mana_pun(): void
     {
@@ -172,7 +173,7 @@ class SekolahTest extends TestCase
         DB::table('kurikulum')->insert(['sekolah_id' => $this->sekolahB->id, 'id_kuri' => 'KRK-000102', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('kelas')->where('id_kelas', self::B_KELAS)->update(['id_kuri' => 'KRK-000102']);
         DB::table('kurikulum')->insert(['sekolah_id' => $this->sekolahId(), 'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'created_at' => now(), 'updated_at' => now()]);
-        foreach ([self::NISN_1, self::NISN_2] as $nisn) {
+        foreach ([self::SISWA_1, self::SISWA_2] as $nisn) {
             RiwayatKelas::catatSekarang(Siswa::findOrFail($nisn));
         }
         DB::table('kelas')->where('id_kelas', self::KELAS)->update(['id_kuri' => 'KRK-000002']);
@@ -181,10 +182,10 @@ class SekolahTest extends TestCase
         SekolahAktif::set(null);
         $this->artisan('siakad:kunci-rapot', ['--jalankan' => true])->assertSuccessful();
 
-        $this->assertSame(60, (int) DB::table('rapot')->where('nisn', self::B_NISN)->where('id_kuri', self::B_KURIKULUM)->value('kkm'));
-        $this->assertSame([75, 75], DB::table('rapot')->where('id_kuri', self::KURIKULUM)->orderBy('nisn')->pluck('kkm')->map(fn ($k) => (int) $k)->all());
+        $this->assertSame(60, (int) DB::table('rapot')->where('id_siswa', self::B_SISWA)->where('id_kuri', self::B_KURIKULUM)->value('kkm'));
+        $this->assertSame([75, 75], DB::table('rapot')->where('id_kuri', self::KURIKULUM)->orderBy('id_siswa')->pluck('kkm')->map(fn ($k) => (int) $k)->all());
         // Log kunci ikut sekolah siswanya.
-        $this->assertSame($this->sekolahB->id, (int) DB::table('log_kunci_rapot')->where('nisn', self::B_NISN)->value('sekolah_id'));
+        $this->assertSame($this->sekolahB->id, (int) DB::table('log_kunci_rapot')->where('id_siswa', self::B_SISWA)->value('sekolah_id'));
     }
 
     public function test_migration_memindahkan_data_lama_ke_sekolah_pertama(): void
@@ -199,7 +200,11 @@ class SekolahTest extends TestCase
         $migration = require database_path('migrations/'.self::MIGRATION);
         $this->izinkanUbahTabelDiTransaksi();
 
-        // Kembali ke skema lama: tanpa tabel sekolah dan kolom sekolah_id.
+        // Kembali ke skema lama: tanpa tabel sekolah dan kolom sekolah_id
+        // (migration ID internal sesudahnya di-rollback dulu).
+        $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
+        $this->kunciSamaDenganNisnNip();
+        $idInternal->down();
         $migration->down();
         $this->assertFalse(Schema::hasTable('sekolah'));
         $this->assertFalse(Schema::hasColumn('siswa', 'sekolah_id'));
@@ -207,6 +212,7 @@ class SekolahTest extends TestCase
         $jumlah = $this->jumlahBaris();
 
         $migration->up();
+        $idInternal->up();
 
         // Satu sekolah dengan identitas yang dulu ditulis di kode.
         $this->assertSame(1, DB::table('sekolah')->count());
@@ -236,15 +242,29 @@ class SekolahTest extends TestCase
 
         $migration = require database_path('migrations/'.self::MIGRATION);
         $this->izinkanUbahTabelDiTransaksi();
+        $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
+        $this->kunciSamaDenganNisnNip();
+        $idInternal->down();
         $migration->down();
         foreach (array_reverse($migration::TABEL) as $tabel) {
             DB::table($tabel)->delete();
         }
 
         $migration->up();
+        $idInternal->up();
 
         $this->assertSame(0, DB::table('sekolah')->count());
         $this->assertTrue(Schema::hasColumn('siswa', 'sekolah_id'));
+    }
+
+    /**
+     * Seperti data sebelum migration ID internal: kunci siswa dan guru sama
+     * dengan NISN dan NIP-nya (di data contoh sengaja berbeda).
+     */
+    private function kunciSamaDenganNisnNip(): void
+    {
+        DB::table('siswa')->update(['nisn' => DB::raw('id_siswa')]);
+        DB::table('guru')->update(['nip' => DB::raw('id_guru')]);
     }
 
     /**
@@ -267,7 +287,7 @@ class SekolahTest extends TestCase
 
     private function htmlRapor(): string
     {
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $rapot = app(RapotService::class)->semester($siswa, self::KURIKULUM);
 
         return view('rapot.cetak', $rapot->toView() + ['siswa' => $siswa, 'no' => 1])->render();

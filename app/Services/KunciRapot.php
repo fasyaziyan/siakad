@@ -37,36 +37,36 @@ class KunciRapot
         return Kelas::whereNotNull('id_kuri')->distinct()->orderBy('id_kuri')->pluck('id_kuri');
     }
 
-    public function terkunci(string $nisn, ?string $idKuri): bool
+    public function terkunci(string $idSiswa, ?string $idKuri): bool
     {
-        return $idKuri !== null && RiwayatKelas::where('nisn', $nisn)
+        return $idKuri !== null && RiwayatKelas::where('id_siswa', $idSiswa)
             ->where('id_kuri', $idKuri)
             ->whereNotNull('dikunci_at')
             ->exists();
     }
 
     /**
-     * NISN yang rapotnya di semester ini sudah dikunci.
+     * ID siswa yang rapotnya di semester ini sudah dikunci.
      *
-     * @param  iterable<string>  $nisn
+     * @param  iterable<string>  $idSiswa
      * @return Collection<int, string>
      */
-    public function nisnTerkunci(?string $idKuri, iterable $nisn): Collection
+    public function siswaTerkunci(?string $idKuri, iterable $idSiswa): Collection
     {
-        $nisn = collect($nisn)->values();
-        if ($idKuri === null || $nisn->isEmpty()) {
+        $idSiswa = collect($idSiswa)->values();
+        if ($idKuri === null || $idSiswa->isEmpty()) {
             return collect();
         }
 
         $terkunci = RiwayatKelas::where('id_kuri', $idKuri)
-            ->whereIn('nisn', $nisn)
+            ->whereIn('id_siswa', $idSiswa)
             ->whereNotNull('dikunci_at')
-            ->pluck('nisn')
+            ->pluck('id_siswa')
             ->map(fn ($n) => mb_strtolower(rtrim((string) $n)))
             ->flip();
 
         // Dibandingkan seperti MySQL (tidak membedakan huruf besar/kecil).
-        return $nisn->filter(fn ($n) => $terkunci->has(mb_strtolower(rtrim((string) $n))))->values();
+        return $idSiswa->filter(fn ($n) => $terkunci->has(mb_strtolower(rtrim((string) $n))))->values();
     }
 
     /**
@@ -88,7 +88,7 @@ class KunciRapot
             $this->bekukanNilai($riwayat);
 
             LogKunciRapot::create([
-                'nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri,
+                'id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri,
                 'aksi' => LogKunciRapot::KUNCI, 'alasan' => $alasan, 'oleh' => $oleh,
             ]);
         });
@@ -113,7 +113,7 @@ class KunciRapot
             $riwayat->save();
 
             LogKunciRapot::create([
-                'nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri,
+                'id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri,
                 'aksi' => LogKunciRapot::BUKA, 'alasan' => $alasan, 'oleh' => $oleh,
             ]);
         });
@@ -125,17 +125,18 @@ class KunciRapot
      */
     public function bekukanNilai(RiwayatKelas $riwayat): void
     {
-        $baris = Nilai::where('nisn', $riwayat->nisn)->where('id_kuri', $riwayat->id_kuri);
+        $baris = Nilai::where('id_siswa', $riwayat->id_siswa)->where('id_kuri', $riwayat->id_kuri);
 
         $idMapel = (clone $baris)->whereNull('snapshot_nama_mapel')->whereNotNull('id_mapel')
             ->distinct()->pluck('id_mapel');
-        foreach (Mapel::whereIn('id_mapel', $idMapel)->get() as $mapel) {
+        foreach (Mapel::with('guru')->whereIn('id_mapel', $idMapel)->get() as $mapel) {
+            // NIP guru yang tercatat (bukan ID internal), untuk riwayat.
             (clone $baris)->where('id_mapel', $mapel->id_mapel)->whereNull('snapshot_nama_mapel')
                 ->toBase()
-                ->update(['snapshot_nama_mapel' => $mapel->nama_mapel, 'snapshot_nip_guru' => $mapel->nip]);
+                ->update(['snapshot_nama_mapel' => $mapel->nama_mapel, 'snapshot_nip_guru' => $mapel->guru?->nip]);
         }
 
-        $kunciRapot = ['nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
+        $kunciRapot = ['id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
         $adaRapot = Rapot::where($kunciRapot)->exists();
         if (! $adaRapot && ! (clone $baris)->where('id_kelas', $riwayat->id_kelas)->exists()) {
             // Tidak ada nilai dan catatan: tidak perlu baris rapot hanya untuk KKM.

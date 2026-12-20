@@ -17,7 +17,7 @@ class WaliController extends Controller
 {
     public function index_rapot (Request $request, RapotService $rapot){
         $guru = Auth::guard('guru')->user();
-        $kelas = Kelas::with('tingkat')->where('nip', $guru->nip)->get();
+        $kelas = Kelas::with('tingkat')->where('id_wali', $guru->id_guru)->get();
         $lulus_keluar = $this->siswaLulusKeluar($guru, $rapot);
         return view('wali.index', compact('kelas', 'lulus_keluar'));
     }
@@ -28,12 +28,12 @@ class WaliController extends Controller
      */
     private function siswaLulusKeluar(Guru $guru, RapotService $rapot)
     {
-        $nip = $guru->getRawOriginal('nip');
+        $idGuru = $guru->getKey();
 
         return Siswa::where('status', '!=', Siswa::AKTIF)
-            ->where(function ($query) use ($nip) {
-                $query->whereIn('nisn', RiwayatKelas::where('nip_wali', $nip)->select('nisn'))
-                    ->orWhereIn('id_kelas', Kelas::where('nip', $nip)->select('id_kelas'));
+            ->where(function ($query) use ($idGuru) {
+                $query->whereIn('id_siswa', RiwayatKelas::where('id_wali', $idGuru)->select('id_siswa'))
+                    ->orWhereIn('id_kelas', Kelas::where('id_wali', $idGuru)->select('id_kelas'));
             })
             ->orderByDesc('tanggal_keluar')->orderBy('nama')
             ->get()
@@ -54,7 +54,7 @@ class WaliController extends Controller
                     'nisn' => 'siswa.nisn',
                     'nama' => 'siswa.nama',
                 ],
-                ['siswa.nama', 'siswa.nisn'],
+                ['siswa.nama', 'siswa.id_siswa'],
             )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
@@ -74,7 +74,7 @@ class WaliController extends Controller
 
     public function set_catatan (Request $request, RapotService $rapot)
     {
-        $siswa = Siswa::findOrFail($request->nisn);
+        $siswa = Siswa::findOrFail($request->id_siswa);
         $this->authorize('wali', $siswa);
 
         // Kelas dan kurikulum diambil dari data siswa, bukan dari hidden input.

@@ -31,12 +31,12 @@ class RelasiModelTest extends TestCase
 
     public function test_relasi_guru_dan_siswa(): void
     {
-        $wali = Guru::findOrFail(self::NIP_WALI);
+        $wali = Guru::findOrFail(self::GURU_WALI);
         $this->assertSame([self::KELAS], $wali->kelas->pluck('id_kelas')->all());
         $this->assertSame([self::MAPEL_MTK], $wali->mapel->pluck('id_mapel')->all());
         $this->assertCount(0, $wali->detgurus);
 
-        $this->assertCount(1, Siswa::findOrFail(self::NISN_1)->rapot);
+        $this->assertCount(1, Siswa::findOrFail(self::SISWA_1)->rapot);
     }
 
     public function test_eager_loading(): void

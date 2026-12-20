@@ -10,10 +10,10 @@
         <option value="{{ $data->id_kelas }}" @selected(old('id_kelas', $mapel?->id_kelas) == $data->id_kelas)>{{ $data->tingkat->nama_tingkat }} {{ $data->nama_kelas }}</option>
         @endforeach
     </x-select>
-    <x-select label="Guru Pengajar" name="nip" class="js-example-basic-single" penuh>
-        <option disabled @selected(! old('nip', $mapel?->nip))>Pilih Guru</option>
+    <x-select label="Guru Pengajar" name="id_guru" class="js-example-basic-single" penuh>
+        <option disabled @selected(! old('id_guru', $mapel?->id_guru))>Pilih Guru</option>
         @foreach ($guru as $data)
-        <option value="{{ $data->nip }}" @selected(old('nip', $mapel?->nip) == $data->nip)>{{ $data->nama_guru }}</option>
+        <option value="{{ $data->id_guru }}" @selected(old('id_guru', $mapel?->id_guru) == $data->id_guru)>{{ $data->nama_guru }}</option>
         @endforeach
     </x-select>
 </div>

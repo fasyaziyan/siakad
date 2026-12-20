@@ -3,7 +3,7 @@
 @section('content')
 <x-page-header judul="Ubah Data Guru" icon="icon-[lucide--contact-round]" :breadcrumb="['Data master', 'Guru', 'Ubah Data Guru']" />
 
-<form action="{{ route('guru.update', $guru->nip) }}" method="post" enctype="multipart/form-data">
+<form action="{{ route('guru.update', $guru->id_guru) }}" method="post" enctype="multipart/form-data">
     @csrf
     <x-card>
         @include('guru._form', ['guru' => $guru])

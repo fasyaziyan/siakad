@@ -71,8 +71,8 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `<a href="{{ route('nilai.showadmin', ':nisn') }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--file-text] size-4"></span>Detail rapot</a>`
-                        .replace(':nisn', encodeURIComponent(row.nisn));
+                    return `<a href="{{ route('nilai.showadmin', ':id') }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--file-text] size-4"></span>Detail rapot</a>`
+                        .replace(':id', encodeURIComponent(row.id_siswa));
                 }
             }]
         });

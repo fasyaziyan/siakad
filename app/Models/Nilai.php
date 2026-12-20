@@ -11,7 +11,7 @@ class Nilai extends Model
 
     protected $primaryKey = 'id';
     protected $table = 'detnilai';
-    protected $fillable = ['nisn', 'id_kelas', 'id_mapel', 'nilai', 'id_kuri'];
+    protected $fillable = ['id_siswa', 'id_kelas', 'id_mapel', 'nilai', 'id_kuri'];
 
     public $incrementing = false;
 
@@ -21,44 +21,44 @@ class Nilai extends Model
      * dicek dengan satu query). Nilai yang sudah ada tidak diubah; baris baru
      * dibuat dengan urutan yang sama seperti loop firstOrCreate dulu.
      *
-     * @param  iterable<string>  $nisn
+     * @param  iterable<string>  $idSiswa
      * @param  iterable<string>  $idMapel
      */
-    public static function siapkanBaris(iterable $nisn, iterable $idMapel, ?string $idKuri, ?string $idKelas): void
+    public static function siapkanBaris(iterable $idSiswa, iterable $idMapel, ?string $idKuri, ?string $idKelas): void
     {
-        $nisn = collect($nisn)->values();
+        $idSiswa = collect($idSiswa)->values();
         $idMapel = collect($idMapel)->values();
 
-        if ($nisn->isEmpty() || $idMapel->isEmpty()) {
+        if ($idSiswa->isEmpty() || $idMapel->isEmpty()) {
             return;
         }
 
         // Kunci dibandingkan seperti di MySQL (tidak membedakan huruf besar/kecil
         // dan spasi di akhir), supaya tidak membuat baris yang ditolak unique index.
-        $kunci = fn ($nisn, $idMapel) => mb_strtolower(rtrim((string) $nisn)).'|'.mb_strtolower(rtrim((string) $idMapel));
+        $kunci = fn ($idSiswa, $idMapel) => mb_strtolower(rtrim((string) $idSiswa)).'|'.mb_strtolower(rtrim((string) $idMapel));
 
         $ada = static::where('id_kuri', $idKuri)
-            ->whereIn('nisn', $nisn)
+            ->whereIn('id_siswa', $idSiswa)
             ->whereIn('id_mapel', $idMapel)
             ->toBase()
-            ->get(['nisn', 'id_mapel'])
-            ->mapWithKeys(fn ($baris) => [$kunci($baris->nisn, $baris->id_mapel) => true])
+            ->get(['id_siswa', 'id_mapel'])
+            ->mapWithKeys(fn ($baris) => [$kunci($baris->id_siswa, $baris->id_mapel) => true])
             ->all();
 
-        foreach ($nisn as $satuNisn) {
+        foreach ($idSiswa as $satuSiswa) {
             foreach ($idMapel as $satuMapel) {
-                if (isset($ada[$kunci($satuNisn, $satuMapel)])) {
+                if (isset($ada[$kunci($satuSiswa, $satuMapel)])) {
                     continue;
                 }
 
-                static::create(['nisn' => $satuNisn, 'id_mapel' => $satuMapel, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas]);
-                $ada[$kunci($satuNisn, $satuMapel)] = true;
+                static::create(['id_siswa' => $satuSiswa, 'id_mapel' => $satuMapel, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas]);
+                $ada[$kunci($satuSiswa, $satuMapel)] = true;
             }
         }
     }
 
     public function siswa(){
-        return $this -> belongsTo(Siswa::class, 'nisn');
+        return $this -> belongsTo(Siswa::class, 'id_siswa');
     }
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');

@@ -70,7 +70,7 @@ class SemesterController extends Controller
             $siswa = Siswa::aktif()->where('id_kelas', $asal->id_kelas)->orderBy('nama')->get()->map(function (Siswa $s) use ($asal) {
                 // Kelas di semester sebelumnya: siswa yang baru datang dari kelas lain
                 // (sudah dinaikkan) defaultnya tetap di sini.
-                $lalu = RiwayatKelas::where('nisn', $s->nisn)->where('id_kuri', '!=', $asal->id_kuri)
+                $lalu = RiwayatKelas::where('id_siswa', $s->id_siswa)->where('id_kuri', '!=', $asal->id_kuri)
                     ->latest('id')->first();
 
                 return (object) [
@@ -100,7 +100,7 @@ class SemesterController extends Controller
 
         $pindah = [];
         $ditolak = [];
-        foreach ($request->input('tujuan') as $nisn => $idKelas) {
+        foreach ($request->input('tujuan') as $idSiswa => $idKelas) {
             if ($idKelas === 'tetap' || $idKelas === null || $idKelas === (string) $asal->id_kelas) {
                 continue;
             }
@@ -108,11 +108,11 @@ class SemesterController extends Controller
                 return back()->withErrors(['tujuan' => 'Kelas tujuan harus kelas di semester yang sama.']);
             }
 
-            $siswa = Siswa::aktif()->where('id_kelas', $asal->id_kelas)->find($nisn);
+            $siswa = Siswa::aktif()->where('id_kelas', $asal->id_kelas)->find($idSiswa);
             if ($siswa === null) {
                 return back()->withErrors(['tujuan' => 'Siswa tidak ada di kelas ini.']);
             }
-            if ($this->nilaiTerisi($siswa, $asal->id_kuri) > 0 || $kunci->terkunci($siswa->nisn, $asal->id_kuri)) {
+            if ($this->nilaiTerisi($siswa, $asal->id_kuri) > 0 || $kunci->terkunci($siswa->id_siswa, $asal->id_kuri)) {
                 $ditolak[] = $siswa->nama;
 
                 continue;
@@ -152,6 +152,6 @@ class SemesterController extends Controller
 
     private function nilaiTerisi(Siswa $siswa, ?string $idKuri): int
     {
-        return Nilai::where('nisn', $siswa->nisn)->where('id_kuri', $idKuri)->whereNotNull('nilai')->count();
+        return Nilai::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)->whereNotNull('nilai')->count();
     }
 }

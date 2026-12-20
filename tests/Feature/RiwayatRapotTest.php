@@ -38,10 +38,10 @@ class RiwayatRapotTest extends TestCase
         ]);
         DB::table('kelas')->insert([
             'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
-            'id_kuri' => self::KURIKULUM_2, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
+            'id_kuri' => self::KURIKULUM_2, 'id_wali' => self::GURU_MAPEL, 'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('mapel')->insert([
-            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_MTK_8, 'nama_mapel' => 'Matematika Lanjut', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_MTK_8, 'nama_mapel' => 'Matematika Lanjut', 'id_guru' => self::GURU_MAPEL,
             'id_kelas' => self::KELAS_8, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -50,7 +50,7 @@ class RiwayatRapotTest extends TestCase
     private function naikKelas(): Siswa
     {
         $this->siapkanSemesterBaru();
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $siswa->id_kelas = self::KELAS_8;
         $siswa->save();
 
@@ -86,7 +86,7 @@ class RiwayatRapotTest extends TestCase
         $this->actingAs($siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)->assertOk();
 
         $this->assertDatabaseMissing('rapot', [
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS_8, 'id_kuri' => self::KURIKULUM,
+            'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS_8, 'id_kuri' => self::KURIKULUM,
         ]);
     }
 
@@ -121,14 +121,14 @@ class RiwayatRapotTest extends TestCase
     {
         $this->naikKelas();
 
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1.'?kuri='.self::KURIKULUM)
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertSee('Ganjil');
 
         // Tanpa pilihan semester tetap semester sekarang.
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)
             ->assertOk()
             ->assertSee('VIII - B')
             ->assertSee('Genap')
@@ -139,14 +139,14 @@ class RiwayatRapotTest extends TestCase
     {
         $this->naikKelas();
 
-        $this->actingAs($this->guru, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
+        $this->actingAs($this->guru, 'guru')->get('/wali/rapot/'.self::SISWA_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertSee('Pertahankan prestasimu.')
             ->assertDontSee('simpan_ket');
 
-        $this->actingAs($this->guru, 'guru')->get('/wali/cetak/'.self::NISN_1.'?kuri='.self::KURIKULUM)
+        $this->actingAs($this->guru, 'guru')->get('/wali/cetak/'.self::SISWA_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
             ->assertHeader('Content-Disposition', 'inline; filename="VII-A_Budi Santoso_Ganjil.pdf"');
     }
@@ -156,13 +156,13 @@ class RiwayatRapotTest extends TestCase
         $this->gantiKurikulumKelas();
 
         // Header rapot (bukan tombol pilihan semester, yang menampilkan keduanya).
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('<dd class="mt-1 font-semibold">Ganjil</dd>', false)
             ->assertDontSee('<dd class="mt-1 font-semibold">Genap</dd>', false);
 
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1)
             ->assertOk()
             ->assertSee('<dd class="mt-1 font-semibold">Genap</dd>', false)
             ->assertSee('simpan_ket');
@@ -191,7 +191,7 @@ class RiwayatRapotTest extends TestCase
     {
         $this->naikKelas();
 
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1.'?kuri='.self::KURIKULUM)
             ->assertForbidden();
     }
 
@@ -199,7 +199,7 @@ class RiwayatRapotTest extends TestCase
     {
         $this->siapkanSemesterBaru();
 
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1.'?kuri='.self::KURIKULUM_2)
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1.'?kuri='.self::KURIKULUM_2)
             ->assertNotFound();
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM_2)
             ->assertNotFound();

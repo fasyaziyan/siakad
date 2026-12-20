@@ -54,13 +54,13 @@ class KunciRapotTest extends TestCase
         }
         DB::table('kelas')->insert([
             'sekolah_id' => $this->sekolahId(), 'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => $idTingkat,
-            'id_kuri' => $idKuri, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
+            'id_kuri' => $idKuri, 'id_wali' => self::GURU_MAPEL, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
 
     private function riwayat(string $nisn, string $idKuri): ?RiwayatKelas
     {
-        return RiwayatKelas::where('nisn', $nisn)->where('id_kuri', $idKuri)->first();
+        return RiwayatKelas::where('id_siswa', $nisn)->where('id_kuri', $idKuri)->first();
     }
 
     /** Kunci rapot semester sekarang satu siswa (seperti yang terjadi saat tutup semester). */
@@ -99,9 +99,9 @@ class KunciRapotTest extends TestCase
         $this->tutupSemester();
 
         $this->assertSame(self::KURIKULUM_2, Kelas::findOrFail(self::KELAS)->id_kuri);
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas, 'siswa tetap di kelasnya');
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas, 'siswa tetap di kelasnya');
 
-        foreach ([self::NISN_1, self::NISN_2] as $nisn) {
+        foreach ([self::SISWA_1, self::SISWA_2] as $nisn) {
             $lama = $this->riwayat($nisn, self::KURIKULUM);
             $this->assertNotNull($lama->dikunci_at);
             $this->assertSame('Admin Sekolah', $lama->dikunci_oleh);
@@ -115,6 +115,7 @@ class KunciRapotTest extends TestCase
         }
 
         $this->assertSame(['Matematika'], Nilai::where('id_mapel', self::MAPEL_MTK)->distinct()->pluck('snapshot_nama_mapel')->all());
+        // NIP guru yang tercatat, bukan ID internalnya.
         $this->assertSame([self::NIP_GURU], Nilai::where('id_mapel', self::MAPEL_BINDO)->distinct()->pluck('snapshot_nip_guru')->all());
         $this->assertSame([75, 75], Rapot::where('id_kuri', self::KURIKULUM)->pluck('kkm')->all());
         $this->assertSame(2, LogKunciRapot::where('aksi', 'kunci')->where('id_kuri', self::KURIKULUM)->count());
@@ -129,7 +130,7 @@ class KunciRapotTest extends TestCase
         DB::table('kelas')->where('id_kelas', self::KELAS)->update(['nama_kelas' => 'Z']);
         KKM::whereKey(1)->update(['set_kkm' => 90]);
 
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $data = app(RapotService::class)->semester($siswa, self::KURIKULUM);
         $this->assertSame(['Matematika', 'Bahasa Indonesia'], $data->nilai->pluck('nama_mapel')->sort()->reverse()->values()->all());
         $this->assertEquals(150, $data->total);
@@ -151,7 +152,7 @@ class KunciRapotTest extends TestCase
     {
         $this->buatSemesterBaru();
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -191,68 +192,68 @@ class KunciRapotTest extends TestCase
 
     public function test_guru_tidak_bisa_mengisi_nilai_rapot_yang_dikunci(): void
     {
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
 
         $this->actingAs($this->guru, 'guru')
             ->get('/rapot/mapel/'.self::MAPEL_BINDO)
             ->assertOk()
             ->assertSee('(rapot dikunci)', false)
-            ->assertDontSee('value="'.self::NISN_1.'"', false)
-            ->assertSee('value="'.self::NISN_2.'"', false);
+            ->assertDontSee('value="'.self::SISWA_1.'"', false)
+            ->assertSee('value="'.self::SISWA_2.'"', false);
 
         $this->actingAs($this->guru, 'guru')
             ->post('/rapot/mapel/create', [
-                'nisn' => [self::NISN_1, self::NISN_2],
+                'id_siswa' => [self::SISWA_1, self::SISWA_2],
                 'id_mapel' => [self::MAPEL_BINDO, self::MAPEL_BINDO],
                 'nilai' => [10, 10],
             ])
             ->assertStatus(422);
 
-        $this->assertSame(70, Nilai::where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
-        $this->assertSame(85, Nilai::where('nisn', self::NISN_2)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
+        $this->assertSame(70, Nilai::where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
+        $this->assertSame(85, Nilai::where('id_siswa', self::SISWA_2)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
 
         // Siswa lain yang rapotnya belum dikunci tetap bisa diisi.
         $this->actingAs($this->guru, 'guru')
-            ->post('/rapot/mapel/create', ['nisn' => [self::NISN_2], 'id_mapel' => [self::MAPEL_BINDO], 'nilai' => [99]])
+            ->post('/rapot/mapel/create', ['id_siswa' => [self::SISWA_2], 'id_mapel' => [self::MAPEL_BINDO], 'nilai' => [99]])
             ->assertRedirect(route('raport.mapel'));
-        $this->assertSame(99, Nilai::where('nisn', self::NISN_2)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
+        $this->assertSame(99, Nilai::where('id_siswa', self::SISWA_2)->where('id_mapel', self::MAPEL_BINDO)->value('nilai'));
     }
 
     public function test_wali_tidak_bisa_mengubah_catatan_rapot_yang_dikunci(): void
     {
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
 
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1)
             ->assertOk()
             ->assertSee('Rapot ini sudah dikunci')
             ->assertDontSee('simpan_ket');
 
         $this->actingAs($this->wali, 'guru')
-            ->post('/wali/catatan', ['nisn' => self::NISN_1, 'keterangan' => 'Diubah', 'sakit' => 5])
+            ->post('/wali/catatan', ['id_siswa' => self::SISWA_1, 'keterangan' => 'Diubah', 'sakit' => 5])
             ->assertStatus(422);
 
-        $this->assertSame('Pertahankan prestasimu.', Rapot::where('nisn', self::NISN_1)->value('keterangan'));
+        $this->assertSame('Pertahankan prestasimu.', Rapot::where('id_siswa', self::SISWA_1)->value('keterangan'));
     }
 
     public function test_membuka_rapot_yang_dikunci_tidak_menambah_baris_nilai(): void
     {
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
         DB::table('mapel')->insert([
-            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'id_guru' => self::GURU_MAPEL,
             'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)->assertOk()->assertDontSee('IPA');
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)->assertOk();
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)->assertOk()->assertDontSee('IPA');
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1)->assertOk();
 
-        $this->assertSame(2, Nilai::where('nisn', self::NISN_1)->count());
+        $this->assertSame(2, Nilai::where('id_siswa', self::SISWA_1)->count());
     }
 
     public function test_admin_buka_kunci_koreksi_lalu_kunci_lagi(): void
     {
         $this->tutupSemester();
-        $url = fn (string $aksi) => '/nilai/'.$aksi.'/'.self::NISN_1.'?kuri='.self::KURIKULUM;
-        $halaman = '/nilai/show/'.self::NISN_1.'?kuri='.self::KURIKULUM;
+        $url = fn (string $aksi) => '/nilai/'.$aksi.'/'.self::SISWA_1.'?kuri='.self::KURIKULUM;
+        $halaman = '/nilai/show/'.self::SISWA_1.'?kuri='.self::KURIKULUM;
 
         $this->actingAs($this->admin, 'user')->get($halaman)
             ->assertOk()
@@ -260,7 +261,7 @@ class KunciRapotTest extends TestCase
             ->assertSee('Buka kunci')
             ->assertDontSee('Simpan koreksi');
 
-        $idMtk = Nilai::where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->value('id');
+        $idMtk = Nilai::where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->value('id');
         $this->actingAs($this->admin, 'user')
             ->post($url('koreksi'), ['nilai' => [$idMtk => 10]])
             ->assertStatus(422);
@@ -268,20 +269,20 @@ class KunciRapotTest extends TestCase
         $this->actingAs($this->admin, 'user')->from($halaman)
             ->post($url('buka'), ['alasan' => ''])
             ->assertSessionHasErrors('alasan');
-        $this->assertNotNull($this->riwayat(self::NISN_1, self::KURIKULUM)->dikunci_at);
+        $this->assertNotNull($this->riwayat(self::SISWA_1, self::KURIKULUM)->dikunci_at);
 
         $this->actingAs($this->admin, 'user')
             ->post($url('buka'), ['alasan' => 'Salah input nilai Matematika'])
             ->assertRedirect($halaman);
 
-        $riwayat = $this->riwayat(self::NISN_1, self::KURIKULUM);
+        $riwayat = $this->riwayat(self::SISWA_1, self::KURIKULUM);
         $this->assertNull($riwayat->dikunci_at);
         $this->assertNotNull($riwayat->dibuka_at);
         $this->assertDatabaseHas('log_kunci_rapot', [
-            'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'aksi' => 'buka',
+            'id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM, 'aksi' => 'buka',
             'alasan' => 'Salah input nilai Matematika', 'oleh' => 'Admin Sekolah',
         ]);
-        $this->assertNotNull($this->riwayat(self::NISN_2, self::KURIKULUM)->dikunci_at, 'rapot siswa lain tetap dikunci');
+        $this->assertNotNull($this->riwayat(self::SISWA_2, self::KURIKULUM)->dikunci_at, 'rapot siswa lain tetap dikunci');
 
         $this->actingAs($this->admin, 'user')->get($halaman)
             ->assertOk()
@@ -289,7 +290,7 @@ class KunciRapotTest extends TestCase
             ->assertSee('Salah input nilai Matematika');
 
         // Baris nilai siswa lain tidak bisa diselipkan.
-        $idSiti = Nilai::where('nisn', self::NISN_2)->where('id_mapel', self::MAPEL_MTK)->value('id');
+        $idSiti = Nilai::where('id_siswa', self::SISWA_2)->where('id_mapel', self::MAPEL_MTK)->value('id');
         $this->actingAs($this->admin, 'user')
             ->post($url('koreksi'), ['nilai' => [$idSiti => 10]])
             ->assertStatus(422);
@@ -299,13 +300,13 @@ class KunciRapotTest extends TestCase
             ->post($url('koreksi'), ['nilai' => [$idMtk => 95], 'keterangan' => 'Sudah dikoreksi', 'sakit' => 2, 'izin' => 0, 'alpa' => 0])
             ->assertRedirect($halaman);
         $this->assertSame(95, Nilai::whereKey($idMtk)->value('nilai'));
-        $rapot = Rapot::where('nisn', self::NISN_1)->where('id_kuri', self::KURIKULUM)->first();
+        $rapot = Rapot::where('id_siswa', self::SISWA_1)->where('id_kuri', self::KURIKULUM)->first();
         $this->assertSame('Sudah dikoreksi', $rapot->keterangan);
         $this->assertSame(75, $rapot->kkm, 'KKM yang dibekukan tetap');
 
         $this->actingAs($this->admin, 'user')->post($url('kunci'))->assertRedirect($halaman);
-        $this->assertNotNull($this->riwayat(self::NISN_1, self::KURIKULUM)->dikunci_at);
-        $this->assertNull($this->riwayat(self::NISN_1, self::KURIKULUM)->dibuka_at);
+        $this->assertNotNull($this->riwayat(self::SISWA_1, self::KURIKULUM)->dikunci_at);
+        $this->assertNull($this->riwayat(self::SISWA_1, self::KURIKULUM)->dibuka_at);
 
         $this->actingAs($this->admin, 'user')
             ->post($url('koreksi'), ['nilai' => [$idMtk => 50]])
@@ -326,21 +327,21 @@ class KunciRapotTest extends TestCase
             ->expectsOutputToContain('Ini hanya laporan')
             ->assertSuccessful();
         $this->assertSame(0, RiwayatKelas::whereNotNull('dikunci_at')->count());
-        $this->assertNull(Rapot::where('nisn', self::NISN_1)->value('kkm'));
+        $this->assertNull(Rapot::where('id_siswa', self::SISWA_1)->value('kkm'));
 
         // Rapot yang dibuka admin tidak ikut dikunci.
-        app(KunciRapot::class)->kunci($this->riwayat(self::NISN_2, self::KURIKULUM), 'Admin Sekolah');
-        app(KunciRapot::class)->buka($this->riwayat(self::NISN_2, self::KURIKULUM), 'Admin Sekolah', 'Koreksi');
+        app(KunciRapot::class)->kunci($this->riwayat(self::SISWA_2, self::KURIKULUM), 'Admin Sekolah');
+        app(KunciRapot::class)->buka($this->riwayat(self::SISWA_2, self::KURIKULUM), 'Admin Sekolah', 'Koreksi');
 
         $this->artisan('siakad:kunci-rapot --jalankan')
             ->expectsOutputToContain('1 rapot dikunci')
             ->assertSuccessful();
 
-        $this->assertNotNull($this->riwayat(self::NISN_1, self::KURIKULUM)->dikunci_at);
-        $this->assertNull($this->riwayat(self::NISN_2, self::KURIKULUM)->dikunci_at);
-        $this->assertNull($this->riwayat(self::NISN_1, self::KURIKULUM_2)->dikunci_at, 'semester berjalan tidak dikunci');
-        $this->assertSame(75, Rapot::where('nisn', self::NISN_1)->where('id_kuri', self::KURIKULUM)->value('kkm'));
-        $this->assertSame('Matematika', Nilai::where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->value('snapshot_nama_mapel'));
+        $this->assertNotNull($this->riwayat(self::SISWA_1, self::KURIKULUM)->dikunci_at);
+        $this->assertNull($this->riwayat(self::SISWA_2, self::KURIKULUM)->dikunci_at);
+        $this->assertNull($this->riwayat(self::SISWA_1, self::KURIKULUM_2)->dikunci_at, 'semester berjalan tidak dikunci');
+        $this->assertSame(75, Rapot::where('id_siswa', self::SISWA_1)->where('id_kuri', self::KURIKULUM)->value('kkm'));
+        $this->assertSame('Matematika', Nilai::where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->value('snapshot_nama_mapel'));
 
         $this->artisan('siakad:kunci-rapot --jalankan')
             ->expectsOutputToContain('0 rapot dikunci')
@@ -351,19 +352,19 @@ class KunciRapotTest extends TestCase
     {
         DB::table('detnilai')->update(['updated_at' => '2026-01-01 00:00:00']);
 
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
 
-        $this->assertSame(['2026-01-01 00:00:00'], Nilai::where('nisn', self::NISN_1)->toBase()->distinct()->pluck('updated_at')->all());
+        $this->assertSame(['2026-01-01 00:00:00'], Nilai::where('id_siswa', self::SISWA_1)->toBase()->distinct()->pluck('updated_at')->all());
     }
 
     public function test_siswa_tanpa_nilai_dikunci_tanpa_membuat_baris_rapot(): void
     {
-        DB::table('rapot')->where('nisn', self::NISN_1)->delete();
-        DB::table('detnilai')->where('nisn', self::NISN_1)->delete();
+        DB::table('rapot')->where('id_siswa', self::SISWA_1)->delete();
+        DB::table('detnilai')->where('id_siswa', self::SISWA_1)->delete();
 
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
 
-        $this->assertSame(0, Rapot::where('nisn', self::NISN_1)->count());
+        $this->assertSame(0, Rapot::where('id_siswa', self::SISWA_1)->count());
     }
 
     public function test_pindah_kelas_hanya_ke_kelas_di_semester_yang_sama(): void
@@ -372,51 +373,51 @@ class KunciRapotTest extends TestCase
         $this->buatSemesterBaru();
         $this->buatKelas(self::KELAS_8, 'A', self::TINGKAT_8, self::KURIKULUM_2);
 
-        $this->actingAs($this->admin, 'user')->get('/siswa/pindah/'.self::NISN_1)
+        $this->actingAs($this->admin, 'user')->get('/siswa/pindah/'.self::SISWA_1)
             ->assertOk()
             ->assertSee('VII - B')
             ->assertDontSee('VIII - A')
             ->assertSee('sudah punya 2 nilai');
 
-        $this->actingAs($this->admin, 'user')->from('/siswa/pindah/'.self::NISN_1)
-            ->post('/siswa/pindah/'.self::NISN_1, ['id_kelas' => self::KELAS_8])
+        $this->actingAs($this->admin, 'user')->from('/siswa/pindah/'.self::SISWA_1)
+            ->post('/siswa/pindah/'.self::SISWA_1, ['id_kelas' => self::KELAS_8])
             ->assertSessionHasErrors('id_kelas');
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas);
 
         $this->actingAs($this->admin, 'user')
-            ->post('/siswa/pindah/'.self::NISN_1, ['id_kelas' => self::KELAS_7B])
+            ->post('/siswa/pindah/'.self::SISWA_1, ['id_kelas' => self::KELAS_7B])
             ->assertRedirect(route('siswa.index'));
-        $this->assertSame(self::KELAS_7B, Siswa::findOrFail(self::NISN_1)->id_kelas);
-        $this->assertSame(self::KELAS_7B, $this->riwayat(self::NISN_1, self::KURIKULUM)->id_kelas);
+        $this->assertSame(self::KELAS_7B, Siswa::findOrFail(self::SISWA_1)->id_kelas);
+        $this->assertSame(self::KELAS_7B, $this->riwayat(self::SISWA_1, self::KURIKULUM)->id_kelas);
     }
 
     public function test_pindah_kelas_ditolak_kalau_rapot_dikunci(): void
     {
         $this->buatKelas(self::KELAS_7B, 'B', self::TINGKAT, self::KURIKULUM);
-        $this->kunciSekarang(self::NISN_1);
+        $this->kunciSekarang(self::SISWA_1);
 
-        $this->actingAs($this->admin, 'user')->from('/siswa/pindah/'.self::NISN_1)
-            ->post('/siswa/pindah/'.self::NISN_1, ['id_kelas' => self::KELAS_7B])
+        $this->actingAs($this->admin, 'user')->from('/siswa/pindah/'.self::SISWA_1)
+            ->post('/siswa/pindah/'.self::SISWA_1, ['id_kelas' => self::KELAS_7B])
             ->assertSessionHasErrors('id_kelas');
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas);
     }
 
     public function test_edit_siswa_tidak_lagi_mengubah_kelas(): void
     {
         $this->buatKelas(self::KELAS_7B, 'B', self::TINGKAT, self::KURIKULUM);
 
-        $this->actingAs($this->admin, 'user')->get('/siswa/edit/'.self::NISN_1)
+        $this->actingAs($this->admin, 'user')->get('/siswa/edit/'.self::SISWA_1)
             ->assertOk()
             ->assertSee('Pindah kelas')
             ->assertDontSee('name="id_kelas"', false);
 
-        $this->actingAs($this->admin, 'user')->post('/siswa/update/'.self::NISN_1, [
+        $this->actingAs($this->admin, 'user')->post('/siswa/update/'.self::SISWA_1, [
             'nisn' => self::NISN_1, 'nama' => 'Budi Santoso', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-05-01', 'nama_ayah' => 'Ayah Budi', 'nama_ibu' => 'Ibu Budi', 'alamat' => 'Jl. Merdeka No. 1',
             'telepon' => '081234567890', 'agama' => 'Islam', 'email' => 'budi@siakad.test', 'id_kelas' => self::KELAS_7B,
         ])->assertRedirect(route('siswa.index'));
 
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas);
     }
 
     public function test_kenaikan_kelas_setelah_tutup_semester(): void
@@ -433,19 +434,19 @@ class KunciRapotTest extends TestCase
             ->assertSee('tujuan naik', false);
 
         $this->actingAs($this->admin, 'user')
-            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::NISN_1 => self::KELAS_8, self::NISN_2 => 'tetap']])
+            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::SISWA_1 => self::KELAS_8, self::SISWA_2 => 'tetap']])
             ->assertRedirect(route('semester.kenaikan', ['kelas' => self::KELAS]))
             ->assertSessionHas('success', '1 siswa dipindahkan.');
 
-        $this->assertSame(self::KELAS_8, Siswa::findOrFail(self::NISN_1)->id_kelas);
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_2)->id_kelas);
-        $this->assertSame(self::KELAS_8, $this->riwayat(self::NISN_1, self::KURIKULUM_2)->id_kelas);
+        $this->assertSame(self::KELAS_8, Siswa::findOrFail(self::SISWA_1)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_2)->id_kelas);
+        $this->assertSame(self::KELAS_8, $this->riwayat(self::SISWA_1, self::KURIKULUM_2)->id_kelas);
 
-        $lama = $this->riwayat(self::NISN_1, self::KURIKULUM);
+        $lama = $this->riwayat(self::SISWA_1, self::KURIKULUM);
         $this->assertSame(self::KELAS, $lama->id_kelas, 'semester lalu tetap di kelas lama');
         $this->assertNotNull($lama->dikunci_at);
 
-        $this->actingAs(Siswa::findOrFail(self::NISN_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
+        $this->actingAs(Siswa::findOrFail(self::SISWA_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
             ->assertSee('VII - A')
             ->assertSee('Matematika');
@@ -456,16 +457,16 @@ class KunciRapotTest extends TestCase
         $this->tutupSemester();
         $this->buatKelas(self::KELAS_8, 'A', self::TINGKAT_8, self::KURIKULUM_2);
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 80, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
         $this->actingAs($this->admin, 'user')->from('/semester/kenaikan?kelas='.self::KELAS)
-            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::NISN_1 => self::KELAS_8, self::NISN_2 => self::KELAS_8]])
+            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::SISWA_1 => self::KELAS_8, self::SISWA_2 => self::KELAS_8]])
             ->assertSessionHasErrors('tujuan');
 
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas, 'tidak ada yang dipindah kalau ada yang ditolak');
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_2)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas, 'tidak ada yang dipindah kalau ada yang ditolak');
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_2)->id_kelas);
     }
 
     public function test_kenaikan_kelas_hanya_ke_kelas_di_semester_yang_sama(): void
@@ -475,17 +476,17 @@ class KunciRapotTest extends TestCase
         DB::table('detnilai')->update(['nilai' => null]);
 
         $this->actingAs($this->admin, 'user')->from('/semester/kenaikan')
-            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::NISN_1 => self::KELAS_8]])
+            ->post('/semester/kenaikan', ['kelas' => self::KELAS, 'tujuan' => [self::SISWA_1 => self::KELAS_8]])
             ->assertSessionHasErrors('tujuan');
 
-        $this->assertSame(self::KELAS, Siswa::findOrFail(self::NISN_1)->id_kelas);
+        $this->assertSame(self::KELAS, Siswa::findOrFail(self::SISWA_1)->id_kelas);
     }
 
     public function test_edit_kelas_tidak_bisa_ganti_semester_kalau_sudah_ada_nilai(): void
     {
         $this->buatSemesterBaru();
         $form = [
-            'id_kelas' => self::KELAS, 'nama_kelas' => 'A', 'nip' => self::NIP_WALI,
+            'id_kelas' => self::KELAS, 'nama_kelas' => 'A', 'id_wali' => self::GURU_WALI,
             'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM_2,
         ];
 

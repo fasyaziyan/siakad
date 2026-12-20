@@ -45,7 +45,7 @@ class GuruChangePassword extends Component
     {
         $this->validate();
 
-        $guru = Guru::find(Auth::guard('guru')->user()->nip);
+        $guru = Guru::find(Auth::guard('guru')->user()->getKey());
         $guru->password = Hash::make($this->newPassword);
         $guru->update();
 

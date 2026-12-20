@@ -12,7 +12,7 @@ class Kelas extends Model
     protected $table = 'kelas';
 
     protected $primaryKey = 'id_kelas';
-    protected $fillable = ['nama_kelas', 'nip', 'id_tingkat', 'id_kuri'];
+    protected $fillable = ['nama_kelas', 'id_wali', 'id_tingkat', 'id_kuri'];
 
     public $incrementing = false;
     protected $keyType = 'string';
@@ -29,7 +29,7 @@ class Kelas extends Model
 
             $kuriLama = $kelas->getOriginal('id_kuri');
             Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->get()->each(function (Siswa $siswa) use ($kelas, $kuriLama) {
-                RiwayatKelas::tutupSemester($siswa->nisn, $kelas->id_kelas, $kuriLama);
+                RiwayatKelas::tutupSemester($siswa->id_siswa, $kelas->id_kelas, $kuriLama);
                 RiwayatKelas::catatSekarang($siswa);
             });
         });
@@ -44,8 +44,9 @@ class Kelas extends Model
     public function rapot(){
         return $this -> hasMany(Rapot::class, 'id_kelas', 'id_kelas');
     }
+    /** Wali kelas. */
     public function guru(){
-        return $this -> belongsTo(Guru::class, 'nip' );
+        return $this -> belongsTo(Guru::class, 'id_wali' );
     }
     public function tingkat(){
         return $this -> belongsTo(Tingkat::class, 'id_tingkat' );

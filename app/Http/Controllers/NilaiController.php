@@ -23,7 +23,7 @@ class NilaiController extends Controller
     public function store(Request $request){
         $request->validate([
             'id_mapel' => 'required|array|min:1',
-            'nisn' => 'required|array',
+            'id_siswa' => 'required|array',
             'nilai' => 'required|array',
             // Boleh kosong (belum dinilai), selain itu angka bulat 0-100.
             'nilai.*' => 'nullable|integer|between:0,100',
@@ -44,23 +44,24 @@ class NilaiController extends Controller
         // Kelas dan kurikulum diambil dari mapel di server, bukan dari hidden input.
         $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-        $nisnKelas = Siswa::aktif()->where('id_kelas', $id_kelas)->pluck('nisn')->map(fn ($nisn) => (string) $nisn)->all();
+        $siswaKelas = Siswa::aktif()->where('id_kelas', $id_kelas)->pluck('id_siswa')->map(fn ($id) => (string) $id)->all();
 
-        $nisn = $request->input('nisn');
+        $idSiswa = $request->input('id_siswa');
         $nilai = $request->input('nilai');
         foreach ($nilai as $item => $value) {
-            if (! in_array((string) ($nisn[$item] ?? ''), $nisnKelas, true)) {
+            if (! in_array((string) ($idSiswa[$item] ?? ''), $siswaKelas, true)) {
                 abort(422, 'Siswa tidak terdaftar di kelas mapel ini.');
             }
         }
 
-        $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, array_map(fn ($item) => (string) ($nisn[$item] ?? ''), array_keys($nilai)));
+        $terkunci = app(KunciRapot::class)->siswaTerkunci($id_kuri, array_map(fn ($item) => (string) ($idSiswa[$item] ?? ''), array_keys($nilai)));
         if ($terkunci->isNotEmpty()) {
-            abort(422, 'Rapot semester ini sudah dikunci untuk: '.$terkunci->implode(', ').'.');
+            $nama = Siswa::whereIn('id_siswa', $terkunci)->orderBy('nama')->pluck('nama');
+            abort(422, 'Rapot semester ini sudah dikunci untuk: '.$nama->implode(', ').'.');
         }
 
         foreach ($nilai as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
+            Nilai::updateOrCreate(['id_siswa' => $idSiswa[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
         }
 
         return redirect()->route('raport.mapel')->with('success', $this->ringkasanNilai($mapel, $nilai));
@@ -87,16 +88,15 @@ class NilaiController extends Controller
     
     public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
         $this->authorize('inputNilai', $mapel);
-        $siswa2 = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
+        $siswa2 = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->select('id_siswa')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
         // Rapot yang sudah dikunci hanya ditampilkan, tidak bisa diisi.
-        $terkunci = $kunci->nisnTerkunci($id_kuri->id_kuri, $siswa2->pluck('nisn'));
-        Nilai::siapkanBaris($siswa2->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
+        $terkunci = $kunci->siswaTerkunci($id_kuri->id_kuri, $siswa2->pluck('id_siswa'));
+        Nilai::siapkanBaris($siswa2->pluck('id_siswa')->diff($terkunci), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
         $terkunci = $terkunci->map(fn ($n) => (string) $n)->all();
         $siswa = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
-        // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
-        $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
+        $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.id_siswa', '=', 'siswa.id_siswa')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
         // dd($id_kuri);
         $kkm = KKM::nilai();
         return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kkm'));
@@ -107,7 +107,7 @@ class NilaiController extends Controller
             return DataTablesSql::eloquent(
                 Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')),
                 DataTablesSql::kolomSiswa(),
-                ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
+                ['siswa.id_kelas', 'siswa.nama', 'siswa.id_siswa'],
             )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
@@ -121,7 +121,7 @@ class NilaiController extends Controller
         $rapot->siapkanBaris($siswa);
         $daftar_semester = $rapot->daftarSemester($siswa);
         $data = $rapot->semester($siswa, $this->semesterDipilih($request));
-        $log_kunci = LogKunciRapot::where('nisn', $siswa->nisn)->where('id_kuri', $data->idKuri)
+        $log_kunci = LogKunciRapot::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $data->idKuri)
             ->latest('id')->take(10)->get();
         return view('admin_new.detail_raport', $data->toView() + compact('siswa', 'daftar_semester', 'log_kunci'));
     }
@@ -173,12 +173,12 @@ class NilaiController extends Controller
         $kuri = $this->semesterDipilih($request) ?? ($siswa->isAktif()
             ? Kelas::whereKey($siswa->id_kelas)->value('id_kuri')
             : app(RapotService::class)->semesterTerakhir($siswa));
-        return RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', $kuri)->firstOrFail();
+        return RiwayatKelas::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $kuri)->firstOrFail();
     }
 
     private function halamanRapot(Siswa $siswa, ?RiwayatKelas $riwayat): string
     {
-        return route('nilai.showadmin', ['siswa' => $siswa->nisn, 'kuri' => $riwayat?->id_kuri]);
+        return route('nilai.showadmin', ['siswa' => $siswa->id_siswa, 'kuri' => $riwayat?->id_kuri]);
     }
 
     private function namaAdmin(): ?string
@@ -197,7 +197,7 @@ class NilaiController extends Controller
                 Mapel::where('mapel.id_kelas', $id_kelas)->with('guru'),
                 [
                     'nama_mapel' => 'mapel.nama_mapel',
-                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.nip'),
+                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.id_guru'),
                 ],
                 ['mapel.id_mapel'],
             )
@@ -212,12 +212,12 @@ class NilaiController extends Controller
         $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
         $siswa = Siswa::aktif()->where('id_kelas', $id_kelas)->get();
-        $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, $siswa->pluck('nisn'));
-        Nilai::siapkanBaris($siswa->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri, $id_kelas);
+        $terkunci = app(KunciRapot::class)->siswaTerkunci($id_kuri, $siswa->pluck('id_siswa'));
+        Nilai::siapkanBaris($siswa->pluck('id_siswa')->diff($terkunci), [$mapel->id_mapel], $id_kuri, $id_kelas);
         // Hanya nilai semester kelas sekarang. Tanpa filter id_kuri, nilai mapel
         // yang sama dari semester lain ikut tampil dan siswa muncul dobel.
         $nilai = Siswa::aktif()->join('detnilai', function ($join) use ($mapel, $id_kuri) {
-            $join->on('detnilai.nisn', '=', 'siswa.nisn')
+            $join->on('detnilai.id_siswa', '=', 'siswa.id_siswa')
                 ->where('detnilai.id_mapel', $mapel->id_mapel)
                 ->where('detnilai.id_kuri', $id_kuri);
         })->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->orderBy('siswa.nama', 'asc')->get();

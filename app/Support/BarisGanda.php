@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Baris ganda di detnilai dan rapot: lebih dari satu baris untuk kunci yang
@@ -17,9 +18,26 @@ use Illuminate\Support\Facades\DB;
 class BarisGanda
 {
     public const KUNCI = [
-        'detnilai' => ['nisn', 'id_mapel', 'id_kuri'],
-        'rapot' => ['nisn', 'id_kelas', 'id_kuri'],
+        'detnilai' => ['id_siswa', 'id_mapel', 'id_kuri'],
+        'rapot' => ['id_siswa', 'id_kelas', 'id_kuri'],
     ];
+
+    /**
+     * Kolom kunci tabel ini di database sekarang. Sebelum migration ID
+     * internal (2026_12_25) kolom siswanya masih bernama nisn; migration
+     * unique index yang lebih lama memakai nama itu.
+     *
+     * @return list<string>
+     */
+    public static function kunci(string $tabel): array
+    {
+        $kunci = self::KUNCI[$tabel];
+        if (! Schema::hasColumn($tabel, 'id_siswa')) {
+            $kunci[0] = 'nisn';
+        }
+
+        return $kunci;
+    }
 
     public const NAMA_INDEX = [
         'detnilai' => 'detnilai_nisn_id_mapel_id_kuri_unique',
@@ -33,7 +51,7 @@ class BarisGanda
      */
     public static function kelompok(string $tabel): Collection
     {
-        $kunci = self::KUNCI[$tabel];
+        $kunci = self::kunci($tabel);
 
         $query = DB::table($tabel)->select($kunci)->selectRaw('COUNT(*) as jumlah');
         foreach ($kunci as $kolom) {
@@ -50,7 +68,7 @@ class BarisGanda
     public static function barisKelompok(string $tabel, object $kelompok): Collection
     {
         $query = DB::table($tabel);
-        foreach (self::KUNCI[$tabel] as $kolom) {
+        foreach (self::kunci($tabel) as $kolom) {
             $query->where($kolom, $kelompok->{$kolom});
         }
 

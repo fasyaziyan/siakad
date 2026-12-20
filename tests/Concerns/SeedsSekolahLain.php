@@ -27,8 +27,12 @@ trait SeedsSekolahLain
     protected const B_TINGKAT = 'TKT-000101';
     protected const B_KELAS = 'KLS-000101';
     protected const B_MAPEL = 'MPL-000101';
-    protected const B_NIP = '197001012000011001';
-    protected const B_NISN = '0099999999';
+    protected const B_GURU = '01JGURU00000000000LAIN0001';
+    protected const B_SISWA = '01JSISWA0000000000LAIN0001';
+    // NISN dan NIP sekolah B sama dengan siswa dan wali kelas sekolah A:
+    // keduanya unik per sekolah, bukan di seluruh aplikasi.
+    protected const B_NISN = '0012345678';
+    protected const B_NIP = '198701012010011001';
     protected const B_NAMA_SISWA = 'Siswa Sekolah Lain';
     protected const B_NAMA_GURU = 'Guru Sekolah Lain';
 
@@ -65,31 +69,31 @@ trait SeedsSekolahLain
         DB::table('kurikulum')->insert($b + ['id_kuri' => self::B_KURIKULUM, 'tahun_ajaran' => '2026/2027', 'semester' => 'Ganjil']);
         DB::table('tingkat')->insert($b + ['id_tingkat' => self::B_TINGKAT, 'nama_tingkat' => 'IX']);
         DB::table('guru')->insert($b + [
-            'nip' => self::B_NIP, 'nama_guru' => self::B_NAMA_GURU, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Contoh',
+            'id_guru' => self::B_GURU, 'nip' => self::B_NIP, 'nama_guru' => self::B_NAMA_GURU, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Contoh',
             'tanggal_lahir' => '1970-01-01', 'alamat' => 'Contoh', 'telepon' => '081200000000', 'agama' => 'Islam',
             'pendidikan' => 'S1', 'email' => 'wali@siakad.test', 'password' => $password, 'level' => 'guru',
         ]);
         DB::table('kelas')->insert($b + [
             'id_kelas' => self::B_KELAS, 'nama_kelas' => 'Lain', 'id_tingkat' => self::B_TINGKAT,
-            'id_kuri' => self::B_KURIKULUM, 'nip' => self::B_NIP,
+            'id_kuri' => self::B_KURIKULUM, 'id_wali' => self::B_GURU,
         ]);
         DB::table('mapel')->insert($b + [
-            'id_mapel' => self::B_MAPEL, 'nama_mapel' => 'Fisika Sekolah Lain', 'nip' => self::B_NIP, 'id_kelas' => self::B_KELAS,
+            'id_mapel' => self::B_MAPEL, 'nama_mapel' => 'Fisika Sekolah Lain', 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
         ]);
         DB::table('siswa')->insert($b + [
-            'nisn' => self::B_NISN, 'nama' => self::B_NAMA_SISWA, 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',
+            'id_siswa' => self::B_SISWA, 'nisn' => self::B_NISN, 'nama' => self::B_NAMA_SISWA, 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',
             'tanggal_lahir' => '2011-01-01', 'nama_ayah' => 'Ayah Lain', 'nama_ibu' => 'Ibu Lain', 'alamat' => 'Contoh',
             'telepon' => '081200000001', 'agama' => 'Islam', 'id_kelas' => self::B_KELAS, 'email' => 'siswa-b@siakad.test',
             'password' => $password, 'level' => 'siswa', 'foto' => 'default.png',
         ]);
         DB::table('detnilai')->insert($b + [
-            'nisn' => self::B_NISN, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'id_mapel' => self::B_MAPEL, 'nilai' => 66,
+            'id_siswa' => self::B_SISWA, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'id_mapel' => self::B_MAPEL, 'nilai' => 66,
         ]);
         DB::table('rapot')->insert($b + [
-            'nisn' => self::B_NISN, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'keterangan' => 'Catatan sekolah lain',
+            'id_siswa' => self::B_SISWA, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'keterangan' => 'Catatan sekolah lain',
         ]);
         DB::table('riwayat_kelas')->insert($b + [
-            'nisn' => self::B_NISN, 'id_kuri' => self::B_KURIKULUM, 'id_kelas' => self::B_KELAS, 'status' => 'aktif', 'sumber' => 'input',
+            'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'id_kelas' => self::B_KELAS, 'status' => 'aktif', 'sumber' => 'input',
         ]);
         DB::table('kkm')->insert($b + ['set_kkm' => 60]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [

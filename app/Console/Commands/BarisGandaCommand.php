@@ -32,7 +32,8 @@ class BarisGandaCommand extends Command
         $dihapus = [];
         $isiBerbeda = 0;
 
-        foreach (BarisGanda::KUNCI as $tabel => $kunci) {
+        foreach (array_keys(BarisGanda::KUNCI) as $tabel) {
+            $kunci = BarisGanda::kunci($tabel);
             foreach (BarisGanda::kelompok($tabel) as $kelompok) {
                 $isi = BarisGanda::barisKelompok($tabel, $kelompok);
                 $simpan = $isi->first();

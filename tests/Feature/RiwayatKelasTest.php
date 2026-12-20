@@ -34,9 +34,9 @@ class RiwayatKelasTest extends TestCase
         ]);
         DB::table('kelas')->insert([
             ['sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
-                'id_kuri' => self::KURIKULUM_2, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now],
+                'id_kuri' => self::KURIKULUM_2, 'id_wali' => self::GURU_MAPEL, 'created_at' => $now, 'updated_at' => $now],
             ['sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'C', 'id_tingkat' => self::TINGKAT,
-                'id_kuri' => self::KURIKULUM, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now],
+                'id_kuri' => self::KURIKULUM, 'id_wali' => self::GURU_MAPEL, 'created_at' => $now, 'updated_at' => $now],
         ]);
     }
 
@@ -48,7 +48,7 @@ class RiwayatKelasTest extends TestCase
 
     private function riwayat(string $nisn, string $idKuri): ?RiwayatKelas
     {
-        return RiwayatKelas::where('nisn', $nisn)->where('id_kuri', $idKuri)->first();
+        return RiwayatKelas::where('id_siswa', $nisn)->where('id_kuri', $idKuri)->first();
     }
 
     // Migration
@@ -69,10 +69,10 @@ class RiwayatKelasTest extends TestCase
 
     public function test_satu_riwayat_per_siswa_per_semester(): void
     {
-        RiwayatKelas::create(['nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS]);
+        RiwayatKelas::create(['id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS]);
 
         $this->expectException(\Illuminate\Database\QueryException::class);
-        RiwayatKelas::create(['nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN]);
+        RiwayatKelas::create(['id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN]);
     }
 
     // Pencatatan otomatis
@@ -81,7 +81,7 @@ class RiwayatKelasTest extends TestCase
     {
         $siswa = new Siswa;
         $siswa->forceFill([
-            'nisn' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
+            'id_siswa' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C',
             'telepon' => '0812', 'agama' => 'Islam', 'id_kelas' => self::KELAS, 'email' => 'andi@siakad.test',
             'password' => 'x', 'level' => 'siswa',
@@ -95,29 +95,29 @@ class RiwayatKelasTest extends TestCase
 
     public function test_naik_kelas_menutup_semester_lama_dengan_label_beku(): void
     {
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $siswa->id_kelas = self::KELAS_8;
         $siswa->save();
 
-        $lama = $this->riwayat(self::NISN_1, self::KURIKULUM);
+        $lama = $this->riwayat(self::SISWA_1, self::KURIKULUM);
         $this->assertSame(self::KELAS, $lama->id_kelas);
         $this->assertSame(RiwayatKelas::SELESAI, $lama->status);
         $this->assertSame(['A', 'VII', 'Wali Kelas', '2026/2027', 'Ganjil'],
             [$lama->nama_kelas, $lama->nama_tingkat, $lama->nama_wali, $lama->tahun_ajaran, $lama->semester]);
 
-        $baru = $this->riwayat(self::NISN_1, self::KURIKULUM_2);
+        $baru = $this->riwayat(self::SISWA_1, self::KURIKULUM_2);
         $this->assertSame(self::KELAS_8, $baru->id_kelas);
         $this->assertSame(RiwayatKelas::AKTIF, $baru->status);
     }
 
     public function test_pindah_kelas_di_semester_yang_sama_dicatat_di_kelas_baru(): void
     {
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $siswa->id_kelas = self::KELAS_LAIN;
         $siswa->save();
 
-        $this->assertSame(1, RiwayatKelas::where('nisn', self::NISN_1)->count());
-        $riwayat = $this->riwayat(self::NISN_1, self::KURIKULUM);
+        $this->assertSame(1, RiwayatKelas::where('id_siswa', self::SISWA_1)->count());
+        $riwayat = $this->riwayat(self::SISWA_1, self::KURIKULUM);
         $this->assertSame(self::KELAS_LAIN, $riwayat->id_kelas);
         $this->assertSame(RiwayatKelas::AKTIF, $riwayat->status);
         $this->assertNull($riwayat->nama_kelas);
@@ -129,7 +129,7 @@ class RiwayatKelasTest extends TestCase
         $kelas->id_kuri = self::KURIKULUM_2;
         $kelas->save();
 
-        foreach ([self::NISN_1, self::NISN_2] as $nisn) {
+        foreach ([self::SISWA_1, self::SISWA_2] as $nisn) {
             $this->assertSame('Ganjil', $this->riwayat($nisn, self::KURIKULUM)->semester);
             $this->assertSame(RiwayatKelas::SELESAI, $this->riwayat($nisn, self::KURIKULUM)->status);
             $this->assertSame(RiwayatKelas::AKTIF, $this->riwayat($nisn, self::KURIKULUM_2)->status);
@@ -137,23 +137,23 @@ class RiwayatKelasTest extends TestCase
         }
     }
 
-    public function test_edit_nisn_ikut_memindahkan_riwayat_dan_hapus_siswa_menghapusnya(): void
+    public function test_edit_nisn_tidak_mengubah_riwayat_dan_hapus_siswa_menghapusnya(): void
     {
         $siswa = new Siswa;
         $siswa->forceFill([
-            'nisn' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
+            'id_siswa' => '0099999999', 'nisn' => '0099999999', 'nama' => 'Andi', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C',
             'telepon' => '0812', 'agama' => 'Islam', 'id_kelas' => self::KELAS, 'email' => 'andi@siakad.test',
             'password' => 'x', 'level' => 'siswa',
         ])->save();
 
+        // NISN hanya data: riwayat tetap menunjuk ID internal siswa.
         $siswa->nisn = '0099999998';
         $siswa->save();
-        $this->assertNull($this->riwayat('0099999999', self::KURIKULUM));
-        $this->assertNotNull($this->riwayat('0099999998', self::KURIKULUM));
+        $this->assertNotNull($this->riwayat('0099999999', self::KURIKULUM));
 
         $siswa->delete();
-        $this->assertSame(0, RiwayatKelas::where('nisn', '0099999998')->count());
+        $this->assertSame(0, RiwayatKelas::where('id_siswa', '0099999999')->count());
     }
 
     // Perintah siakad:riwayat
@@ -176,13 +176,13 @@ class RiwayatKelasTest extends TestCase
 
         $this->artisan('siakad:riwayat --jalankan')->expectsOutputToContain('4 riwayat ditulis.')->assertSuccessful();
 
-        $lalu = $this->riwayat(self::NISN_1, self::KURIKULUM);
+        $lalu = $this->riwayat(self::SISWA_1, self::KURIKULUM);
         $this->assertSame(self::KELAS, $lalu->id_kelas);
         $this->assertSame(RiwayatKelas::SELESAI, $lalu->status);
         $this->assertSame('migrasi_perkiraan', $lalu->sumber);
         $this->assertSame(['A', 'VII', 'Ganjil'], [$lalu->nama_kelas, $lalu->nama_tingkat, $lalu->semester]);
 
-        $sekarang = $this->riwayat(self::NISN_1, self::KURIKULUM_2);
+        $sekarang = $this->riwayat(self::SISWA_1, self::KURIKULUM_2);
         $this->assertSame(self::KELAS_8, $sekarang->id_kelas);
         $this->assertSame(RiwayatKelas::AKTIF, $sekarang->status);
         $this->assertSame('migrasi', $sekarang->sumber);
@@ -200,7 +200,7 @@ class RiwayatKelasTest extends TestCase
 
         DB::table('kelas')->where('id_kelas', self::KELAS)->update(['nama_kelas' => 'Z']);
 
-        $this->actingAs(Siswa::findOrFail(self::NISN_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
+        $this->actingAs(Siswa::findOrFail(self::SISWA_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
@@ -222,11 +222,11 @@ class RiwayatKelasTest extends TestCase
         $this->naikKelasTanpaRiwayat();
         // Budi juga punya nilai terisi di kelas lain pada semester Ganjil.
         DB::table('mapel')->insert([
-            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS_LAIN,
             'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('detnilai')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => 'MPL-000009', 'nilai' => 88, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -236,9 +236,9 @@ class RiwayatKelasTest extends TestCase
             ->expectsOutputToContain('3 riwayat ditulis.')
             ->assertSuccessful();
 
-        $this->assertNull($this->riwayat(self::NISN_1, self::KURIKULUM));
+        $this->assertNull($this->riwayat(self::SISWA_1, self::KURIKULUM));
         $this->assertStringContainsString(
-            'konflik,'.self::NISN_1.','.self::KURIKULUM.',"'.self::KELAS.', '.self::KELAS_LAIN.'","nilai terisi di lebih dari satu kelas"',
+            'konflik,'.self::SISWA_1.','.self::KURIKULUM.',"'.self::KELAS.', '.self::KELAS_LAIN.'","nilai terisi di lebih dari satu kelas"',
             file_get_contents($csv),
         );
         unlink($csv);
@@ -249,7 +249,7 @@ class RiwayatKelasTest extends TestCase
         $this->naikKelasTanpaRiwayat();
         // Baris yang dulu terbentuk saat siswa membuka rapot Ganjil dari kelas barunya.
         DB::table('rapot')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_8,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_8,
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -257,19 +257,19 @@ class RiwayatKelasTest extends TestCase
             ->expectsOutputToContain('Baris rapot kosong di kelas lain')
             ->assertSuccessful();
 
-        $this->assertSame(self::KELAS, $this->riwayat(self::NISN_1, self::KURIKULUM)->id_kelas);
+        $this->assertSame(self::KELAS, $this->riwayat(self::SISWA_1, self::KURIKULUM)->id_kelas);
     }
 
     public function test_sebelum_diisi_rapot_lama_tetap_terbuka_tanpa_menulis(): void
     {
         $this->naikKelasTanpaRiwayat();
 
-        $this->actingAs(Siswa::findOrFail(self::NISN_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
+        $this->actingAs(Siswa::findOrFail(self::SISWA_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A');
 
-        $this->assertNull($this->riwayat(self::NISN_1, self::KURIKULUM));
+        $this->assertNull($this->riwayat(self::SISWA_1, self::KURIKULUM));
     }
 
     public function test_tanpa_tabel_riwayat_perintah_berhenti(): void
