@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Guru;
+use App\Models\RiwayatKelas;
 use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\Jadwal;
@@ -13,16 +15,41 @@ use Illuminate\Http\Request;
 
 class WaliController extends Controller
 {
-    public function index_rapot (Request $request){
-        $kelas = Kelas::with('tingkat')->where('nip', Auth::guard('guru')->user()->nip)->get();
-        return view('wali.index', compact('kelas'));
+    public function index_rapot (Request $request, RapotService $rapot){
+        $guru = Auth::guard('guru')->user();
+        $kelas = Kelas::with('tingkat')->where('nip', $guru->nip)->get();
+        $lulus_keluar = $this->siswaLulusKeluar($guru, $rapot);
+        return view('wali.index', compact('kelas', 'lulus_keluar'));
+    }
+
+    /**
+     * Siswa lulus atau keluar yang wali kelas terakhirnya guru ini, terbaru
+     * dulu, dengan semester terakhirnya.
+     */
+    private function siswaLulusKeluar(Guru $guru, RapotService $rapot)
+    {
+        $nip = $guru->getRawOriginal('nip');
+
+        return Siswa::where('status', '!=', Siswa::AKTIF)
+            ->where(function ($query) use ($nip) {
+                $query->whereIn('nisn', RiwayatKelas::where('nip_wali', $nip)->select('nisn'))
+                    ->orWhereIn('id_kelas', Kelas::where('nip', $nip)->select('id_kelas'));
+            })
+            ->orderByDesc('tanggal_keluar')->orderBy('nama')
+            ->get()
+            ->filter(fn (Siswa $siswa) => $guru->can('wali', $siswa))
+            ->map(fn (Siswa $siswa) => (object) [
+                'siswa' => $siswa,
+                'terakhir' => $rapot->daftarSemester($siswa)->last(),
+            ])
+            ->values();
     }
 
     public function index_kelas (Request $request, Kelas $kelas){
         $this->authorize('wali', $kelas);
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Siswa::where('siswa.id_kelas', $kelas->id_kelas),
+                Siswa::aktif()->where('siswa.id_kelas', $kelas->id_kelas),
                 [
                     'nisn' => 'siswa.nisn',
                     'nama' => 'siswa.nama',

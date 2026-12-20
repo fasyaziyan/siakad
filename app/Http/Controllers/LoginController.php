@@ -8,14 +8,26 @@ use Illuminate\Support\Facades\Auth;
 class LoginController extends Controller
 {
     public function postLogin(Request $request){
-           if(Auth::guard('user')->attempt(['email' => $request->email, 'password' => $request->password])){
+    $creds = ['email' => $request->email, 'password' => $request->password];
+    $siswaNonaktif = false;
+
+           if(Auth::guard('user')->attempt($creds)){
         return redirect('/dashboard');  
     }
-    elseif(Auth::guard('siswa')->attempt(['email' => $request->email, 'password' => $request->password])){
-        return redirect('/dashboard2');
+    // Siswa yang sudah lulus atau keluar tidak bisa login lagi.
+    if (Auth::guard('siswa')->validate($creds)) {
+        $siswa = Auth::guard('siswa')->getLastAttempted();
+        if ($siswa->isAktif()) {
+            Auth::guard('siswa')->login($siswa);
+            return redirect('/dashboard2');
+        }
+        $siswaNonaktif = true;
     }
-    elseif(Auth::guard('guru')->attempt(['email' => $request->email, 'password' => $request->password])){
+    if(Auth::guard('guru')->attempt($creds)){
         return redirect('/dashboard');
+    }
+    if ($siswaNonaktif) {
+        return redirect('/')->with('nonaktif', true);
     }
     return redirect('/')->with('error', 'Email or Password is incorrect');
 }

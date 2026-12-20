@@ -101,13 +101,13 @@ class KelasController extends Controller
     }
 
     public function detail_kelas(Kelas $kelas){
-        $siswa = Siswa::where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
+        $siswa = Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
         return view('admin_new.detail_kelas', compact('siswa', 'kelas'));
     }
 
     public function absen(Kelas $kelas){
         $bulan = Carbon::now('Asia/Jakarta')->format('F');
-        $siswa = Siswa::where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
+        $siswa = Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
         $pdf = PDF::loadView('admin_new.absen', compact('siswa', 'kelas', 'bulan'));
         $pdf->setPaper('A4', 'landscape');
         return $pdf->stream($this->pdfFilename("Absensi ".$kelas->tingkat->nama_tingkat."-".$kelas->nama_kelas." ".$bulan.".pdf"));
