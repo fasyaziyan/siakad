@@ -10,6 +10,10 @@ atau `composer test` (membersihkan cache config dulu). Satu file saja: `php arti
 
 Tes memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak menyentuh database MySQL kamu dan tidak butuh `.env`. Yang dibutuhkan hanya PHP 8.3+ dengan ekstensi `pdo_sqlite`, lalu `composer install`.
 
+## CI
+
+GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Bisa juga dijalankan manual dari tab Actions (Run workflow).
+
 ## Data tes
 
 Setiap tes mulai dari database kosong yang dibuat di `tests/Concerns/BuildsSiakadSchema.php`, lalu diisi data contoh dari `tests/Concerns/SeedsSiakadData.php`:
