@@ -186,7 +186,13 @@ class NilaiController extends Controller
         $siswa = Siswa::where('id_kelas', $id_kelas)->get();
         $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, $siswa->pluck('nisn'));
         Nilai::siapkanBaris($siswa->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri, $id_kelas);
-        $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->orderBy('siswa.nama', 'asc')->get();
+        // Hanya nilai semester kelas sekarang. Tanpa filter id_kuri, nilai mapel
+        // yang sama dari semester lain ikut tampil dan siswa muncul dobel.
+        $nilai = Siswa::join('detnilai', function ($join) use ($mapel, $id_kuri) {
+            $join->on('detnilai.nisn', '=', 'siswa.nisn')
+                ->where('detnilai.id_mapel', $mapel->id_mapel)
+                ->where('detnilai.id_kuri', $id_kuri);
+        })->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);
         return view('admin_new.nilai_mapel_detail', compact('nilai', 'mapel', 'siswa'));
     }

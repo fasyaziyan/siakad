@@ -20,4 +20,14 @@ class Mapel extends Model
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');
     }
+
+    /**
+     * Jumlah nilai terisi untuk mapel ini, di semester mana pun. Mapel yang
+     * sudah punya nilai tidak boleh dihapus, supaya nilai siswa tidak
+     * kehilangan mapelnya (detnilai.id_mapel akan jadi kosong).
+     */
+    public function jumlahNilai(): int
+    {
+        return Nilai::where('id_mapel', $this->id_mapel)->whereNotNull('nilai')->count();
+    }
 }
