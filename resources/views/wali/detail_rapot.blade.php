@@ -61,7 +61,7 @@
                         <th width="40px" style="text-align:center">KKM</th>
                         <th width="40px" style="text-align:center">Nilai</th>
                     </tr>
-                    @foreach ($nilai as $data)
+                    @forelse ($nilai as $data)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $data->id_mapel }}</td>
@@ -73,7 +73,11 @@
                         <td style="text-align:center">{{ $data->nilai }}</td>
                         @endif
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="5" style="text-align:center">Belum ada nilai untuk semester ini.</td>
+                    </tr>
+                    @endforelse
                     <tr>
                         <th colspan="4" style="text-align: center; background-color: #C1C1B7">Jumlah</th>
                         <th style="text-align: center">{{ $total }}</th>
@@ -86,28 +90,28 @@
                 <div class="form-group">
                     <label>Catatan Wali Kelas</label>
                     <textarea class="form-control" autocomplete="off" name="keterangan"
-                        value="{{ $data->keterangan }}">{{ $data->keterangan }}</textarea>
+                        value="{{ $catatan?->keterangan }}">{{ $catatan?->keterangan }}</textarea>
                 </div>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Sakit</label>
                             <input class="form-control" type="text" autocomplete="off" name="sakit"
-                                value="{{ $data->sakit }}" style="text-align: center">
+                                value="{{ $catatan?->sakit }}" style="text-align: center">
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Izin</label>
                             <input class="form-control" type="text" autocomplete="off" name="izin"
-                                value="{{ $data->izin }}" style="text-align: center">
+                                value="{{ $catatan?->izin }}" style="text-align: center">
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Alfa</label>
                             <input class="form-control" type="text" autocomplete="off" name="alpa"
-                                value="{{ $data->alpa }}" style="text-align: center">
+                                value="{{ $catatan?->alpa }}" style="text-align: center">
                         </div>
                     </div>
                 </div>
