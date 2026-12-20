@@ -11,4 +11,5 @@ class Tingkat extends Model
     protected $primaryKey = 'id_tingkat';
     protected $fillable = ['nama_tingkat'];
     public $incrementing = false;
+    protected $keyType = 'string';
 }
