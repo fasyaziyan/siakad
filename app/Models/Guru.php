@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Guru extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use MilikSekolah, HasFactory, Notifiable;
     protected $table = 'guru';
 
     protected $primaryKey = 'nip';

@@ -28,7 +28,7 @@ class PenjagaDataTest extends TestCase
     {
         $now = now();
         DB::table('kurikulum')->insert([
-            'id_kuri' => $id, 'tahun_ajaran' => $tahun, 'semester' => $semester,
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => $id, 'tahun_ajaran' => $tahun, 'semester' => $semester,
             'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -37,7 +37,7 @@ class PenjagaDataTest extends TestCase
     {
         $now = now();
         DB::table('mapel')->insert([
-            'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Seni Budaya', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Seni Budaya', 'nip' => self::NIP_GURU,
             'id_kelas' => self::KELAS, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -46,7 +46,7 @@ class PenjagaDataTest extends TestCase
     {
         $now = now();
         DB::table('kelas')->insert([
-            'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -87,7 +87,7 @@ class PenjagaDataTest extends TestCase
         $this->buatMapelBaru();
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
             'id_mapel' => self::MAPEL_BARU, 'nilai' => 60, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -226,7 +226,7 @@ class PenjagaDataTest extends TestCase
         $this->buatKurikulum(self::KURIKULUM_LAMA, '2025/2026', 'Genap');
         foreach ([self::NISN_1 => 55, self::NISN_2 => 65] as $nisn => $angka) {
             DB::table('detnilai')->insert([
-                'nisn' => $nisn, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
+                'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_LAMA,
                 'id_mapel' => self::MAPEL_MTK, 'nilai' => $angka, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
@@ -254,7 +254,7 @@ class PenjagaDataTest extends TestCase
     private function siswaLain(string $nisn): string
     {
         $data = (array) DB::table('siswa')->where('nisn', self::NISN_2)->first();
-        DB::table('siswa')->insert(array_merge($data, ['nisn' => $nisn, 'email' => $nisn.'@siakad.test', 'nama' => 'Andi']));
+        DB::table('siswa')->insert(array_merge($data, ['sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'email' => $nisn.'@siakad.test', 'nama' => 'Andi']));
         RiwayatKelas::catatSekarang(Siswa::findOrFail($nisn));
 
         return $nisn;
@@ -268,7 +268,7 @@ class PenjagaDataTest extends TestCase
         }
 
         return DB::table('rapot')->insertGetId(array_merge([
-            'nisn' => $nisn, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_LAIN,
             'created_at' => now(), 'updated_at' => now(),
         ], $isi));
     }
@@ -297,11 +297,11 @@ class PenjagaDataTest extends TestCase
         $berisi = $this->barisKosong(self::NISN_2, ['keterangan' => 'Catatan dari kelas B']);
         $bernilai = $this->barisKosong($siswa3);
         DB::table('mapel')->insert([
-            'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Matematika', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_BARU, 'nama_mapel' => 'Matematika', 'nip' => self::NIP_GURU,
             'id_kelas' => self::KELAS_LAIN, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('detnilai')->insert([
-            'nisn' => $siswa3, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => $siswa3, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_BARU, 'nilai' => 70, 'created_at' => now(), 'updated_at' => now(),
         ]);
 

@@ -60,7 +60,8 @@ class HomeController extends Controller
      * (arsort stabil), dan dua siswa dengan nama sama tergabung jadi satu key.
      */
     public function peringkat (Request $request){
-        $id_kuri = Kelas::find($request->id_kelas)->id_kuri;
+        // Kelas sekolah lain atau tanpa id_kelas: 404, bukan error 500.
+        $id_kuri = Kelas::findOrFail($request->id_kelas)->id_kuri;
 
         $total = Nilai::query()
             ->join('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')

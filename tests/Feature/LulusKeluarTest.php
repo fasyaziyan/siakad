@@ -27,7 +27,7 @@ class LulusKeluarTest extends TestCase
     {
         $now = now();
         DB::table('kurikulum')->insert([
-            'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => $now, 'updated_at' => $now,
         ]);
         $this->actingAs($this->admin, 'user')
@@ -236,7 +236,7 @@ class LulusKeluarTest extends TestCase
         // Tahun berikutnya kelas itu dipegang guru lain; wali lama memegang kelas lain.
         DB::table('kelas')->where('id_kelas', self::KELAS)->update(['nip' => self::NIP_GURU]);
         DB::table('kelas')->insert([
-            'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM_2, 'nip' => self::NIP_WALI, 'created_at' => now(), 'updated_at' => now(),
         ]);
 

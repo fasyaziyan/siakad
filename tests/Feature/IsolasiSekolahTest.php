@@ -1,0 +1,397 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Concerns\MilikSekolah;
+use App\Models\Guru;
+use App\Models\Kelas;
+use App\Models\Kurikulum;
+use App\Models\Siswa;
+use App\Support\SekolahAktif;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route as RouteFacade;
+use Illuminate\Support\Facades\Schema;
+use Tests\Concerns\SeedsSekolahLain;
+use Tests\TestCase;
+
+/**
+ * Data antar sekolah tidak bocor. Sekolah A (MTs Al Fajar, data contoh biasa)
+ * dibuka di mtsalfajar.siakad.test, sekolah B (SMP Negeri 1 Contoh) di
+ * smpn1.siakad.test. Admin, guru dan siswa sekolah A mencoba membuka,
+ * mengubah dan menghapus data sekolah B lewat semua route yang ada.
+ */
+class IsolasiSekolahTest extends TestCase
+{
+    use SeedsSekolahLain;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedSekolahLain();
+    }
+
+    /** Parameter route diisi ID data sekolah B. */
+    private function idSekolahB(): array
+    {
+        return [
+            'siswa' => self::B_NISN,
+            'guru' => self::B_NIP,
+            'kelas' => self::B_KELAS,
+            'id_kelas' => self::B_KELAS,
+            'mapel' => self::B_MAPEL,
+            'kurikulum' => self::B_KURIKULUM,
+            'id_kuri' => self::B_KURIKULUM,
+            'tingkat' => self::B_TINGKAT,
+            'admin' => $this->adminB->id,
+            'jadwal' => $this->jadwalB,
+        ];
+    }
+
+    /** Akun sekolah A yang boleh membuka route ini (lewat middleware role). */
+    private function akunUntuk(Route $route): ?array
+    {
+        $role = collect($route->gatherMiddleware())->first(fn ($m) => is_string($m) && str_starts_with($m, 'role:'));
+
+        return match ($role) {
+            'role:user', 'role:user,guru' => [$this->admin, 'user'],
+            'role:guru' => [$this->wali, 'guru'],
+            'role:siswa' => [$this->siswa, 'siswa'],
+            default => null,
+        };
+    }
+
+    /** Route web yang butuh login, dengan akun sekolah A yang membukanya. */
+    private function routeBerakun(): array
+    {
+        return collect(RouteFacade::getRoutes()->getRoutes())
+            ->filter(fn (Route $r) => in_array('web', $r->gatherMiddleware(), true) && $this->akunUntuk($r) !== null)
+            ->values()
+            ->all();
+    }
+
+    public function test_semua_route_dengan_id_sekolah_lain_ditolak_dan_tidak_mengubah_apa_pun(): void
+    {
+        $sebelum = $this->dataSekolahB();
+        $diuji = 0;
+
+        foreach ($this->routeBerakun() as $route) {
+            if ($route->parameterNames() === []) {
+                continue;
+            }
+
+            [$akun, $guard] = $this->akunUntuk($route);
+            $url = self::HOST_A.'/'.ltrim(preg_replace_callback('/\{(\w+)\??\}/', fn ($m) => $this->idSekolahB()[$m[1]], $route->uri()), '/');
+            $method = in_array('POST', $route->methods(), true) ? 'post' : 'get';
+
+            foreach ([[], $this->ajaxHeaders()] as $header) {
+                $response = $this->actingAs($akun, $guard)->{$method}($url, ['nisn' => self::B_NISN, 'alasan' => 'tes', 'nilai' => [1]], $header);
+                $diuji++;
+
+                $status = $response->getStatusCode();
+                if (in_array($status, [403, 404], true)) {
+                    continue;
+                }
+
+                // Satu-satunya route ber-ID yang tidak 404: daftar mapel per kelas
+                // (parameter biasa, bukan model). Isinya harus kosong.
+                $this->assertSame('nilai.showmapel', $route->getName(), "$method $url membalas $status");
+                $this->assertDoesNotMatchRegularExpression('/Sekolah Lain|'.self::B_MAPEL.'/', (string) $response->getContent());
+            }
+        }
+
+        $this->assertGreaterThan(60, $diuji);
+        $this->assertEquals($sebelum, $this->dataSekolahB(), 'Data sekolah B berubah');
+    }
+
+    public function test_semua_halaman_dan_daftar_tidak_menampilkan_data_sekolah_lain(): void
+    {
+        $diuji = 0;
+
+        foreach ($this->routeBerakun() as $route) {
+            if ($route->parameterNames() !== [] || ! in_array('GET', $route->methods(), true)) {
+                continue;
+            }
+
+            [$akun, $guard] = $this->akunUntuk($route);
+            foreach ([[], $this->ajaxHeaders()] as $header) {
+                $response = $this->actingAs($akun, $guard)->get(self::HOST_A.'/'.ltrim($route->uri(), '/'), $header);
+                $diuji++;
+
+                // Peringkat tanpa ?id_kelas= membalas 404.
+                $this->assertContains($response->getStatusCode(), $route->getName() === 'peringkat' ? [404] : [200, 302], $route->uri());
+                $isi = (string) $response->getContent();
+                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', self::B_KELAS] as $teks) {
+                    $this->assertStringNotContainsString($teks, $isi, $route->uri());
+                }
+            }
+        }
+
+        $this->assertGreaterThan(30, $diuji);
+    }
+
+    public function test_daftar_datatables_hanya_menghitung_data_sekolah_sendiri(): void
+    {
+        // Sekolah B punya satu baris di setiap daftar.
+        $jumlah = ['/admin' => 1, '/guru' => 2, '/siswa' => 2, '/kelas' => 1, '/mapel' => 2, '/kurikulum' => 1,
+            '/tingkat' => 1, '/nilai/show' => 2, '/nilai/jadwal' => 1];
+
+        foreach ($jumlah as $url => $n) {
+            $this->actingAs($this->admin, 'user')->get(self::HOST_A.$url, $this->ajaxHeaders())
+                ->assertOk()->assertJsonPath('recordsTotal', $n);
+            $this->actingAs($this->adminB, 'user')->get(self::HOST_B.$url, $this->ajaxHeaders())
+                ->assertOk()->assertJsonPath('recordsTotal', 1);
+        }
+    }
+
+    public function test_peringkat_kelas_sekolah_lain_404(): void
+    {
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/peringkat?id_kelas='.self::B_KELAS)->assertNotFound();
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/dashboard/peringkat?id_kelas='.self::KELAS)->assertOk();
+    }
+
+    public function test_sekolah_lain_bisa_membuka_datanya_sendiri(): void
+    {
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::B_NISN)
+            ->assertOk()->assertSee(self::B_NAMA_SISWA);
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/dashboard')
+            ->assertOk()->assertSee('SMP Negeri 1 Contoh')->assertDontSee('MTs Al Fajar Kandat');
+
+        // Siswa sekolah A tidak terlihat dari sekolah B.
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::NISN_1)->assertNotFound();
+    }
+
+    public function test_login_dicari_di_sekolah_yang_dibuka(): void
+    {
+        // Akun sekolah B tidak bisa login di alamat sekolah A.
+        $this->post(self::HOST_A.'/postlogin', ['email' => 'admin-b@siakad.test', 'password' => self::PASSWORD])
+            ->assertRedirect('/')->assertSessionHas('error');
+        $this->post(self::HOST_A.'/postlogin', ['email' => 'siswa-b@siakad.test', 'password' => self::PASSWORD])
+            ->assertSessionHas('error');
+        $this->assertGuest('user');
+        $this->assertGuest('siswa');
+
+        // Email yang sama di dua sekolah: masing-masing masuk ke akunnya sendiri.
+        $this->post(self::HOST_B.'/postlogin', ['email' => 'wali@siakad.test', 'password' => self::PASSWORD])
+            ->assertRedirect('/dashboard');
+        $this->assertSame(self::B_NIP, (string) Auth::guard('guru')->user()->getKey());
+
+        Auth::guard('guru')->logout();
+        $this->app['auth']->forgetGuards();
+
+        $this->post(self::HOST_A.'/postlogin', ['email' => 'wali@siakad.test', 'password' => self::PASSWORD])
+            ->assertRedirect('/dashboard');
+        $this->assertSame(self::NIP_WALI, (string) Auth::guard('guru')->user()->getKey());
+    }
+
+    public function test_sesi_login_sekolah_lain_dianggap_tamu(): void
+    {
+        foreach ([[$this->admin, 'user', '/dashboard'], [$this->wali, 'guru', '/dashboard'], [$this->siswa, 'siswa', '/dashboard2']] as [$akun, $guard, $url]) {
+            // Sesi berisi ID akun sekolah A: terbuka di alamat sekolah A ...
+            $this->app['auth']->forgetGuards();
+            $this->withSession([Auth::guard($guard)->getName() => $akun->getKey()])
+                ->get(self::HOST_A.$url)
+                ->assertOk();
+            $this->flushSession();
+
+            // ... tapi di alamat sekolah B akunnya tidak ada, jadi dianggap tamu.
+            $this->app['auth']->forgetGuards();
+            $this->withSession([Auth::guard($guard)->getName() => $akun->getKey()])
+                ->get(self::HOST_B.$url)
+                ->assertRedirect(route('login'));
+            $this->flushSession();
+        }
+    }
+
+    public function test_akun_sekolah_lain_ditolak_walau_sudah_masuk(): void
+    {
+        $this->actingAs($this->admin, 'user')->get(self::HOST_B.'/dashboard')->assertForbidden();
+        $this->actingAs($this->siswa, 'siswa')->get(self::HOST_B.'/dashboard2')->assertForbidden();
+    }
+
+    public function test_form_tidak_bisa_menunjuk_data_sekolah_lain(): void
+    {
+        $siswa = [
+            'nisn' => '0012399999', 'nama' => 'Siswa Baru', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Kediri',
+            'tanggal_lahir' => '2013-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C', 'telepon' => '0812',
+            'agama' => 'Islam', 'email' => 'baru@siakad.test', 'id_kelas' => self::B_KELAS,
+        ];
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/siswa', $siswa)->assertSessionHasErrors('id_kelas');
+
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/kelas', [
+            'nama_kelas' => 'X', 'id_tingkat' => self::B_TINGKAT, 'nip' => self::B_NIP, 'id_kuri' => self::B_KURIKULUM,
+        ])->assertSessionHasErrors(['id_tingkat', 'nip', 'id_kuri']);
+
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/kelas/update/'.self::KELAS, [
+            'id_kelas' => self::KELAS, 'nama_kelas' => 'A', 'id_tingkat' => self::B_TINGKAT, 'nip' => self::B_NIP, 'id_kuri' => self::B_KURIKULUM,
+        ])->assertSessionHasErrors(['id_tingkat', 'nip', 'id_kuri']);
+
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/mapel', [
+            'nama_mapel' => 'IPA', 'nip' => self::B_NIP, 'id_kelas' => self::B_KELAS,
+        ])->assertSessionHasErrors(['nip', 'id_kelas']);
+
+        $this->assertSame(0, DB::table('siswa')->where('nisn', '0012399999')->count());
+        $this->assertSame(self::NIP_WALI, DB::table('kelas')->where('id_kelas', self::KELAS)->value('nip'));
+        $this->assertSame(1, DB::table('mapel')->where('sekolah_id', $this->sekolahB->id)->count());
+    }
+
+    public function test_nilai_dan_catatan_tidak_bisa_dikirim_untuk_sekolah_lain(): void
+    {
+        $sebelum = $this->dataSekolahB();
+
+        // Mapel sekolah B: 404 karena tidak terlihat dari sekolah A.
+        $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/rapot/mapel/create', [
+            'id_mapel' => [self::B_MAPEL], 'nisn' => [self::B_NISN], 'nilai' => [99],
+        ])->assertNotFound();
+
+        // Siswa sekolah B lewat mapel sekolah A: ditolak, bukan siswa kelas itu.
+        $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/rapot/mapel/create', [
+            'id_mapel' => [self::MAPEL_MTK], 'nisn' => [self::B_NISN], 'nilai' => [99],
+        ])->assertStatus(422);
+
+        $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/wali/catatan', [
+            'nisn' => self::B_NISN, 'keterangan' => 'Diubah sekolah lain', 'sakit' => 9, 'izin' => 9, 'alpa' => 9,
+        ])->assertNotFound();
+
+        $this->assertEquals($sebelum, $this->dataSekolahB());
+    }
+
+    public function test_tutup_semester_dan_kenaikan_hanya_di_sekolah_sendiri(): void
+    {
+        $sebelum = $this->dataSekolahB();
+        DB::table('kurikulum')->insert(['sekolah_id' => $this->sekolahId(), 'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'created_at' => now(), 'updated_at' => now()]);
+
+        // Semester sekolah B tidak bisa dipakai sebagai asal atau tujuan.
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/tutup', [
+            'asal' => self::B_KURIKULUM, 'tujuan' => 'KRK-000002', 'konfirmasi' => '1',
+        ])->assertSessionHasErrors('asal');
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/tutup', [
+            'asal' => self::KURIKULUM, 'tujuan' => self::B_KURIKULUM, 'konfirmasi' => '1',
+        ])->assertSessionHasErrors('tujuan');
+
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/tutup', [
+            'asal' => self::KURIKULUM, 'tujuan' => 'KRK-000002', 'konfirmasi' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('KRK-000002', DB::table('kelas')->where('id_kelas', self::KELAS)->value('id_kuri'));
+
+        // Kenaikan kelas sekolah A tidak bisa memindah siswa ke kelas sekolah B.
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/kenaikan', [
+            'kelas' => self::B_KELAS, 'tujuan' => [self::B_NISN => self::KELAS],
+        ])->assertNotFound();
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/kenaikan', [
+            'kelas' => self::KELAS, 'tujuan' => [self::NISN_1 => self::B_KELAS],
+        ])->assertSessionHasErrors('tujuan');
+
+        $this->assertEquals($sebelum, $this->dataSekolahB());
+    }
+
+    public function test_kkm_dan_jadwal_per_sekolah(): void
+    {
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/nilai/setkkm', ['set_kkm' => 80])->assertRedirect();
+        $this->assertSame(80, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahId())->value('set_kkm'));
+        $this->assertSame(60, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->value('set_kkm'));
+
+        // Jadwal aktif sekolah B tidak membuka input nilai di sekolah A.
+        DB::table('jadwal')->where('sekolah_id', $this->sekolahId())->update(['status' => 'Disabled']);
+        $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/rapot/mapel/'.self::MAPEL_MTK)->assertForbidden();
+    }
+
+    public function test_sekolah_baru_tanpa_kkm_tetap_bisa_dibuka_lalu_mengatur_kkm(): void
+    {
+        DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->delete();
+
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show')->assertOk();
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show/'.self::B_NISN)->assertOk();
+        $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/nilai/setkkm', ['set_kkm' => 70])->assertRedirect();
+
+        $this->assertSame(70, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->value('set_kkm'));
+        $this->assertSame(75, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahId())->value('set_kkm'));
+    }
+
+    public function test_data_baru_masuk_ke_sekolah_yang_dibuka(): void
+    {
+        $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/siswa', [
+            'nisn' => '0099999998', 'nama' => 'Siswa Baru B', 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',
+            'tanggal_lahir' => '2011-01-01', 'nama_ayah' => 'A', 'nama_ibu' => 'B', 'alamat' => 'C', 'telepon' => '0812',
+            'agama' => 'Islam', 'email' => 'baru-b@siakad.test', 'id_kelas' => self::B_KELAS,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/nilai/jadwal', [
+            'judul' => 'Baru', 'tanggal_mulai' => now(), 'tanggal_selesai' => now()->addDay(),
+        ])->assertRedirect();
+
+        $this->assertSame($this->sekolahB->id, (int) DB::table('siswa')->where('nisn', '0099999998')->value('sekolah_id'));
+        // Riwayat kelas yang dicatat otomatis ikut sekolah B.
+        $this->assertSame($this->sekolahB->id, (int) DB::table('riwayat_kelas')->where('nisn', '0099999998')->value('sekolah_id'));
+        $this->assertSame($this->sekolahB->id, (int) DB::table('jadwal')->where('judul', 'Baru')->value('sekolah_id'));
+    }
+
+    public function test_email_admin_dan_guru_unik_per_sekolah(): void
+    {
+        // Email admin sekolah B boleh dipakai di sekolah A.
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/admin', [
+            'name' => 'Admin Kedua', 'email' => 'admin-b@siakad.test', 'password' => 'rahasia123',
+        ])->assertSessionHasNoErrors();
+
+        // Email yang sudah dipakai di sekolah sendiri ditolak (dulu error 500).
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/admin', [
+            'name' => 'Admin Ketiga', 'email' => 'admin@siakad.test', 'password' => 'rahasia123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertSame(2, DB::table('users')->where('email', 'admin-b@siakad.test')->count());
+    }
+
+    public function test_alamat_menentukan_sekolah(): void
+    {
+        $this->get(self::HOST_A.'/')->assertOk()->assertSee('MTs Al Fajar Kandat');
+        $this->get(self::HOST_B.'/')->assertOk()->assertSee('SMP Negeri 1 Contoh')->assertDontSee('MTs Al Fajar Kandat');
+
+        // Subdomain yang tidak terdaftar tidak jatuh ke sekolah mana pun.
+        $this->get('http://tidakada.siakad.test/')->assertNotFound();
+
+        // Dua sekolah tanpa sekolah bawaan: alamat lain 404.
+        $this->get('http://localhost/')->assertNotFound();
+
+        config(['siakad.sekolah_bawaan' => 'mtsalfajar']);
+        $this->get('http://localhost/')->assertOk()->assertSee('MTs Al Fajar Kandat');
+
+        // Domain sendiri.
+        $this->sekolahB->update(['domain' => 'siakad.smpn1contoh.sch.id']);
+        $this->get('http://siakad.smpn1contoh.sch.id/')->assertOk()->assertSee('SMP Negeri 1 Contoh');
+
+        // Sekolah yang dinonaktifkan.
+        $this->sekolahB->update(['aktif' => false]);
+        $this->get(self::HOST_B.'/')->assertForbidden();
+    }
+
+    public function test_setiap_tabel_dengan_sekolah_id_punya_model_yang_disaring(): void
+    {
+        $model = collect(glob(app_path('Models/*.php')))
+            ->map(fn ($f) => 'App\\Models\\'.basename($f, '.php'))
+            ->push(\App\User::class)
+            ->filter(fn ($c) => in_array(MilikSekolah::class, class_uses_recursive($c), true))
+            ->map(fn ($c) => (new $c)->getTable())
+            ->sort()->values()->all();
+
+        $tabel = collect(Schema::getTableListing(schemaQualified: false))
+            ->filter(fn ($t) => Schema::hasColumn($t, 'sekolah_id'))
+            ->sort()->values()->all();
+
+        $this->assertSame($tabel, $model);
+        $this->assertCount(15, $tabel);
+    }
+
+    public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void
+    {
+        // Perintah artisan (misalnya siakad:kunci-rapot) tidak punya sekolah aktif.
+        SekolahAktif::set(null);
+        $this->assertSame(3, Siswa::count());
+        $this->assertSame(2, Kelas::count());
+
+        SekolahAktif::set($this->sekolahB);
+        $this->assertSame([self::B_NISN], Siswa::pluck('nisn')->all());
+        $this->assertNull(Guru::find(self::NIP_WALI));
+        $this->assertNull(Kurikulum::find(self::KURIKULUM));
+    }
+}

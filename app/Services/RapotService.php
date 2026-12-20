@@ -8,6 +8,7 @@ use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
+use App\Models\Scopes\SekolahScope;
 use App\Models\Siswa;
 use App\Support\NamaFilePdf;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -246,7 +247,7 @@ class RapotService
      */
     public function kkm(): mixed
     {
-        return KKM::first()->set_kkm;
+        return KKM::nilai();
     }
 
     /**
@@ -274,7 +275,9 @@ class RapotService
         // Rapot yang dikunci memakai nama mapel yang disalin saat dikunci, dan
         // tetap menampilkan nilai yang mapelnya sudah dihapus.
         $nilai = ($terkunci
-            ? Mapel::rightJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
+            // Tanpa saringan sekolah di mapel: mapel yang sudah dihapus jadi NULL
+            // di right join. Barisnya tetap milik siswa ini (saringan nisn di bawah).
+            ? Mapel::withoutGlobalScope(SekolahScope::class)->rightJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
                 ->where(fn ($q) => $q->whereNotNull('mapel.id_mapel')->orWhereNotNull('detnilai.snapshot_nama_mapel'))
             : Mapel::join('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel'))
             ->leftJoin('rapot', function ($join) use ($idKelas, $idKuri) {

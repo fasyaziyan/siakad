@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Concerns;
+
+use App\Models\Sekolah;
+use App\Support\SekolahAktif;
+use App\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * Sekolah kedua (SMP Negeri 1 Contoh, subdomain smpn1) dengan data lengkap
+ * sendiri: admin, wali kelas, kelas, mapel, siswa, nilai, rapot, KKM, jadwal
+ * aktif dan riwayat. Dipakai untuk membuktikan data antar sekolah tidak bocor.
+ *
+ * Sekolah pertama dibuka di mtsalfajar.siakad.test, sekolah ini di
+ * smpn1.siakad.test. Email wali kelasnya sama dengan wali kelas sekolah
+ * pertama (wali@siakad.test): email unik per sekolah.
+ */
+trait SeedsSekolahLain
+{
+    protected const DOMAIN = 'siakad.test';
+    protected const HOST_A = 'http://mtsalfajar.siakad.test';
+    protected const HOST_B = 'http://smpn1.siakad.test';
+
+    protected const B_KURIKULUM = 'KRK-000101';
+    protected const B_TINGKAT = 'TKT-000101';
+    protected const B_KELAS = 'KLS-000101';
+    protected const B_MAPEL = 'MPL-000101';
+    protected const B_NIP = '197001012000011001';
+    protected const B_NISN = '0099999999';
+    protected const B_NAMA_SISWA = 'Siswa Sekolah Lain';
+    protected const B_NAMA_GURU = 'Guru Sekolah Lain';
+
+    protected Sekolah $sekolahB;
+    protected User $adminB;
+    protected int $jadwalB;
+
+    protected function seedSekolahLain(): void
+    {
+        config(['siakad.domain' => self::DOMAIN]);
+
+        $this->sekolahB = Sekolah::create([
+            'slug' => 'smpn1',
+            'nama' => 'SMP Negeri 1 Contoh',
+            'jenjang' => 'smp',
+            'naungan' => 'kemendikdasmen',
+            'instansi_induk' => 'PEMERINTAH KABUPATEN CONTOH',
+            'alamat' => 'Jl. Pendidikan No. 1',
+            'kepala_sekolah' => 'Kepala Sekolah Lain, M.Pd',
+            'nip_kepala_sekolah' => '196501011990011001',
+            'aktif' => true,
+        ]);
+
+        $now = now();
+        $b = ['sekolah_id' => $this->sekolahB->id, 'created_at' => $now, 'updated_at' => $now];
+        $password = Hash::make(self::PASSWORD);
+
+        SekolahAktif::pakai($this->sekolahB, function () use ($password) {
+            $this->adminB = User::forceCreate([
+                'id' => 2, 'name' => 'Admin Sekolah Lain', 'email' => 'admin-b@siakad.test', 'password' => $password, 'level' => 'admin',
+            ]);
+        });
+
+        DB::table('kurikulum')->insert($b + ['id_kuri' => self::B_KURIKULUM, 'tahun_ajaran' => '2026/2027', 'semester' => 'Ganjil']);
+        DB::table('tingkat')->insert($b + ['id_tingkat' => self::B_TINGKAT, 'nama_tingkat' => 'IX']);
+        DB::table('guru')->insert($b + [
+            'nip' => self::B_NIP, 'nama_guru' => self::B_NAMA_GURU, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Contoh',
+            'tanggal_lahir' => '1970-01-01', 'alamat' => 'Contoh', 'telepon' => '081200000000', 'agama' => 'Islam',
+            'pendidikan' => 'S1', 'email' => 'wali@siakad.test', 'password' => $password, 'level' => 'guru',
+        ]);
+        DB::table('kelas')->insert($b + [
+            'id_kelas' => self::B_KELAS, 'nama_kelas' => 'Lain', 'id_tingkat' => self::B_TINGKAT,
+            'id_kuri' => self::B_KURIKULUM, 'nip' => self::B_NIP,
+        ]);
+        DB::table('mapel')->insert($b + [
+            'id_mapel' => self::B_MAPEL, 'nama_mapel' => 'Fisika Sekolah Lain', 'nip' => self::B_NIP, 'id_kelas' => self::B_KELAS,
+        ]);
+        DB::table('siswa')->insert($b + [
+            'nisn' => self::B_NISN, 'nama' => self::B_NAMA_SISWA, 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',
+            'tanggal_lahir' => '2011-01-01', 'nama_ayah' => 'Ayah Lain', 'nama_ibu' => 'Ibu Lain', 'alamat' => 'Contoh',
+            'telepon' => '081200000001', 'agama' => 'Islam', 'id_kelas' => self::B_KELAS, 'email' => 'siswa-b@siakad.test',
+            'password' => $password, 'level' => 'siswa', 'foto' => 'default.png',
+        ]);
+        DB::table('detnilai')->insert($b + [
+            'nisn' => self::B_NISN, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'id_mapel' => self::B_MAPEL, 'nilai' => 66,
+        ]);
+        DB::table('rapot')->insert($b + [
+            'nisn' => self::B_NISN, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'keterangan' => 'Catatan sekolah lain',
+        ]);
+        DB::table('riwayat_kelas')->insert($b + [
+            'nisn' => self::B_NISN, 'id_kuri' => self::B_KURIKULUM, 'id_kelas' => self::B_KELAS, 'status' => 'aktif', 'sumber' => 'input',
+        ]);
+        DB::table('kkm')->insert($b + ['set_kkm' => 60]);
+        $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
+            'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
+        ]);
+    }
+
+    /**
+     * Semua baris milik sekolah B di semua tabel, untuk membuktikan request
+     * dari sekolah A tidak mengubah apa pun di sekolah B.
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    protected function dataSekolahB(): array
+    {
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'kkm', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot'];
+
+        return collect($tabel)->mapWithKeys(fn ($t) => [
+            $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),
+        ])->all();
+    }
+}

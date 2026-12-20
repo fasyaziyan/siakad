@@ -73,7 +73,7 @@ class NilaiController extends Controller
     private function ringkasanNilai(Mapel $mapel, array $nilai): string
     {
         $terisi = collect($nilai)->reject(fn ($n) => $n === null || $n === '');
-        $kkm = KKM::first()?->set_kkm;
+        $kkm = KKM::nilai();
         $pesan = 'Nilai '.$mapel->nama_mapel.' disimpan: '.$terisi->count().' siswa dinilai';
         if (($kosong = count($nilai) - $terisi->count()) > 0) {
             $pesan .= ', '.$kosong.' belum dinilai';
@@ -98,7 +98,7 @@ class NilaiController extends Controller
         // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
         $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
         // dd($id_kuri);
-        $kkm = KKM::first()?->set_kkm;
+        $kkm = KKM::nilai();
         return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kkm'));
     }
 
@@ -113,7 +113,7 @@ class NilaiController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $kkm = Kkm::first()->set_kkm;
+        $kkm = KKM::nilai();
         return view('admin_new.raport', compact('kkm'));
     }
 
@@ -227,9 +227,11 @@ class NilaiController extends Controller
 
     public function setkkm (Request $request)
     {
-        $kkm = Kkm::find(1);
+        // Satu baris KKM per sekolah; sekolah baru mendapat barisnya saat
+        // pertama kali mengatur KKM.
+        $kkm = KKM::orderBy('id')->firstOrNew();
         $kkm->set_kkm = $request->set_kkm;
-        $kkm->update();
+        $kkm->save();
         return redirect()->back();
     }
 

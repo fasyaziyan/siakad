@@ -3,13 +3,16 @@
 namespace Tests\Concerns;
 
 use App\Models\Guru;
+use App\Models\Sekolah;
 use App\Models\Siswa;
+use App\Support\SekolahAktif;
 use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Data contoh kecil yang dipakai semua feature test: satu admin, dua guru
+ * Data contoh kecil yang dipakai semua feature test: satu sekolah (sekolah
+ * aktif selama tes, dan sekolah yang dibuka request ke localhost), satu admin, dua guru
  * (salah satunya wali kelas), satu kelas dengan dua mapel, dua siswa,
  * nilai, rapot, KKM dan satu jadwal aktif.
  *
@@ -29,6 +32,7 @@ trait SeedsSiakadData
     protected const NISN_1 = '0012345678';
     protected const NISN_2 = '0012345679';
 
+    protected Sekolah $sekolah;
     protected User $admin;
     protected Guru $wali;
     protected Guru $guru;
@@ -38,6 +42,22 @@ trait SeedsSiakadData
     {
         $now = now();
         $password = Hash::make(self::PASSWORD);
+
+        $this->sekolah = Sekolah::create([
+            'slug' => 'mtsalfajar',
+            'nama' => 'MTs Al Fajar Kandat',
+            'jenjang' => 'smp',
+            'naungan' => 'kemenag',
+            'instansi_induk' => 'KEMENTRIAN AGAMA',
+            'yayasan' => 'YAYASAN PENDIDIKAN ISLAM AL FAJAR',
+            'alamat' => 'Raya No. 252 B Kandat Kediri',
+            'telepon' => '(0354) 411318',
+            'kepala_sekolah' => 'INDAH INDIASTUTIK, S.Si',
+            'aktif' => true,
+        ]);
+        // Model yang dibuat di tes otomatis milik sekolah ini; insert lewat
+        // DB::table mengisi sekolah_id sendiri ($this->sekolahId()).
+        SekolahAktif::set($this->sekolah);
 
         // id tetap 1 (dipakai URL /admin/edit/1), juga di MySQL yang tidak mengulang auto-increment.
         $this->admin = User::forceCreate([
@@ -52,6 +72,7 @@ trait SeedsSiakadData
             'id_kuri' => self::KURIKULUM,
             'tahun_ajaran' => '2026/2027',
             'semester' => 'Ganjil',
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -59,6 +80,7 @@ trait SeedsSiakadData
         DB::table('tingkat')->insert([
             'id_tingkat' => self::TINGKAT,
             'nama_tingkat' => 'VII',
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -85,6 +107,7 @@ trait SeedsSiakadData
             'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM,
             'nip' => self::NIP_WALI,
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -95,7 +118,8 @@ trait SeedsSiakadData
                 'nama_mapel' => 'Matematika',
                 'nip' => self::NIP_WALI,
                 'id_kelas' => self::KELAS,
-                'created_at' => $now,
+                'sekolah_id' => $this->sekolah->id,
+            'created_at' => $now,
                 'updated_at' => $now,
             ],
             [
@@ -103,7 +127,8 @@ trait SeedsSiakadData
                 'nama_mapel' => 'Bahasa Indonesia',
                 'nip' => self::NIP_GURU,
                 'id_kelas' => self::KELAS,
-                'created_at' => $now,
+                'sekolah_id' => $this->sekolah->id,
+            'created_at' => $now,
                 'updated_at' => $now,
             ],
         ]);
@@ -114,6 +139,7 @@ trait SeedsSiakadData
         DB::table('kkm')->insert([
             'id' => 1,
             'set_kkm' => 75,
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -130,7 +156,8 @@ trait SeedsSiakadData
                     'id_kuri' => self::KURIKULUM,
                     'id_mapel' => $idMapel,
                     'nilai' => $angka,
-                    'created_at' => $now,
+                    'sekolah_id' => $this->sekolah->id,
+            'created_at' => $now,
                     'updated_at' => $now,
                 ]);
             }
@@ -143,7 +170,8 @@ trait SeedsSiakadData
                 'sakit' => 1,
                 'izin' => 0,
                 'alpa' => 0,
-                'created_at' => $now,
+                'sekolah_id' => $this->sekolah->id,
+            'created_at' => $now,
                 'updated_at' => $now,
             ]);
         }
@@ -154,6 +182,7 @@ trait SeedsSiakadData
             'tanggal_mulai' => $now->copy()->subDay(),
             'tanggal_selesai' => $now->copy()->addWeek(),
             'status' => 'Active',
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -186,11 +215,18 @@ trait SeedsSiakadData
             'password' => $password,
             'level' => 'siswa',
             'foto' => 'default.png',
+            'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
 
         return Siswa::findOrFail($nisn);
+    }
+
+    /** sekolah_id untuk insert lewat DB::table di tes. */
+    protected function sekolahId(): int
+    {
+        return $this->sekolah->id;
     }
 
     /** Header yang dikirim DataTables (jQuery ajax) supaya $request->ajax() bernilai true. */

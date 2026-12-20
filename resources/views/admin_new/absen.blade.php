@@ -20,7 +20,7 @@
 <body>
     <p align="center"><b> ABSENSI KEHADIRAN SISWA KELAS {{$kelas->tingkat->nama_tingkat }} - {{ $kelas->nama_kelas }}
     </p>
-    <p align="center"><b> MTS AL FAJAR KANDAT</p>
+    <p align="center"><b> {{ mb_strtoupper((string) $sekolahIni?->nama) }}</p>
     <table border="1" width="100%" cellspacing="0">
         <thead>
             <tr style="background-color: #C1C1B7">

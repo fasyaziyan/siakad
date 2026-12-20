@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Rapot extends Model
 {
+    use MilikSekolah;
+
     protected $primaryKey = 'id';
     protected $table = 'rapot';
     protected $fillable = ['nisn', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'kkm'];

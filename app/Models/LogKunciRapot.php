@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LogKunciRapot extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'log_kunci_rapot';
 
     protected $fillable = ['nisn', 'id_kuri', 'aksi', 'alasan', 'oleh'];
