@@ -9,7 +9,6 @@ use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\NilaiController;
-use App\Http\Controllers\RaportController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\TingkatController;
 use App\Http\Controllers\WaliController;
@@ -82,22 +81,6 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{id_mapel}', [MapelController::class, 'edit'])->name('mapel.edit');
         Route::post('/update/{id_mapel}', [MapelController::class, 'update'])->name('mapel.update');
         Route::post('/delete/{id_mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
-        Route::get('/json', [MapelController::class, 'json'])->name('mapel.json');
-    });
-
-    // Modul rapot lama (RaportController).
-    Route::prefix('rapot')->group(function () {
-        Route::get('/', [RaportController::class, 'index'])->name('raport.index');
-        Route::get('/index2', [RaportController::class, 'index2'])->name('raport.index2');
-        Route::get('/create', [RaportController::class, 'create'])->name('raport.create');
-        Route::get('/create2', [RaportController::class, 'create2'])->name('raport.create2');
-        Route::get('/create3', [RaportController::class, 'create3'])->name('raport.create3');
-        Route::post('/', [RaportController::class, 'store'])->name('raport.store');
-        Route::get('/edit/{id_rapot}', [RaportController::class, 'edit'])->name('raport.edit');
-        Route::post('/update/{id_rapot}', [RaportController::class, 'update'])->name('raport.update');
-        Route::post('/delete/{id_rapot}', [RaportController::class, 'destroy'])->name('raport.destroy');
-        Route::get('/cetak/{id_rapot}', [RaportController::class, 'cetakpdf'])->name('raport.cetakpdf');
-        Route::post('/nilaikurang', [RaportController::class, 'nilai_kurang'])->name('raport.nilaikurang');
     });
 
     Route::prefix('kurikulum')->group(function () {
@@ -146,20 +129,6 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/update/{id_tingkat}', [TingkatController::class, 'update'])->name('tingkat.update');
         Route::post('/delete/{id_tingkat}', [TingkatController::class, 'destroy'])->name('tingkat.destroy');
     });
-
-    Route::get('/spp', function () {
-        return view('spp/index');
-    });
-
-    Route::get('/staff', function () {
-        return view('staff/index');
-    });
-
-    Route::get('/users', function () {
-        return view('users/index');
-    });
-
-    Route::get('/coba', [RaportController::class, 'coba']);
 });
 
 // Guru, termasuk wali kelas (guard guru).
