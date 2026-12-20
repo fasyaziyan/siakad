@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CatatanPerubahanController;
 use App\Http\Controllers\EkstrakurikulerController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\Pengelola\DataSekolahController;
+use App\Http\Controllers\Pengelola\ErrorController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
@@ -256,6 +258,9 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     // Log akses data pribadi siswa (siapa melihat, mengubah, mencetak).
     Route::get('/log-akses', [LogAksesController::class, 'index'])->name('log-akses.index');
 
+    // Yang baru di siakad, per versi.
+    Route::get('/catatan-perubahan', CatatanPerubahanController::class)->name('catatan-perubahan');
+
     // Identitas sekolah yang sedang dibuka (nama, kop dan kepala sekolah di rapor).
     Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
     Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
@@ -397,6 +402,9 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
         Route::post('/logout', [PengelolaLoginController::class, 'logout'])->name('logout');
         Route::get('/', [PengelolaSekolahController::class, 'index'])->name('index');
         Route::get('/log', [PengelolaSekolahController::class, 'log'])->name('log');
+        Route::get('/error', [ErrorController::class, 'index'])->name('error');
+        Route::post('/error/selesai', [ErrorController::class, 'selesaiSemua'])->name('error.selesai-semua');
+        Route::post('/error/{error}/selesai', [ErrorController::class, 'selesai'])->whereNumber('error')->name('error.selesai');
         Route::get('/sekolah/baru', [PengelolaSekolahController::class, 'create'])->name('sekolah.create');
         Route::post('/sekolah', [PengelolaSekolahController::class, 'store'])->name('sekolah.store');
         Route::get('/sekolah/{sekolah}', [PengelolaSekolahController::class, 'show'])->name('sekolah.show');
