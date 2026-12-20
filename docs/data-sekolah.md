@@ -1,6 +1,17 @@
-# Data sekolah: mata pelajaran, penugasan mengajar, kelengkapan data dan impor Excel
+# Data sekolah: persiapan sekolah baru, mata pelajaran, penugasan mengajar, kelengkapan data dan impor Excel
 
 Bagian dari tahap 2 (onboarding dan data). Lihat juga [multi-sekolah.md](multi-sekolah.md).
+
+## Persiapan sekolah baru
+
+**Pengaturan → Persiapan Sekolah** (`/persiapan`) menampilkan delapan langkah menyiapkan sekolah, dengan status yang dihitung dari datanya: identitas sekolah, tingkat kelas, tahun ajaran dan semester, mata pelajaran, guru, kelas dan wali kelas, siswa, serta mapel dan guru tiap kelas. Tiap langkah punya tombol ke halaman yang dipakai; langkah berikutnya diberi garis. Selama belum lengkap, dashboard admin menampilkan kemajuannya.
+
+Dua langkah bisa diisi otomatis:
+
+- **Buat tingkat** sesuai jenjang: I sampai VI (SD/MI), VII sampai IX (SMP/MTs), X sampai XII (SMA/MA, SMK/MAK). Tingkat yang sudah ada dilewati.
+- **Isi mata pelajaran bawaan** (struktur Kurikulum Merdeka) sesuai jenjang dan naungan. Madrasah mendapat Al-Qur'an Hadis, Akidah Akhlak, Fikih, SKI dan Bahasa Arab; sekolah lain Pendidikan Agama dan Budi Pekerti. Daftar umumnya: SD (Pendidikan Pancasila, Bahasa Indonesia, Matematika, IPAS, Bahasa Inggris, PJOK, Seni Budaya), SMP (ditambah IPA, IPS, Informatika, Prakarya), SMA (Fisika, Kimia, Biologi, Sejarah, Geografi, Ekonomi, Sosiologi), SMK (umum saja; mapel kejuruan ditambah sendiri). Semuanya ditambah Bahasa Daerah sebagai muatan lokal. Mata pelajaran yang namanya sudah ada di katalog dilewati. Ini hanya usulan awal yang bisa diubah, dinonaktifkan atau dihapus admin.
+
+Sekolah baru dari halaman pengelola mulai dari langkah 1 setelah admin pertamanya login dan mengganti password.
 
 ## Mata pelajaran (katalog) dan penugasan mengajar
 

@@ -7,6 +7,14 @@
     E-Rapot mengubah penilaian manual dari guru terhadap peserta didik menjadi penilaian digital.
 </x-sambutan>
 
+@if ($persiapan && $persiapan['selesai'] < $persiapan['total'])
+<div role="alert" class="alert alert-info alert-soft mb-6">
+    <span class="icon-[lucide--list-checks] size-5"></span>
+    <span>Persiapan sekolah: {{ $persiapan['selesai'] }} dari {{ $persiapan['total'] }} langkah selesai.</span>
+    <a href="{{ route('persiapan.index') }}" class="btn btn-sm btn-primary">Lanjutkan persiapan</a>
+</div>
+@endif
+
 @if (Auth::guard('guru')->check() && $jadwal->isNotEmpty())
 <div class="mb-6 space-y-3">
     @foreach ($jadwal as $data)
