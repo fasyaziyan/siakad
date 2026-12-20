@@ -12,6 +12,7 @@ use App\Models\Rapot;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Support\PasswordAwal;
 use Yajra\DataTables\DataTables;
 
 use function Ramsey\Uuid\v1;
@@ -73,7 +74,7 @@ class SiswaController extends Controller
             'foto.max' => 'Foto tidak boleh lebih dari 2MB!',
         ]);
         $levels = 'siswa';
-        $pass= strtok($request->nama, " ")."123";
+        $pass = PasswordAwal::buat();
         $bypass = Hash::make($pass);
 
         $siswa = new Siswa;
@@ -96,14 +97,16 @@ class SiswaController extends Controller
             $file = $request->file('foto');
             $extension = $file->getClientOriginalExtension();
             $filename = time() . '.' . $extension;
-            $file->move('img/siswa/', $filename);
+            $file->move(public_path('img/siswa'), $filename);
             $siswa->foto = $filename;
         } else {
             $siswa->foto = 'default.png';
         }
 
         $siswa->save();
-        return redirect()->route('siswa.index')->with('simpan', 'Data Berhasil Ditambah');
+        return redirect()->route('siswa.index')
+            ->with('simpan', 'Data Berhasil Ditambah')
+            ->with('password_awal', ['email' => $siswa->email, 'password' => $pass]);
     }
     public function edit(Request $request, $nisn){
         $siswa = Siswa::findorFail($nisn);
@@ -159,13 +162,12 @@ class SiswaController extends Controller
         $siswa->email = $request->email;
 
         if ($request->hasFile('foto')) {
-            if ($request->oldfoto){
-                unlink('img/siswa/'.$request->oldfoto);
-            }
+            // Foto lama diambil dari database, bukan dari input oldfoto.
+            $this->hapusFoto('img/siswa', $siswa->getOriginal('foto'));
             $file = $request->file('foto');
             $extension = $file->getClientOriginalExtension();
             $filename = time() . '.' . $extension;
-            $file->move('img/siswa/', $filename);
+            $file->move(public_path('img/siswa'), $filename);
             $siswa->foto = $filename;
         } else {
             $siswa->foto = 'default.png';
@@ -175,10 +177,8 @@ class SiswaController extends Controller
         return redirect()->route('siswa.index')->with('edit', 'Data Berhasil Diubah');
     }
     public function destroy($nisn){
-        $siswa = Siswa::find($nisn);
-        if ($siswa->foto) {
-            unlink('img/siswa/'.$siswa->foto);
-        }
+        $siswa = Siswa::findOrFail($nisn);
+        $this->hapusFoto('img/siswa', $siswa->foto);
         $siswa->delete();
         return redirect()->back();
     }
