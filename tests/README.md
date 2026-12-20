@@ -12,11 +12,13 @@ Tes memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak menyentuh databas
 
 ## CI
 
-GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Job `Aset frontend (Vite)` menjalankan `npm ci` dan `npm run build`, lalu gagal kalau hasilnya berbeda dengan `public/build` yang di-commit. Bisa juga dijalankan manual dari tab Actions (Run workflow).
+GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes, lalu langkah `Migrasi data lama ke sekolah pertama`: database dengan skema dan data lama (tanpa `sekolah_id`) dimigrasi, dicek dengan `.github/scripts/cek-migrasi-sekolah.php`, di-rollback dan dimigrasi lagi. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Job `Aset frontend (Vite)` menjalankan `npm ci` dan `npm run build`, lalu gagal kalau hasilnya berbeda dengan `public/build` yang di-commit. Bisa juga dijalankan manual dari tab Actions (Run workflow).
 
 ## Data tes
 
 Halaman dites tanpa membaca manifest Vite (`withoutVite()` di `tests/TestCase.php`), kecuali di `AsetViteTest`.
+
+Data contoh milik satu sekolah, MTs Al Fajar Kandat (slug `mtsalfajar`), yang juga jadi sekolah aktif selama tes dan sekolah yang dibuka request ke `localhost`. Insert lewat `DB::table()` di tes mengisi `'sekolah_id' => $this->sekolahId()` sendiri. Tes multi sekolah menambah sekolah kedua lewat `tests/Concerns/SeedsSekolahLain.php` (`smpn1.siakad.test`).
 
 Setiap tes mulai dari database kosong yang dibuat di `tests/Concerns/BuildsSiakadSchema.php`, lalu diisi data contoh dari `tests/Concerns/SeedsSiakadData.php`:
 
@@ -59,6 +61,8 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `PenjagaDataTest` | Mapel yang sudah punya nilai tidak bisa dihapus (mapel tanpa nilai terhapus beserta baris kosongnya), kurikulum yang sudah dipakai tidak bisa diedit atau dihapus, edit mapel dan kurikulum dari form tidak mengubah ID-nya, halaman nilai per mapel hanya semester sekarang, perintah `siakad:rapot-kosong` (laporan, ekspor CSV lalu hapus, baris berisi atau bernilai tidak disentuh) |
 | `PerformaTest` | Jumlah query dashboard, peringkat, rata-rata siswa dan input nilai tidak bertambah per kelas/siswa/mapel; DataTables hanya memuat satu halaman dari database; urutan, pencarian dan paging DataTables serta hasil peringkat sama seperti dulu; baris nilai yang kurang dibuat tanpa mengubah nilai; index `siswa.id_kelas` |
 | `InputNilaiTest` | Form input nilai guru: kotak angka 0-100, tanda nilai di bawah KKM dan ringkasan di atas tabel, nilai di luar 0-100 atau bukan angka bulat ditolak per baris dengan isian lama tetap tampil, nilai kosong boleh, ringkasan setelah simpan |
+| `IsolasiSekolahTest` | Data antar sekolah tidak bocor: semua route ber-ID dibuka admin, guru dan siswa sekolah A dengan ID sekolah B (404/403, data B tidak berubah), semua halaman dan daftar DataTables tidak menampilkan data B, login dan sesi dicari di sekolah yang dibuka (email sama di dua sekolah boleh), form tidak bisa menunjuk kelas/guru/semester sekolah lain, nilai dan catatan, tutup semester, kenaikan, KKM dan jadwal per sekolah, sekolah dari subdomain/domain/bawaan, setiap tabel ber-`sekolah_id` punya model yang disaring |
+| `SekolahTest` | Identitas sekolah (menu, login, footer, kop dan penanda tangan rapor, absen) dari halaman Identitas Sekolah, validasinya, hanya admin; perintah `siakad:sekolah-baru` dan `siakad:sekolah`; `siakad:kunci-rapot` memakai KKM sekolah masing-masing; migration memindahkan data lama ke sekolah pertama tanpa kehilangan baris (SQLite; di MySQL/MariaDB lewat langkah CI) |
 | `AsetViteTest` | Manifest Vite di `public/build` berisi semua entry dan filenya ada, semua halaman tiap role dan halaman login memuat aset Vite (bukan CDN atau salinan lama di `public/`), semua `<script>` di view bertipe `module` |
 
 ## Belum dites

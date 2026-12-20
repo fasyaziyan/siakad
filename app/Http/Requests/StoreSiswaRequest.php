@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\SekolahAktif;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSiswaRequest extends FormRequest
@@ -28,7 +29,7 @@ class StoreSiswaRequest extends FormRequest
             'telepon' => 'required',
             'agama' => 'required',
             'email' => 'required|email',
-            'id_kelas' => 'required',
+            'id_kelas' => ['required', SekolahAktif::exists('kelas', 'id_kelas')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -36,6 +37,7 @@ class StoreSiswaRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini.',
             'nisn.required' => 'NISN harus diisi!',
             'nisn.min' => 'NISN harus 10 karakter!',
             'nisn.unique' => 'NISN sudah terdaftar!',

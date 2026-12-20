@@ -26,16 +26,16 @@ class RiwayatKelasTest extends TestCase
 
         $now = now();
         DB::table('kurikulum')->insert([
-            'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('tingkat')->insert([
-            'id_tingkat' => self::TINGKAT_8, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now,
+            'sekolah_id' => $this->sekolahId(), 'id_tingkat' => self::TINGKAT_8, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('kelas')->insert([
-            ['id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
+            ['sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
                 'id_kuri' => self::KURIKULUM_2, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now],
-            ['id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'C', 'id_tingkat' => self::TINGKAT,
+            ['sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN, 'nama_kelas' => 'C', 'id_tingkat' => self::TINGKAT,
                 'id_kuri' => self::KURIKULUM, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now],
         ]);
     }
@@ -222,11 +222,11 @@ class RiwayatKelasTest extends TestCase
         $this->naikKelasTanpaRiwayat();
         // Budi juga punya nilai terisi di kelas lain pada semester Ganjil.
         DB::table('mapel')->insert([
-            'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS_LAIN,
             'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS_LAIN, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => 'MPL-000009', 'nilai' => 88, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -249,7 +249,7 @@ class RiwayatKelasTest extends TestCase
         $this->naikKelasTanpaRiwayat();
         // Baris yang dulu terbentuk saat siswa membuka rapot Ganjil dari kelas barunya.
         DB::table('rapot')->insert([
-            'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_8,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kuri' => self::KURIKULUM, 'id_kelas' => self::KELAS_8,
             'created_at' => now(), 'updated_at' => now(),
         ]);
 

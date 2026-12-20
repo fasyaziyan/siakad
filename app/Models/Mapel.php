@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Mapel extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'mapel';
 
     protected $primaryKey = 'id_mapel';

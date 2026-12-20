@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Nilai extends Model
 {
+    use MilikSekolah;
+
     protected $primaryKey = 'id';
     protected $table = 'detnilai';
     protected $fillable = ['nisn', 'id_kelas', 'id_mapel', 'nilai', 'id_kuri'];

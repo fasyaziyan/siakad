@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Kelas extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'kelas';
 
     protected $primaryKey = 'id_kelas';

@@ -49,7 +49,7 @@ class MigrasiTest extends TestCase
         $this->expectException(QueryException::class);
 
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60,
         ]);
     }
@@ -58,7 +58,7 @@ class MigrasiTest extends TestCase
     {
         $this->expectException(QueryException::class);
 
-        DB::table('rapot')->insert(['nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM]);
+        DB::table('rapot')->insert(['sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM]);
     }
 
     public function test_nilai_tanpa_mapel_boleh_lebih_dari_satu(): void
@@ -66,7 +66,7 @@ class MigrasiTest extends TestCase
         // Mapel yang dihapus membuat id_mapel jadi NULL (nullOnDelete); baris seperti itu tidak bentrok.
         foreach ([1, 2] as $_) {
             DB::table('detnilai')->insert([
-                'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'id_mapel' => null,
+                'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'id_mapel' => null,
             ]);
         }
 
@@ -91,7 +91,7 @@ class MigrasiTest extends TestCase
         $this->assertFalse(Schema::hasIndex('detnilai', ['nisn', 'id_mapel', 'id_kuri'], 'unique'));
 
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60,
         ]);
 

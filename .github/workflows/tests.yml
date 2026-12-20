@@ -119,6 +119,25 @@ jobs:
           php artisan migrate --force --no-interaction
           php artisan migrate:status
 
+      # Seperti server sekarang: database berisi data lama tanpa kolom
+      # sekolah_id. Migration multi sekolah harus memindahkan semuanya ke
+      # sekolah pertama, dan bisa di-rollback.
+      - name: Migrasi data lama ke sekolah pertama
+        run: |
+          php artisan migrate:fresh --force --no-interaction \
+            --path=database/migrations/0001_01_01_000000_create_siakad_baseline.php \
+            --path=database/migrations/2026_12_20_000000_add_unique_index_detnilai_rapot.php \
+            --path=database/migrations/2026_12_20_100000_add_index_siswa_id_kelas.php \
+            --path=database/migrations/2026_12_21_000000_create_riwayat_kelas_table.php \
+            --path=database/migrations/2026_12_22_000000_add_kunci_rapot.php \
+            --path=database/migrations/2026_12_23_000000_add_status_siswa.php
+          php .github/scripts/cek-migrasi-sekolah.php isi
+          php artisan migrate --force --no-interaction
+          php .github/scripts/cek-migrasi-sekolah.php cek
+          php artisan migrate:rollback --step=1 --force --no-interaction
+          php artisan migrate --force --no-interaction
+          php .github/scripts/cek-migrasi-sekolah.php cek
+
       - name: Jalankan tes
         run: php artisan test --fail-on-warning
 
