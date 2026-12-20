@@ -54,6 +54,34 @@
         </div>
     </div>
 </div>
+@if ($lulus_keluar->isNotEmpty())
+<div class="grid-margin stretch-card">
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">Siswa lulus atau keluar</h4>
+            <p class="text-muted">Siswa yang Anda walikan di semester terakhirnya. Rapotnya tetap bisa dibuka dan dicetak.</p>
+            <table class="table table-bordered">
+                <tr>
+                    <th width="20px">No</th>
+                    <th>Nama</th>
+                    <th>Status</th>
+                    <th>Kelas terakhir</th>
+                    <th width="80px" style="text-align:center">Rapot</th>
+                </tr>
+                @foreach ($lulus_keluar as $item)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $item->siswa->nama }}</td>
+                    <td>{{ $item->siswa->namaStatus() }} {{ $item->siswa->tanggal_keluar?->format('d-m-Y') }}</td>
+                    <td>{{ $item->terakhir ? $item->terakhir->namaTingkat().' - '.$item->terakhir->namaKelas().', '.$item->terakhir->tahunAjaran().' '.$item->terakhir->namaSemester() : '-' }}</td>
+                    <td style="text-align:center"><a href="{{ route('wali.detail_rapot', $item->siswa->nisn) }}" class="btn btn-primary btn-sm"><i class="mdi mdi-eye"></i></a></td>
+                </tr>
+                @endforeach
+            </table>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 @section('script')
 <script>

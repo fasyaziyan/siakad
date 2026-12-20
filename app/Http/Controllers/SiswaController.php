@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Nilai;
 use App\Services\KunciRapot;
 use App\Services\RapotService;
+use App\Services\StatusSiswa;
 use App\Support\DataTablesSql;
 use App\Support\PasswordAwal;
 use Yajra\DataTables\DataTables;
@@ -21,7 +22,7 @@ class SiswaController extends Controller
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Siswa::query()->with('kelas.tingkat'),
+                Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')),
                 DataTablesSql::kolomSiswa(),
                 ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
             )
@@ -30,6 +31,44 @@ class SiswaController extends Controller
                     ->make(true);
         }
         return view('siswa.index');
+    }
+
+    /**
+     * Form catat lulus atau keluar, atau status siswa yang sudah lulus/keluar
+     * dengan tombol untuk membatalkannya.
+     */
+    public function status(StatusSiswa $status, Siswa $siswa){
+        $siswa->load('kelas.tingkat', 'kelas.kurikulum');
+        $isi = $siswa->isAktif() ? $status->isiSemesterBerjalan($siswa) : null;
+        return view('siswa.status', compact('siswa', 'isi'));
+    }
+
+    public function simpan_status(Request $request, StatusSiswa $status, Siswa $siswa){
+        $request->validate([
+            'status' => 'required|in:'.Siswa::LULUS.','.Siswa::KELUAR,
+            'tanggal_keluar' => 'required|date',
+            'keterangan_keluar' => 'nullable|string|max:255|required_if:status,'.Siswa::KELUAR,
+        ], [
+            'status.required' => 'Pilih lulus atau keluar!',
+            'status.in' => 'Pilih lulus atau keluar!',
+            'tanggal_keluar.required' => 'Tanggal harus diisi!',
+            'tanggal_keluar.date' => 'Tanggal tidak valid!',
+            'keterangan_keluar.required_if' => 'Alasan keluar harus diisi, misalnya pindah ke sekolah lain.',
+            'keterangan_keluar.max' => 'Keterangan paling panjang 255 huruf.',
+        ]);
+
+        $status->keluarkan($siswa, $request->input('status'), $request->input('tanggal_keluar'),
+            $request->input('keterangan_keluar'), Auth::guard('user')->user()?->name);
+
+        return redirect()->route('siswa.index')->with('edit', $siswa->nama.' dicatat '.strtolower($siswa->namaStatus()).'.');
+    }
+
+    /**
+     * Batalkan lulus atau keluar (misalnya salah pilih siswa).
+     */
+    public function aktifkan(StatusSiswa $status, Siswa $siswa){
+        $status->aktifkan($siswa);
+        return redirect()->route('siswa.index')->with('edit', $siswa->nama.' aktif lagi di kelas '.$siswa->kelas?->tingkat?->nama_tingkat.' '.$siswa->kelas?->nama_kelas.'.');
     }
 
     public function create(){
@@ -114,6 +153,7 @@ class SiswaController extends Controller
      * tengah semester). Naik kelas ke semester baru lewat menu Semester.
      */
     public function pindah(Siswa $siswa){
+        abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar. Batalkan dulu dari menu Lulus/Keluar.');
         $siswa->load('kelas.tingkat', 'kelas.kurikulum');
         $kelas = $this->kelasPindah($siswa);
         $nilai_terisi = Nilai::where('nisn', $siswa->nisn)->where('id_kuri', $siswa->kelas?->id_kuri)
@@ -122,6 +162,7 @@ class SiswaController extends Controller
     }
 
     public function simpan_pindah(Request $request, KunciRapot $kunci, Siswa $siswa){
+        abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar. Batalkan dulu dari menu Lulus/Keluar.');
         $request->validate(['id_kelas' => 'required'], ['id_kelas.required' => 'Pilih kelas tujuan!']);
         $tujuan = $this->kelasPindah($siswa)->firstWhere('id_kelas', $request->input('id_kelas'));
         if ($tujuan === null) {

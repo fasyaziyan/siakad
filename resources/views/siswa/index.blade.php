@@ -25,6 +25,15 @@
                     class='mdi mdi-plus menu-icon'></i>
                 Tambah Siswa</a>
             <br><br>
+            <div class="form-inline mb-3">
+                <label class="mr-2" for="filter_status">Tampilkan</label>
+                <select class="form-control" id="filter_status">
+                    <option value="aktif">Siswa aktif</option>
+                    <option value="lulus">Lulus</option>
+                    <option value="keluar">Keluar</option>
+                    <option value="semua">Semua</option>
+                </select>
+            </div>
             <table class="display cell-border compact" id="table">
                 <thead>
                     <tr>
@@ -43,10 +52,13 @@
 @section('script')
 <script>
     $(document).ready(function () {
-        $('#table').DataTable({
+        const tabel = $('#table').DataTable({
             processing: true,
             serverSide: true,
-            ajax: '{{ route('siswa.index') }}',
+            ajax: {
+                url: '{{ route('siswa.index') }}',
+                data: (d) => { d.status = $('#filter_status').val() },
+            },
             columns: [{
                     data: 'DT_RowIndex',
                     name: 'DT_RowIndex',
@@ -64,7 +76,11 @@
                 },
                 {
                     data: (data, type, row, meta) => {
-                        return data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
+                        const kelas = data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
+                        // Siswa lulus atau keluar: kelas terakhirnya.
+                        return data.status && data.status !== 'aktif'
+                            ? (data.status === 'lulus' ? 'Lulus' : 'Keluar') + ' (' + kelas + ')'
+                            : kelas
                     },
                     name: 'kelas.tingkat.nama_tingkat',
                     className: 'text-center'
@@ -78,12 +94,16 @@
                     return `
                     <a href=":edit" class='btn btn-warning  btn-sm'><i
                                 class="mdi mdi-table-edit"></i> </a>
+                        <a href=":status" class='btn btn-outline-secondary btn-sm' title="Lulus/Keluar"><i
+                                class="mdi mdi-school"></i> </a>
                         <a href="#" class='btn btn-danger  btn-sm delete' data-id="${row.nisn}"><i
                                 class="mdi mdi-delete"></i> </a>
-                    `.replace(':edit', `{{ route('siswa.edit', 'nisn') }}`.replace('nisn', row.nisn));
+                    `.replace(':edit', `{{ route('siswa.edit', 'nisn') }}`.replace('nisn', row.nisn))
+                     .replace(':status', `{{ route('siswa.status', 'nisn') }}`.replace('nisn', row.nisn));
                 }
             }]
         });
+        $('#filter_status').on('change', () => tabel.ajax.reload());
     });
 
 </script>

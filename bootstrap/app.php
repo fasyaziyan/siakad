@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
             'wali' => EnsureWaliKelas::class,
             'jadwal.aktif' => EnsureJadwalAktif::class,
+            'siswa.aktif' => EnsureSiswaAktif::class,
         ]);
 
         // Cek role, wali kelas dan jadwal sebelum route model binding, supaya

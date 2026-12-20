@@ -41,7 +41,54 @@ class Siswa extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'tanggal_keluar' => 'date',
     ];
+
+    public const AKTIF = 'aktif';
+    public const LULUS = 'lulus';
+    public const KELUAR = 'keluar';
+
+    /** Label status untuk tampilan. */
+    public const STATUS = [
+        self::AKTIF => 'Aktif',
+        self::LULUS => 'Lulus',
+        self::KELUAR => 'Keluar',
+    ];
+
+    /**
+     * Siswa yang masih bersekolah. Siswa lulus dan keluar tidak ikut di daftar
+     * kelas, input nilai, kenaikan kelas dan tutup semester, tapi rapotnya
+     * tetap bisa dibuka admin dan wali kelas terakhirnya.
+     */
+    public function scopeAktif($query)
+    {
+        return $query->where($query->qualifyColumn('status'), self::AKTIF);
+    }
+
+    /**
+     * Filter daftar siswa admin berdasarkan pilihan status (?status=...):
+     * aktif (bawaan), lulus, keluar, atau semua.
+     */
+    public function scopeFilterStatus($query, mixed $status)
+    {
+        $status = is_string($status) ? $status : self::AKTIF;
+        if ($status === 'semua') {
+            return $query;
+        }
+
+        return $query->where($query->qualifyColumn('status'), array_key_exists($status, self::STATUS) ? $status : self::AKTIF);
+    }
+
+    public function isAktif(): bool
+    {
+        // Baris lama sebelum migration status: dianggap aktif.
+        return ($this->status ?? self::AKTIF) === self::AKTIF;
+    }
+
+    public function namaStatus(): string
+    {
+        return self::STATUS[$this->status ?? self::AKTIF] ?? (string) $this->status;
+    }
 
     /**
      * Riwayat kelas ikut dicatat setiap kali siswa dibuat atau pindah kelas,
@@ -49,14 +96,19 @@ class Siswa extends Authenticatable
      */
     protected static function booted(): void
     {
-        static::created(fn (Siswa $siswa) => RiwayatKelas::catatSekarang($siswa));
+        static::created(function (Siswa $siswa) {
+            if ($siswa->isAktif()) {
+                RiwayatKelas::catatSekarang($siswa);
+            }
+        });
 
         static::updated(function (Siswa $siswa) {
             if ($siswa->wasChanged('nisn')) {
                 RiwayatKelas::where('nisn', $siswa->getOriginal('nisn'))->update(['nisn' => $siswa->nisn]);
             }
 
-            if ($siswa->wasChanged('id_kelas')) {
+            // Siswa lulus atau keluar tidak punya semester berjalan.
+            if ($siswa->wasChanged('id_kelas') && $siswa->isAktif()) {
                 $kelasLama = $siswa->getOriginal('id_kelas');
                 $kuriLama = Kelas::whereKey($kelasLama)->value('id_kuri');
                 $kuriBaru = Kelas::whereKey($siswa->id_kelas)->value('id_kuri');

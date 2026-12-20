@@ -8,6 +8,7 @@ use App\Models\Nilai;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
 use App\Services\KunciRapot;
+use App\Services\StatusSiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class SemesterController extends Controller
 {
+    /** Pilihan tujuan di halaman kenaikan kelas untuk siswa yang lulus. */
+    private const LULUS = 'lulus';
+
     public function index(KunciRapot $kunci)
     {
         $aktif = $kunci->semesterAktif();
@@ -31,7 +35,7 @@ class SemesterController extends Controller
             return (object) [
                 'kurikulum' => $kurikulum,
                 'kelas' => $kelas->count(),
-                'siswa' => Siswa::whereIn('id_kelas', $kelas)->count(),
+                'siswa' => Siswa::aktif()->whereIn('id_kelas', $kelas)->count(),
                 'terkunci' => RiwayatKelas::where('id_kuri', $kurikulum->id_kuri)->whereNotNull('dikunci_at')->count(),
             ];
         });
@@ -63,7 +67,7 @@ class SemesterController extends Controller
 
         $siswa = collect();
         if ($asal !== null) {
-            $siswa = Siswa::where('id_kelas', $asal->id_kelas)->orderBy('nama')->get()->map(function (Siswa $s) use ($asal) {
+            $siswa = Siswa::aktif()->where('id_kelas', $asal->id_kelas)->orderBy('nama')->get()->map(function (Siswa $s) use ($asal) {
                 // Kelas di semester sebelumnya: siswa yang baru datang dari kelas lain
                 // (sudah dinaikkan) defaultnya tetap di sini.
                 $lalu = RiwayatKelas::where('nisn', $s->nisn)->where('id_kuri', '!=', $asal->id_kuri)
@@ -83,9 +87,13 @@ class SemesterController extends Controller
         return view('semester.kenaikan', compact('kelas', 'asal', 'siswa', 'semester'));
     }
 
-    public function simpanKenaikan(Request $request, KunciRapot $kunci)
+    public function simpanKenaikan(Request $request, KunciRapot $kunci, StatusSiswa $status)
     {
-        $request->validate(['kelas' => 'required', 'tujuan' => 'required|array']);
+        $request->validate([
+            'kelas' => 'required',
+            'tujuan' => 'required|array',
+            'tanggal_lulus' => 'nullable|date',
+        ], ['tanggal_lulus.date' => 'Tanggal lulus tidak valid!']);
 
         $asal = Kelas::findOrFail($request->input('kelas'));
         $bolehTujuan = Kelas::where('id_kuri', $asal->id_kuri)->pluck('id_kelas')->map(fn ($id) => (string) $id);
@@ -96,11 +104,11 @@ class SemesterController extends Controller
             if ($idKelas === 'tetap' || $idKelas === null || $idKelas === (string) $asal->id_kelas) {
                 continue;
             }
-            if (! $bolehTujuan->contains((string) $idKelas)) {
+            if ($idKelas !== self::LULUS && ! $bolehTujuan->contains((string) $idKelas)) {
                 return back()->withErrors(['tujuan' => 'Kelas tujuan harus kelas di semester yang sama.']);
             }
 
-            $siswa = Siswa::where('id_kelas', $asal->id_kelas)->find($nisn);
+            $siswa = Siswa::aktif()->where('id_kelas', $asal->id_kelas)->find($nisn);
             if ($siswa === null) {
                 return back()->withErrors(['tujuan' => 'Siswa tidak ada di kelas ini.']);
             }
@@ -113,19 +121,33 @@ class SemesterController extends Controller
         }
 
         if ($ditolak !== []) {
-            return back()->withErrors(['tujuan' => 'Sudah punya nilai di semester ini, jadi tidak dinaikkan dari sini: '
-                .implode(', ', $ditolak).'. Tutup semester dulu, atau pakai Pindah kelas untuk satu siswa.']);
+            return back()->withErrors(['tujuan' => 'Sudah punya nilai di semester ini, jadi tidak dinaikkan atau diluluskan dari sini: '
+                .implode(', ', $ditolak).'. Tutup semester dulu, atau pakai Pindah kelas atau Lulus/Keluar untuk satu siswa.']);
         }
 
-        DB::transaction(function () use ($pindah) {
+        $tanggal = $request->input('tanggal_lulus') ?: now('Asia/Jakarta')->toDateString();
+        $oleh = Auth::guard('user')->user()?->name;
+        $jumlahLulus = 0;
+        DB::transaction(function () use ($pindah, $status, $tanggal, $oleh, &$jumlahLulus) {
             foreach ($pindah as [$siswa, $idKelas]) {
+                if ($idKelas === self::LULUS) {
+                    $status->keluarkan($siswa, Siswa::LULUS, $tanggal, null, $oleh);
+                    $jumlahLulus++;
+
+                    continue;
+                }
                 $siswa->id_kelas = $idKelas;
                 $siswa->save();
             }
         });
 
+        $pesan = (count($pindah) - $jumlahLulus).' siswa dipindahkan.';
+        if ($jumlahLulus > 0) {
+            $pesan .= " $jumlahLulus siswa dicatat lulus.";
+        }
+
         return redirect()->route('semester.kenaikan', ['kelas' => $asal->id_kelas])
-            ->with('success', count($pindah).' siswa dipindahkan.');
+            ->with('success', $pesan);
     }
 
     private function nilaiTerisi(Siswa $siswa, ?string $idKuri): int
