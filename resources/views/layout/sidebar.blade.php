@@ -46,6 +46,7 @@
             'Nilai & Rapot' => [
                 ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
                 ['Rapot Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
+                ['Penerbitan Rapor', 'rapor_kelas.index', 'icon-[lucide--send]', ['rapor_kelas.*']],
                 ['Ekstrakurikuler', 'ekskul.index', 'icon-[lucide--tent]', ['ekskul.*']],
                 ['Kokurikuler', 'kokurikuler.index', 'icon-[lucide--sprout]', ['kokurikuler.*']],
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
@@ -54,6 +55,7 @@
                 ['Persiapan Sekolah', 'persiapan.index', 'icon-[lucide--list-checks]', ['persiapan.*']],
                 ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
                 ['Penilaian', 'penilaian.edit', 'icon-[lucide--sliders-horizontal]', ['penilaian.*']],
+                ['Rapor', 'pengaturan-rapor.edit', 'icon-[lucide--file-cog]', ['pengaturan-rapor.*']],
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
             ],

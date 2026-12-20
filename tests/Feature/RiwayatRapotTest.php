@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Kelas;
+use App\Models\PenerbitanRapor;
 use App\Models\Siswa;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -93,11 +94,16 @@ class RiwayatRapotTest extends TestCase
     public function test_daftar_rapot_siswa_berisi_semua_semester(): void
     {
         $siswa = $this->naikKelas();
-
-        $data = $this->actingAs($siswa, 'siswa')
+        $daftar = fn () => $this->actingAs($siswa, 'siswa')
             ->get('/siswa/rapot?draw=1&start=0&length=10', $this->ajaxHeaders())
             ->assertOk()->json('data');
 
+        // Rapor semester baru belum diterbitkan: belum tampil ke siswa.
+        $this->assertSame([self::KURIKULUM], array_column($daftar(), 'id_kuri'));
+        $this->actingAs($siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM_2)->assertForbidden();
+
+        PenerbitanRapor::create(['id_kelas' => self::KELAS_8, 'id_kuri' => self::KURIKULUM_2, 'tanggal' => '2027-06-20']);
+        $data = $daftar();
         $this->assertEqualsCanonicalizing(
             [self::KURIKULUM, self::KURIKULUM_2],
             array_column($data, 'id_kuri'),
