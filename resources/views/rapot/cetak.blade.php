@@ -147,7 +147,22 @@
         </tbody>
     </table>
 
-    <p style="font-weight: bold; margin: 12px 0 4px;">B. EKSTRAKURIKULER</p>
+    <p style="font-weight: bold; margin: 12px 0 4px;">B. KOKURIKULER</p>
+    <table border="1" width="100%" cellspacing="0" cellpadding="4">
+        <tbody>
+            @forelse ($kokurikuler as $k)
+            <tr>
+                <td class="kecil"><b>{{ $k->nama }}</b><br>{{ $k->deskripsi }}</td>
+            </tr>
+            @empty
+            <tr>
+                <td class="kecil">-</td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <p style="font-weight: bold; margin: 12px 0 4px;">C. EKSTRAKURIKULER</p>
     <table border="1" width="100%" cellspacing="0" cellpadding="4">
         <thead>
             <tr style="background-color: #E5E7EB;">

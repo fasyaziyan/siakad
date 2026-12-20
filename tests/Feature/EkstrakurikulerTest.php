@@ -134,7 +134,7 @@ class EkstrakurikulerTest extends TestCase
         $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)->assertOk()->assertSeeInOrder(['Ekstrakurikuler', 'Pramuka', 'Sangat Baik', 'Aktif memimpin regu.']);
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)->assertOk()->assertSee('Pramuka');
         $html = view('rapot.cetak', $data->toView() + ['siswa' => $siswa, 'no' => 1])->render();
-        $this->assertMatchesRegularExpression('/B\. EKSTRAKURIKULER.*Pramuka.*Sangat Baik.*Aktif memimpin regu\..*Futsal.*Cukup/s', $html);
+        $this->assertMatchesRegularExpression('/C\. EKSTRAKURIKULER.*Pramuka.*Sangat Baik.*Aktif memimpin regu\..*Futsal.*Cukup/s', $html);
 
         // Tutup semester: nama dibekukan, anggota yang dikunci tidak bisa diubah.
         DB::table('kurikulum')->insert([

@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Models\AnggotaEkskul;
 use App\Models\Ekstrakurikuler;
 use App\Models\Kelas;
+use App\Models\Kokurikuler;
 use App\Models\Kurikulum;
 use App\Models\LogKunciRapot;
 use App\Models\Mapel;
 use App\Models\Nilai;
+use App\Models\NilaiKokurikuler;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
@@ -155,6 +157,16 @@ class KunciRapot
                 (clone $baris)->where('id_mapel', $idMapel)->whereNull('deskripsi')->toBase()->update(['deskripsi' => $deskripsi]);
             }
         }
+
+        // Nama dan deskripsi otomatis kokurikuler juga.
+        NilaiKokurikuler::with('kegiatan')->where('id_siswa', $riwayat->id_siswa)->where('id_kuri', $riwayat->id_kuri)
+            ->where(fn ($q) => $q->whereNull('snapshot_nama')->orWhereNull('deskripsi'))->get()
+            ->each(fn (NilaiKokurikuler $nilai) => $nilai->update([
+                'snapshot_nama' => $nilai->snapshot_nama ?? $nilai->kegiatan?->nama,
+                'deskripsi' => $nilai->deskripsi ?? Kokurikuler::deskripsiOtomatis(
+                    array_intersect_key($nilai->capaian ?? [], array_flip($nilai->kegiatan?->dimensi ?? [])),
+                ),
+            ]));
 
         // Nama kegiatan ekstrakurikuler juga, supaya nama baru tidak mengubah rapor lama.
         AnggotaEkskul::where('id_siswa', $riwayat->id_siswa)->where('id_kuri', $riwayat->id_kuri)->whereNull('snapshot_nama')->get()
