@@ -46,6 +46,7 @@
             'Nilai & Rapot' => [
                 ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
                 ['Rapot Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
+                ['Penerbitan Rapor', 'rapor_kelas.index', 'icon-[lucide--send]', ['rapor_kelas.*']],
                 ['Ekstrakurikuler', 'ekskul.index', 'icon-[lucide--tent]', ['ekskul.*']],
                 ['Kokurikuler', 'kokurikuler.index', 'icon-[lucide--sprout]', ['kokurikuler.*']],
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],

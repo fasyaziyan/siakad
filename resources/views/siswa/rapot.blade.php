@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Rapot')
 @section('content')
-<x-page-header judul="Daftar Rapot" icon="icon-[lucide--book-open-check]" keterangan="Rapot setiap semester yang sudah kamu jalani." />
+<x-page-header judul="Daftar Rapot" icon="icon-[lucide--book-open-check]" keterangan="Rapot setiap semester yang sudah diterbitkan sekolah. Rapot semester berjalan muncul setelah dibagikan." />
 <x-card>
     <table class="table" id="table">
         <thead>

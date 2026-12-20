@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Siswa::class, SiswaPolicy::class);
 
         // Identitas sekolah yang sedang dibuka untuk layout, login dan cetakan.
-        View::composer(['layout.*', 'rapot.cetak', 'admin_new.absen'], function ($view) {
+        View::composer(['layout.*', 'rapot.cetak', 'rapot.cetak_kelas', 'rapot._isi_cetak', 'admin_new.absen'], function ($view) {
             $view->with('sekolahIni', SekolahAktif::get());
         });
     }

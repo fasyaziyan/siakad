@@ -116,6 +116,7 @@ trait SeedsSekolahLain
         DB::table('nilai_kokurikuler')->insert($b + [
             'id_kokurikuler' => $this->bKokurikuler, 'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'capaian' => json_encode(['kolaborasi' => 'BSH']),
         ]);
+        DB::table('penerbitan_rapor')->insert($b + ['id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'tanggal' => '2026-12-01', 'oleh' => 'Admin Sekolah Lain']);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -129,7 +130,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),

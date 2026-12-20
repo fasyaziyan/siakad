@@ -27,6 +27,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 - Mastery criteria (kriteria ketercapaian) per subject with a school default, and grade bands (A to D) set per school. See [docs/rapor.md](docs/rapor.md).
 - Learning objectives (tujuan pembelajaran), end-of-semester summative scores, final grades weighted per school, and achievement descriptions generated from the highest and lowest objectives.
 - Co-curricular projects (kokurikuler) per semester with the graduate-profile dimensions (plus Panca Cinta for madrasahs) and generated descriptions.
+- Report card publishing per class (students see a semester's report card only after the admin publishes it, with the report date), a completeness check per student, one PDF for a whole class, and a class grade ledger in Excel.
 - Report card settings per school: which sections appear (co-curricular, extracurricular, attendance, homeroom notes, parent signature), optional criteria and grade columns, A4 or F4 paper, and the signing place.
 - Extracurricular activities with advisors, members per semester and grades on the report card.
 - Homeroom teachers review each student's report card and add notes.

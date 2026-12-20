@@ -122,3 +122,28 @@ Tanpa migrasi.
 
 1. `git pull`, `php artisan optimize:clear`.
 2. Buka Pengaturan → Rapor dan sesuaikan dengan rapor sekolah.
+
+## Penerbitan, kelengkapan, cetak satu kelas dan leger
+
+Bagian 5b tahap 3.
+
+- **Nilai & Rapot → Penerbitan Rapor** (`/penerbitan-rapor`, admin): daftar kelas di satu semester dengan wali kelas, jumlah siswa yang rapornya lengkap, dan status terbit. Admin menerbitkan rapor satu kelas dengan tanggal rapor, atau membatalkannya.
+- **Siswa** hanya melihat rapor semester yang kelasnya sudah diterbitkan, di daftar rapor, halaman rapor maupun cetakannya (yang belum terbit membalas 403). Admin dan wali kelas tetap bisa membuka semua rapor.
+- **Tanggal rapor** dari penerbitan ditulis di atas tanda tangan, setelah tempat dari Pengaturan Rapor ("Kediri, 20 Desember 2026"). Tanpa tempat, baris itu tidak dicetak.
+- **Kelengkapan** (`/rapor-kelas/{kelas}?kuri=`, admin dan wali kelas itu): tiap siswa dengan jumlah nilai akhir yang terisi dari jumlah mapelnya, dan yang belum: nilai, ketidakhadiran, catatan wali, kokurikuler (setiap kegiatan kokurikuler kelas itu). Komponen yang dimatikan di Pengaturan Rapor tidak dihitung.
+- **Cetak satu kelas** (`/rapor-kelas/{kelas}/cetak`): semua rapor kelas itu dalam satu PDF, tiap siswa mulai di halaman baru, dengan ukuran kertas dari Pengaturan Rapor.
+- **Leger** (`/rapor-kelas/{kelas}/leger`): file Excel satu baris per siswa, satu kolom nilai akhir per mapel (urut seperti rapor), jumlah, rata-rata, lalu sakit, izin dan tanpa keterangan (kalau ketidakhadiran dipakai).
+- Wali kelas membukanya dari menu **Rapot Siswa**, kartu **Rapor satu kelas**.
+- Peringkat kelas tidak ada di rapor maupun leger.
+
+Tabel baru: `penerbitan_rapor` (id_kelas, id_kuri, tanggal, oleh; unik per sekolah, kelas dan semester).
+
+### Deploy
+
+Migration: `2027_01_03_000000_create_penerbitan_rapor`. Migration ini mencatat semua kelas dan semester yang sudah punya riwayat kelas, nilai atau rapot sebagai **sudah terbit** (tanpa tanggal, oleh "Data lama"), jadi siswa tidak kehilangan rapor yang sekarang bisa dibukanya, termasuk semester berjalan. Kelas dan semester baru menunggu diterbitkan admin.
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Kalau rapor semester berjalan belum boleh dilihat siswa, batalkan penerbitannya di Penerbitan Rapor.
+
+Rollback: `php artisan migrate:rollback --step=1` menghapus tabelnya; siswa kembali melihat semua rapor.
