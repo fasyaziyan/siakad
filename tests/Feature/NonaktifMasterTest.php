@@ -71,7 +71,7 @@ class NonaktifMasterTest extends TestCase
         $this->actingAs($this->admin, 'user')->post('/kelas/update/'.self::KELAS, [
             'nama_kelas' => 'A', 'id_wali' => self::GURU_BARU, 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM,
         ])->assertSessionHasErrors(['id_wali' => 'Guru tidak ditemukan di sekolah ini atau sudah nonaktif.']);
-        $this->actingAs($this->admin, 'user')->post('/mapel', ['nama_mapel' => 'IPA', 'id_guru' => self::GURU_BARU, 'id_kelas' => self::KELAS])
+        $this->actingAs($this->admin, 'user')->post('/mapel', ['id_mata_pelajaran' => $this->mataPelajaranBaru('IPA', 'IPA'), 'id_guru' => self::GURU_BARU, 'id_kelas' => self::KELAS])
             ->assertSessionHasErrors('id_guru');
     }
 
@@ -95,7 +95,7 @@ class NonaktifMasterTest extends TestCase
         $this->actingAs($this->admin, 'user')->get('/siswa/pindah/'.self::SISWA_1)->assertOk()->assertDontSee('Kelas Lama');
         $this->actingAs($this->admin, 'user')->get('/semester/kenaikan')->assertOk()->assertDontSee('Kelas Lama');
 
-        $this->actingAs($this->admin, 'user')->post('/mapel', ['nama_mapel' => 'IPA', 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS_KOSONG])
+        $this->actingAs($this->admin, 'user')->post('/mapel', ['id_mata_pelajaran' => $this->mataPelajaranBaru('IPA', 'IPA'), 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS_KOSONG])
             ->assertSessionHasErrors(['id_kelas' => 'Kelas tidak ditemukan di sekolah ini atau sudah nonaktif.']);
         $this->actingAs($this->admin, 'user')->post('/siswa/pindah/'.self::SISWA_1, ['id_kelas' => self::KELAS_KOSONG])
             ->assertSessionHasErrors('id_kelas');

@@ -7,7 +7,7 @@
         <thead class="bg-base-200">
             <tr>
                 <th class="w-12">No</th>
-                <th class="w-32">Kode Mapel</th>
+                <th class="w-24">Kode</th>
                 <th>Nama Mapel</th>
                 <th class="w-20 text-center">KKM</th>
                 <th class="w-28 text-center">Nilai</th>
@@ -17,7 +17,7 @@
             @forelse ($nilai as $data)
             <tr>
                 <td>{{ $loop->iteration }}</td>
-                <td class="text-base-content/60">{{ $data->id_mapel }}</td>
+                <td class="font-mono text-sm text-base-content/60">{{ $data->kode_mapel ?? "-" }}</td>
                 <td class="font-medium">{{ $data->nama_mapel }}</td>
                 <td class="text-center">{{ $kkm }}</td>
                 @if ($koreksi ?? false)

@@ -113,11 +113,11 @@ class PenjagaDataTest extends TestCase
         // Form edit tidak mengirim id_mapel (kolomnya disabled).
         $this->actingAs($this->admin, 'user')
             ->post('/mapel/update/'.self::MAPEL_MTK, [
-                'nama_mapel' => 'Matematika Wajib', 'id_guru' => self::GURU_WALI, 'id_kelas' => self::KELAS,
+                'id_mata_pelajaran' => $this->mpMtk, 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS,
             ])
             ->assertRedirect(route('mapel.index'));
 
-        $this->assertSame('Matematika Wajib', Mapel::findOrFail(self::MAPEL_MTK)->nama_mapel);
+        $this->assertSame(self::GURU_MAPEL, Mapel::findOrFail(self::MAPEL_MTK)->id_guru);
         $this->assertSame(2, Nilai::where('id_mapel', self::MAPEL_MTK)->count());
     }
 

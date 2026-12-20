@@ -122,7 +122,7 @@ class IdInternalTest extends TestCase
             ->assertOk()->assertSee('name="id_guru"', false)->assertSee('value="'.self::GURU_MAPEL.'"', false);
 
         $this->actingAs($this->admin, 'user')->post('/mapel', [
-            'nama_mapel' => 'IPA', 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS,
+            'id_mata_pelajaran' => $this->mataPelajaranBaru('IPA', 'IPA'), 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS,
         ])->assertSessionHasNoErrors();
     }
 

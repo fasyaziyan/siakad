@@ -8,6 +8,7 @@ use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\MasukPengelolaController;
+use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
@@ -99,6 +100,20 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/update/{mapel}', [MapelController::class, 'update'])->name('mapel.update');
         Route::post('/delete/{mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
         Route::post('/aktif/{mapel}', [MapelController::class, 'aktif'])->name('mapel.aktif');
+        // Semua mapel satu kelas sekaligus: centang mapel dan pilih gurunya.
+        Route::get('/kelas/{kelas}', [MapelController::class, 'kelas'])->name('mapel.kelas');
+        Route::post('/kelas/{kelas}', [MapelController::class, 'simpanKelas'])->name('mapel.simpan_kelas');
+    });
+
+    // Katalog mata pelajaran sekolah.
+    Route::prefix('mata-pelajaran')->name('mata-pelajaran.')->group(function () {
+        Route::get('/', [MataPelajaranController::class, 'index'])->name('index');
+        Route::get('/create', [MataPelajaranController::class, 'create'])->name('create');
+        Route::post('/', [MataPelajaranController::class, 'store'])->name('store');
+        Route::get('/edit/{mataPelajaran}', [MataPelajaranController::class, 'edit'])->name('edit');
+        Route::post('/update/{mataPelajaran}', [MataPelajaranController::class, 'update'])->name('update');
+        Route::post('/aktif/{mataPelajaran}', [MataPelajaranController::class, 'aktif'])->name('aktif');
+        Route::post('/delete/{mataPelajaran}', [MataPelajaranController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('kurikulum')->group(function () {
