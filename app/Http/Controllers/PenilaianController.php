@@ -11,7 +11,8 @@ use Illuminate\Validation\Validator;
 
 /**
  * Pengaturan penilaian sekolah oleh admin: kriteria ketercapaian bawaan,
- * kriteria tiap mata pelajaran, dan batas predikat A, B dan C.
+ * kriteria tiap mata pelajaran, batas predikat A, B dan C, dan bobot nilai
+ * akhir (tujuan pembelajaran dan sumatif akhir semester).
  */
 class PenilaianController extends Controller
 {
@@ -31,6 +32,8 @@ class PenilaianController extends Controller
             'predikat.A' => 'required|integer|between:0,100',
             'predikat.B' => 'required|integer|between:0,100',
             'predikat.C' => 'required|integer|between:0,100',
+            // Form selalu mengirimnya; kosong: bobot yang tersimpan tetap.
+            'bobot_tp' => 'nullable|integer|between:0,100',
             'kriteria_mapel' => 'array',
             'kriteria_mapel.*' => 'nullable|integer|between:0,100',
         ], [
@@ -40,6 +43,8 @@ class PenilaianController extends Controller
             'predikat.*.required' => 'Batas predikat harus diisi.',
             'predikat.*.integer' => 'Batas predikat harus angka bulat.',
             'predikat.*.between' => 'Batas predikat harus 0 sampai 100.',
+            'bobot_tp.integer' => 'Bobot harus angka bulat.',
+            'bobot_tp.between' => 'Bobot harus 0 sampai 100.',
             'kriteria_mapel.*.integer' => 'Kriteria harus angka bulat.',
             'kriteria_mapel.*.between' => 'Kriteria harus 0 sampai 100.',
         ]);
@@ -58,10 +63,11 @@ class PenilaianController extends Controller
         $idSah = MataPelajaran::whereIn('id', array_keys($data['kriteria_mapel']))->pluck('id')->map(fn ($id) => (string) $id)->flip();
 
         DB::transaction(function () use ($data, $idSah) {
-            Penilaian::simpan(SekolahAktif::get(), [
+            Penilaian::simpan(SekolahAktif::get(), array_filter([
                 'kriteria' => (int) $data['kriteria'],
                 'predikat' => array_map('intval', $data['predikat']),
-            ]);
+                'bobot_tp' => isset($data['bobot_tp']) ? (int) $data['bobot_tp'] : null,
+            ], fn ($nilai) => $nilai !== null));
 
             foreach ($data['kriteria_mapel'] as $id => $kriteria) {
                 if (! $idSah->has((string) $id)) {
