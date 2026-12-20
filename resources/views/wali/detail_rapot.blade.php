@@ -24,11 +24,16 @@
   </div>
 @endif
 @include('rapot._pilih_semester', ['rute' => 'wali.detail_rapot'])
-@unless ($semester_sekarang)
+@if ($rapot_terkunci && $semester_sekarang)
+<div class="alert alert-info" role="alert">
+    <i class="mdi mdi-lock"></i> Rapot ini sudah dikunci, jadi hanya bisa dilihat dan dicetak.
+</div>
+@elseif (! $semester_sekarang)
 <div class="alert alert-info" role="alert">
     <i class="mdi mdi-information"></i> Rapot semester lalu hanya bisa dilihat dan dicetak.
 </div>
-@endunless
+@endif
+@php($boleh_ubah = $semester_sekarang && ! $rapot_terkunci)
     <div class="grid-margin stretch-card">
         <div class="card">
             <div class="card-body">
@@ -96,32 +101,32 @@
                 <div class="form-group">
                     <label>Catatan Wali Kelas</label>
                     <textarea class="form-control" autocomplete="off" name="keterangan"
-                        value="{{ $catatan?->keterangan }}" @disabled(! $semester_sekarang)>{{ $catatan?->keterangan }}</textarea>
+                        value="{{ $catatan?->keterangan }}" @disabled(! $boleh_ubah)>{{ $catatan?->keterangan }}</textarea>
                 </div>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Sakit</label>
                             <input class="form-control" type="text" autocomplete="off" name="sakit"
-                                value="{{ $catatan?->sakit }}" style="text-align: center" @disabled(! $semester_sekarang)>
+                                value="{{ $catatan?->sakit }}" style="text-align: center" @disabled(! $boleh_ubah)>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Izin</label>
                             <input class="form-control" type="text" autocomplete="off" name="izin"
-                                value="{{ $catatan?->izin }}" style="text-align: center" @disabled(! $semester_sekarang)>
+                                value="{{ $catatan?->izin }}" style="text-align: center" @disabled(! $boleh_ubah)>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Alfa</label>
                             <input class="form-control" type="text" autocomplete="off" name="alpa"
-                                value="{{ $catatan?->alpa }}" style="text-align: center" @disabled(! $semester_sekarang)>
+                                value="{{ $catatan?->alpa }}" style="text-align: center" @disabled(! $boleh_ubah)>
                         </div>
                     </div>
                 </div>
-                @if (! $semester_sekarang)
+                @if (! $boleh_ubah)
                 @elseif( $jadwal->count() == !0 )
                 <a type="button" class="btn btn-primary btn-icon-text float-right simpan_ket">Simpan</a>
                 @else
@@ -136,7 +141,7 @@
     </div>
 @endsection
 @section('script')
-@if ($semester_sekarang)
+@if ($semester_sekarang && ! $rapot_terkunci)
 <script>
     $('.simpan_ket').click(function () {
         var nisn = $('input[name="nisn"]').val();

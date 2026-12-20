@@ -7,7 +7,11 @@ use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\KKM;
 use App\Models\Jadwal;
+use App\Models\LogKunciRapot;
+use App\Models\RiwayatKelas;
+use App\Services\KunciRapot;
 use App\Services\RapotService;
+use Illuminate\Support\Facades\Auth;
 use App\Support\DataTablesSql;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
@@ -45,23 +49,31 @@ class NilaiController extends Controller
             }
         }
 
+        $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, array_map(fn ($item) => (string) ($nisn[$item] ?? ''), array_keys($nilai)));
+        if ($terkunci->isNotEmpty()) {
+            abort(422, 'Rapot semester ini sudah dikunci untuk: '.$terkunci->implode(', ').'.');
+        }
+
         foreach ($nilai as $item => $value) {
             Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
         }
         return redirect()->route('raport.mapel')->with('success', 'Data Nilai Berhasil Ditambahkan');
     }
     
-    public function shownilai (Request $request, Mapel $mapel){
+    public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
         $this->authorize('inputNilai', $mapel);
         $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
-        Nilai::siapkanBaris($siswa2->pluck('nisn'), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
+        // Rapot yang sudah dikunci hanya ditampilkan, tidak bisa diisi.
+        $terkunci = $kunci->nisnTerkunci($id_kuri->id_kuri, $siswa2->pluck('nisn'));
+        Nilai::siapkanBaris($siswa2->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
+        $terkunci = $terkunci->map(fn ($n) => (string) $n)->all();
         $siswa = Siswa::where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
         // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
         $detnilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
         // dd($id_kuri);
-        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai'));
+        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci'));
     }
 
     public function show (Request $request){
@@ -82,8 +94,68 @@ class NilaiController extends Controller
     public function shownilaiadmin (Request $request, RapotService $rapot, Siswa $siswa){
         $rapot->siapkanBaris($siswa);
         $daftar_semester = $rapot->daftarSemester($siswa);
-        return view('admin_new.detail_raport', $rapot->semester($siswa, $this->semesterDipilih($request))->toView()
-            + compact('siswa', 'daftar_semester'));
+        $data = $rapot->semester($siswa, $this->semesterDipilih($request));
+        $log_kunci = LogKunciRapot::where('nisn', $siswa->nisn)->where('id_kuri', $data->idKuri)
+            ->latest('id')->take(10)->get();
+        return view('admin_new.detail_raport', $data->toView() + compact('siswa', 'daftar_semester', 'log_kunci'));
+    }
+
+    /**
+     * Kunci lagi rapot yang sudah dibuka untuk koreksi.
+     */
+    public function kunci_rapot (Request $request, KunciRapot $kunci, Siswa $siswa){
+        $riwayat = $this->riwayatRapot($request, $siswa);
+        $kunci->kunci($riwayat, $this->namaAdmin(), 'Dikunci lagi oleh admin');
+        return redirect($this->halamanRapot($siswa, $riwayat))->with('success', 'Rapot sudah dikunci.');
+    }
+
+    /**
+     * Buka kunci satu rapot supaya bisa dikoreksi, dengan alasan.
+     */
+    public function buka_rapot (Request $request, KunciRapot $kunci, Siswa $siswa){
+        $request->validate(['alasan' => 'required|string|max:255'], ['alasan.required' => 'Alasan buka kunci harus diisi!']);
+        $riwayat = $this->riwayatRapot($request, $siswa);
+        abort_unless($riwayat->terkunci(), 422, 'Rapot ini tidak sedang dikunci.');
+        $kunci->buka($riwayat, $this->namaAdmin(), $request->input('alasan'));
+        return redirect($this->halamanRapot($siswa, $riwayat))->with('success', 'Kunci rapot dibuka. Kunci lagi setelah selesai koreksi.');
+    }
+
+    /**
+     * Koreksi nilai dan catatan rapot semester lalu yang kuncinya sudah dibuka.
+     */
+    public function koreksi_rapot (Request $request, RapotService $rapot, Siswa $siswa){
+        $request->validate([
+            'nilai' => 'array',
+            'nilai.*' => 'nullable|integer|min:0|max:100',
+            'keterangan' => 'nullable|string|max:255',
+            'sakit' => 'nullable|integer|min:0',
+            'izin' => 'nullable|integer|min:0',
+            'alpa' => 'nullable|integer|min:0',
+        ], [
+            'nilai.*.integer' => 'Nilai harus angka.',
+            'nilai.*.min' => 'Nilai paling kecil 0.',
+            'nilai.*.max' => 'Nilai paling besar 100.',
+        ]);
+
+        $data = $rapot->semester($siswa, $this->semesterDipilih($request));
+        $rapot->koreksi($siswa, $data, $request->input('nilai', []), $request->only('keterangan', 'sakit', 'izin', 'alpa'));
+        return redirect($this->halamanRapot($siswa, $data->riwayat))->with('success', 'Koreksi rapot disimpan.');
+    }
+
+    private function riwayatRapot(Request $request, Siswa $siswa): RiwayatKelas
+    {
+        $kuri = $this->semesterDipilih($request) ?? Kelas::whereKey($siswa->id_kelas)->value('id_kuri');
+        return RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', $kuri)->firstOrFail();
+    }
+
+    private function halamanRapot(Siswa $siswa, ?RiwayatKelas $riwayat): string
+    {
+        return route('nilai.showadmin', ['siswa' => $siswa->nisn, 'kuri' => $riwayat?->id_kuri]);
+    }
+
+    private function namaAdmin(): ?string
+    {
+        return Auth::guard('user')->user()?->name;
     }
 
     public function nilaimapel (){
@@ -112,7 +184,8 @@ class NilaiController extends Controller
         $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
         $siswa = Siswa::where('id_kelas', $id_kelas)->get();
-        Nilai::siapkanBaris($siswa->pluck('nisn'), [$mapel->id_mapel], $id_kuri, $id_kelas);
+        $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, $siswa->pluck('nisn'));
+        Nilai::siapkanBaris($siswa->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri, $id_kelas);
         $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);
         return view('admin_new.nilai_mapel_detail', compact('nilai', 'mapel', 'siswa'));

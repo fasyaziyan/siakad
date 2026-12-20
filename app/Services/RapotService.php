@@ -12,6 +12,7 @@ use App\Models\Siswa;
 use App\Support\NamaFilePdf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,6 +21,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RapotService
 {
+    public function __construct(private readonly KunciRapot $kunci = new KunciRapot())
+    {
+    }
+
     /**
      * Kurikulum kelas siswa sekarang.
      */
@@ -141,6 +146,10 @@ class RapotService
     public function siapkanBaris(Siswa $siswa): void
     {
         $idKuri = $this->kurikulumSekarang($siswa);
+        if ($this->kunci->terkunci($siswa->nisn, $idKuri)) {
+            // Rapot yang dikunci tidak boleh bertambah baris.
+            return;
+        }
 
         Nilai::siapkanBaris(
             [$siswa->nisn],
@@ -165,10 +174,40 @@ class RapotService
      */
     public function simpanCatatan(Siswa $siswa, array $catatan): void
     {
+        $idKuri = $this->kurikulumSekarang($siswa);
+        abort_if($this->kunci->terkunci($siswa->nisn, $idKuri), 422, 'Rapot semester ini sudah dikunci.');
+
         Rapot::updateOrCreate(
-            ['nisn' => $siswa->nisn, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $this->kurikulumSekarang($siswa)],
+            ['nisn' => $siswa->nisn, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri],
             $catatan,
         );
+    }
+
+    /**
+     * Koreksi nilai dan catatan rapot semester lalu oleh admin. Hanya untuk
+     * rapot yang kuncinya sudah dibuka admin.
+     *
+     * @param  array<int|string, mixed>  $nilai  id baris detnilai => nilai
+     * @param  array<string, mixed>  $catatan
+     */
+    public function koreksi(Siswa $siswa, RapotData $rapot, array $nilai, array $catatan): void
+    {
+        abort_unless($rapot->bolehDikoreksi(), 422, 'Buka kunci rapot ini dulu sebelum mengoreksi.');
+
+        $idKelas = $rapot->riwayat?->id_kelas;
+        $barisSah = $rapot->nilai->pluck('id_detnilai')->map(fn ($id) => (string) $id)->flip();
+
+        DB::transaction(function () use ($siswa, $rapot, $nilai, $catatan, $idKelas, $barisSah) {
+            foreach ($nilai as $id => $angka) {
+                abort_unless($barisSah->has((string) $id), 422, 'Baris nilai bukan milik rapot ini.');
+                Nilai::whereKey($id)->update(['nilai' => $angka === '' ? null : $angka]);
+            }
+
+            Rapot::updateOrCreate(
+                ['nisn' => $siswa->nisn, 'id_kelas' => $idKelas, 'id_kuri' => $rapot->idKuri],
+                $catatan,
+            );
+        });
     }
 
     /**
@@ -195,11 +234,18 @@ class RapotService
     private function untuk(Siswa $siswa, ?RiwayatKelas $riwayat, ?string $idKuri, bool $sekarang): RapotData
     {
         $idKelas = $riwayat?->id_kelas ?? $siswa->id_kelas;
+        $terkunci = $riwayat?->terkunci() ?? false;
 
         // Nilai dibaca dari baris detnilai siswa di kelas dan semester itu, jadi
         // tetap terbaca setelah siswa pindah kelas. Baris rapot (catatan wali)
         // ikut digabung kalau ada, seperti dulu.
-        $nilai = Mapel::join('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
+        //
+        // Rapot yang dikunci memakai nama mapel yang disalin saat dikunci, dan
+        // tetap menampilkan nilai yang mapelnya sudah dihapus.
+        $nilai = ($terkunci
+            ? Mapel::rightJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
+                ->where(fn ($q) => $q->whereNotNull('mapel.id_mapel')->orWhereNotNull('detnilai.snapshot_nama_mapel'))
+            : Mapel::join('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel'))
             ->leftJoin('rapot', function ($join) use ($idKelas, $idKuri) {
                 $join->on('rapot.nisn', '=', 'detnilai.nisn')
                     ->where('rapot.id_kuri', '=', $idKuri)
@@ -208,6 +254,11 @@ class RapotService
             ->where('detnilai.id_kelas', '=', $idKelas)
             ->where('detnilai.nisn', '=', $siswa->nisn)
             ->where('detnilai.id_kuri', '=', $idKuri)
+            // Sama dengan select * (kolom rapot menimpa kolom bernama sama), plus
+            // nama mapel dari salinan kalau ada dan id baris detnilai.
+            ->select('mapel.*', 'detnilai.*', 'rapot.*')
+            ->selectRaw('COALESCE(detnilai.snapshot_nama_mapel, mapel.nama_mapel) AS nama_mapel')
+            ->selectRaw('detnilai.id AS id_detnilai')
             ->get();
 
         $total = $nilai->sum('nilai');
@@ -218,7 +269,10 @@ class RapotService
             ->where('id_kuri', $idKuri)
             ->first();
 
-        return new RapotData($nilai, $total, $rataRata, $this->kkm(), $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang);
+        // KKM yang disalin saat dikunci; KKM sekolah kalau belum dikunci.
+        $kkm = $terkunci && $catatan?->kkm !== null ? $catatan->kkm : $this->kkm();
+
+        return new RapotData($nilai, $total, $rataRata, $kkm, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat);
     }
 
     /**

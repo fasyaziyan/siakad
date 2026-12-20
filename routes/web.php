@@ -9,6 +9,7 @@ use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\TingkatController;
 use App\Http\Controllers\WaliController;
@@ -100,6 +101,16 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/edit/{siswa}', [SiswaController::class, 'edit'])->name('siswa.edit');
         Route::post('/update/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
         Route::post('/delete/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
+        Route::get('/pindah/{siswa}', [SiswaController::class, 'pindah'])->name('siswa.pindah');
+        Route::post('/pindah/{siswa}', [SiswaController::class, 'simpan_pindah'])->name('siswa.simpan_pindah');
+    });
+
+    // Tutup semester (kunci rapot) dan kenaikan kelas.
+    Route::prefix('semester')->group(function () {
+        Route::get('/', [SemesterController::class, 'index'])->name('semester.index');
+        Route::post('/tutup', [SemesterController::class, 'tutup'])->name('semester.tutup');
+        Route::get('/kenaikan', [SemesterController::class, 'kenaikan'])->name('semester.kenaikan');
+        Route::post('/kenaikan', [SemesterController::class, 'simpanKenaikan'])->name('semester.simpan_kenaikan');
     });
 
     Route::prefix('admin')->group(function () {
@@ -116,6 +127,9 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/show/{siswa}', [NilaiController::class, 'shownilaiadmin'])->name('nilai.showadmin');
         Route::get('/showmapel/{id_kelas}', [NilaiController::class, 'showmapel'])->name('nilai.showmapel');
         Route::get('/mapel/detail/{mapel}', [NilaiController::class, 'showmapel_detail'])->name('nilai.showmapel_detail');
+        Route::post('/kunci/{siswa}', [NilaiController::class, 'kunci_rapot'])->name('nilai.kunci');
+        Route::post('/buka/{siswa}', [NilaiController::class, 'buka_rapot'])->name('nilai.buka');
+        Route::post('/koreksi/{siswa}', [NilaiController::class, 'koreksi_rapot'])->name('nilai.koreksi');
         Route::post('/setkkm', [NilaiController::class, 'setkkm'])->name('nilai.setkkm');
         Route::get('/jadwal', [NilaiController::class, 'jadwal'])->name('nilai.jadwal');
         Route::post('/jadwal', [NilaiController::class, 'store_jadwal'])->name('jadwal.store');
