@@ -1,12 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Http\Requests\UpdateKelasRequest;
+use App\Http\Requests\StoreKelasRequest;
 use App\Models\Kelas;
 use App\Models\Guru;
 use App\Models\Siswa;
 use App\Models\Tingkat;
 use App\Models\Kurikulum;
-use App\Rules\TingkatValidate;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
@@ -37,19 +39,9 @@ class KelasController extends Controller
         return view('kelas.create',compact('kelas', 'guru', 'tingkat', 'kurikulum'));
     }
 
-    public function store(Request $request)
+    public function store(StoreKelasRequest $request)
     {
         $id = IdGenerator::generate(['table' => 'kelas', 'field' => 'id_kelas', 'length' => 10, 'prefix' =>'KLS-']);
-
-        $request->validate([
-            'nama_kelas' => 'required',
-            'id_tingkat' => ['required', new TingkatValidate],
-            'nip' => 'required',
-        ],
-        [
-            'nama_kelas.required' => 'Nama Kelas harus diisi!',
-            'nip.required' => 'NIP harus diisi!',
-        ]);
 
         $kelas = new Kelas;
         $kelas->id_kelas = $id;
@@ -62,27 +54,14 @@ class KelasController extends Controller
         return redirect()->route('kelas.index')->with('simpan', 'Data Berhasil Ditambah');
     }
 
-    public function edit(Request $request, $id_kelas){
-        $kelas = Kelas::findorFail($id_kelas);
+    public function edit(Request $request, Kelas $kelas){
         $guru = Guru::get();
         $tingkat = Tingkat::get();
         $kurikulum = Kurikulum::get();
         return view('kelas.edit', compact('kelas', 'guru', 'tingkat', 'kurikulum'));
     }
 
-    public function update(Request $request, $id_kelas){
-        $kelas = Kelas::find($id_kelas);
-
-        $request->validate([
-            'nama_kelas' => 'required',
-            'nip' => 'required',
-        ],
-        [
-            'nama_kelas.required' => 'Nama Kelas harus diisi!',
-            'tahun.required' => 'Tahun harus diisi!',
-            'nip.required' => 'NIP harus diisi!',
-        ]);
-
+    public function update(UpdateKelasRequest $request, Kelas $kelas){
         $kelas -> id_kelas = $request->id_kelas;
         $kelas -> nip = $request->nip;
         $kelas -> id_tingkat = $request->id_tingkat;
@@ -93,22 +72,19 @@ class KelasController extends Controller
         return redirect()->route('kelas.index')->with('edit', 'Data Berhasil Diubah');
     }
 
-    public function destroy($id_kelas){
-        $kelas = Kelas::find($id_kelas);
+    public function destroy(Kelas $kelas){
         $kelas -> delete();
         return redirect()->back();
     }
 
-    public function detail_kelas($id_kelas){
-        $kelas = Kelas::find($id_kelas);
-        $siswa = Siswa::where('id_kelas', $id_kelas)->orderBy('nama', 'asc')->get();
+    public function detail_kelas(Kelas $kelas){
+        $siswa = Siswa::where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
         return view('admin_new.detail_kelas', compact('siswa', 'kelas'));
     }
 
-    public function absen($kelas_id){
-        $kelas = Kelas::find($kelas_id);
+    public function absen(Kelas $kelas){
         $bulan = Carbon::now('Asia/Jakarta')->format('F');
-        $siswa = Siswa::where('id_kelas', $kelas_id)->orderBy('nama', 'asc')->get();
+        $siswa = Siswa::where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
         $pdf = PDF::loadView('admin_new.absen', compact('siswa', 'kelas', 'bulan'));
         $pdf->setPaper('A4', 'landscape');
         return $pdf->stream($this->pdfFilename("Absensi ".$kelas->tingkat->nama_tingkat."-".$kelas->nama_kelas." ".$bulan.".pdf"));

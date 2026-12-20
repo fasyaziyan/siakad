@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\NamaFilePdf;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -12,12 +13,11 @@ class Controller extends BaseController
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
     /**
-     * Nama file PDF tidak boleh mengandung "/" atau "\" (misalnya tahun ajaran "2025/2026"),
-     * karena laravel-dompdf v3 memakai HeaderUtils Symfony yang menolak karakter itu.
+     * Nama file PDF yang aman untuk header Content-Disposition, lihat NamaFilePdf.
      */
     protected function pdfFilename(string $filename): string
     {
-        return str_replace(['/', '\\'], '-', $filename);
+        return NamaFilePdf::aman($filename);
     }
 
     /**

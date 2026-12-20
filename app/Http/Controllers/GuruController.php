@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Http\Requests\UpdateGuruRequest;
+use App\Http\Requests\StoreGuruRequest;
 use App\Models\Guru;
 use App\Models\Mapel;
 use App\Models\Kelas;
@@ -31,42 +34,7 @@ class GuruController extends Controller
         return view('guru.create');
     }
 
-    public function store(Request $request){
-        $request->validate(
-            [
-                'nip' => 'required|numeric',
-                'nama_guru' => 'required',
-                'tempat_lahir' => 'required',
-                'alamat' => 'required',
-                'telepon' => 'required|regex:/^([0-9\s\-\+\(\)]*)$/|max:15|min:10',
-                'jenis_kelamin' => 'required',
-                'tanggal_lahir' => 'required',
-                'agama' => 'required',
-                'pendidikan' => 'required',
-                'email' => 'required|email:rfc,dns',
-                'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            ],
-            [
-                'nip.required' => 'NIP harus diisi!',
-                'nip.numeric' => 'NIP harus berupa angka!',
-                'nama_guru.required' => 'Nama harus diisi!',
-                'tempat_lahir.required' => 'Tempat lahir harus diisi!',
-                'alamat.required' => 'Alamat harus diisi!',
-                'telepon.required' => 'Telepon harus diisi!',
-                'telepon.regex' => 'Telepon harus berupa angka!',
-                'telepon.max' => 'Telepon maksimal 15 karakter!',
-                'telepon.min' => 'Telepon minimal 10 karakter!',
-                'agama.required' => 'Agama harus diisi!',
-                'pendidikan.required' => 'Pendidikan harus diisi!',
-                'email.required' => 'Email harus diisi!',
-                'email.email' => 'Email harus valid!',
-                'foto.image' => 'Foto harus berupa gambar!',
-                'foto.mimes' => 'Foto harus berupa gambar!',
-                'foto.max' => 'Foto maksimal 2 Mb',
-                'jenis_kelamin.required' => 'Jenis kelamin harus diisi!',
-                'tanggal_lahir.required' => 'Tanggal lahir harus diisi!',
-            ]
-        );
+    public function store(StoreGuruRequest $request){
         $data = $request->all();
         $levels = 'guru';
         $pass = PasswordAwal::buat();
@@ -100,49 +68,14 @@ class GuruController extends Controller
             ->with('simpan', 'Data Berhasil Ditambah')
             ->with('password_awal', ['email' => $guru->email, 'password' => $pass]);
     }
-    public function edit(Request $request, $nip){
-        $guru = Guru::findorFail($nip);
+    public function edit(Request $request, Guru $guru){
         $mapel = Mapel::get();
         $kelas = Kelas::get();
-        $detguru = Detail_guru::where('nip', $nip)->get();
+        $detguru = Detail_guru::where('nip', $guru->nip)->get();
         return view('guru.edit', compact('guru', 'kelas', 'mapel', 'detguru'));
     }
-    public function update(Request $request, $nip){
-        $guru = guru::find($nip);
+    public function update(UpdateGuruRequest $request, Guru $guru){
         $data = $request->all();
-
-        $request->validate(
-            [
-                'nama_guru' => 'required',
-                'tempat_lahir' => 'required',
-                'alamat' => 'required',
-                'telepon' => 'required|regex:/^([0-9\s\-\+\(\)]*)$/|max:15|min:10',
-                'jenis_kelamin' => 'required',
-                'tanggal_lahir' => 'required',
-                'agama' => 'required',
-                'pendidikan' => 'required',
-                'email' => 'required|email:rfc,dns',
-                'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            ],
-            [
-                'nama_guru.required' => 'Nama harus diisi!',
-                'tempat_lahir.required' => 'Tempat lahir harus diisi!',
-                'alamat.required' => 'Alamat harus diisi!',
-                'telepon.required' => 'Telepon harus diisi!',
-                'telepon.regex' => 'Telepon harus berupa angka!',
-                'telepon.max' => 'Telepon maksimal 15 karakter!',
-                'telepon.min' => 'Telepon minimal 10 karakter!',
-                'agama.required' => 'Agama harus diisi!',
-                'pendidikan.required' => 'Pendidikan harus diisi!',
-                'email.required' => 'Email harus diisi!',
-                'email.email' => 'Email harus valid!',
-                'foto.image' => 'Foto harus berupa gambar!',
-                'foto.mimes' => 'Foto harus berupa gambar!',
-                'foto.max' => 'Foto maksimal 2 Mb',
-                'jenis_kelamin.required' => 'Jenis kelamin harus diisi!',
-                'tanggal_lahir.required' => 'Tanggal lahir harus diisi!',
-            ]
-        );
 
         $guru->nip = $request->nip;
         $guru->nama_guru = $request->nama_guru;
@@ -169,14 +102,12 @@ class GuruController extends Controller
 
         return redirect()->route('guru.index')->with('edit', 'Data Berhasil Diubah');
     }
-    public function destroy($nip){
-        $guru = guru::findOrFail($nip);
+    public function destroy(Guru $guru){
         $this->hapusFoto('img/guru', $guru->foto);
         $guru->delete();
         return redirect()->back();
     }
     public function profile (Request $request){
-
         $guru = Auth::guard('guru')->user();
 
         return view('guru.profile', compact('guru'));

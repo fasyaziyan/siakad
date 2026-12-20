@@ -36,14 +36,11 @@ class AdminController extends Controller
         return redirect()->route('admin.index')->with('simpan', 'Data Berhasil Ditambah');
     }
 
-    public function edit(Request $request, $id){
-        $admin = User::findorFail($id);
+    public function edit(Request $request, User $admin){
         return view('admin.edit', compact('admin'));
     }
 
-    public function update(Request $request, $id){
-        $admin = User::find($id);
-
+    public function update(Request $request, User $admin){
         $admin->name = $request->name;
         $admin->email = $request->email;
         $admin->password = Hash::make($request['password']);
@@ -52,8 +49,7 @@ class AdminController extends Controller
         return redirect()->route('admin.index')->with('edit', 'Data Berhasil Diubah');
     }
 
-    public function destroy($id){
-        $admin = User::find($id);
+    public function destroy(User $admin){
         $admin -> delete();
         return redirect()->back();
     }
