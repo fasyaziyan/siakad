@@ -24,6 +24,8 @@ class SekolahTest extends TestCase
     private const MIGRATION = '2026_12_24_000000_create_sekolah_dan_sekolah_id.php';
     private const MIGRATION_ID_INTERNAL = '2026_12_25_000000_id_internal_siswa_guru.php';
     private const MIGRATION_PENGELOLA = '2026_12_26_000000_create_pengelola.php';
+    // Membuat index unik dengan sekolah_id, jadi di-rollback lebih dulu.
+    private const MIGRATION_KELENGKAPAN = '2026_12_29_000000_kelengkapan_data_siswa_guru.php';
 
     public function test_satu_sekolah_dibuka_dari_alamat_mana_pun(): void
     {
@@ -206,6 +208,7 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
         $pengelola->down();
         $idInternal->down();
         $migration->down();
@@ -249,6 +252,7 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
         $pengelola->down();
         $idInternal->down();
         $migration->down();

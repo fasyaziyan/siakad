@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Support\DataTablesSql;
+use App\Support\KelengkapanData;
 use App\Support\PasswordAwal;
 
 class GuruController extends Controller
@@ -22,7 +23,7 @@ class GuruController extends Controller
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Guru::query()->filterAktif($request->query('status')),
+                KelengkapanData::saringGuru(Guru::query()->filterAktif($request->query('status')), $request->query('kurang')),
                 [
                     'nama_guru' => 'guru.nama_guru',
                     'alamat' => 'guru.alamat',
@@ -33,7 +34,7 @@ class GuruController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        return view('guru.index');
+        return view('guru.index', ['kurang' => KelengkapanData::ringkasanGuru()]);
     }
 
     public function create(){
@@ -46,7 +47,8 @@ class GuruController extends Controller
         $bypass = Hash::make($pass);
 
         $guru = new Guru;
-        $guru->nip = $request->nip;
+        $guru->nip = $request->nip ?: null;
+        $guru->nuptk = $request->nuptk ?: null;
         $guru->nama_guru = $request->nama_guru;
         $guru->jenis_kelamin = $request->jenis_kelamin;
         $guru->tempat_lahir = $request->tempat_lahir;
@@ -82,7 +84,8 @@ class GuruController extends Controller
     public function update(UpdateGuruRequest $request, Guru $guru){
         $data = $request->all();
 
-        $guru->nip = $request->nip;
+        $guru->nip = $request->nip ?: null;
+        $guru->nuptk = $request->nuptk ?: null;
         $guru->nama_guru = $request->nama_guru;
         $guru->jenis_kelamin = $request->jenis_kelamin;
         $guru->tempat_lahir = $request->tempat_lahir;
