@@ -8,7 +8,11 @@ use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
+use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
+use App\Http\Controllers\Pengelola\MasukSekolahController;
+use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\SiswaController;
@@ -206,3 +210,36 @@ Route::middleware(['auth:user,guru,siswa', 'role:siswa', 'siswa.aktif'])->group(
 //     });
 // });
 // Auth::routes();
+/*
+| Pengelola siakad (super admin): semua sekolah, di /pengelola. Kalau
+| SIAKAD_HOST_PENGELOLA diisi, hanya terbuka di alamat itu. Akun dibuat
+| dengan `php artisan siakad:pengelola`.
+*/
+Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->group(function () {
+    Route::middleware('guest:pengelola')->group(function () {
+        Route::get('/login', [PengelolaLoginController::class, 'form'])->name('login');
+        Route::post('/login', [PengelolaLoginController::class, 'login'])->name('login.post');
+    });
+
+    Route::middleware('auth:pengelola')->group(function () {
+        Route::post('/logout', [PengelolaLoginController::class, 'logout'])->name('logout');
+        Route::get('/', [PengelolaSekolahController::class, 'index'])->name('index');
+        Route::get('/log', [PengelolaSekolahController::class, 'log'])->name('log');
+        Route::get('/sekolah/baru', [PengelolaSekolahController::class, 'create'])->name('sekolah.create');
+        Route::post('/sekolah', [PengelolaSekolahController::class, 'store'])->name('sekolah.store');
+        Route::get('/sekolah/{sekolah}', [PengelolaSekolahController::class, 'show'])->name('sekolah.show');
+        Route::get('/sekolah/{sekolah}/ubah', [PengelolaSekolahController::class, 'edit'])->name('sekolah.edit');
+        Route::put('/sekolah/{sekolah}', [PengelolaSekolahController::class, 'update'])->name('sekolah.update');
+        Route::post('/sekolah/{sekolah}/status', [PengelolaSekolahController::class, 'status'])->name('sekolah.status');
+        Route::post('/sekolah/{sekolah}/admin/{admin}/password', [PengelolaSekolahController::class, 'passwordAdmin'])
+            ->whereNumber('admin')->name('sekolah.password-admin');
+        Route::post('/sekolah/{sekolah}/masuk', MasukSekolahController::class)->name('sekolah.masuk');
+    });
+});
+
+// Di alamat sekolah: tautan sekali pakai dari halaman pengelola untuk masuk
+// sebagai admin, dan tombol Selesai di spanduk bantuan.
+Route::get('/masuk-pengelola/{token}', [MasukPengelolaController::class, 'masuk'])
+    ->middleware('throttle:10,1')->name('masuk-pengelola');
+Route::post('/masuk-pengelola/selesai', [MasukPengelolaController::class, 'selesai'])
+    ->middleware(['auth:user', 'role:user'])->name('masuk-pengelola.selesai');

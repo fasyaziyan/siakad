@@ -374,8 +374,13 @@ class IsolasiSekolahTest extends TestCase
             ->map(fn ($c) => (new $c)->getTable())
             ->sort()->values()->all();
 
+        // log_pengelola sengaja tidak disaring: hanya dibaca di area pengelola
+        // (semua sekolah) dan boleh tanpa sekolah.
+        $bukanDataSekolah = ['log_pengelola'];
+
         $tabel = collect(Schema::getTableListing(schemaQualified: false))
             ->filter(fn ($t) => Schema::hasColumn($t, 'sekolah_id'))
+            ->reject(fn ($t) => in_array($t, $bukanDataSekolah, true))
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);

@@ -9,6 +9,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 **Many schools, one app**
 - One database for many client schools. Every table carries a `sekolah_id`, and every query is scoped to the school opened from the address (`{slug}.SIAKAD_DOMAIN`, the school's own domain, or a default school). Tests try every route with another school's IDs to prove nothing leaks.
 - Per-school identity (name, level, Kemendikdasmen or Kemenag, report-card letterhead and principal) set by the school's admin. See [docs/multi-sekolah.md](docs/multi-sekolah.md).
+- Operator area at `/pengelola` (super admin): all schools with usage, add, edit, stop or reactivate a school, reset a school admin's password, and log in as a school admin to help, with every action logged.
 
 **Roles and access**
 - Separate logins and dashboards for **admin**, **teachers** and **students** (multi-guard authentication with role-based access).

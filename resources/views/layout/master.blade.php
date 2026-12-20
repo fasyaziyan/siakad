@@ -18,6 +18,17 @@
         <input id="sidebar" type="checkbox" class="drawer-toggle">
         <div class="drawer-content flex min-h-screen min-w-0 flex-col">
             @include('layout.navbar')
+            @if (session()->has(\App\Http\Controllers\MasukPengelolaController::SESI))
+            {{-- Pengelola siakad sedang masuk sebagai admin untuk membantu (dicatat di log pengelola). --}}
+            <div role="alert" class="alert alert-warning rounded-none border-x-0 border-t-0" data-spanduk-pengelola>
+                <span class="icon-[lucide--life-buoy] size-5"></span>
+                <span>Pengelola siakad sedang membantu sekolah ini sebagai {{ auth('user')->user()?->name }}. Semua kunjungan ini tercatat.</span>
+                <form action="{{ route('masuk-pengelola.selesai') }}" method="post">
+                    @csrf
+                    <button type="submit" class="btn btn-sm">Selesai</button>
+                </form>
+            </div>
+            @endif
             <main class="flex-1 p-4 sm:p-6 lg:p-8">
                 @yield('content')
             </main>
