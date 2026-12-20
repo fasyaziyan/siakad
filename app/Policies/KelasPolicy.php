@@ -13,6 +13,6 @@ class KelasPolicy
     /** Guru hanya boleh membuka kelas yang dia walikan. */
     public function wali(Guru $guru, Kelas $kelas): bool
     {
-        return $this->samaNip($guru, $kelas->nip);
+        return $this->samaNip($guru, $kelas->id_wali);
     }
 }

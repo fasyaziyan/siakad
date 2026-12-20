@@ -1,6 +1,6 @@
 {{--
     Identitas siswa di atas rapot: NISN, nama, kelas dan semester.
-    $label berisi tingkat, kelas, semester. $hidden mengirim nisn, id_kelas
+    $label berisi tingkat, kelas, semester. $hidden mengirim id_siswa, id_kelas
     dan id_kuri untuk simpan catatan wali.
 --}}
 <x-card class="mb-6">
@@ -23,7 +23,7 @@
         </div>
     </dl>
     @if ($hidden ?? false)
-    <input type="hidden" name="nisn" value="{{ $siswa->nisn }}">
+    <input type="hidden" name="id_siswa" value="{{ $siswa->id_siswa }}">
     <input type="hidden" name="id_kelas" value="{{ $siswa->id_kelas }}">
     <input type="hidden" name="id_kuri" value="{{ $id_kuri }}">
     @endif

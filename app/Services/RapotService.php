@@ -61,7 +61,7 @@ class RapotService
             return null;
         }
 
-        $riwayat = RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', $idKuri)->first();
+        $riwayat = RiwayatKelas::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)->first();
         if ($riwayat !== null) {
             return $riwayat;
         }
@@ -70,10 +70,10 @@ class RapotService
             return RiwayatKelas::catatSekarang($siswa);
         }
 
-        $idKelas = $this->tebakKelas($siswa->nisn, $idKuri);
+        $idKelas = $this->tebakKelas($siswa->id_siswa, $idKuri);
 
         return $idKelas === null ? null : new RiwayatKelas([
-            'nisn' => $siswa->nisn, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas, 'status' => RiwayatKelas::SELESAI,
+            'id_siswa' => $siswa->id_siswa, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas, 'status' => RiwayatKelas::SELESAI,
         ]);
     }
 
@@ -86,20 +86,20 @@ class RapotService
     public function daftarSemester(Siswa $siswa): Collection
     {
         $tercatat = RiwayatKelas::with('kelas.tingkat', 'kelas.guru', 'kurikulum')
-            ->where('nisn', $siswa->nisn)
+            ->where('id_siswa', $siswa->id_siswa)
             ->get()
             ->keyBy('id_kuri');
 
-        $lainnya = Nilai::where('nisn', $siswa->nisn)->distinct()->pluck('id_kuri')
+        $lainnya = Nilai::where('id_siswa', $siswa->id_siswa)->distinct()->pluck('id_kuri')
             ->push($this->kurikulumSekarang($siswa))
             ->filter()
             ->unique()
             ->reject(fn ($idKuri) => $tercatat->has($idKuri));
 
         foreach ($lainnya as $idKuri) {
-            $idKelas = $idKuri === $this->kurikulumSekarang($siswa) ? $siswa->id_kelas : $this->tebakKelas($siswa->nisn, $idKuri);
+            $idKelas = $idKuri === $this->kurikulumSekarang($siswa) ? $siswa->id_kelas : $this->tebakKelas($siswa->id_siswa, $idKuri);
             if ($idKelas !== null) {
-                $tercatat[$idKuri] = new RiwayatKelas(['nisn' => $siswa->nisn, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas]);
+                $tercatat[$idKuri] = new RiwayatKelas(['id_siswa' => $siswa->id_siswa, 'id_kuri' => $idKuri, 'id_kelas' => $idKelas]);
             }
         }
 
@@ -177,13 +177,13 @@ class RapotService
             return;
         }
         $idKuri = $this->kurikulumSekarang($siswa);
-        if ($this->kunci->terkunci($siswa->nisn, $idKuri)) {
+        if ($this->kunci->terkunci($siswa->id_siswa, $idKuri)) {
             // Rapot yang dikunci tidak boleh bertambah baris.
             return;
         }
 
         Nilai::siapkanBaris(
-            [$siswa->nisn],
+            [$siswa->id_siswa],
             Mapel::where('id_kelas', $siswa->id_kelas)->pluck('id_mapel'),
             $idKuri,
             $siswa->id_kelas,
@@ -197,7 +197,7 @@ class RapotService
      */
     public function siapkanBarisRapot(Siswa $siswa, ?string $idKuri): void
     {
-        Rapot::firstOrCreate(['nisn' => $siswa->nisn, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri]);
+        Rapot::firstOrCreate(['id_siswa' => $siswa->id_siswa, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri]);
     }
 
     /**
@@ -207,10 +207,10 @@ class RapotService
     {
         abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar.');
         $idKuri = $this->kurikulumSekarang($siswa);
-        abort_if($this->kunci->terkunci($siswa->nisn, $idKuri), 422, 'Rapot semester ini sudah dikunci.');
+        abort_if($this->kunci->terkunci($siswa->id_siswa, $idKuri), 422, 'Rapot semester ini sudah dikunci.');
 
         Rapot::updateOrCreate(
-            ['nisn' => $siswa->nisn, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri],
+            ['id_siswa' => $siswa->id_siswa, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri],
             $catatan,
         );
     }
@@ -236,7 +236,7 @@ class RapotService
             }
 
             Rapot::updateOrCreate(
-                ['nisn' => $siswa->nisn, 'id_kelas' => $idKelas, 'id_kuri' => $rapot->idKuri],
+                ['id_siswa' => $siswa->id_siswa, 'id_kelas' => $idKelas, 'id_kuri' => $rapot->idKuri],
                 $catatan,
             );
         });
@@ -276,17 +276,17 @@ class RapotService
         // tetap menampilkan nilai yang mapelnya sudah dihapus.
         $nilai = ($terkunci
             // Tanpa saringan sekolah di mapel: mapel yang sudah dihapus jadi NULL
-            // di right join. Barisnya tetap milik siswa ini (saringan nisn di bawah).
+            // di right join. Barisnya tetap milik siswa ini (saringan id_siswa di bawah).
             ? Mapel::withoutGlobalScope(SekolahScope::class)->rightJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
                 ->where(fn ($q) => $q->whereNotNull('mapel.id_mapel')->orWhereNotNull('detnilai.snapshot_nama_mapel'))
             : Mapel::join('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel'))
             ->leftJoin('rapot', function ($join) use ($idKelas, $idKuri) {
-                $join->on('rapot.nisn', '=', 'detnilai.nisn')
+                $join->on('rapot.id_siswa', '=', 'detnilai.id_siswa')
                     ->where('rapot.id_kuri', '=', $idKuri)
                     ->where('rapot.id_kelas', '=', $idKelas);
             })
             ->where('detnilai.id_kelas', '=', $idKelas)
-            ->where('detnilai.nisn', '=', $siswa->nisn)
+            ->where('detnilai.id_siswa', '=', $siswa->id_siswa)
             ->where('detnilai.id_kuri', '=', $idKuri)
             // Sama dengan select * (kolom rapot menimpa kolom bernama sama), plus
             // nama mapel dari salinan kalau ada dan id baris detnilai.
@@ -298,7 +298,7 @@ class RapotService
         $total = $nilai->sum('nilai');
         $rataRata = $nilai->isEmpty() ? 0 : $total / $nilai->count();
 
-        $catatan = Rapot::where('nisn', $siswa->nisn)
+        $catatan = Rapot::where('id_siswa', $siswa->id_siswa)
             ->where('id_kelas', $idKelas)
             ->where('id_kuri', $idKuri)
             ->first();
@@ -343,9 +343,9 @@ class RapotService
      * paling banyak nilainya terisi, lalu yang paling banyak baris nilainya,
      * lalu kelas di baris rapot yang ada isinya.
      */
-    private function tebakKelas(string $nisn, string $idKuri): ?string
+    private function tebakKelas(string $idSiswa, string $idKuri): ?string
     {
-        $dariNilai = Nilai::where('nisn', $nisn)->where('id_kuri', $idKuri)
+        $dariNilai = Nilai::where('id_siswa', $idSiswa)->where('id_kuri', $idKuri)
             ->whereNotNull('id_kelas')
             ->selectRaw('id_kelas, SUM(CASE WHEN nilai IS NULL THEN 0 ELSE 1 END) AS terisi, COUNT(*) AS baris')
             ->groupBy('id_kelas')
@@ -356,7 +356,7 @@ class RapotService
             return $dariNilai->id_kelas;
         }
 
-        return Rapot::where('nisn', $nisn)->where('id_kuri', $idKuri)
+        return Rapot::where('id_siswa', $idSiswa)->where('id_kuri', $idKuri)
             ->where(function ($query) {
                 $query->whereNotNull('keterangan')->where('keterangan', '!=', '')
                     ->orWhereNotNull('sakit')->orWhereNotNull('izin')->orWhereNotNull('alpa')->orWhereNotNull('n_tik');

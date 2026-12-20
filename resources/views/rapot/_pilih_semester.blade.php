@@ -10,7 +10,7 @@
 <div class="mb-6 flex flex-wrap items-center gap-2">
     <span class="mr-1 text-sm text-base-content/60">Semester:</span>
     @foreach ($daftar_semester as $item)
-    <a href="{{ route($rute, ['siswa' => $siswa->nisn, 'kuri' => $item->id_kuri]) }}"
+    <a href="{{ route($rute, ['siswa' => $siswa->id_siswa, 'kuri' => $item->id_kuri]) }}"
         class="btn btn-sm {{ $item->id_kuri === $id_kuri ? 'btn-primary' : 'btn-outline border-base-300' }}">
         {{ $item->tahunAjaran() }} {{ $item->namaSemester() }} ({{ $item->namaTingkat() }} - {{ $item->namaKelas() }})
     </a>

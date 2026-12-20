@@ -47,7 +47,7 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    const id = row.nip;
+                    const id = row.id_guru;
                     return siakad.tombolAksi({
                         ubah: siakad.isiUrl('{{ route('guru.edit', '__id__') }}', id),
                         hapus: siakad.isiUrl('{{ route('guru.destroy', '__id__') }}', id),

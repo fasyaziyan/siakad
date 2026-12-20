@@ -7,13 +7,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Guru extends Authenticatable
 {
     use MilikSekolah, HasFactory, Notifiable;
     protected $table = 'guru';
 
-    protected $primaryKey = 'nip';
+    // ID internal: NIP lama untuk guru lama, ULID untuk guru baru. NIP sendiri
+    // hanya data (kolom nip), unik per sekolah.
+    protected $primaryKey = 'id_guru';
+    public $incrementing = false;
+    protected $keyType = 'string';
     protected $fillable = ['nip','nama_guru', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat',
 'telepon','agama','pendidikan', 'level', 'email', 'password', 'foto'];
 
@@ -25,13 +30,21 @@ protected $casts = [
     'email_verified_at' => 'datetime',
 ];
 
-public function mapel(){
-    return $this -> hasMany(Mapel::class, 'nip', 'nip');
+protected static function booted(): void
+{
+    static::creating(function (Guru $guru) {
+        $guru->id_guru ??= (string) Str::ulid();
+    });
 }
+
+public function mapel(){
+    return $this -> hasMany(Mapel::class, 'id_guru', 'id_guru');
+}
+/** Kelas yang diwalikan guru ini. */
 public function kelas(){
-    return $this -> hasMany(Kelas::class, 'nip', 'nip');
+    return $this -> hasMany(Kelas::class, 'id_wali', 'id_guru');
 }
 public function detgurus(){
-    return $this -> hasMany(Detail_guru::class, 'nip', 'nip');
+    return $this -> hasMany(Detail_guru::class, 'id_guru', 'id_guru');
 }
 }

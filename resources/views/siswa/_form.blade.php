@@ -7,11 +7,8 @@
     $nilai = fn (string $kolom) => old($kolom, $siswa?->{$kolom});
 @endphp
 <div class="grid gap-x-6 md:grid-cols-2">
-    @if ($siswa)
-    <x-input label="NISN" name="nisn" :value="$siswa->nisn" disabled />
-    @else
-    <x-input label="NISN" name="nisn" :value="old('nisn')" />
-    @endif
+    {{-- NISN bukan kunci lagi, jadi bisa dikoreksi. --}}
+    <x-input label="NISN" name="nisn" :value="$nilai('nisn')" />
     <x-input label="Nama Siswa" name="nama" :value="$nilai('nama')" />
     <x-select label="Jenis Kelamin" name="jenis_kelamin">
         <option @selected(! $nilai('jenis_kelamin')) disabled value>Pilih Jenis Kelamin</option>
@@ -33,11 +30,11 @@
             <input type="text" class="input join-item w-full" disabled
                 value="{{ $siswa->isAktif() ? '' : $siswa->namaStatus().', kelas terakhir ' }}{{ $siswa->kelas?->tingkat?->nama_tingkat }} {{ $siswa->kelas?->nama_kelas }}">
             @if ($siswa->isAktif())
-            <a href="{{ route('siswa.pindah', $siswa->nisn) }}" class="btn join-item">
+            <a href="{{ route('siswa.pindah', $siswa->id_siswa) }}" class="btn join-item">
                 <span class="icon-[lucide--arrow-right-left] size-4"></span> Pindah kelas
             </a>
             @endif
-            <a href="{{ route('siswa.status', $siswa->nisn) }}" class="btn join-item">
+            <a href="{{ route('siswa.status', $siswa->id_siswa) }}" class="btn join-item">
                 <span class="icon-[lucide--graduation-cap] size-4"></span> Lulus/Keluar
             </a>
         </div>

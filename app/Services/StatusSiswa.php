@@ -87,8 +87,8 @@ class StatusSiswa
 
         return [
             'id_kuri' => $idKuri,
-            'nilai_terisi' => $idKuri === null ? 0 : $this->nilaiTerisi($siswa->nisn, $idKuri),
-            'ada_catatan' => $idKuri !== null && $this->adaCatatan($siswa->nisn, $idKuri),
+            'nilai_terisi' => $idKuri === null ? 0 : $this->nilaiTerisi($siswa->id_siswa, $idKuri),
+            'ada_catatan' => $idKuri !== null && $this->adaCatatan($siswa->id_siswa, $idKuri),
         ];
     }
 
@@ -99,22 +99,22 @@ class StatusSiswa
             return;
         }
 
-        $riwayat = RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', $idKuri)->first()
+        $riwayat = RiwayatKelas::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)->first()
             ?? RiwayatKelas::catatSekarang($siswa);
         if ($riwayat === null) {
             return;
         }
 
         $kosong = ! $riwayat->terkunci()
-            && $this->nilaiTerisi($siswa->nisn, $idKuri) === 0
-            && ! $this->adaCatatan($siswa->nisn, $idKuri);
-        $adaSemesterLain = RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', '!=', $idKuri)->exists();
+            && $this->nilaiTerisi($siswa->id_siswa, $idKuri) === 0
+            && ! $this->adaCatatan($siswa->id_siswa, $idKuri);
+        $adaSemesterLain = RiwayatKelas::where('id_siswa', $siswa->id_siswa)->where('id_kuri', '!=', $idKuri)->exists();
 
         if ($kosong && $adaSemesterLain) {
             // Belum pernah dijalani: hapus semester ini dari riwayat siswa,
             // bersama baris nilai dan rapot yang semuanya masih kosong.
-            Nilai::where('nisn', $siswa->nisn)->where('id_kuri', $idKuri)->whereNull('nilai')->delete();
-            Rapot::where('nisn', $siswa->nisn)->where('id_kuri', $idKuri)->get()
+            Nilai::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)->whereNull('nilai')->delete();
+            Rapot::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)->get()
                 ->filter(fn (Rapot $rapot) => $this->rapotKosong($rapot))
                 ->each->delete();
             $riwayat->delete();
@@ -132,14 +132,14 @@ class StatusSiswa
         $this->kunci->kunci($riwayat, $oleh, $alasan);
     }
 
-    private function nilaiTerisi(string $nisn, string $idKuri): int
+    private function nilaiTerisi(string $idSiswa, string $idKuri): int
     {
-        return Nilai::where('nisn', $nisn)->where('id_kuri', $idKuri)->whereNotNull('nilai')->count();
+        return Nilai::where('id_siswa', $idSiswa)->where('id_kuri', $idKuri)->whereNotNull('nilai')->count();
     }
 
-    private function adaCatatan(string $nisn, string $idKuri): bool
+    private function adaCatatan(string $idSiswa, string $idKuri): bool
     {
-        return Rapot::where('nisn', $nisn)->where('id_kuri', $idKuri)->get()
+        return Rapot::where('id_siswa', $idSiswa)->where('id_kuri', $idKuri)->get()
             ->contains(fn (Rapot $rapot) => ! $this->rapotKosong($rapot));
     }
 

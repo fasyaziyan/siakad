@@ -22,7 +22,7 @@ class MapelController extends Controller
                 [
                     'nama_mapel' => 'mapel.nama_mapel',
                     'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
-                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.nip'),
+                    'guru.nama_guru' => DataTablesSql::namaGuru('mapel.id_guru'),
                 ],
                 ['mapel.id_mapel'],
             )
@@ -47,19 +47,9 @@ class MapelController extends Controller
         $mapel = new Mapel;
         $mapel->id_mapel = $id;
         $mapel->nama_mapel = $request->nama_mapel;
-        $mapel->nip = $request->nip;
+        $mapel->id_guru = $request->id_guru;
         $mapel->id_kelas = $request->id_kelas;
         $mapel->save();
-        // $mapel = ['Al-Quran Hadits', 'Aqidah Akhlaq', 'Fiqih', 'Sejarah Kebudayaan Islam', 'Pendidikan Kewarganegaraan', 'Bahasa Indonesia', 'Bahasa Arab', 'Bahasa Inggris', 'Matematika', 'Ilmu Pengetahuan Alam', 'Ilmu Pengetahuan Sosial', 'Seni Budaya', 'Pendidikan Jasmani', 'Informatika', 'Bahasa Jawa'];
-        // foreach ($mapel as $key => $value) {
-        //     $nip = Guru::inRandomOrder()->first()->nip;
-        //     $mapel = new Mapel;
-        //     $mapel->id_mapel = IdGenerator::generate(['table' => 'mapel', 'field' => 'id_mapel', 'length' => 10, 'prefix' =>'MPL-']);
-        //     $mapel->nama_mapel = $value;
-        //     $mapel->nip = $nip;
-        //     $mapel->id_kelas = 'KLS-000006';
-        //     $mapel->save();
-        // }
         return redirect()->route('mapel.index')->with('simpan', 'Data Berhasil Ditambah');
     }
     public function edit(Request $request, Mapel $mapel){
@@ -71,7 +61,7 @@ class MapelController extends Controller
         // id_mapel tidak ikut diubah: kolomnya tidak dikirim form (disabled),
         // dan mengganti kunci akan memutus nilai yang sudah ada.
         $mapel -> nama_mapel = $request->nama_mapel;
-        $mapel -> nip = $request->nip;
+        $mapel->id_guru = $request->id_guru;
         $mapel->id_kelas = $request->id_kelas;
 
         $mapel -> update();

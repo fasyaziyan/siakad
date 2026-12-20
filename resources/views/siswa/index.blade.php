@@ -71,7 +71,7 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    const id = row.nisn;
+                    const id = row.id_siswa;
                     return siakad.tombolAksi({
                         ubah: siakad.isiUrl('{{ route('siswa.edit', '__id__') }}', id),
                         lain: [{ url: siakad.isiUrl('{{ route('siswa.status', '__id__') }}', id), judul: 'Lulus/Keluar', ikon: 'icon-[lucide--graduation-cap]' }],

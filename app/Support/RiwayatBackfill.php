@@ -24,19 +24,19 @@ use Illuminate\Support\Facades\Schema;
  */
 class RiwayatBackfill
 {
-    /** @var Collection<int, array{nisn: string, id_kuri: string, id_kelas: string, status: string, sumber: string}> */
+    /** @var Collection<int, array{id_siswa: string, id_kuri: string, id_kelas: string, status: string, sumber: string}> */
     public Collection $rencana;
 
-    /** @var Collection<int, array{nisn: string, id_kuri: string, kelas: string, alasan: string}> */
+    /** @var Collection<int, array{id_siswa: string, id_kuri: string, kelas: string, alasan: string}> */
     public Collection $konflik;
 
-    /** @var Collection<int, array{nisn: string, id_kuri: string, id_kelas: string}> */
+    /** @var Collection<int, array{id_siswa: string, id_kuri: string, id_kelas: string}> */
     public Collection $pindahTengahSemester;
 
-    /** @var Collection<int, array{nisn: string, id_kuri: string, id_kelas: string}> */
+    /** @var Collection<int, array{id_siswa: string, id_kuri: string, id_kelas: string}> */
     public Collection $barisRapotKosong;
 
-    /** @var Collection<int, array{nisn: string, nama: string, id_kelas: string}> */
+    /** @var Collection<int, array{id_siswa: string, nama: string, id_kelas: string}> */
     public Collection $siswaTanpaSemester;
 
     public int $sudahAda = 0;
@@ -61,35 +61,35 @@ class RiwayatBackfill
         $this->pindahTengahSemester = collect();
         $this->barisRapotKosong = collect();
 
-        $ada = DB::table('riwayat_kelas')->get(['nisn', 'id_kuri', 'id_kelas'])
-            ->mapWithKeys(fn ($r) => [$this->kunci($r->nisn, $r->id_kuri) => $r->id_kelas]);
+        $ada = DB::table('riwayat_kelas')->get(['id_siswa', 'id_kuri', 'id_kelas'])
+            ->mapWithKeys(fn ($r) => [$this->kunci($r->id_siswa, $r->id_kuri) => $r->id_kelas]);
 
         $sekarang = DB::table('siswa')
             ->join('kelas', 'kelas.id_kelas', '=', 'siswa.id_kelas')
             ->whereNotNull('kelas.id_kuri')
             // Siswa lulus atau keluar tidak punya semester berjalan.
             ->when($this->adaStatusSiswa(), fn ($query) => $query->where('siswa.status', 'aktif'))
-            ->get(['siswa.nisn', 'kelas.id_kuri', 'siswa.id_kelas'])
-            ->keyBy(fn ($r) => $this->kunci($r->nisn, $r->id_kuri));
+            ->get(['siswa.id_siswa', 'kelas.id_kuri', 'siswa.id_kelas'])
+            ->keyBy(fn ($r) => $this->kunci($r->id_siswa, $r->id_kuri));
 
         $this->siswaTanpaSemester = DB::table('siswa')
             ->leftJoin('kelas', 'kelas.id_kelas', '=', 'siswa.id_kelas')
             ->whereNull('kelas.id_kuri')
             ->when($this->adaStatusSiswa(), fn ($query) => $query->where('siswa.status', 'aktif'))
             ->orderBy('siswa.nama')
-            ->get(['siswa.nisn', 'siswa.nama', 'siswa.id_kelas'])
+            ->get(['siswa.id_siswa', 'siswa.nama', 'siswa.id_kelas'])
             ->map(fn ($r) => (array) $r);
 
         $nilai = DB::table('detnilai')
             ->whereNotNull('id_kuri')->whereNotNull('id_kelas')
-            ->selectRaw('nisn, id_kuri, id_kelas, SUM(CASE WHEN nilai IS NULL THEN 0 ELSE 1 END) AS terisi')
-            ->groupBy('nisn', 'id_kuri', 'id_kelas')
+            ->selectRaw('id_siswa, id_kuri, id_kelas, SUM(CASE WHEN nilai IS NULL THEN 0 ELSE 1 END) AS terisi')
+            ->groupBy('id_siswa', 'id_kuri', 'id_kelas')
             ->get()
-            ->groupBy(fn ($r) => $this->kunci($r->nisn, $r->id_kuri));
+            ->groupBy(fn ($r) => $this->kunci($r->id_siswa, $r->id_kuri));
 
         $rapot = DB::table('rapot')
             ->whereNotNull('id_kuri')->whereNotNull('id_kelas')
-            ->get(['nisn', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'n_tik', ...$this->kolomKkm()])
+            ->get(['id_siswa', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'n_tik', ...$this->kolomKkm()])
             ->map(function ($r) {
                 // Baris yang menyimpan KKM rapot yang dikunci bukan baris kosong.
                 $r->kosong = ($r->keterangan === null || trim($r->keterangan) === '')
@@ -99,15 +99,15 @@ class RiwayatBackfill
 
                 return $r;
             })
-            ->groupBy(fn ($r) => $this->kunci($r->nisn, $r->id_kuri));
+            ->groupBy(fn ($r) => $this->kunci($r->id_siswa, $r->id_kuri));
 
-        // Nilai asli nisn dan id_kuri per kunci (kunci dibandingkan seperti MySQL).
+        // Nilai asli id_siswa dan id_kuri per kunci (kunci dibandingkan seperti MySQL).
         $asli = collect([$sekarang->values(), $nilai->flatten(1), $rapot->flatten(1)])
             ->flatten(1)
-            ->mapWithKeys(fn ($r) => [$this->kunci($r->nisn, $r->id_kuri) => [$r->nisn, $r->id_kuri]]);
+            ->mapWithKeys(fn ($r) => [$this->kunci($r->id_siswa, $r->id_kuri) => [$r->id_siswa, $r->id_kuri]]);
 
         foreach ($asli->keys()->sort()->values() as $kunci) {
-            [$nisn, $idKuri] = $asli[$kunci];
+            [$idSiswa, $idKuri] = $asli[$kunci];
             $barisNilai = $nilai->get($kunci, collect());
             $barisRapot = $rapot->get($kunci, collect());
 
@@ -116,7 +116,7 @@ class RiwayatBackfill
 
             foreach ($barisRapot as $r) {
                 if ($r->kosong && $this->kunciKelas($r->id_kelas) !== $this->kunciKelas($kelasDipakai)) {
-                    $this->barisRapotKosong->push(['nisn' => $nisn, 'id_kuri' => $idKuri, 'id_kelas' => $r->id_kelas]);
+                    $this->barisRapotKosong->push(['id_siswa' => $idSiswa, 'id_kuri' => $idKuri, 'id_kelas' => $r->id_kelas]);
                 }
             }
 
@@ -127,7 +127,7 @@ class RiwayatBackfill
             }
 
             if (isset($pilihan['konflik'])) {
-                $this->konflik->push(['nisn' => $nisn, 'id_kuri' => $idKuri, 'kelas' => $pilihan['konflik'], 'alasan' => $pilihan['alasan']]);
+                $this->konflik->push(['id_siswa' => $idSiswa, 'id_kuri' => $idKuri, 'kelas' => $pilihan['konflik'], 'alasan' => $pilihan['alasan']]);
 
                 continue;
             }
@@ -139,12 +139,12 @@ class RiwayatBackfill
             if ($pilihan['sekarang']) {
                 $lain = $barisNilai->filter(fn ($r) => $r->terisi > 0 && $this->kunciKelas($r->id_kelas) !== $this->kunciKelas($pilihan['id_kelas']));
                 foreach ($lain as $r) {
-                    $this->pindahTengahSemester->push(['nisn' => $nisn, 'id_kuri' => $idKuri, 'id_kelas' => $r->id_kelas]);
+                    $this->pindahTengahSemester->push(['id_siswa' => $idSiswa, 'id_kuri' => $idKuri, 'id_kelas' => $r->id_kelas]);
                 }
             }
 
             $this->rencana->push([
-                'nisn' => $nisn,
+                'id_siswa' => $idSiswa,
                 'id_kuri' => $idKuri,
                 'id_kelas' => $pilihan['id_kelas'],
                 'status' => $pilihan['sekarang'] ? RiwayatKelas::AKTIF : RiwayatKelas::SELESAI,
@@ -203,7 +203,7 @@ class RiwayatBackfill
         foreach ($this->rencana->chunk(200) as $bagian) {
             DB::transaction(function () use ($bagian, &$ditulis) {
                 foreach ($bagian as $baris) {
-                    $riwayat = RiwayatKelas::firstOrNew(['nisn' => $baris['nisn'], 'id_kuri' => $baris['id_kuri']]);
+                    $riwayat = RiwayatKelas::firstOrNew(['id_siswa' => $baris['id_siswa'], 'id_kuri' => $baris['id_kuri']]);
                     if ($riwayat->exists) {
                         continue;
                     }
@@ -234,9 +234,9 @@ class RiwayatBackfill
         return Schema::hasColumn('rapot', 'kkm') ? ['kkm'] : [];
     }
 
-    private function kunci(string $nisn, string $idKuri): string
+    private function kunci(string $idSiswa, string $idKuri): string
     {
-        return $this->kunciKelas($nisn).'|'.$this->kunciKelas($idKuri);
+        return $this->kunciKelas($idSiswa).'|'.$this->kunciKelas($idKuri);
     }
 
     private function kunciKelas(?string $id): string

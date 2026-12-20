@@ -13,12 +13,12 @@ class Mapel extends Model
 
     protected $primaryKey = 'id_mapel';
 
-    protected $fillable = ['nama_mapel', 'nip', 'id_kelas'];
+    protected $fillable = ['nama_mapel', 'id_guru', 'id_kelas'];
     public $incrementing = false;
     protected $keyType = 'string';
 
     public function guru(){
-        return $this -> belongsTo(Guru::class, 'nip');
+        return $this -> belongsTo(Guru::class, 'id_guru');
     }
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');

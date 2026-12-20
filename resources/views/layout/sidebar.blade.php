@@ -9,7 +9,7 @@
             ],
         ];
     } elseif (Auth::guard('guru')->check()) {
-        $nip = Auth::guard('guru')->user()->getRawOriginal('nip');
+        $idGuru = Auth::guard('guru')->user()->getKey();
         $grup = [
             '' => [
                 ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
@@ -17,7 +17,7 @@
                 ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show']],
             ],
         ];
-        if (DB::table('kelas')->where('nip', $nip)->exists()) {
+        if (DB::table('kelas')->where('id_wali', $idGuru)->exists()) {
             $grup['Wali kelas'] = [
                 ['Rapot Siswa', 'wali.index_rapot', 'icon-[lucide--clipboard-list]', ['wali.*']],
             ];
