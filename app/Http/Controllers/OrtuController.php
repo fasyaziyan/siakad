@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\OrangTua;
+use App\Models\PenerbitanRapor;
+use App\Models\Pengumuman;
+use App\Models\Presensi;
+use App\Models\Siswa;
+use App\Services\PresensiHarian;
+use App\Services\RapotData;
+use App\Services\RapotService;
+use App\Support\ModulSekolah;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * Halaman orang tua (modul ortu): anak-anaknya, rapor yang sudah terbit,
+ * presensi semester berjalan (kalau modul presensi nyala) dan pengumuman
+ * untuk orang tua. Orang tua hanya bisa membuka anak yang tertaut ke
+ * akunnya; anak lain membalas 404.
+ */
+class OrtuController extends Controller
+{
+    public function index()
+    {
+        $ortu = $this->ortu();
+        $anak = $ortu->anakAktif();
+        $modul = ModulSekolah::untuk();
+        $pengumuman = $modul->pakai('pengumuman') ? Pengumuman::untukDibaca($ortu, 5) : null;
+        $agenda = $modul->pakai('pengumuman') ? Pengumuman::agenda($ortu) : collect();
+
+        return view('ortu.index', compact('ortu', 'anak', 'pengumuman', 'agenda'));
+    }
+
+    public function anak(RapotService $rapot, PresensiHarian $presensi, Siswa $siswa)
+    {
+        $this->milik($siswa);
+        $terbit = PenerbitanRapor::query()->get(['id_kelas', 'id_kuri'])->map(fn ($p) => $p->id_kelas.'|'.$p->id_kuri)->flip();
+        $semester = $rapot->daftarSemester($siswa)
+            ->filter(fn ($r) => $terbit->has($r->id_kelas.'|'.$r->id_kuri))
+            ->reverse()->values();
+
+        $jumlah = null;
+        $tidakHadir = collect();
+        $idKuri = $rapot->kurikulumSekarang($siswa);
+        if (ModulSekolah::nyala('presensi') && $idKuri !== null) {
+            $jumlah = $presensi->jumlah($idKuri, [$siswa->id_siswa])[(string) $siswa->id_siswa];
+            $tidakHadir = Presensi::where('id_siswa', $siswa->id_siswa)->where('id_kuri', $idKuri)
+                ->where('status', '!=', Presensi::HADIR)->orderByDesc('tanggal')->limit(20)->get();
+        }
+        $siswa->loadMissing('kelas.tingkat');
+
+        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir'));
+    }
+
+    public function rapor(RapotService $rapot, Siswa $siswa, string $idKuri)
+    {
+        $this->milik($siswa);
+        $data = $this->rapotTerbit($rapot, $siswa, $idKuri);
+
+        return view('ortu.rapor', $data->toView() + compact('siswa'));
+    }
+
+    public function cetak(RapotService $rapot, Siswa $siswa, string $idKuri)
+    {
+        $this->milik($siswa);
+
+        return $rapot->cetak($siswa, $this->rapotTerbit($rapot, $siswa, $idKuri));
+    }
+
+    public function pengumuman(Pengumuman $pengumuman)
+    {
+        abort_unless(Pengumuman::untuk($this->ortu())->tampil()->whereKey($pengumuman->getKey())->exists(), 404);
+
+        return view('ortu.pengumuman', compact('pengumuman'));
+    }
+
+    private function ortu(): OrangTua
+    {
+        return Auth::guard('ortu')->user();
+    }
+
+    /** Hanya anak yang tertaut ke akun ini dan masih bersekolah. */
+    private function milik(Siswa $siswa): void
+    {
+        abort_unless($siswa->isAktif() && $this->ortu()->anak()->whereKey($siswa->getKey())->exists(), 404);
+    }
+
+    /** Rapor yang belum diterbitkan sekolah tidak bisa dibuka orang tua. */
+    private function rapotTerbit(RapotService $rapot, Siswa $siswa, string $idKuri): RapotData
+    {
+        $data = $rapot->semester($siswa, $idKuri);
+        abort_unless($data->terbit(), 403, 'Rapor semester ini belum diterbitkan sekolah.');
+
+        return $data;
+    }
+}

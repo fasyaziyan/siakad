@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Guru;
+use App\Models\OrangTua;
 use App\Models\Siswa;
+use App\Support\ModulSekolah;
+use App\Support\NomorHp;
 use App\Support\SekolahAktif;
 use App\User;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -40,8 +43,8 @@ class LoginController extends Controller
         }
 
         $nonaktif = null;
-        foreach ($this->calon($login) as [$guard, $kolom]) {
-            $creds = [$kolom => $login, 'password' => $password];
+        foreach ($this->calon($login) as [$guard, $kolom, $nilai]) {
+            $creds = [$kolom => $nilai, 'password' => $password];
             if (! Auth::guard($guard)->validate($creds)) {
                 continue;
             }
@@ -57,7 +60,11 @@ class LoginController extends Controller
             $request->session()->regenerate();
             Auth::guard($guard)->login($akun);
 
-            return redirect($guard === 'siswa' ? '/dashboard2' : '/dashboard');
+            if ($akun instanceof OrangTua) {
+                $akun->forceFill(['terakhir_login_at' => now()])->save();
+            }
+
+            return redirect(self::beranda($guard));
         }
 
         RateLimiter::hit($kunci, 60);
@@ -66,21 +73,40 @@ class LoginController extends Controller
             return redirect('/')->with('nonaktif', $nonaktif);
         }
 
-        return redirect('/')->withInput(['login' => $login])->with('error', 'Email, NISN atau NIP, atau password salah.');
+        return redirect('/')->withInput(['login' => $login])->with('error', ModulSekolah::nyala('ortu')
+            ? 'Email, NISN, NIP atau nomor HP, atau password salah.'
+            : 'Email, NISN atau NIP, atau password salah.');
+    }
+
+    /** Halaman pertama setelah login. */
+    public static function beranda(string $guard): string
+    {
+        return match ($guard) {
+            'siswa' => '/dashboard2',
+            'ortu' => '/ortu',
+            default => '/dashboard',
+        };
     }
 
     /**
      * Guard dan kolom yang dicoba, berurutan.
      *
-     * @return list<array{0: string, 1: string}>
+     * Orang tua (nomor HP) hanya di sekolah yang menyalakan modul ortu.
+     *
+     * @return list<array{0: string, 1: string, 2: string}>
      */
     private function calon(string $login): array
     {
         if (str_contains($login, '@')) {
-            return [['user', 'email'], ['siswa', 'email'], ['guru', 'email']];
+            return [['user', 'email', $login], ['siswa', 'email', $login], ['guru', 'email', $login]];
         }
 
-        return [['siswa', 'nisn'], ['guru', 'nip']];
+        $calon = [['siswa', 'nisn', $login], ['guru', 'nip', $login]];
+        if (ModulSekolah::nyala('ortu') && ($hp = NomorHp::normalkan($login)) !== null) {
+            $calon[] = ['ortu', 'telepon', $hp];
+        }
+
+        return $calon;
     }
 
     private function alasanNonaktif(Authenticatable $akun): ?string
@@ -91,6 +117,9 @@ class LoginController extends Controller
         if ($akun instanceof Guru && ! $akun->aktif) {
             return 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.';
         }
+        if ($akun instanceof OrangTua && ! $akun->aktif) {
+            return 'Akun orang tua ini sudah dinonaktifkan. Hubungi admin sekolah.';
+        }
 
         return null;
     }
@@ -100,7 +129,7 @@ class LoginController extends Controller
         // Pengelola yang sedang membantu: catat kapan bantuannya selesai.
         MasukPengelolaController::catatSelesai($request);
 
-        foreach (['user', 'guru', 'siswa'] as $guard) {
+        foreach (['user', 'guru', 'siswa', 'ortu'] as $guard) {
             Auth::guard($guard)->logout();
         }
         $request->session()->invalidate();

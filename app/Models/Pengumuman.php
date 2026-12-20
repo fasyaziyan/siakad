@@ -56,7 +56,8 @@ class Pengumuman extends Model
 
     /**
      * Yang boleh dibaca akun ini: admin semua; guru yang ditujukan ke guru;
-     * siswa yang ditujukan ke siswa, untuk semua kelas atau kelasnya.
+     * siswa yang ditujukan ke siswa, untuk semua kelas atau kelasnya; orang
+     * tua yang ditujukan ke orang tua, untuk semua kelas atau kelas anaknya.
      */
     public function scopeUntuk(Builder $query, mixed $akun): Builder
     {
@@ -65,6 +66,8 @@ class Pengumuman extends Model
             $akun instanceof Guru => $query->where('untuk_guru', true),
             $akun instanceof Siswa => $query->where('untuk_siswa', true)
                 ->where(fn ($q) => $q->whereNull('id_kelas')->orWhere('id_kelas', $akun->id_kelas)),
+            $akun instanceof OrangTua => $query->where('untuk_ortu', true)
+                ->where(fn ($q) => $q->whereNull('id_kelas')->orWhereIn('id_kelas', $akun->anakAktif()->pluck('id_kelas')->filter()->all())),
             default => $query->whereRaw('1 = 0'),
         };
     }

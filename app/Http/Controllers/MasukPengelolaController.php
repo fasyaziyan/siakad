@@ -39,7 +39,7 @@ class MasukPengelolaController extends Controller
             abort(403, 'Tautan masuk ini sudah dipakai.');
         }
 
-        foreach (['user', 'guru', 'siswa'] as $guard) {
+        foreach (['user', 'guru', 'siswa', 'ortu'] as $guard) {
             Auth::guard($guard)->logout();
         }
         $request->session()->invalidate();

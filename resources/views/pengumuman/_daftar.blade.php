@@ -5,7 +5,7 @@
 <ul class="divide-y divide-base-300">
     @foreach ($pengumuman as $p)
     <li>
-        <a href="{{ route('pengumuman.baca', $p) }}" class="block px-6 py-4 hover:bg-base-200/50">
+        <a href="{{ route($rutePengumuman ?? 'pengumuman.baca', $p) }}" class="block px-6 py-4 hover:bg-base-200/50">
             <div class="flex flex-wrap items-center gap-2">
                 @if ($p->penting)<span class="badge badge-warning badge-soft badge-sm">Penting</span>@endif
                 <span class="font-medium">{{ $p->judul }}</span>

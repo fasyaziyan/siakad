@@ -33,16 +33,20 @@
                 </div>
 
                 <h2 class="text-2xl font-bold tracking-tight">Selamat datang</h2>
-                <p class="mt-1 mb-8 text-base-content/60">Siswa masuk dengan NISN, guru dengan NIP atau email, admin dengan email.</p>
+                @php
+    $loginOrtu = \App\Support\ModulSekolah::nyala('ortu');
+    $labelLogin = $loginOrtu ? 'Email, NISN, NIP atau nomor HP' : 'Email, NISN atau NIP';
+@endphp
+                <p class="mt-1 mb-8 text-base-content/60">Siswa masuk dengan NISN, guru dengan NIP atau email, admin dengan email.@if ($loginOrtu) Orang tua masuk dengan nomor HP.@endif</p>
 
                 <form action="{{ route('postlogin') }}" method="post" class="flex flex-col gap-4">
                     @csrf
                     <div>
                         <label class="floating-label">
-                            <span>Email, NISN atau NIP</span>
+                            <span>{{ $labelLogin }}</span>
                             <label @class(['input h-12 w-full', 'input-error' => $errors->has('login')])>
                                 <span class="icon-[lucide--user-round] size-4 opacity-50"></span>
-                                <input type="text" name="login" value="{{ old('login') }}" placeholder="Email, NISN atau NIP" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+                                <input type="text" name="login" value="{{ old('login') }}" placeholder="{{ $labelLogin }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
                             </label>
                         </label>
                         @error('login')
