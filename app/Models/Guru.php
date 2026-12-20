@@ -20,7 +20,7 @@ class Guru extends Authenticatable
     protected $primaryKey = 'id_guru';
     public $incrementing = false;
     protected $keyType = 'string';
-    protected $fillable = ['nip','nama_guru', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat',
+    protected $fillable = ['nip', 'nuptk', 'nama_guru', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat',
 'telepon','agama','pendidikan', 'email', 'password', 'foto'];
 
 protected $hidden = [

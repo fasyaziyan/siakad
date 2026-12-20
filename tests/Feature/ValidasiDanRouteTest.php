@@ -15,7 +15,7 @@ class ValidasiDanRouteTest extends TestCase
     public static function formKosong(): array
     {
         return [
-            'tambah guru' => ['/guru/create', '/guru', ['nip' => 'NIP harus diisi!', 'nama_guru' => 'Nama harus diisi!']],
+            'tambah guru' => ['/guru/create', '/guru', ['nama_guru' => 'Nama harus diisi!', 'telepon' => 'Telepon harus diisi!']],
             'ubah guru' => ['/guru/edit/'.self::GURU_MAPEL, '/guru/update/'.self::GURU_MAPEL, ['nama_guru' => 'Nama harus diisi!']],
             'tambah siswa' => ['/siswa/create', '/siswa', ['nisn' => 'NISN harus diisi!', 'id_kelas' => 'Kelas harus diisi!']],
             'ubah siswa' => ['/siswa/edit/'.self::SISWA_1, '/siswa/update/'.self::SISWA_1, ['nama' => 'Nama harus diisi!']],

@@ -18,7 +18,11 @@ class UpdateSiswaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nisn' => ['required', 'numeric', 'min:10', SekolahAktif::unique('siswa', 'nisn')->ignore($this->route('siswa')?->getKey(), 'id_siswa')],
+            'nisn' => ['required', 'digits:10', SekolahAktif::unique('siswa', 'nisn')->ignore($this->route('siswa')?->getKey(), 'id_siswa')],
+            'nis' => ['nullable', 'string', 'max:30', SekolahAktif::unique('siswa', 'nis')->ignore($this->route('siswa')?->getKey(), 'id_siswa')],
+            'nik' => ['nullable', 'digits:16'],
+            'tanggal_masuk' => ['nullable', 'date'],
+            'telepon_ortu' => ['nullable', 'regex:/^[0-9\s\-\+\(\)]{8,20}$/'],
             'nama' => 'required',
             'jenis_kelamin' => 'required',
             'tempat_lahir' => 'required',
@@ -37,7 +41,11 @@ class UpdateSiswaRequest extends FormRequest
     {
         return [
             'nisn.required' => 'NISN harus diisi!',
-            'nisn.min' => 'NISN harus 10 karakter!',
+            'nisn.digits' => 'NISN harus 10 angka!',
+            'nis.unique' => 'NIS sudah dipakai siswa lain di sekolah ini!',
+            'nik.digits' => 'NIK harus 16 angka!',
+            'tanggal_masuk.date' => 'Tanggal masuk tidak valid!',
+            'telepon_ortu.regex' => 'Nomor HP orang tua harus berupa angka, 8 sampai 20 karakter.',
             'nisn.numeric' => 'NISN harus berupa angka!',
             'nisn.unique' => 'NISN sudah terdaftar di sekolah ini!',
             'nama.required' => 'Nama harus diisi!',
