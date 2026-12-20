@@ -93,12 +93,14 @@ class FotoDanPasswordTest extends TestCase
             ->assertSessionHas('simpan');
 
         $akun = session('password_awal');
-        $this->assertSame('budi.baru@siakad.test', $akun['email']);
+        // Siswa login dengan NISN.
+        $this->assertSame('0012345699', $akun['email']);
         $this->assertSame(10, strlen($akun['password']));
 
         $siswa = Siswa::where('nisn', '0012345699')->firstOrFail();
         $this->assertTrue(Hash::check($akun['password'], $siswa->password));
         $this->assertFalse(Hash::check('Rina123', $siswa->password), 'password awal tidak boleh lagi nama depan + 123');
+        $this->assertTrue($siswa->harus_ganti_password);
 
         // Halaman daftar siswa menampilkan password itu ke admin.
         $this->actingAs($this->admin, 'user')

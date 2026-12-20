@@ -13,6 +13,7 @@
         </div>
     </x-card>
 </form>
+@include('partials.reset-password', ['aksi' => route('siswa.reset_password', $siswa->id_siswa)])
 @endsection
 @section('script')
 <script type="module">

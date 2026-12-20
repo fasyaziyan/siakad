@@ -10,9 +10,9 @@ class MapelPolicy
 {
     use ComparesNip;
 
-    /** Guru hanya boleh mengisi nilai mapel yang dia ajar. */
+    /** Guru hanya boleh mengisi nilai mapel aktif yang dia ajar. */
     public function inputNilai(Guru $guru, Mapel $mapel): bool
     {
-        return $this->samaNip($guru, $mapel->id_guru);
+        return $mapel->aktif && $this->samaNip($guru, $mapel->id_guru);
     }
 }

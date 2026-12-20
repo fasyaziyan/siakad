@@ -467,7 +467,6 @@ class HakAksesTest extends TestCase
             'id_kelas' => self::KELAS_LAIN,
             'email' => 'andi@siakad.test',
             'password' => bcrypt(self::PASSWORD),
-            'level' => 'siswa',
             'foto' => 'default.png',
             'created_at' => now(),
             'updated_at' => now(),

@@ -18,7 +18,7 @@ class MapelController extends Controller
     {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Mapel::with('kelas.tingkat', 'guru'),
+                Mapel::with('kelas.tingkat', 'guru')->filterAktif($request->query('status')),
                 [
                     'nama_mapel' => 'mapel.nama_mapel',
                     'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
@@ -36,8 +36,8 @@ class MapelController extends Controller
     public function create()
     {
         $mapel = Mapel::get();
-        $guru = Guru::get();
-        $kelas = Kelas::with('tingkat')->get();
+        $guru = Guru::aktif()->get();
+        $kelas = Kelas::aktif()->with('tingkat')->get();
         return view('mapel.add',compact('guru', 'mapel', 'kelas'));
     }
     public function store(MapelRequest $request)
@@ -53,8 +53,8 @@ class MapelController extends Controller
         return redirect()->route('mapel.index')->with('simpan', 'Data Berhasil Ditambah');
     }
     public function edit(Request $request, Mapel $mapel){
-        $guru = Guru::get();
-        $kelas = Kelas::with('tingkat')->get();
+        $guru = Guru::untukPilihan($mapel->id_guru)->get();
+        $kelas = Kelas::untukPilihan($mapel->id_kelas)->with('tingkat')->get();
         return view('mapel.edit', compact('mapel', 'guru', 'kelas'));
     }
     public function update(MapelRequest $request, Mapel $mapel){
@@ -67,13 +67,22 @@ class MapelController extends Controller
         $mapel -> update();
         return redirect()->route('mapel.index')->with('edit', 'Data Berhasil Diubah');
     }
+    /** Nonaktifkan atau aktifkan lagi mapel. Nilai yang sudah ada tetap di rapot. */
+    public function aktif(Request $request, Mapel $mapel){
+        $aktif = $request->boolean('aktif');
+        $mapel->aktif = $aktif;
+        $mapel->save();
+
+        return back()->with('status_master', $aktif ? 'Mapel diaktifkan lagi.' : 'Mapel dinonaktifkan.');
+    }
+
     public function destroy(Request $request, Mapel $mapel){
         // Mapel yang sudah punya nilai tidak boleh dihapus: nilai siswa akan
         // kehilangan mapelnya (detnilai.id_mapel jadi kosong).
         $jumlah = $mapel->jumlahNilai();
         if ($jumlah > 0) {
             $pesan = "Mapel {$mapel->nama_mapel} tidak bisa dihapus karena sudah punya $jumlah nilai siswa. "
-                .'Kalau mapel ini tidak diajarkan lagi, biarkan saja datanya supaya rapot lama tetap lengkap.';
+                .'Kalau mapel ini tidak diajarkan lagi, nonaktifkan saja dari halaman ubah mapel supaya rapot lama tetap lengkap.';
 
             return $request->expectsJson() || $request->ajax()
                 ? response()->json(['message' => $pesan], 422)

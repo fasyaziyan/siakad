@@ -31,6 +31,15 @@ class EnsureRole
                     abort(403, 'Akun ini terdaftar di sekolah lain.');
                 }
 
+                // Guru yang dinonaktifkan admin keluar dari sesinya.
+                if ($guard === 'guru' && ! Auth::guard($guard)->user()->aktif) {
+                    Auth::guard($guard)->logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return redirect('/')->with('nonaktif', 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.');
+                }
+
                 Auth::shouldUse($guard);
 
                 return $next($request);

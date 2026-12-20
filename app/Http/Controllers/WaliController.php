@@ -17,7 +17,7 @@ class WaliController extends Controller
 {
     public function index_rapot (Request $request, RapotService $rapot){
         $guru = Auth::guard('guru')->user();
-        $kelas = Kelas::with('tingkat')->where('id_wali', $guru->id_guru)->get();
+        $kelas = Kelas::aktif()->with('tingkat')->where('id_wali', $guru->id_guru)->get();
         $lulus_keluar = $this->siswaLulusKeluar($guru, $rapot);
         return view('wali.index', compact('kelas', 'lulus_keluar'));
     }

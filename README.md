@@ -13,6 +13,8 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 **Roles and access**
 - Separate logins and dashboards for **admin**, **teachers** and **students** (multi-guard authentication with role-based access).
+- One login form: students sign in with their NISN, teachers with NIP or email, admins with email; failed attempts are rate-limited. Everyone can change their own password, admins can issue a new one-time password, and accounts with an admin-issued password must change it on first login.
+- Teachers, classes and subjects that are no longer used are deactivated instead of deleted, so old grades and report cards stay intact.
 - Homeroom teachers (wali kelas) get an extra view for their own class.
 
 **Master data (admin)**

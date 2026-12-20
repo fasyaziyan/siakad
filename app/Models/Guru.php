@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BisaNonaktif;
 use App\Models\Concerns\MilikSekolah;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Guru extends Authenticatable
 {
-    use MilikSekolah, HasFactory, Notifiable;
+    use BisaNonaktif, MilikSekolah, HasFactory, Notifiable;
     protected $table = 'guru';
 
     // ID internal: NIP lama untuk guru lama, ULID untuk guru baru. NIP sendiri
@@ -20,7 +21,7 @@ class Guru extends Authenticatable
     public $incrementing = false;
     protected $keyType = 'string';
     protected $fillable = ['nip','nama_guru', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat',
-'telepon','agama','pendidikan', 'level', 'email', 'password', 'foto'];
+'telepon','agama','pendidikan', 'email', 'password', 'foto'];
 
 protected $hidden = [
     'password', 'remember_token',
@@ -28,6 +29,7 @@ protected $hidden = [
 
 protected $casts = [
     'email_verified_at' => 'datetime',
+    'harus_ganti_password' => 'boolean',
 ];
 
 protected static function booted(): void

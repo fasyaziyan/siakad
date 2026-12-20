@@ -22,7 +22,7 @@ class GuruController extends Controller
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Guru::query(),
+                Guru::query()->filterAktif($request->query('status')),
                 [
                     'nama_guru' => 'guru.nama_guru',
                     'alamat' => 'guru.alamat',
@@ -42,7 +42,6 @@ class GuruController extends Controller
 
     public function store(StoreGuruRequest $request){
         $data = $request->all();
-        $levels = 'guru';
         $pass = PasswordAwal::buat();
         $bypass = Hash::make($pass);
 
@@ -57,8 +56,8 @@ class GuruController extends Controller
         $guru->agama = $request->agama;
         $guru->pendidikan = $request->pendidikan;
         $guru->email = $request->email;
-        $guru->level = $levels;
         $guru->password = $bypass;
+        $guru->harus_ganti_password = true;
 
         if ($request->file('foto')) {
             $file = $request->file('foto');
@@ -108,6 +107,25 @@ class GuruController extends Controller
 
         return redirect()->route('guru.index')->with('edit', 'Data Berhasil Diubah');
     }
+    /** Nonaktifkan atau aktifkan lagi guru. */
+    public function aktif(Request $request, Guru $guru){
+        $aktif = $request->boolean('aktif');
+
+        if (! $aktif) {
+            $wali = Kelas::aktif()->where('id_wali', $guru->id_guru)->count();
+            $mapel = Mapel::aktif()->where('id_guru', $guru->id_guru)->count();
+            if ($wali > 0 || $mapel > 0) {
+                return back()->withErrors(['status_master' => "{$guru->nama_guru} masih jadi wali $wali kelas dan mengajar $mapel mapel yang aktif. "
+                    .'Ganti dulu wali kelas dan guru pengajarnya, lalu nonaktifkan lagi.']);
+            }
+        }
+
+        $guru->aktif = $aktif;
+        $guru->save();
+
+        return back()->with('status_master', $aktif ? 'Guru diaktifkan lagi.' : 'Guru dinonaktifkan. Akunnya tidak bisa login lagi.');
+    }
+
     public function destroy(Guru $guru){
         $this->hapusFoto('img/guru', $guru->foto);
         $guru->delete();
@@ -122,7 +140,8 @@ class GuruController extends Controller
         $idGuru = Auth::guard('guru')->user()->getKey();
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Mapel::where('mapel.id_guru', $idGuru)->with('kelas.tingkat'),
+                // Mapel nonaktif tidak diajarkan lagi: tidak ditampilkan.
+                Mapel::aktif()->where('mapel.id_guru', $idGuru)->with('kelas.tingkat'),
                 [
                     'nama_mapel' => 'mapel.nama_mapel',
                     'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
@@ -137,7 +156,5 @@ class GuruController extends Controller
         // dd($cek);
         return view('guru_new.raport', compact('jadwal'));
     }
-    public function change_password(){
-        return view('guru_new.change_password');
-    }
+
 }

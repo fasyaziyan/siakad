@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
 use App\Http\Middleware\TentukanSekolah;
+use App\Http\Middleware\WajibGantiPassword;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,6 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,
         // supaya user, guru, siswa dan semua data lain hanya dicari di sekolah itu.
-        $middleware->web(append: TentukanSekolah::class);
+        $middleware->web(append: [TentukanSekolah::class, WajibGantiPassword::class]);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, TentukanSekolah::class);
 
         // Cek role, wali kelas dan jadwal sebelum route model binding, supaya
@@ -38,9 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureJadwalAktif::class);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureWaliKelas::class);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureRole::class);
-
-        // Sama seperti Kernel lama: grup api dibatasi 60 request per menit.
-        $middleware->throttleApi('60,1');
 
         // Dulu RedirectIfAuthenticated mengarahkan user yang sudah login ke "/".
         // Halaman pengelola punya login dan berandanya sendiri.

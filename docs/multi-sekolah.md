@@ -34,6 +34,16 @@ NISN dan NIP bukan kunci lagi (migration `2026_12_25_000000_id_internal_siswa_gu
 
 Admin sekolah mengatur nama, NPSN, jenjang, naungan, kop rapor dan kepala sekolah di menu **Pengaturan → Identitas Sekolah**. Isinya dipakai di menu samping, halaman login, footer, lembar absen dan cetak rapor. Rapor madrasah (naungan Kemenag) memakai jabatan **Kepala Madrasah**. NIP kepala sekolah dicetak kalau diisi.
 
+## Login, password dan data nonaktif
+
+- **Login** dari satu form: siswa dengan **NISN**, guru dengan **NIP** atau email, admin dengan email. Email siswa boleh kosong. Percobaan yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP. Logout hanya lewat tombol (POST).
+- **Ganti password** di menu akun (kanan atas) untuk admin, guru dan siswa: `/ganti-password`.
+- **Password baru dari admin:** di halaman ubah guru, siswa dan admin lain ada tombol **Buat password baru**. Password ditampilkan sekali. Akun baru dan akun yang passwordnya dibuat admin **wajib ganti password** saat login berikutnya (kolom `harus_ganti_password`); semua halaman lain diarahkan ke Ganti password. Akun yang sudah ada sebelum migration ini tidak dipaksa.
+- **Nonaktif:** guru, kelas dan mapel yang tidak dipakai lagi dinonaktifkan dari halaman ubahnya, bukan dihapus. Data nonaktif hilang dari pilihan form, daftar kerja dan angka dashboard; daftar admin bisa disaring Aktif/Nonaktif/Semua. Nilai dan rapor lama tetap utuh.
+  - Guru nonaktif tidak bisa login, dan yang sedang login dikeluarkan. Guru yang masih jadi wali kelas aktif atau mengajar mapel aktif tidak bisa dinonaktifkan sebelum diganti.
+  - Kelas yang masih punya siswa aktif tidak bisa dinonaktifkan.
+  - Mapel nonaktif tidak muncul di daftar pelajaran guru, tidak bisa diisi nilainya, dan tidak ditambahkan ke rapor baru. Nilai yang sudah ada tetap tampil di rapor.
+
 ## Halaman pengelola (super admin)
 
 Pengelola siakad (pemilik produk) mengurus semua sekolah di `/pengelola`, dengan akun sendiri yang terpisah dari admin sekolah:
@@ -57,7 +67,7 @@ Login pengelola dibatasi 5 kali salah per menit. Isi `SIAKAD_HOST_PENGELOLA` (mi
 
 ## Deploy ke server MTs Al Fajar (data yang sedang dipakai)
 
-Ada tiga migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_25_000000_id_internal_siswa_guru` dan `2026_12_26_000000_create_pengelola`. Yang pertama membuat sekolah pertama, **MTs Al Fajar Kandat** (slug `mtsalfajar`), dengan identitas yang selama ini ditulis di kode, lalu mengisi `sekolah_id` semua baris dengan sekolah itu. Tidak ada baris yang dihapus atau diubah selain kolom baru. Yang kedua mengganti nama kolom `nisn`/`nip` jadi ID internal dan menyalin NISN dan NIP ke kolom datanya. Yang ketiga hanya menambah tabel baru `pengelola` dan `log_pengelola`. Semuanya dicoba di SQLite, MySQL 8.0 dan MariaDB 10.11 (CI), termasuk rollback.
+Ada lima migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_25_000000_id_internal_siswa_guru`, `2026_12_26_000000_create_pengelola`, `2026_12_27_000000_login_password_dan_nonaktif` dan `2026_12_27_100000_hapus_kolom_lama`. Yang pertama membuat sekolah pertama, **MTs Al Fajar Kandat** (slug `mtsalfajar`), dengan identitas yang selama ini ditulis di kode, lalu mengisi `sekolah_id` semua baris dengan sekolah itu. Tidak ada baris yang dihapus atau diubah selain kolom baru. Yang kedua mengganti nama kolom `nisn`/`nip` jadi ID internal dan menyalin NISN dan NIP ke kolom datanya. Yang ketiga hanya menambah tabel baru `pengelola` dan `log_pengelola`. Yang keempat menambah kolom `harus_ganti_password` dan `aktif` (data lama tetap aktif dan tidak dipaksa ganti password) dan membuat email siswa boleh kosong. Yang kelima menghapus kolom lama `level` (users, guru, siswa) dan `rapot.n_tik`. Semuanya dicoba di SQLite, MySQL 8.0 dan MariaDB 10.11 (CI), termasuk rollback.
 
 1. **Backup database dulu.** Ini data nilai dan rapor yang sedang dipakai.
 
@@ -69,17 +79,24 @@ Ada tiga migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_
 
    Simpan salinannya di luar server (laptop atau Google Drive).
 
-2. Tutup aplikasi sementara: `php artisan down`.
-3. Ambil kode baru dan pasang paketnya: `git pull`, lalu `composer install --no-dev --optimize-autoloader`.
-4. Jalankan migration: `php artisan migrate --force`. Harus muncul `... DONE` untuk `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_25_000000_id_internal_siswa_guru` dan `2026_12_26_000000_create_pengelola` (yang belum pernah jalan saja).
-5. Bersihkan cache: `php artisan optimize:clear` (atau `php artisan config:cache` dan `php artisan view:cache` kalau biasa memakai cache).
-6. Cek hasilnya: `php artisan siakad:sekolah`. Harus ada satu sekolah, MTs Al Fajar Kandat, dengan jumlah guru dan siswa aktif yang sama seperti sebelumnya.
-7. Buat akun pengelola kamu: `php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU`, simpan passwordnya, lalu login di `/pengelola` dan cek daftar sekolahnya.
-8. Buka lagi: `php artisan up`. Login sebagai admin, buka **Pengaturan → Identitas Sekolah** dan cek isinya, lalu cetak satu rapor dan bandingkan kopnya. Perubahan yang terlihat hanya jabatan penanda tangan: **Kepala Madrasah** (dulu Kepala Sekolah).
+2. **Cek kolom lama `n_tik`** (nilai Informatika dari modul rapor lama yang sudah dihapus):
+
+   ```sql
+   SELECT COUNT(*) FROM rapot WHERE TRIM(COALESCE(n_tik, '')) <> '';
+   ```
+
+   Kalau hasilnya 0, lanjut. Kalau tidak, migration `hapus_kolom_lama` akan berhenti tanpa mengubah apa pun. Simpan dulu nilainya, misalnya `SELECT nisn, id_kuri, id_kelas, n_tik FROM rapot WHERE TRIM(COALESCE(n_tik, '')) <> '' INTO OUTFILE ...` atau ekspor dari phpMyAdmin, lalu kabari aku sebelum mengosongkannya, supaya kita putuskan apakah nilainya perlu dipindah ke mapel Informatika.
+3. Tutup aplikasi sementara: `php artisan down`.
+4. Ambil kode baru dan pasang paketnya: `git pull`, lalu `composer install --no-dev --optimize-autoloader` (paket `laravel/ui` dan `livewire/livewire` ikut terhapus).
+5. Jalankan migration: `php artisan migrate --force`. Harus muncul `... DONE` untuk kelima migration di atas (yang belum pernah jalan saja).
+6. Bersihkan cache: `php artisan optimize:clear` (atau `php artisan config:cache`, `php artisan route:cache` dan `php artisan view:cache` kalau biasa memakai cache). Hapus juga `public/vendor/livewire` kalau ada.
+7. Cek hasilnya: `php artisan siakad:sekolah`. Harus ada satu sekolah, MTs Al Fajar Kandat, dengan jumlah guru dan siswa aktif yang sama seperti sebelumnya.
+8. Buat akun pengelola kamu: `php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU`, simpan passwordnya, lalu login di `/pengelola` dan cek daftar sekolahnya.
+9. Buka lagi: `php artisan up`. Login sebagai admin, buka **Pengaturan → Identitas Sekolah** dan cek isinya, lalu cetak satu rapor dan bandingkan kopnya. Perubahan yang terlihat: jabatan penanda tangan **Kepala Madrasah** (dulu Kepala Sekolah), kolom login menerima NISN dan NIP, dan menu Ganti password untuk semua peran.
 
 `SIAKAD_DOMAIN` dan `SIAKAD_SEKOLAH_BAWAAN` belum perlu diisi selama hanya ada satu sekolah: semua alamat membuka MTs Al Fajar.
 
-**Kalau ada masalah:** `php artisan migrate:rollback --step=3` (atau sebanyak migration di atas yang baru dijalankan) menghapus tabel pengelola, mengembalikan nama kolom NISN/NIP dan menghapus tabel `sekolah` dan kolom `sekolah_id` tanpa menghapus data lain, lalu kembali ke kode sebelumnya. Rollback ini hanya aman **sebelum** ada sekolah kedua (data semua sekolah akan bercampur) dan sebelum ada siswa atau guru baru atau NISN/NIP yang dikoreksi; migration ID internal menolak rollback kalau sudah ada. Kalau ragu, pulihkan dari backup: `mysql -u USER -p NAMA_DATABASE < siakad-sebelum-multi-sekolah-TANGGAL.sql`.
+**Kalau ada masalah:** `php artisan migrate:rollback --step=5` (atau sebanyak migration di atas yang baru dijalankan) mengembalikan kolom `level` dan `n_tik` (kosong), menghapus kolom `aktif` dan `harus_ganti_password`, menghapus tabel pengelola, mengembalikan nama kolom NISN/NIP dan menghapus tabel `sekolah` dan kolom `sekolah_id` tanpa menghapus data lain, lalu kembali ke kode sebelumnya. Rollback ini hanya aman **sebelum** ada sekolah kedua (data semua sekolah akan bercampur) dan sebelum ada siswa atau guru baru atau NISN/NIP yang dikoreksi; migration ID internal menolak rollback kalau sudah ada. Kalau ragu, pulihkan dari backup: `mysql -u USER -p NAMA_DATABASE < siakad-sebelum-multi-sekolah-TANGGAL.sql`.
 
 ## Menambah sekolah kedua
 

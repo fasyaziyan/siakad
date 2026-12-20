@@ -44,7 +44,6 @@ class GuruFactory extends Factory
             'email' => $email,
             'password' => Hash::make($password),
             'remember_token' => Str::random(10),
-            'level' => 'guru',
         ];
     }
 }

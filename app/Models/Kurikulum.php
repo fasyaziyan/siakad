@@ -43,8 +43,7 @@ class Kurikulum extends Model
         $rapotBerisi = DB::table('rapot')->where('id_kuri', $this->id_kuri)
             ->where(function ($q) {
                 $q->whereRaw("TRIM(COALESCE(keterangan, '')) <> ''")
-                    ->orWhereNotNull('sakit')->orWhereNotNull('izin')->orWhereNotNull('alpa')
-                    ->orWhereRaw("TRIM(COALESCE(n_tik, '')) <> ''");
+                    ->orWhereNotNull('sakit')->orWhereNotNull('izin')->orWhereNotNull('alpa');
                 if (Schema::hasColumn('rapot', 'kkm')) {
                     $q->orWhereNotNull('kkm');
                 }
