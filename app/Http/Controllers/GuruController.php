@@ -12,6 +12,7 @@ use Yajra\DataTables\DataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Support\PasswordAwal;
 
 class GuruController extends Controller
 {
@@ -68,7 +69,7 @@ class GuruController extends Controller
         );
         $data = $request->all();
         $levels = 'guru';
-        $pass= strtok($request->nama_guru, " ")."123";
+        $pass = PasswordAwal::buat();
         $bypass = Hash::make($pass);
 
         $guru = new Guru;
@@ -89,13 +90,15 @@ class GuruController extends Controller
             $file = $request->file('foto');
             $extension = $file->getClientOriginalExtension();
             $filename = time() . '.' . $extension;
-            $file->move('img/guru/', $filename);
+            $file->move(public_path('img/guru'), $filename);
             $guru->foto = $filename;
         }
         // dd($data);
         $guru->save();
 
-        return redirect()->route('guru.index')->with('simpan', 'Data Berhasil Ditambah');
+        return redirect()->route('guru.index')
+            ->with('simpan', 'Data Berhasil Ditambah')
+            ->with('password_awal', ['email' => $guru->email, 'password' => $pass]);
     }
     public function edit(Request $request, $nip){
         $guru = Guru::findorFail($nip);
@@ -154,13 +157,12 @@ class GuruController extends Controller
 
         //update foto
         if ($request->file('foto')) {
-            if ($request->oldfoto) {
-                unlink('img/guru/' . $request->oldfoto);
-            }
+            // Foto lama diambil dari database, bukan dari input oldfoto.
+            $this->hapusFoto('img/guru', $guru->getOriginal('foto'));
             $file = $request->file('foto');
             $extension = $file->getClientOriginalExtension();
             $filename = time() . '.' . $extension;
-            $file->move('img/guru/', $filename);
+            $file->move(public_path('img/guru'), $filename);
             $guru->foto = $filename;
         }
         $guru -> update();
@@ -168,10 +170,8 @@ class GuruController extends Controller
         return redirect()->route('guru.index')->with('edit', 'Data Berhasil Diubah');
     }
     public function destroy($nip){
-        $guru = guru::find($nip);
-        if ($guru->foto) {
-            unlink('img/guru/' . $guru->foto);
-        }
+        $guru = guru::findOrFail($nip);
+        $this->hapusFoto('img/guru', $guru->foto);
         $guru->delete();
         return redirect()->back();
     }

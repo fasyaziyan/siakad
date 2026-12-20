@@ -23,6 +23,7 @@ class WaliController extends Controller
     }
 
     public function index_kelas (Request $request, $id_kelas){
+        $this->authorize('wali', Kelas::findOrFail($id_kelas));
         if ($request->ajax()) {
             $data = Siswa::where('id_kelas', $id_kelas)->orderBy('nama', 'asc')->get();
             return Datatables::of($data)
@@ -34,7 +35,8 @@ class WaliController extends Controller
     }
 
     public function detail_rapot (Request $request, $nisn){
-        $siswa = Siswa::find($nisn);
+        $siswa = Siswa::findOrFail($nisn);
+        $this->authorize('wali', $siswa);
         $kkm = Kkm::first()->set_kkm;
         $id_kelas = Siswa::where('nisn', $nisn)->value('id_kelas');
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
@@ -60,12 +62,18 @@ class WaliController extends Controller
 
     public function set_catatan (Request $request)
     {
-        Rapot::updateOrCreate(['nisn' => $request->nisn, 'id_kelas' => $request->id_kelas, 'id_kuri' => $request->id_kuri], ['keterangan' => $request->keterangan, 'sakit' => $request->sakit, 'izin' => $request->izin, 'alpa' => $request->alpa]);
+        $siswa = Siswa::findOrFail($request->nisn);
+        $this->authorize('wali', $siswa);
+
+        // Kelas dan kurikulum diambil dari data siswa, bukan dari hidden input.
+        $id_kuri = Kelas::where('id_kelas', $siswa->id_kelas)->value('id_kuri');
+        Rapot::updateOrCreate(['nisn' => $siswa->nisn, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $id_kuri], ['keterangan' => $request->keterangan, 'sakit' => $request->sakit, 'izin' => $request->izin, 'alpa' => $request->alpa]);
         return ;
     }
 
     public function cetak(Request $request, $nisn){
-        $siswa = Siswa::find($nisn);
+        $siswa = Siswa::findOrFail($nisn);
+        $this->authorize('wali', $siswa);
         $id_kelas = Siswa::where('nisn', $nisn)->value('id_kelas');
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
         $nilai = Mapel::leftJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')->leftjoin('rapot', 'rapot.nisn', '=', 'detnilai.nisn')->where('mapel.id_kelas', '=', $id_kelas)->where('detnilai.nisn', '=', $nisn)->where('detnilai.id_kuri', '=', $id_kuri)->where('rapot.nisn', '=', $nisn)->where('rapot.id_kuri', '=', $id_kuri)->where('rapot.id_kelas', '=', $id_kelas)->get();
@@ -85,7 +93,8 @@ class WaliController extends Controller
     }
 
     public function profil_siswa (Request $request, $nisn){
-        $siswa = Siswa::find($nisn);
+        $siswa = Siswa::findOrFail($nisn);
+        $this->authorize('wali', $siswa);
         return view('wali.profil_siswa', compact('siswa'));
     }
 }

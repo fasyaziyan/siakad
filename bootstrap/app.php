@@ -1,6 +1,8 @@
 <?php
 
-use App\Http\Middleware\Ceklevel;
+use App\Http\Middleware\EnsureJadwalAktif;
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureWaliKelas;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'ceklevel' => Ceklevel::class,
+            'role' => EnsureRole::class,
+            'wali' => EnsureWaliKelas::class,
+            'jadwal.aktif' => EnsureJadwalAktif::class,
         ]);
 
         // Sama seperti Kernel lama: grup api dibatasi 60 request per menit.
