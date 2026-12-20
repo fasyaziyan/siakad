@@ -6,6 +6,8 @@ use App\Http\Requests\MapelRequest;
 use App\Models\Mapel;
 use App\Models\Guru;
 use App\Models\Kelas;
+use App\Models\Nilai;
+use Illuminate\Support\Facades\DB;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use App\Support\DataTablesSql;
 use Illuminate\Http\Request;
@@ -66,7 +68,8 @@ class MapelController extends Controller
         return view('mapel.edit', compact('mapel', 'guru', 'kelas'));
     }
     public function update(MapelRequest $request, Mapel $mapel){
-        $mapel -> id_mapel = $request->id_mapel;
+        // id_mapel tidak ikut diubah: kolomnya tidak dikirim form (disabled),
+        // dan mengganti kunci akan memutus nilai yang sudah ada.
         $mapel -> nama_mapel = $request->nama_mapel;
         $mapel -> nip = $request->nip;
         $mapel->id_kelas = $request->id_kelas;
@@ -74,8 +77,28 @@ class MapelController extends Controller
         $mapel -> update();
         return redirect()->route('mapel.index')->with('edit', 'Data Berhasil Diubah');
     }
-    public function destroy(Mapel $mapel){
-        $mapel -> delete();
-        return redirect()->back();
+    public function destroy(Request $request, Mapel $mapel){
+        // Mapel yang sudah punya nilai tidak boleh dihapus: nilai siswa akan
+        // kehilangan mapelnya (detnilai.id_mapel jadi kosong).
+        $jumlah = $mapel->jumlahNilai();
+        if ($jumlah > 0) {
+            $pesan = "Mapel {$mapel->nama_mapel} tidak bisa dihapus karena sudah punya $jumlah nilai siswa. "
+                .'Kalau mapel ini tidak diajarkan lagi, biarkan saja datanya supaya rapot lama tetap lengkap.';
+
+            return $request->expectsJson() || $request->ajax()
+                ? response()->json(['message' => $pesan], 422)
+                : redirect()->back()->with('gagal', $pesan);
+        }
+
+        DB::transaction(function () use ($mapel) {
+            // Baris nilai yang masih kosong (dibuat saat halaman input dibuka)
+            // ikut dihapus, supaya tidak tertinggal tanpa mapel.
+            Nilai::where('id_mapel', $mapel->id_mapel)->whereNull('nilai')->delete();
+            $mapel->delete();
+        });
+
+        return $request->expectsJson() || $request->ajax()
+            ? response()->json(['message' => 'Data Berhasil Dihapus'])
+            : redirect()->back();
     }
 }
