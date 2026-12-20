@@ -15,6 +15,7 @@
         </span> Detail Raport Siswa
     </h3>
 </div>
+@include('rapot._pilih_semester', ['rute' => 'nilai.showadmin'])
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-body">
@@ -26,7 +27,7 @@
                     <input type="hidden" name="nisn" value="{{ $siswa->nisn }}">
                     <th width="200px">Kelas</th>
                     <th width="10px">:</th>
-                    <th>{{ $siswa->kelas->tingkat->nama_tingkat }} - {{ $siswa->kelas->nama_kelas }}</th>
+                    <th>{{ $label['tingkat'] }} - {{ $label['kelas'] }}</th>
                     <input type="hidden" name="id_kelas" value="{{ $siswa->id_kelas }}">
                 </tr>
                 <tr>
@@ -35,8 +36,8 @@
                     <th>{{ $siswa->nama }}</th>
                     <th>Semester</th>
                     <th>:</th>
-                    <th>{{ $siswa->kelas->kurikulum->semester }}</th>
-                    <input type="hidden" name="id_kuri" value="{{ $siswa->kelas->id_kuri }}">
+                    <th>{{ $label['semester'] }}</th>
+                    <input type="hidden" name="id_kuri" value="{{ $id_kuri }}">
                 </tr>
             </table>
         </div>

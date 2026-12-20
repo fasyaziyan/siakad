@@ -7,7 +7,6 @@ use App\Http\Requests\StoreSiswaRequest;
 use Illuminate\Http\Request;
 use App\Models\Siswa;
 use App\Models\Kelas;
-use App\Models\Nilai;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Services\RapotService;
@@ -140,9 +139,14 @@ class SiswaController extends Controller
         return redirect()->route('siswas.login');
     }
 
-    public function index_rapot (Request $request) {
+    public function index_rapot (Request $request, RapotService $rapot) {
         if ($request->ajax()) {
-            $data = Nilai::with('kurikulum')->where('nisn', Auth::guard('siswa')->user()->nisn)->distinct()->get(['id_kuri']);
+            // Semua semester siswa dari riwayat kelas, dengan label semester itu.
+            $data = $rapot->daftarSemester(Auth::guard('siswa')->user())
+                ->map(fn ($riwayat) => [
+                    'id_kuri' => $riwayat->id_kuri,
+                    'kurikulum' => ['tahun_ajaran' => $riwayat->tahunAjaran(), 'semester' => $riwayat->namaSemester()],
+                ]);
             return Datatables::of($data)
                     ->addIndexColumn()
                     ->rawColumns(['action'])
@@ -153,12 +157,11 @@ class SiswaController extends Controller
 
     public function rapot_detail (RapotService $rapot, $id_kuri){
         $siswa = Auth::guard('siswa')->user();
-        $rapot->siapkanBarisRapot($siswa, $id_kuri);
-        return view('siswa.detail', $rapot->kurikulum($siswa, $id_kuri)->toView() + compact('siswa'));
+        return view('siswa.detail', $rapot->semester($siswa, $id_kuri)->toView() + compact('siswa'));
     }
 
     public function rapot_cetak (RapotService $rapot, $id_kuri){
         $siswa = Auth::guard('siswa')->user();
-        return $rapot->cetak($siswa, $rapot->kurikulum($siswa, $id_kuri));
+        return $rapot->cetak($siswa, $rapot->semester($siswa, $id_kuri));
     }
 }

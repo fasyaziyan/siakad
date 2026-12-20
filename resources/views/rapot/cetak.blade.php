@@ -65,8 +65,8 @@
                     <tr>
                         <td align="left">Kelas </td>
                         <td>:</td>
-                        <td align="left">{{ $siswa->kelas->tingkat->nama_tingkat }} -
-                            {{ $siswa->kelas->nama_kelas }}</td>
+                        <td align="left">{{ $label['tingkat'] }} -
+                            {{ $label['kelas'] }}</td>
                     </tr>
                 </table>
             </th>
@@ -75,12 +75,12 @@
                     <tr>
                         <td align="left">Semester </td>
                         <td>:</td>
-                        <td align="left">{{ $siswa->kelas->kurikulum->semester }}</td>
+                        <td align="left">{{ $label['semester'] }}</td>
                     </tr>
                     <tr>
                         <td align="left">Tahun Pelajaran </td>
                         <td>:</td>
-                        <td>{{ $siswa->kelas->kurikulum->tahun_ajaran }}</td>
+                        <td>{{ $label['tahun_ajaran'] }}</td>
                     </tr>
                     <tr>
                         <td align="left"></td>
@@ -252,7 +252,7 @@
         </tr>
         <tr>
             <td width="300px"><b> __________________ </b></td>
-            <td width="200px"> <b style="text-transform: uppercase;"> <u> {{$siswa->kelas->guru->nama_guru }}</u></b>
+            <td width="200px"> <b style="text-transform: uppercase;"> <u> {{ $label['wali'] }}</u></b>
             </td>
             <td><b> <u>INDAH INDIASTUTIK, S.Si</u> </b></td>
         </tr>

@@ -46,6 +46,8 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `MigrasiTest` | Baseline membuat semua tabel, tidak mengubah tabel yang sudah ada dan tidak menghapus apa pun saat rollback; unique index menolak nilai dan rapot ganda; migration unique berhenti kalau masih ada baris ganda |
 | `BarisGandaTest` | Perintah `siakad:baris-ganda`: menampilkan baris ganda, `--hapus` menyisakan baris yang terakhir diubah dan menyimpan salinan JSON, bisa dibatalkan |
 | `RelasiModelTest` | Relasi `hasMany` di Guru, Kelas, Kurikulum dan Siswa (dulu salah ketik `hashMany`) |
+| `RiwayatRapotTest` | Rapot semester lalu tetap terbuka setelah siswa naik kelas atau kurikulum kelas diganti (siswa, wali kelas dan admin), header dan nama PDF memakai kelas dan semester rapot itu, membuka rapot lama tidak membuat baris kosong, semester lalu hanya bisa dilihat |
+| `RiwayatKelasTest` | Tabel `riwayat_kelas`, pencatatan otomatis saat siswa dibuat, pindah kelas atau kurikulum kelas diganti, dan perintah `siakad:riwayat` (laporan, isi, konflik, baris rapot kosong, aman dijalankan ulang) |
 | `PerformaTest` | Jumlah query dashboard, peringkat, rata-rata siswa dan input nilai tidak bertambah per kelas/siswa/mapel; DataTables hanya memuat satu halaman dari database; urutan, pencarian dan paging DataTables serta hasil peringkat sama seperti dulu; baris nilai yang kurang dibuat tanpa mengubah nilai; index `siswa.id_kelas` |
 
 ## Belum dites

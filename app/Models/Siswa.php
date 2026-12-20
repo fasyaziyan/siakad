@@ -43,6 +43,40 @@ class Siswa extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    /**
+     * Riwayat kelas ikut dicatat setiap kali siswa dibuat atau pindah kelas,
+     * supaya rapot semester lalu tetap terbaca dari kelas lamanya.
+     */
+    protected static function booted(): void
+    {
+        static::created(fn (Siswa $siswa) => RiwayatKelas::catatSekarang($siswa));
+
+        static::updated(function (Siswa $siswa) {
+            if ($siswa->wasChanged('nisn')) {
+                RiwayatKelas::where('nisn', $siswa->getOriginal('nisn'))->update(['nisn' => $siswa->nisn]);
+            }
+
+            if ($siswa->wasChanged('id_kelas')) {
+                $kelasLama = $siswa->getOriginal('id_kelas');
+                $kuriLama = Kelas::whereKey($kelasLama)->value('id_kuri');
+                $kuriBaru = Kelas::whereKey($siswa->id_kelas)->value('id_kuri');
+
+                // Pindah ke semester lain: semester lama ditutup di kelas lamanya.
+                // Pindah di semester yang sama: dicatat di kelas yang baru saja.
+                if ($kuriLama !== $kuriBaru) {
+                    RiwayatKelas::tutupSemester($siswa->nisn, $kelasLama, $kuriLama);
+                }
+                RiwayatKelas::catatSekarang($siswa);
+            }
+        });
+
+        static::deleted(fn (Siswa $siswa) => RiwayatKelas::where('nisn', $siswa->nisn)->delete());
+    }
+
+    public function riwayatKelas(){
+        return $this -> hasMany(RiwayatKelas::class, 'nisn', 'nisn');
+    }
+
     public function rapot(){
         return $this -> hasMany(Rapot::class, 'nisn', 'nisn');
     }
