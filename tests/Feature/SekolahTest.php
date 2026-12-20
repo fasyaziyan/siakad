@@ -23,6 +23,7 @@ class SekolahTest extends TestCase
 
     private const MIGRATION = '2026_12_24_000000_create_sekolah_dan_sekolah_id.php';
     private const MIGRATION_ID_INTERNAL = '2026_12_25_000000_id_internal_siswa_guru.php';
+    private const MIGRATION_PENGELOLA = '2026_12_26_000000_create_pengelola.php';
 
     public function test_satu_sekolah_dibuka_dari_alamat_mana_pun(): void
     {
@@ -201,9 +202,11 @@ class SekolahTest extends TestCase
         $this->izinkanUbahTabelDiTransaksi();
 
         // Kembali ke skema lama: tanpa tabel sekolah dan kolom sekolah_id
-        // (migration ID internal sesudahnya di-rollback dulu).
+        // (migration pengelola dan ID internal sesudahnya di-rollback dulu).
+        $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $pengelola->down();
         $idInternal->down();
         $migration->down();
         $this->assertFalse(Schema::hasTable('sekolah'));
@@ -213,6 +216,7 @@ class SekolahTest extends TestCase
 
         $migration->up();
         $idInternal->up();
+        $pengelola->up();
 
         // Satu sekolah dengan identitas yang dulu ditulis di kode.
         $this->assertSame(1, DB::table('sekolah')->count());
@@ -242,8 +246,10 @@ class SekolahTest extends TestCase
 
         $migration = require database_path('migrations/'.self::MIGRATION);
         $this->izinkanUbahTabelDiTransaksi();
+        $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $pengelola->down();
         $idInternal->down();
         $migration->down();
         foreach (array_reverse($migration::TABEL) as $tabel) {
@@ -252,6 +258,7 @@ class SekolahTest extends TestCase
 
         $migration->up();
         $idInternal->up();
+        $pengelola->up();
 
         $this->assertSame(0, DB::table('sekolah')->count());
         $this->assertTrue(Schema::hasColumn('siswa', 'sekolah_id'));

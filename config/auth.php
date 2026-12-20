@@ -66,6 +66,12 @@ return [
             'provider' => 'gurus',
         ],
 
+        // Pengelola siakad (super admin), hanya di /pengelola.
+        'pengelola' => [
+            'driver' => 'session',
+            'provider' => 'pengelola',
+        ],
+
     ],
 
     /*
@@ -99,6 +105,11 @@ return [
         'gurus' => [
             'driver' => 'eloquent',
             'model' => App\Models\Guru::class,
+        ],
+
+        'pengelola' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Pengelola::class,
         ],
     ],
 

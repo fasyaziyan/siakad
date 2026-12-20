@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="siakad">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Pengelola') | Pengelola Siakad</title>
+    <link rel="shortcut icon" href="{{ asset('images/favicon.ico') }}" />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+
+<body class="min-h-screen bg-base-200">
+    <header class="navbar border-b border-base-300 bg-base-100 px-4 sm:px-8">
+        <div class="flex-1 items-center gap-6">
+            <a href="{{ route('pengelola.index') }}" class="flex items-center gap-2 font-semibold">
+                <span class="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span class="icon-[lucide--shield-check] size-5"></span>
+                </span>
+                Pengelola Siakad
+            </a>
+            <nav class="hidden gap-1 sm:flex">
+                <a href="{{ route('pengelola.index') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.index', 'pengelola.sekolah.*')])>Sekolah</a>
+                <a href="{{ route('pengelola.log') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.log')])>Log</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="hidden text-sm text-base-content/60 sm:inline">{{ auth('pengelola')->user()?->nama }}</span>
+            <form action="{{ route('pengelola.logout') }}" method="post">
+                @csrf
+                <button type="submit" class="btn btn-ghost btn-sm">
+                    <span class="icon-[lucide--log-out] size-4"></span> Keluar
+                </button>
+            </form>
+        </div>
+    </header>
+    <nav class="flex gap-1 border-b border-base-300 bg-base-100 px-4 py-2 sm:hidden">
+        <a href="{{ route('pengelola.index') }}" class="btn btn-ghost btn-sm">Sekolah</a>
+        <a href="{{ route('pengelola.log') }}" class="btn btn-ghost btn-sm">Log</a>
+    </nav>
+    <main class="mx-auto max-w-6xl p-4 sm:p-8">
+        @yield('content')
+    </main>
+    @yield('script')
+</body>
+
+</html>

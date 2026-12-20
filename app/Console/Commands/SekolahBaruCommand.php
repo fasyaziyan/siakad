@@ -3,18 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Models\Sekolah;
-use App\Support\PasswordAwal;
-use App\Support\SekolahAktif;
-use App\User;
+use App\Services\BuatSekolah;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 /**
  * Tambah sekolah baru beserta akun admin pertamanya. Password admin dibuat
- * acak dan ditampilkan sekali di terminal. Sampai ada halaman super admin,
- * sekolah baru dibuat dari sini.
+ * acak dan ditampilkan sekali di terminal. Sama dengan tombol Tambah sekolah
+ * di halaman pengelola (/pengelola).
  */
 class SekolahBaruCommand extends Command
 {
@@ -39,17 +35,7 @@ class SekolahBaruCommand extends Command
             'admin_email' => $this->option('admin-email') ?? $this->ask('Email login admin sekolah'),
         ];
 
-        $validator = Validator::make($data, [
-            'nama' => 'required|string|max:255',
-            'slug' => ['required', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', 'unique:sekolah,slug'],
-            'jenjang' => 'required|in:'.implode(',', array_keys(Sekolah::JENJANG)),
-            'naungan' => 'required|in:'.implode(',', array_keys(Sekolah::NAUNGAN)),
-            'admin_nama' => 'required|string|max:255',
-            'admin_email' => 'required|email',
-        ], [
-            'slug.regex' => 'Slug hanya boleh huruf kecil, angka dan tanda minus (tidak di awal atau akhir).',
-            'slug.unique' => 'Slug ini sudah dipakai sekolah lain.',
-        ]);
+        $validator = Validator::make($data, BuatSekolah::aturan(), BuatSekolah::pesan());
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $pesan) {
@@ -60,28 +46,7 @@ class SekolahBaruCommand extends Command
         }
 
         $sekolahSebelumnya = Sekolah::count();
-        $password = PasswordAwal::buat();
-
-        $sekolah = DB::transaction(function () use ($data, $password) {
-            $sekolah = Sekolah::create([
-                'nama' => $data['nama'],
-                'slug' => $data['slug'],
-                'jenjang' => $data['jenjang'],
-                'naungan' => $data['naungan'],
-                'aktif' => true,
-            ]);
-
-            SekolahAktif::pakai($sekolah, function () use ($data, $password) {
-                $admin = new User;
-                $admin->name = $data['admin_nama'];
-                $admin->email = $data['admin_email'];
-                $admin->password = Hash::make($password);
-                $admin->level = 'admin';
-                $admin->save();
-            });
-
-            return $sekolah;
-        });
+        [$sekolah, , $password] = app(BuatSekolah::class)->buat($data);
 
         $this->info("Sekolah {$sekolah->nama} dibuat.");
         $this->table(['', ''], [

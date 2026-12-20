@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use App\User;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Catatan tindakan pengelola. Tidak memakai MilikSekolah: dibaca di area
+ * pengelola untuk semua sekolah, dan sekolah_id boleh kosong.
+ */
+class LogPengelola extends Model
+{
+    protected $table = 'log_pengelola';
+
+    public const BUAT_SEKOLAH = 'buat_sekolah';
+    public const UBAH_SEKOLAH = 'ubah_sekolah';
+    public const AKTIFKAN = 'aktifkan_sekolah';
+    public const HENTIKAN = 'hentikan_sekolah';
+    public const PASSWORD_ADMIN = 'password_admin';
+    public const MASUK_ADMIN = 'masuk_admin';
+    public const LOGIN = 'login';
+
+    public const AKSI = [
+        self::BUAT_SEKOLAH => 'Membuat sekolah',
+        self::UBAH_SEKOLAH => 'Mengubah sekolah',
+        self::AKTIFKAN => 'Mengaktifkan sekolah',
+        self::HENTIKAN => 'Menghentikan sekolah',
+        self::PASSWORD_ADMIN => 'Membuat password admin baru',
+        self::MASUK_ADMIN => 'Masuk sebagai admin sekolah',
+        self::LOGIN => 'Login pengelola',
+    ];
+
+    /** Tautan masuk sebagai admin berlaku sebentar dan hanya sekali. */
+    public const MENIT_TOKEN = 5;
+
+    protected $fillable = [
+        'pengelola_id', 'sekolah_id', 'aksi', 'user_id', 'alasan', 'keterangan',
+        'token_hash', 'token_berlaku_sampai', 'mulai_at', 'selesai_at', 'ip',
+    ];
+
+    protected $hidden = ['token_hash'];
+
+    protected $casts = [
+        'token_berlaku_sampai' => 'datetime',
+        'mulai_at' => 'datetime',
+        'selesai_at' => 'datetime',
+    ];
+
+    public function pengelola()
+    {
+        return $this->belongsTo(Pengelola::class);
+    }
+
+    public function sekolah()
+    {
+        return $this->belongsTo(Sekolah::class);
+    }
+
+    /** Admin sekolah yang dipakai, dicari tanpa saringan sekolah aktif. */
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'user_id')->withoutGlobalScopes();
+    }
+
+    public function namaAksi(): string
+    {
+        return self::AKSI[$this->aksi] ?? $this->aksi;
+    }
+
+    public static function catat(string $aksi, ?Sekolah $sekolah = null, array $data = []): self
+    {
+        return self::create($data + [
+            'aksi' => $aksi,
+            'pengelola_id' => auth('pengelola')->id(),
+            'sekolah_id' => $sekolah?->getKey(),
+            'ip' => request()->ip(),
+        ]);
+    }
+}

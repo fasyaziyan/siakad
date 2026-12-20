@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AreaPengelola;
 use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiswaAktif;
@@ -9,6 +10,7 @@ use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'wali' => EnsureWaliKelas::class,
             'jadwal.aktif' => EnsureJadwalAktif::class,
             'siswa.aktif' => EnsureSiswaAktif::class,
+            'area.pengelola' => AreaPengelola::class,
         ]);
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,
@@ -40,7 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi('60,1');
 
         // Dulu RedirectIfAuthenticated mengarahkan user yang sudah login ke "/".
-        $middleware->redirectUsersTo('/');
+        // Halaman pengelola punya login dan berandanya sendiri.
+        $middleware->redirectUsersTo(fn (Request $request) => TentukanSekolah::areaPengelola($request) ? route('pengelola.index') : '/');
+        $middleware->redirectGuestsTo(fn (Request $request) => TentukanSekolah::areaPengelola($request) ? route('pengelola.login') : route('login'));
 
         // Diisi JS (resources/js/layout.js) untuk mengingat sidebar yang diciutkan,
         // jadi tidak dienkripsi. Isinya hanya "1" atau "0".
