@@ -6,9 +6,10 @@
     $nilai = fn (string $kolom) => old($kolom, $guru?->{$kolom});
 @endphp
 <div class="grid gap-x-6 md:grid-cols-2">
+    <x-input label="Nama Lengkap" name="nama_guru" :value="$nilai('nama_guru')" penuh />
     {{-- NIP bukan kunci lagi, jadi bisa dikoreksi. --}}
-    <x-input label="NIP" name="nip" :value="$nilai('nip')" />
-    <x-input label="Nama Lengkap" name="nama_guru" :value="$nilai('nama_guru')" />
+    <x-input label="NIP" name="nip" :value="$nilai('nip')" inputmode="numeric" bantuan="Kosongkan kalau tidak punya NIP. Guru bisa login dengan NIP atau email." />
+    <x-input label="NUPTK" name="nuptk" :value="$nilai('nuptk')" inputmode="numeric" bantuan="16 angka. Boleh kosong." />
     <x-select label="Jenis Kelamin" name="jenis_kelamin">
         <option @selected(! $nilai('jenis_kelamin')) disabled value>Pilih Jenis Kelamin</option>
         <option value="Laki Laki" @selected($nilai('jenis_kelamin') == 'Laki Laki')>Laki Laki</option>

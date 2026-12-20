@@ -6,8 +6,17 @@
         <span class="icon-[lucide--plus] size-4"></span> Tambah Siswa
     </a>
 </x-page-header>
-<x-card judul="Data Siswa">
+<x-card judul="Data Siswa" :keterangan="$kurang ? 'Sebagian data siswa aktif belum lengkap. Pilih di Data untuk melihat siapa saja.' : null">
     <x-slot:aksi>
+        @if ($kurang)
+        <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_kurang">Data</label>
+        <select class="select select-sm w-56" id="filter_kurang">
+            <option value="">Semua</option>
+            @foreach ($kurang as $kunci => $baris)
+            <option value="{{ $kunci }}">{{ $baris['label'] }} ({{ $baris['jumlah'] }})</option>
+            @endforeach
+        </select>
+        @endif
         <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_status">Tampilkan</label>
         <select class="select select-sm w-36" id="filter_status">
             <option value="aktif">Siswa aktif</option>
@@ -37,7 +46,7 @@
             serverSide: true,
             ajax: {
                 url: '{{ route('siswa.index') }}',
-                data: (d) => { d.status = $('#filter_status').val() },
+                data: (d) => { d.status = $('#filter_status').val(); d.kurang = $('#filter_kurang').val() || '' },
             },
             columns: [{
                     data: 'DT_RowIndex',
@@ -80,7 +89,7 @@
                 }
             }]
         });
-        $('#filter_status').on('change', () => tabel.ajax.reload());
+        $('#filter_status, #filter_kurang').on('change', () => tabel.ajax.reload());
     });
 
 </script>

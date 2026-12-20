@@ -14,6 +14,7 @@ use App\Services\KunciRapot;
 use App\Services\RapotService;
 use App\Services\StatusSiswa;
 use App\Support\DataTablesSql;
+use App\Support\KelengkapanData;
 use App\Support\PasswordAwal;
 use Yajra\DataTables\DataTables;
 
@@ -22,7 +23,7 @@ class SiswaController extends Controller
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')),
+                KelengkapanData::saringSiswa(Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')), $request->query('kurang')),
                 DataTablesSql::kolomSiswa(),
                 ['siswa.id_kelas', 'siswa.nama', 'siswa.id_siswa'],
             )
@@ -30,7 +31,7 @@ class SiswaController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        return view('siswa.index');
+        return view('siswa.index', ['kurang' => KelengkapanData::ringkasanSiswa()]);
     }
 
     /**
@@ -82,6 +83,7 @@ class SiswaController extends Controller
         $bypass = Hash::make($pass);
 
         $siswa = new Siswa;
+        $siswa->fill($request->only(['nis', 'nik', 'tanggal_masuk', 'telepon_ortu']));
         $siswa->nisn = $request->nisn;
         $siswa->nama = $request->nama;
         $siswa->jenis_kelamin = $request->jenis_kelamin;
@@ -118,6 +120,7 @@ class SiswaController extends Controller
     }
 
     public function update(UpdateSiswaRequest $request, Siswa $siswa){
+        $siswa->fill($request->only(['nis', 'nik', 'tanggal_masuk', 'telepon_ortu']));
         $siswa->nisn = $request->nisn;
         $siswa->nama = $request->nama;
         $siswa->jenis_kelamin = $request->jenis_kelamin;
@@ -140,10 +143,9 @@ class SiswaController extends Controller
             $filename = time() . '.' . $extension;
             $file->move(public_path('img/siswa'), $filename);
             $siswa->foto = $filename;
-        } else {
-            $siswa->foto = 'default.png';
         }
-        
+        // Tanpa foto baru, foto lama tetap (dulu diganti default.png).
+
         $siswa->update();
         return redirect()->route('siswa.index')->with('edit', 'Data Berhasil Diubah');
     }

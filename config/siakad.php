@@ -32,6 +32,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cek DNS email guru
+    |--------------------------------------------------------------------------
+    |
+    | Email guru dicek domainnya (harus punya DNS) saat disimpan dari form.
+    | Matikan (false) di server tanpa akses DNS keluar.
+    |
+    */
+
+    'cek_dns_email' => (bool) env('SIAKAD_CEK_DNS_EMAIL', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Alamat halaman pengelola
     |--------------------------------------------------------------------------
     |

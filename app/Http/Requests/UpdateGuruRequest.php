@@ -18,7 +18,9 @@ class UpdateGuruRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nip' => ['required', 'numeric', SekolahAktif::unique('guru', 'nip')->ignore($this->route('guru')?->getKey(), 'id_guru')],
+            // Guru honorer belum tentu punya NIP: boleh kosong, login dengan email.
+            'nip' => ['nullable', 'numeric', SekolahAktif::unique('guru', 'nip')->ignore($this->route('guru')?->getKey(), 'id_guru')],
+            'nuptk' => ['nullable', 'digits:16', SekolahAktif::unique('guru', 'nuptk')->ignore($this->route('guru')?->getKey(), 'id_guru')],
             'nama_guru' => 'required',
             'tempat_lahir' => 'required',
             'alamat' => 'required',
@@ -27,7 +29,7 @@ class UpdateGuruRequest extends FormRequest
             'tanggal_lahir' => 'required',
             'agama' => 'required',
             'pendidikan' => 'required',
-            'email' => ['required', 'email:rfc,dns', SekolahAktif::unique('guru', 'email')->ignore($this->route('guru')?->getKey(), 'id_guru')],
+            'email' => ['required', config('siakad.cek_dns_email') ? 'email:rfc,dns' : 'email:rfc', SekolahAktif::unique('guru', 'email')->ignore($this->route('guru')?->getKey(), 'id_guru')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -36,7 +38,8 @@ class UpdateGuruRequest extends FormRequest
     {
         return [
             'email.unique' => 'Email ini sudah dipakai guru lain di sekolah ini.',
-            'nip.required' => 'NIP harus diisi!',
+            'nuptk.digits' => 'NUPTK harus 16 angka!',
+            'nuptk.unique' => 'NUPTK sudah terdaftar di sekolah ini!',
             'nip.numeric' => 'NIP harus berupa angka!',
             'nip.unique' => 'NIP sudah terdaftar di sekolah ini!',
             'nama_guru.required' => 'Nama harus diisi!',
