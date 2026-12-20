@@ -25,12 +25,12 @@ protected $casts = [
 ];
 
 public function mapel(){
-    return $this -> hashMany(Mapel::class);
+    return $this -> hasMany(Mapel::class, 'nip', 'nip');
 }
 public function kelas(){
-    return $this -> hashMany(Kelas::class);
+    return $this -> hasMany(Kelas::class, 'nip', 'nip');
 }
 public function detgurus(){
-    return $this -> hashMany(Detail_guru::class);
+    return $this -> hasMany(Detail_guru::class, 'nip', 'nip');
 }
 }
