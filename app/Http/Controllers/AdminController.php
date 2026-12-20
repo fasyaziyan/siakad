@@ -5,13 +5,19 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\User;
 use Illuminate\Support\Facades\Hash;
-use Yajra\DataTables\DataTables;
+use App\Support\DataTablesSql;
 class AdminController extends Controller
 {
     public function index(Request $request) {
         if ($request->ajax()) {
-            $data = User::get();
-            return Datatables::of($data)
+            return DataTablesSql::eloquent(
+                User::query(),
+                [
+                    'name' => 'users.name',
+                    'email' => 'users.email',
+                ],
+                ['users.id'],
+            )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
                     ->make(true);
