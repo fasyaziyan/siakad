@@ -145,7 +145,8 @@ class KunciRapot
             Rapot::create($kunciRapot);
         }
 
-        Rapot::where($kunciRapot)->whereNull('kkm')->toBase()->update(['kkm' => KKM::first()?->set_kkm]);
+        // KKM sekolah siswa itu: siakad:kunci-rapot jalan tanpa sekolah aktif.
+        Rapot::where($kunciRapot)->whereNull('kkm')->toBase()->update(['kkm' => KKM::nilai($riwayat->sekolah_id)]);
     }
 
     /**

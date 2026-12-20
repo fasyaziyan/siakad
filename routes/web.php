@@ -9,6 +9,7 @@ use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\TingkatController;
@@ -119,6 +120,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/kenaikan', [SemesterController::class, 'kenaikan'])->name('semester.kenaikan');
         Route::post('/kenaikan', [SemesterController::class, 'simpanKenaikan'])->name('semester.simpan_kenaikan');
     });
+
+    // Identitas sekolah yang sedang dibuka (nama, kop dan kepala sekolah di rapor).
+    Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
+    Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
 
     Route::prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');

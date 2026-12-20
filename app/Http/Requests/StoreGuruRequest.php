@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\SekolahAktif;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreGuruRequest extends FormRequest
@@ -26,7 +27,8 @@ class StoreGuruRequest extends FormRequest
             'tanggal_lahir' => 'required',
             'agama' => 'required',
             'pendidikan' => 'required',
-            'email' => 'required|email:rfc,dns',
+            // Email login unik di sekolah ini (sekolah lain boleh memakai email yang sama).
+            'email' => ['required', 'email:rfc,dns', SekolahAktif::unique('guru', 'email')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -34,6 +36,7 @@ class StoreGuruRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'email.unique' => 'Email ini sudah dipakai guru lain di sekolah ini.',
             'nip.required' => 'NIP harus diisi!',
             'nip.numeric' => 'NIP harus berupa angka!',
             'nama_guru.required' => 'Nama harus diisi!',

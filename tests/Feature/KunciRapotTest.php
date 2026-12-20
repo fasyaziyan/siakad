@@ -32,7 +32,7 @@ class KunciRapotTest extends TestCase
     {
         $now = now();
         DB::table('kurikulum')->insert([
-            'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -50,10 +50,10 @@ class KunciRapotTest extends TestCase
     {
         $now = now();
         if ($idTingkat === self::TINGKAT_8 && ! DB::table('tingkat')->where('id_tingkat', $idTingkat)->exists()) {
-            DB::table('tingkat')->insert(['id_tingkat' => $idTingkat, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now]);
+            DB::table('tingkat')->insert(['sekolah_id' => $this->sekolahId(), 'id_tingkat' => $idTingkat, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now]);
         }
         DB::table('kelas')->insert([
-            'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => $idTingkat,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => $idTingkat,
             'id_kuri' => $idKuri, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }
@@ -151,7 +151,7 @@ class KunciRapotTest extends TestCase
     {
         $this->buatSemesterBaru();
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -238,7 +238,7 @@ class KunciRapotTest extends TestCase
     {
         $this->kunciSekarang(self::NISN_1);
         DB::table('mapel')->insert([
-            'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => 'MPL-000009', 'nama_mapel' => 'IPA', 'nip' => self::NIP_GURU,
             'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -456,7 +456,7 @@ class KunciRapotTest extends TestCase
         $this->tutupSemester();
         $this->buatKelas(self::KELAS_8, 'A', self::TINGKAT_8, self::KURIKULUM_2);
         DB::table('detnilai')->insert([
-            'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM_2,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 80, 'created_at' => now(), 'updated_at' => now(),
         ]);
 

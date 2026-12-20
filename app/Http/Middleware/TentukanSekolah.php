@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Sekolah;
+use App\Support\SekolahAktif;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Tentukan sekolah dari alamat yang dibuka, sebelum login dan route model
+ * binding, supaya semua query hanya membaca data sekolah itu:
+ *
+ * 1. subdomain {slug}.{SIAKAD_DOMAIN}, misalnya mtsalfajar.siakad.id;
+ * 2. domain sekolah sendiri (kolom sekolah.domain);
+ * 3. sekolah bawaan (SIAKAD_SEKOLAH_BAWAAN);
+ * 4. kalau baru ada satu sekolah, sekolah itu.
+ *
+ * Alamat yang tidak cocok dengan sekolah mana pun membalas 404. Sekolah yang
+ * dinonaktifkan membalas 403.
+ */
+class TentukanSekolah
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $sekolah = self::dariHost($request->getHost());
+
+        if ($sekolah === null) {
+            abort(404, 'Sekolah untuk alamat ini tidak ditemukan.');
+        }
+        if (! $sekolah->aktif) {
+            abort(403, 'Sekolah ini sedang tidak aktif. Hubungi pengelola siakad.');
+        }
+
+        SekolahAktif::set($sekolah);
+
+        return $next($request);
+    }
+
+    public static function dariHost(string $host): ?Sekolah
+    {
+        $host = strtolower($host);
+        $domain = strtolower((string) config('siakad.domain'));
+
+        if ($domain !== '' && str_ends_with($host, '.'.$domain)) {
+            $slug = substr($host, 0, -strlen('.'.$domain));
+            if ($slug !== '' && ! str_contains($slug, '.')) {
+                // Subdomain yang tidak terdaftar tidak jatuh ke sekolah bawaan.
+                return Sekolah::where('slug', $slug)->first();
+            }
+        }
+
+        if ($sekolah = Sekolah::where('domain', $host)->first()) {
+            return $sekolah;
+        }
+
+        if ($bawaan = config('siakad.sekolah_bawaan')) {
+            return Sekolah::where('slug', $bawaan)->first();
+        }
+
+        // Baru satu sekolah (seperti server sebelum ada sekolah kedua).
+        $semua = Sekolah::orderBy('id')->limit(2)->get();
+
+        return $semua->count() === 1 ? $semua->first() : null;
+    }
+}

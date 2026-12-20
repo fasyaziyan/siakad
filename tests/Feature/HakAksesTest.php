@@ -45,6 +45,8 @@ class HakAksesTest extends TestCase
             'detail rapot siswa' => ['get', '/nilai/show/'.self::NISN_1],
             'nilai per mapel' => ['get', '/nilai/mapels'],
             'jadwal' => ['get', '/nilai/jadwal'],
+            'identitas sekolah' => ['get', '/pengaturan-sekolah'],
+            'simpan identitas sekolah' => ['post', '/pengaturan-sekolah'],
             'hapus siswa' => ['post', '/siswa/delete/'.self::NISN_2],
             'hapus guru' => ['post', '/guru/delete/'.self::NIP_GURU],
             'hapus kelas' => ['post', '/kelas/delete/'.self::KELAS],
@@ -442,7 +444,7 @@ class HakAksesTest extends TestCase
     private function buatKelasLain(): void
     {
         DB::table('kelas')->insert([
-            'id_kelas' => self::KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_LAIN,
             'nama_kelas' => 'B',
             'id_tingkat' => self::TINGKAT,
             'id_kuri' => self::KURIKULUM,
@@ -452,7 +454,7 @@ class HakAksesTest extends TestCase
         ]);
 
         DB::table('siswa')->insert([
-            'nisn' => self::NISN_KELAS_LAIN,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_KELAS_LAIN,
             'nama' => 'Andi Wijaya',
             'jenis_kelamin' => 'Laki-laki',
             'tempat_lahir' => 'Kediri',

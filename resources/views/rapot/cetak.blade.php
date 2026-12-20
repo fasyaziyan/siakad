@@ -37,15 +37,23 @@
 </head>
 
 <body>
-    <p align="center"><b> KEMENTRIAN AGAMA
+    {{-- Kop rapor dari Pengaturan Sekolah. --}}
+    <p align="center"><b>
+            @if ($sekolahIni?->instansi_induk)
+            {{ $sekolahIni->instansi_induk }}
             <br>
-            YAYASAN PENDIDIKAN ISLAM AL FAJAR
+            @endif
+            @if ($sekolahIni?->yayasan)
+            {{ $sekolahIni->yayasan }}
             <br>
-            MTS AL FAJAR KANDAT
+            @endif
+            {{ mb_strtoupper((string) $sekolahIni?->nama) }}
             <br>
             <b>
     </p>
-    <p align="center"><b> Raya No. 252 B Kandat Kediri Telp. (0354) 411318 <b></p>
+    @if ($sekolahIni?->alamat || $sekolahIni?->telepon)
+    <p align="center"><b> {{ $sekolahIni->alamat }}{{ $sekolahIni->telepon ? ' Telp. '.$sekolahIni->telepon : '' }} <b></p>
+    @endif
     <hr style="border: 1px solid #000;">
     <p align="center" style="font-weight: bold;">LAPORAN HASIL BELAJAR PESERTA DIDIK</p>
     <table>
@@ -243,7 +251,7 @@
         <tr>
             <td width="300px"><b> Orang Tua/Wali Siswa, </b></td>
             <td width="200px"> <b> Wali Kelas, </b></td>
-            <td><b> Kepala Sekolah, </b></td>
+            <td><b> {{ $sekolahIni?->jabatanKepala() ?? 'Kepala Sekolah' }}, </b></td>
         </tr>
         <tr>
             <td height="70px"> </td>
@@ -254,8 +262,15 @@
             <td width="300px"><b> __________________ </b></td>
             <td width="200px"> <b style="text-transform: uppercase;"> <u> {{ $label['wali'] }}</u></b>
             </td>
-            <td><b> <u>INDAH INDIASTUTIK, S.Si</u> </b></td>
+            <td><b> <u>{{ $sekolahIni?->kepala_sekolah }}</u> </b></td>
         </tr>
+        @if ($sekolahIni?->nip_kepala_sekolah)
+        <tr>
+            <td></td>
+            <td></td>
+            <td>NIP. {{ $sekolahIni->nip_kepala_sekolah }}</td>
+        </tr>
+        @endif
     </table>
 </body>
 
