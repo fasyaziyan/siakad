@@ -43,7 +43,8 @@ Route::get('/logout',[LoginController::class, 'logout'])->name('logout');
 /*
 | Hak akses per role. Setiap grup memakai `auth:user,guru,siswa` (tamu
 | diarahkan ke login) lalu `role:...` (role lain mendapat 403).
-| Nama dan URL route tidak berubah.
+| Nama dan URL route tidak berubah. Parameter seperti {siswa} dan {kelas}
+| memakai route model binding: id yang tidak ada menjadi 404.
 */
 
 // Admin dan guru: dashboard yang sama, isinya dibedakan di view.
@@ -59,75 +60,75 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/', [KelasController::class, 'index'])->name('kelas.index');
         Route::get('/create', [KelasController::class, 'create'])->name('kelas.create');
         Route::post('/', [KelasController::class, 'store'])->name('kelas.store');
-        Route::get('/edit/{id_kelas}', [KelasController::class, 'edit'])->name('kelas.edit');
-        Route::post('/update/{id_kelas}', [KelasController::class, 'update'])->name('kelas.update');
-        Route::post('/delete/{id_kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
-        Route::get('/show/{id_kelas}', [KelasController::class, 'detail_kelas'])->name('kelas.detail_kelas');
-        Route::get('/absen/{kelas_id}', [KelasController::class, 'absen'])->name('kelas.absen');
+        Route::get('/edit/{kelas}', [KelasController::class, 'edit'])->name('kelas.edit');
+        Route::post('/update/{kelas}', [KelasController::class, 'update'])->name('kelas.update');
+        Route::post('/delete/{kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
+        Route::get('/show/{kelas}', [KelasController::class, 'detail_kelas'])->name('kelas.detail_kelas');
+        Route::get('/absen/{kelas}', [KelasController::class, 'absen'])->name('kelas.absen');
     });
     Route::prefix('guru')->group(function () {
         Route::get('/', [GuruController::class, 'index'])->name('guru.index');
         Route::get('/create', [GuruController::class, 'create'])->name('guru.create');
         Route::post('/', [GuruController::class, 'store'])->name('guru.store');
-        Route::get('/edit/{nip}', [GuruController::class, 'edit'])->name('guru.edit');
-        Route::post('/update/{nip}', [GuruController::class, 'update'])->name('guru.update');
-        Route::post('/delete/{nip}', [GuruController::class, 'destroy'])->name('guru.destroy');
+        Route::get('/edit/{guru}', [GuruController::class, 'edit'])->name('guru.edit');
+        Route::post('/update/{guru}', [GuruController::class, 'update'])->name('guru.update');
+        Route::post('/delete/{guru}', [GuruController::class, 'destroy'])->name('guru.destroy');
     });
 
     Route::prefix('mapel')->group(function () {
         Route::get('/', [MapelController::class, 'index'])->name('mapel.index');
         Route::get('/create', [MapelController::class, 'create'])->name('mapel.create');
         Route::post('/', [MapelController::class, 'store'])->name('mapel.store');
-        Route::get('/edit/{id_mapel}', [MapelController::class, 'edit'])->name('mapel.edit');
-        Route::post('/update/{id_mapel}', [MapelController::class, 'update'])->name('mapel.update');
-        Route::post('/delete/{id_mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
+        Route::get('/edit/{mapel}', [MapelController::class, 'edit'])->name('mapel.edit');
+        Route::post('/update/{mapel}', [MapelController::class, 'update'])->name('mapel.update');
+        Route::post('/delete/{mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
     });
 
     Route::prefix('kurikulum')->group(function () {
         Route::get('/', [KurikulumController::class, 'index'])->name('kurikulum.index');
         Route::get('/create', [KurikulumController::class, 'create'])->name('kurikulum.create');
         Route::post('/', [KurikulumController::class, 'store'])->name('kurikulum.store');
-        Route::get('/edit/{id_kuri}', [KurikulumController::class, 'edit'])->name('kurikulum.edit');
-        Route::post('/update/{id_kuri}', [KurikulumController::class, 'update'])->name('kurikulum.update');
-        Route::post('/delete/{id_kuri}', [KurikulumController::class, 'destroy'])->name('kurikulum.destroy');
+        Route::get('/edit/{kurikulum}', [KurikulumController::class, 'edit'])->name('kurikulum.edit');
+        Route::post('/update/{kurikulum}', [KurikulumController::class, 'update'])->name('kurikulum.update');
+        Route::post('/delete/{kurikulum}', [KurikulumController::class, 'destroy'])->name('kurikulum.destroy');
     });
 
     Route::prefix('siswa')->group(function () {
         Route::get('/', [SiswaController::class, 'index'])->name('siswa.index');
         Route::get('/create', [SiswaController::class, 'create'])->name('siswa.create');
         Route::post('/', [SiswaController::class, 'store'])->name('siswa.store');
-        Route::get('/edit/{nisn}', [SiswaController::class, 'edit'])->name('siswa.edit');
-        Route::post('/update/{nisn}', [SiswaController::class, 'update'])->name('siswa.update');
-        Route::post('/delete/{nisn}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
+        Route::get('/edit/{siswa}', [SiswaController::class, 'edit'])->name('siswa.edit');
+        Route::post('/update/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
+        Route::post('/delete/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
     });
 
     Route::prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');
         Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
         Route::post('/', [AdminController::class, 'store'])->name('admin.store');
-        Route::get('/edit/{id}', [AdminController::class, 'edit'])->name('admin.edit');
-        Route::post('/update/{id}', [AdminController::class, 'update'])->name('admin.update');
-        Route::post('/delete/{id}', [AdminController::class, 'destroy'])->name('admin.destroy');
+        Route::get('/edit/{admin}', [AdminController::class, 'edit'])->name('admin.edit');
+        Route::post('/update/{admin}', [AdminController::class, 'update'])->name('admin.update');
+        Route::post('/delete/{admin}', [AdminController::class, 'destroy'])->name('admin.destroy');
     });
     Route::prefix('nilai')->group(function () {
         Route::get('/mapels', [NilaiController::class, 'nilaimapel'])->name('nilai.mapel');
         Route::get('/show', [NilaiController::class, 'show'])->name('nilai.show2');
-        Route::get('/show/{nisn}', [NilaiController::class, 'shownilaiadmin'])->name('nilai.showadmin');
+        Route::get('/show/{siswa}', [NilaiController::class, 'shownilaiadmin'])->name('nilai.showadmin');
         Route::get('/showmapel/{id_kelas}', [NilaiController::class, 'showmapel'])->name('nilai.showmapel');
-        Route::get('/mapel/detail/{id_mapel}', [NilaiController::class, 'showmapel_detail'])->name('nilai.showmapel_detail');
+        Route::get('/mapel/detail/{mapel}', [NilaiController::class, 'showmapel_detail'])->name('nilai.showmapel_detail');
         Route::post('/setkkm', [NilaiController::class, 'setkkm'])->name('nilai.setkkm');
         Route::get('/jadwal', [NilaiController::class, 'jadwal'])->name('nilai.jadwal');
         Route::post('/jadwal', [NilaiController::class, 'store_jadwal'])->name('jadwal.store');
-        Route::post('/jadwal/update/{id}', [NilaiController::class, 'update_jadwal'])->name('jadwal.update');
-        Route::post('/jadwal/delete/{id}', [NilaiController::class, 'delete_jadwal'])->name('jadwal.delete');
+        Route::post('/jadwal/update/{jadwal}', [NilaiController::class, 'update_jadwal'])->name('jadwal.update');
+        Route::post('/jadwal/delete/{jadwal}', [NilaiController::class, 'delete_jadwal'])->name('jadwal.delete');
     });
     Route::prefix('tingkat')->group(function () {
         Route::get('/', [TingkatController::class, 'index'])->name('tingkat.index');
         Route::get('/create', [TingkatController::class, 'create'])->name('tingkat.create');
         Route::post('/', [TingkatController::class, 'store'])->name('tingkat.store');
-        Route::get('/edit/{id_tingkat}', [TingkatController::class, 'edit'])->name('tingkat.edit');
-        Route::post('/update/{id_tingkat}', [TingkatController::class, 'update'])->name('tingkat.update');
-        Route::post('/delete/{id_tingkat}', [TingkatController::class, 'destroy'])->name('tingkat.destroy');
+        Route::get('/edit/{tingkat}', [TingkatController::class, 'edit'])->name('tingkat.edit');
+        Route::post('/update/{tingkat}', [TingkatController::class, 'update'])->name('tingkat.update');
+        Route::post('/delete/{tingkat}', [TingkatController::class, 'destroy'])->name('tingkat.destroy');
     });
 });
 
@@ -141,7 +142,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
     Route::prefix('rapot')->group(function () {
         Route::get('/mapel', [GuruController::class, 'raport'])->name('raport.mapel');
         Route::middleware('jadwal.aktif')->group(function () {
-            Route::get('/mapel/{id_mapel}', [NilaiController::class, 'shownilai'])->name('nilai.show');
+            Route::get('/mapel/{mapel}', [NilaiController::class, 'shownilai'])->name('nilai.show');
             Route::post('/mapel/create', [NilaiController::class, 'store'])->name('nilai.store');
             Route::post('/update', [NilaiController::class, 'update'])->name('nilai.update');
         });
@@ -150,11 +151,11 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
     // Wali kelas. Akses per kelas/siswa dicek di KelasPolicy dan SiswaPolicy.
     Route::prefix('wali')->middleware('wali')->group(function () {
         Route::get('/', [WaliController::class, 'index_rapot'])->name('wali.index_rapot');
-        Route::get('/{id_kelas}', [WaliController::class, 'index_kelas'])->name('wali.index_kelas');
-        Route::get('/rapot/{nisn}', [WaliController::class, 'detail_rapot'])->name('wali.detail_rapot');
+        Route::get('/{kelas}', [WaliController::class, 'index_kelas'])->name('wali.index_kelas');
+        Route::get('/rapot/{siswa}', [WaliController::class, 'detail_rapot'])->name('wali.detail_rapot');
         Route::post('/catatan', [WaliController::class, 'set_catatan'])->middleware('jadwal.aktif')->name('wali.set_catatan');
-        Route::get('/cetak/{nisn}', [WaliController::class, 'cetak'])->name('wali.cetak');
-        Route::get('/profil/{nisn}', [WaliController::class, 'profil_siswa'])->name('wali.profil_siswa');
+        Route::get('/cetak/{siswa}', [WaliController::class, 'cetak'])->name('wali.cetak');
+        Route::get('/profil/{siswa}', [WaliController::class, 'profil_siswa'])->name('wali.profil_siswa');
     });
 });
 
