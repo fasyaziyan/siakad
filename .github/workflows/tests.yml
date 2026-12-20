@@ -1,0 +1,123 @@
+name: Tes
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Push baru ke branch yang sama membatalkan run lama yang masih jalan.
+concurrency:
+  group: tes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sqlite:
+    name: Tes (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, gd, intl, zip, pdo_sqlite
+          coverage: none
+
+      - name: Lokasi cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.3-
+
+      - name: composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Tanpa .env setiap tes memunculkan warning file_get_contents(.env).
+      # Nilai di phpunit.xml dan env job tetap menang atas isi .env.
+      - name: Siapkan .env
+        run: cp .env.example .env
+
+      - name: Jalankan tes
+        run: php artisan test --fail-on-warning
+
+  mysql:
+    name: Tes (${{ matrix.nama }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nama: MySQL 8.0
+            image: mysql:8.0
+            health: mysqladmin ping -h 127.0.0.1 -uroot -ppassword
+          - nama: MariaDB 10.11
+            image: mariadb:10.11
+            health: healthcheck.sh --connect --innodb_initialized
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: siakad_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      # Driver mysql dipakai juga untuk MariaDB (driver mariadb memetakan uuid ke tipe UUID asli).
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: siakad_test
+      DB_USERNAME: root
+      DB_PASSWORD: password
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, gd, intl, zip, pdo_mysql
+          coverage: none
+
+      - name: Lokasi cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.3-
+
+      - name: composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Tanpa .env setiap tes memunculkan warning file_get_contents(.env).
+      # Nilai di phpunit.xml dan env job tetap menang atas isi .env.
+      - name: Siapkan .env
+        run: cp .env.example .env
+
+      - name: Migration di database kosong
+        run: |
+          php artisan migrate --force --no-interaction
+          php artisan migrate:status
+
+      - name: Jalankan tes
+        run: php artisan test --fail-on-warning
