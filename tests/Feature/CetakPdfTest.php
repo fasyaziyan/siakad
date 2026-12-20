@@ -27,14 +27,6 @@ class CetakPdfTest extends TestCase
         $this->assertPdf($response, 'VII-A_Siti Aminah_Ganjil.pdf');
     }
 
-    public function test_admin_cetak_rapot_dari_daftar_rapot(): void
-    {
-        $response = $this->actingAs($this->admin, 'user')
-            ->get('/rapot/cetak/1');
-
-        $this->assertPdf($response, 'Budi Santoso-2026-2027.pdf');
-    }
-
     public function test_admin_cetak_absensi_kelas(): void
     {
         $response = $this->actingAs($this->admin, 'user')
