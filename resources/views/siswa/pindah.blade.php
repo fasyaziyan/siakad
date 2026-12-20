@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Pindah Kelas')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-swap-horizontal"></i>
-        </span> Pindah Kelas
-    </h3>
-</div>
+<x-page-header judul="Pindah Kelas" icon="mdi-swap-horizontal" />
 @include('layout._pesan')
 <div class="grid-margin stretch-card">
     <div class="card">

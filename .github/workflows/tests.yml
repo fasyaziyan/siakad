@@ -121,3 +121,32 @@ jobs:
 
       - name: Jalankan tes
         run: php artisan test --fail-on-warning
+
+  aset:
+    name: Aset frontend (Vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+
+      - name: npm run build
+        run: npm run build
+
+      # public/build ikut di-commit supaya server tidak perlu Node. Kalau
+      # resources/js, resources/css atau package-lock.json berubah tanpa build
+      # ulang, job ini gagal.
+      - name: Hasil build sama dengan yang di-commit
+        run: |
+          if [ -n "$(git status --porcelain -- public/build)" ]; then
+            echo "::error::public/build belum diperbarui. Jalankan npm run build, lalu commit folder public/build."
+            git status --porcelain -- public/build
+            exit 1
+          fi

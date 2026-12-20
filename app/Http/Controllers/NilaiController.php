@@ -25,6 +25,11 @@ class NilaiController extends Controller
             'id_mapel' => 'required|array|min:1',
             'nisn' => 'required|array',
             'nilai' => 'required|array',
+            // Boleh kosong (belum dinilai), selain itu angka bulat 0-100.
+            'nilai.*' => 'nullable|integer|between:0,100',
+        ], [
+            'nilai.*.integer' => 'Nilai harus angka bulat.',
+            'nilai.*.between' => 'Nilai harus 0 sampai 100.',
         ]);
 
         // Form mengirim id_mapel per baris; semuanya harus mapel yang sama.
@@ -57,7 +62,27 @@ class NilaiController extends Controller
         foreach ($nilai as $item => $value) {
             Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
         }
-        return redirect()->route('raport.mapel')->with('success', 'Data Nilai Berhasil Ditambahkan');
+
+        return redirect()->route('raport.mapel')->with('success', $this->ringkasanNilai($mapel, $nilai));
+    }
+
+    /**
+     * Ringkasan setelah simpan nilai, misalnya
+     * "Nilai Matematika disimpan: 28 siswa dinilai, 2 belum dinilai, 3 di bawah KKM (75)."
+     */
+    private function ringkasanNilai(Mapel $mapel, array $nilai): string
+    {
+        $terisi = collect($nilai)->reject(fn ($n) => $n === null || $n === '');
+        $kkm = KKM::first()?->set_kkm;
+        $pesan = 'Nilai '.$mapel->nama_mapel.' disimpan: '.$terisi->count().' siswa dinilai';
+        if (($kosong = count($nilai) - $terisi->count()) > 0) {
+            $pesan .= ', '.$kosong.' belum dinilai';
+        }
+        if ($kkm !== null) {
+            $pesan .= ', '.$terisi->filter(fn ($n) => $n < $kkm)->count().' di bawah KKM ('.$kkm.')';
+        }
+
+        return $pesan.'.';
     }
     
     public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
@@ -73,7 +98,8 @@ class NilaiController extends Controller
         // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
         $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
         // dd($id_kuri);
-        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci'));
+        $kkm = KKM::first()?->set_kkm;
+        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kkm'));
     }
 
     public function show (Request $request){

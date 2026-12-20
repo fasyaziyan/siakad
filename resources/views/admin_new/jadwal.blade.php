@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Jadwal Input Nilai')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Jadwal Input Nilai
-    </h3>
-</div>
+<x-page-header judul="Jadwal Input Nilai" icon="mdi-account-card-details" />
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-body">
@@ -54,7 +48,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         $('#table').DataTable({
             processing: true,
@@ -105,7 +99,7 @@
                             return `<div class="dropdown">
                                         <button class="btn btn-danger btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Disabled </button>
                                              <div class="dropdown-menu">
-                                                <a href="#" class="dropdown-item delete" data-id="${row.id}"">Hapus</a>
+                                                <a href="#" class="dropdown-item" data-hapus="${siakad.isiUrl('{{ route('jadwal.delete', '__id__') }}', row.id)}">Hapus</a>
                                             </div>
                                      </div>`;
                         }
@@ -117,105 +111,21 @@
     });
 
 </script>
-<script>
-    $(document).on('click', '.update', function () {
-        var id = $(this).attr('data-id');
-        Swal.fire({
-            title: 'Apakah Anda Yakin Ingin Mengubah Status?',
-            text: "Data yang diubah tidak dapat dikembalikan!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Ya, Ubah!'
-        }).then((result) => {
-            if (result.value) {
-                $.ajax({
-                    url: "{{ route('jadwal.update', ':id') }}".replace(
-                        ':id',
-                        id),
-                    type: "POST",
-                    data: {
-                        '_token': "{{ csrf_token() }}",
-                        '_method': 'POST'
-                    },
-                    success: function (data) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Data Berhasil Diubah',
-                            showConfirmButton: false,
-                            timer: 1500
-                        })
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1500);
-                    }
-                });
-            }
-        })
+<script type="module">
+    $(document).on('click', '.update', function (event) {
+        event.preventDefault();
+        siakad.konfirmasiPost(siakad.isiUrl('{{ route('jadwal.update', '__id__') }}', $(this).attr('data-id')), {
+            judul: 'Apakah Anda Yakin Ingin Mengubah Status?',
+            teks: 'Data yang diubah tidak dapat dikembalikan!',
+            tombol: 'Ya, Ubah!',
+            berhasil: 'Data Berhasil Diubah',
+            gagal: 'Status tidak bisa diubah',
+            teksGagal: 'Status jadwal gagal diubah.',
+        });
     });
-
 </script>
-<script>
-    $(document).on('click', '.delete', function () {
-        var id = $(this).attr('data-id');
-        Swal.fire({
-            title: 'Apakah Anda Yakin?',
-            text: "Data yang dihapus tidak dapat dikembalikan!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Ya, Hapus!'
-        }).then((result) => {
-            if (result.value) {
-                $.ajax({
-                    url: "{{ route('jadwal.delete', ':id') }}".replace(
-                        ':id',
-                        id),
-                    type: "POST",
-                    data: {
-                        '_token': "{{ csrf_token() }}",
-                        '_method': 'POST'
-                    },
-                    success: function (data) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Data Berhasil Dihapus',
-                            showConfirmButton: false,
-                            timer: 1500
-                        })
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1500);
-                    }
-                });
-            }
-        })
-    });
-
-</script>
-@if (Session::has('success'))
-<script>
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener('mouseenter', Swal.stopTimer)
-            toast.addEventListener('mouseleave', Swal.resumeTimer)
-        }
-    })
-    Toast.fire({
-        icon: 'success',
-        title: 'Jadwal berhasil ditambahkan'
-    })
-
-</script>
-@endif
-<script>
+<x-flash-sukses />
+<script type="module">
     $(document).ready(function() {
         $('.timepicker').datetimepicker();
         });

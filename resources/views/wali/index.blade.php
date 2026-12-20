@@ -7,13 +7,7 @@
     }
 
 </style>
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Raport Siswa Per Kelas
-    </h3>
-</div>
+<x-page-header judul="Raport Siswa Per Kelas" icon="mdi-account-card-details" />
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-body">
@@ -84,7 +78,7 @@
 @endif
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         $('#cari').click(function () {
             $('.card-body').removeClass('hide');

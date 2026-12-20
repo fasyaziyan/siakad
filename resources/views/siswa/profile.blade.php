@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Profile Siswa')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account menu-icon"></i>
-        </span> Profile Siswa
-    </h3>
-</div>
+<x-page-header judul="Profile Siswa" icon="mdi-account" />
 <div class="row">
 
     <div class="col-sm-12 stretch-card grid-margin">

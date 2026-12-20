@@ -3,3 +3,12 @@
 *.scss linguist-vendored
 *.js linguist-vendored
 CHANGELOG.md export-ignore
+
+# Sumber aset selalu LF, supaya npm run build di Windows menghasilkan file
+# dan hash yang sama dengan CI. Hasil build tidak diubah git sama sekali.
+/resources/js/** text eol=lf
+/resources/css/** text eol=lf
+/vite.config.js text eol=lf
+/package.json text eol=lf
+/package-lock.json text eol=lf
+/public/build/** -text -diff linguist-generated

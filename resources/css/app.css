@@ -1,0 +1,10 @@
+/*
+ * Dimuat setelah public/css/style.css. Urutannya sama dengan tag <link>
+ * lama di layout: Bootstrap 4.6, Pikaday, DataTables, datetimepicker.
+ */
+@import 'bootstrap/dist/css/bootstrap.css';
+@import 'pikaday/css/pikaday.css';
+@import 'datatables.net-dt/css/jquery.dataTables.css';
+@import 'jquery-datetimepicker/build/jquery.datetimepicker.min.css';
+
+@import './nilai.css';

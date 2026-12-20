@@ -2,19 +2,12 @@
 @section('page-name','Dashboard')
 @section('content')
 @include('layout.style_dashboard')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-home"></i>
-        </span> Dashboard
-    </h3>
-    <nav aria-label="breadcrumb">
+<x-page-header judul="Dashboard" icon="mdi-home">
         <div class="d-flex flex-row align-items-center">
             <i class="mdi mdi-av-timer icon-md text-danger"></i>
             <h6 class="mb-0 ml-1"> {{ $date }}</h6>
         </div>
-    </nav>
-</div>
+</x-page-header>
 <div class="row">
     <div class="col-sm-12">
         <div class="card grid-margin" style="background-color: #f3d69d;">
@@ -49,7 +42,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     var ctx = document.getElementById('myChart').getContext('2d');
     var mapel = {!! $mapel !!};
     var nilai_rata = {!! $nilai_rata !!};
