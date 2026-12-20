@@ -47,10 +47,13 @@ class KriteriaPenilaianTest extends TestCase
     {
         $this->sekolah->forceFill(['pengaturan' => ['lain' => 'tetap', 'penilaian' => ['kriteria' => 70]]])->save();
 
+        Penilaian::simpan($this->sekolah, ['predikat' => ['A' => 95]]);
         Penilaian::simpan($this->sekolah, ['kriteria' => 80]);
 
         $this->assertSame('tetap', $this->sekolah->fresh()->pengaturan['lain']);
-        $this->assertSame(80, Penilaian::untuk($this->sekolah->fresh())->kriteria());
+        $penilaian = Penilaian::untuk($this->sekolah->fresh());
+        $this->assertSame(80, $penilaian->kriteria());
+        $this->assertSame(['A' => 95, 'B' => 75, 'C' => 70], $penilaian->batasPredikat(), 'batas yang sudah disimpan tidak kembali ke bawaan');
     }
 
     public function test_cetak_rapor_memakai_kriteria_tiap_mapel_dan_predikat(): void
