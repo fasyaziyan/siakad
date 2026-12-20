@@ -8,11 +8,14 @@ use App\Models\Mapel;
 use App\Models\Tingkat;
 use App\Models\Jadwal;
 use App\Models\Nilai;
+use App\Models\Pengumuman;
 use App\Models\Rapot;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Services\PersiapanSekolah;
+use App\Services\PresensiHarian;
+use App\Support\ModulSekolah;
 use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 
@@ -59,7 +62,15 @@ class HomeController extends Controller
             ? app(PersiapanSekolah::class)->kemajuan(SekolahAktif::get())
             : null;
 
-        return view('dashboard', compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal', 'persiapan'));
+        $data = compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal', 'persiapan');
+
+        // Guru di sekolah yang memakai pengumuman: pengumuman dan agenda terbaru.
+        if (($akunGuru = Auth::guard('guru')->user()) && ModulSekolah::nyala('pengumuman')) {
+            $data['pengumuman'] = Pengumuman::untukDibaca($akunGuru, 5);
+            $data['agenda'] = Pengumuman::agenda($akunGuru);
+        }
+
+        return view('dashboard', $data);
     }
 
     /** Alpa sebanyak ini atau lebih di semester berjalan masuk daftar perhatian. */
@@ -146,6 +157,16 @@ class HomeController extends Controller
             $nilai_rata[] = ($total === null ? 0 : $total + 0) / $jumlah_siswa;
         }
         $nilai_rata = json_encode($nilai_rata);
-        return view('dashboard2', compact('date', 'mapel', 'nilai_rata'));
+
+        // Modul sekolah: kehadiran semester ini, pengumuman dan agenda.
+        $akun = Auth::guard('siswa')->user();
+        $modul = ModulSekolah::untuk();
+        $presensi = $modul->pakai('presensi') && $id_kuri !== null
+            ? app(PresensiHarian::class)->jumlah($id_kuri, [$akun->id_siswa])[(string) $akun->id_siswa]
+            : null;
+        $pengumuman = $modul->pakai('pengumuman') ? Pengumuman::untukDibaca($akun, 5) : null;
+        $agenda = $modul->pakai('pengumuman') ? Pengumuman::agenda($akun) : collect();
+
+        return view('dashboard2', compact('date', 'mapel', 'nilai_rata', 'presensi', 'pengumuman', 'agenda'));
     }
 }

@@ -57,6 +57,7 @@ class IsolasiSekolahTest extends TestCase
             'jadwal' => $this->jadwalB,
             'ekstrakurikuler' => $this->bEkskul,
             'kokurikuler' => $this->bKokurikuler,
+            'pengumuman' => $this->bPengumuman,
             // Impor: jenis bukan data sekolah; token pratinjau tidak dikenal.
             'jenis' => 'siswa',
             'token' => 'tokenSekolahLain',
@@ -70,7 +71,7 @@ class IsolasiSekolahTest extends TestCase
 
         return match ($role) {
             'role:user', 'role:user,guru' => [$this->admin, 'user'],
-            'role:guru' => [$this->wali, 'guru'],
+            'role:guru', 'role:guru,siswa' => [$this->wali, 'guru'],
             'role:siswa' => [$this->siswa, 'siswa'],
             default => null,
         };
@@ -138,7 +139,7 @@ class IsolasiSekolahTest extends TestCase
                 // Siswa perlu perhatian tanpa ?id_kelas= membalas 404.
                 $this->assertContains($response->getStatusCode(), $route->getName() === 'perhatian' ? [404] : [200, 302], $route->uri());
                 $isi = (string) $response->getContent();
-                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', 'Presensi Sekolah Lain', self::B_KELAS] as $teks) {
+                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', 'Presensi Sekolah Lain', 'Pengumuman Sekolah Lain', self::B_KELAS] as $teks) {
                     $this->assertStringNotContainsString($teks, $isi, $route->uri());
                 }
             }
@@ -412,7 +413,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(23, $tabel);
+        $this->assertCount(24, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

@@ -12,6 +12,9 @@
         if ($modul->pakai('presensi')) {
             $grup[''][] = ['Presensi', 'presensi.siswa', 'icon-[lucide--calendar-check-2]', ['presensi.siswa']];
         }
+        if ($modul->pakai('pengumuman')) {
+            $grup[''][] = ['Pengumuman', 'pengumuman.papan', 'icon-[lucide--megaphone]', ['pengumuman.papan', 'pengumuman.baca']];
+        }
     } elseif (Auth::guard('guru')->check()) {
         $idGuru = Auth::guard('guru')->user()->getKey();
         $grup = [
@@ -29,6 +32,9 @@
         }
         if ($modul->pakai('presensi') && app(\App\Services\PresensiHarian::class)->guruBisaMengisi(Auth::guard('guru')->user())) {
             $grup[''][] = ['Presensi Harian', 'presensi.index', 'icon-[lucide--calendar-check-2]', ['presensi.index', 'presensi.isi', 'presensi.rekap']];
+        }
+        if ($modul->pakai('pengumuman')) {
+            $grup[''][] = ['Pengumuman', 'pengumuman.papan', 'icon-[lucide--megaphone]', ['pengumuman.papan', 'pengumuman.baca']];
         }
         if (DB::table('kelas')->where('id_wali', $idGuru)->exists()) {
             $grup['Wali kelas'] = [
@@ -70,6 +76,9 @@
         ];
         if ($modul->pakai('presensi')) {
             $grup[''][] = ['Presensi Harian', 'presensi.index', 'icon-[lucide--calendar-check-2]', ['presensi.*']];
+        }
+        if ($modul->pakai('pengumuman')) {
+            $grup[''][] = ['Pengumuman', 'pengumuman.index', 'icon-[lucide--megaphone]', ['pengumuman.*']];
         }
     }
 @endphp
