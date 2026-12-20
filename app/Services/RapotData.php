@@ -19,6 +19,8 @@ use Illuminate\Support\Collection;
  * itu (bukan kelas siswa sekarang). sekarang = semester yang sedang berjalan,
  * satu-satunya yang catatannya boleh diubah wali kelas, selama belum dikunci.
  * riwayat = kelas siswa di semester itu, dengan status kuncinya.
+ * ekskul = kegiatan ekstrakurikuler siswa di semester itu (nama, predikat,
+ * keterangan).
  */
 final class RapotData
 {
@@ -32,6 +34,7 @@ final class RapotData
         public readonly ?string $idKuri = null,
         public readonly bool $sekarang = true,
         public readonly ?RiwayatKelas $riwayat = null,
+        public readonly Collection $ekskul = new Collection(),
     ) {
     }
 
@@ -67,6 +70,7 @@ final class RapotData
             'rapot_dibuka' => $this->riwayat?->dibuka() ?? false,
             'boleh_koreksi' => $this->bolehDikoreksi(),
             'riwayat' => $this->riwayat,
+            'ekskul' => $this->ekskul,
         ];
     }
 }
