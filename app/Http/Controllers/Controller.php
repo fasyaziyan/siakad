@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\NamaFilePdf;
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -36,5 +37,16 @@ class Controller extends BaseController
         if (is_file($path)) {
             unlink($path);
         }
+    }
+
+    /**
+     * Semester (id_kuri) yang dipilih lewat ?kuri= di halaman rapot. Kosong
+     * berarti semester sekarang.
+     */
+    protected function semesterDipilih(Request $request): ?string
+    {
+        $kuri = $request->query('kuri');
+
+        return is_string($kuri) && $kuri !== '' ? $kuri : null;
     }
 }

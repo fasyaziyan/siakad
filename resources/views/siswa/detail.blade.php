@@ -25,7 +25,7 @@
                     <th width="400px">{{ $siswa->nisn }}</th>
                     <th width="200px">Kelas</th>
                     <th width="10px">:</th>
-                    <th>{{ $siswa->kelas->tingkat->nama_tingkat }} - {{ $siswa->kelas->nama_kelas }}</th>
+                    <th>{{ $label['tingkat'] }} - {{ $label['kelas'] }}</th>
                 </tr>
                 <tr>
                     <th>Nama Siswa</th>
@@ -33,7 +33,7 @@
                     <th>{{ $siswa->nama }}</th>
                     <th>Semester</th>
                     <th>:</th>
-                    <th>{{ $siswa->kelas->kurikulum->semester }}</th>
+                    <th>{{ $label['semester'] }}</th>
                 </tr>
             </table>
         </div>

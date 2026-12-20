@@ -155,15 +155,16 @@ class RiwayatRapotTest extends TestCase
     {
         $this->gantiKurikulumKelas();
 
+        // Header rapot (bukan tombol pilihan semester, yang menampilkan keduanya).
         $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1.'?kuri='.self::KURIKULUM)
             ->assertOk()
             ->assertSee('<th style="text-align: center">150</th>', false)
-            ->assertSee('Ganjil')
-            ->assertDontSee('Genap');
+            ->assertSee('<th>Ganjil</th>', false)
+            ->assertDontSee('<th>Genap</th>', false);
 
         $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)
             ->assertOk()
-            ->assertSee('Genap')
+            ->assertSee('<th>Genap</th>', false)
             ->assertSee('simpan_ket');
 
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
