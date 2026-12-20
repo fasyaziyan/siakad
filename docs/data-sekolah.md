@@ -1,4 +1,4 @@
-# Data sekolah: mata pelajaran, penugasan mengajar dan kelengkapan data
+# Data sekolah: mata pelajaran, penugasan mengajar, kelengkapan data dan impor Excel
 
 Bagian dari tahap 2 (onboarding dan data). Lihat juga [multi-sekolah.md](multi-sekolah.md).
 
@@ -20,13 +20,26 @@ Bagian dari tahap 2 (onboarding dan data). Lihat juga [multi-sekolah.md](multi-s
 - NIK tidak ditampilkan di profil dan tidak ikut di data JSON daftar siswa. Jangan ganti `APP_KEY` di server tanpa memindahkan kunci lama ke `APP_PREVIOUS_KEYS`, karena NIK yang sudah tersimpan tidak bisa dibaca lagi.
 - `SIAKAD_CEK_DNS_EMAIL=false` mematikan cek DNS email guru (untuk server tanpa akses DNS keluar).
 
+## Impor guru dan siswa dari Excel
+
+- **Data master → Impor Excel** (`/impor`): unduh template guru atau siswa (.xlsx), isi, lalu unggah. Siakad menampilkan pratinjau: jumlah baris, yang siap disimpan, dan kesalahan per baris (aturan sama dengan form tambah, ditambah NISN, NIS, email, NIP dan NUPTK yang dobel di dalam file). Hanya baris tanpa kesalahan yang disimpan setelah admin menekan Simpan.
+- Kolom template: siswa (NISN, Nama, Jenis Kelamin, Tempat dan Tanggal Lahir, Agama, Alamat, Telepon, Nama Ayah, Nama Ibu, Kelas, lalu yang boleh kosong: NIS, NIK, Tanggal Masuk, HP Orang Tua, Email) dan guru (Nama, Jenis Kelamin, Tempat dan Tanggal Lahir, Agama, Pendidikan, Alamat, Telepon, Email, lalu NIP dan NUPTK). Sheet **Petunjuk** di template menjelaskan isinya.
+- Kolom **Kelas** diisi tingkat dan nama kelas seperti di siakad (`VII A`; spasi, tanda minus dan huruf besar/kecil diabaikan). Kelasnya harus sudah dibuat dan aktif.
+- Jenis kelamin boleh `L`/`P` atau `Laki-laki`/`Perempuan`. Tanggal boleh sel tanggal Excel atau teks seperti `01-05-2013`, `01/05/2013` atau `2013-05-01`.
+- Semua kolom template berformat teks. Kalau NISN diketik sebagai angka dan nol di depannya hilang, siakad menambahkannya lagi. NIK dan NIP yang terlanjur dibulatkan Excel (angka lebih dari 15 digit) ditolak dengan pesan untuk mengubah format kolom ke Teks.
+- Paling banyak 1000 baris dan 2 MB per file; hanya sheet pertama yang dibaca.
+- Akun baru mendapat password acak dan wajib menggantinya saat login pertama. Setelah impor, admin mengunduh **daftar password awal** (Excel: nama, kelas, login, password). Daftar ini hanya bisa diunduh sekali dan hilang setelah 30 menit; kalau hilang, buat password baru per akun dari halaman ubah.
+- Hasil baca file dan daftar password disimpan sementara di cache Laravel (terenkripsi, 30 menit), terikat ke sekolah dan admin yang mengunggah.
+- Paket baru: `openspout/openspout` (baca dan tulis .xlsx). Butuh ekstensi PHP `zip`, `xmlreader` dan `dom` di server.
+
 ## Deploy
 
 Migration: `2026_12_28_000000_create_mata_pelajaran` dan `2026_12_29_000000_kelengkapan_data_siswa_guru` (hanya menambah kolom kosong dan index unik NIS dan NUPTK per sekolah). Yang pertama membuat tabel `mata_pelajaran` dan kolom `mapel.id_mata_pelajaran`, lalu memindahkan mapel yang sudah ada ke katalog: mapel dengan nama yang sama di satu sekolah (huruf besar/kecil, spasi dan tanda baca diabaikan, jadi `Al-Qur'an Hadis` dan `Al Quran Hadis` jadi satu) menjadi satu mata pelajaran, dengan ejaan yang paling sering dipakai. Kode, kelompok dan urutan ditebak dari nama. Tidak ada mapel, nilai atau rapor yang dihapus.
 
 1. Backup database (`mysqldump`, seperti di multi-sekolah.md).
-2. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`.
-3. `php artisan migrate --force`, lalu `php artisan optimize:clear`.
-4. `php artisan up`. Login sebagai admin, buka **Mata Pelajaran**, dan rapikan kode, kelompok dan urutannya. Cek juga apakah ada dua mata pelajaran yang sebenarnya sama tapi ditulis berbeda (misalnya `IPA` dan `Ilmu Pengetahuan Alam`); kalau ada, pindahkan mapel di kelasnya ke salah satu lewat Penugasan Mengajar (ubah mapel), lalu nonaktifkan atau hapus yang lain.
+2. Cek ekstensi PHP untuk impor Excel: `php -m | grep -E "^(zip|xmlreader|dom)$"` harus menampilkan ketiganya. Kalau `zip` belum ada, pasang dulu (misalnya `sudo apt install php8.3-zip`, lalu restart PHP-FPM).
+3. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`.
+4. `php artisan migrate --force`, lalu `php artisan optimize:clear`.
+5. `php artisan up`. Login sebagai admin, buka **Mata Pelajaran**, dan rapikan kode, kelompok dan urutannya. Cek juga apakah ada dua mata pelajaran yang sebenarnya sama tapi ditulis berbeda (misalnya `IPA` dan `Ilmu Pengetahuan Alam`); kalau ada, pindahkan mapel di kelasnya ke salah satu lewat Penugasan Mengajar (ubah mapel), lalu nonaktifkan atau hapus yang lain.
 
 Rollback: `php artisan migrate:rollback --step=2` menghapus kolom data baru, lalu katalog dan kolomnya. Nama mapel yang sudah disamakan ejaannya tidak dikembalikan.
