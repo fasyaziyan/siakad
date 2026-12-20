@@ -15,6 +15,7 @@ use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\PengaturanRaporController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
@@ -215,6 +216,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     // Kriteria ketercapaian (bawaan dan per mata pelajaran) dan batas predikat.
     Route::get('/pengaturan-penilaian', [PenilaianController::class, 'edit'])->name('penilaian.edit');
     Route::post('/pengaturan-penilaian', [PenilaianController::class, 'update'])->name('penilaian.update');
+
+    // Komponen rapor, kolom tambahan, ukuran kertas dan tempat tanda tangan.
+    Route::get('/pengaturan-rapor', [PengaturanRaporController::class, 'edit'])->name('pengaturan-rapor.edit');
+    Route::post('/pengaturan-rapor', [PengaturanRaporController::class, 'update'])->name('pengaturan-rapor.update');
 
     Route::prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');

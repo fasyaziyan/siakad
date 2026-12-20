@@ -1,5 +1,5 @@
 {{-- Kokurikuler siswa di semester rapot ini. --}}
-@if ($kokurikuler->isNotEmpty())
+@if ($rapor->pakai('kokurikuler') && $kokurikuler->isNotEmpty())
 <div class="mt-6">
     <h3 class="mb-2 font-semibold">Kokurikuler</h3>
     <div class="space-y-2">

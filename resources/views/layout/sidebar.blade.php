@@ -54,6 +54,7 @@
                 ['Persiapan Sekolah', 'persiapan.index', 'icon-[lucide--list-checks]', ['persiapan.*']],
                 ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
                 ['Penilaian', 'penilaian.edit', 'icon-[lucide--sliders-horizontal]', ['penilaian.*']],
+                ['Rapor', 'pengaturan-rapor.edit', 'icon-[lucide--file-cog]', ['pengaturan-rapor.*']],
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
             ],
