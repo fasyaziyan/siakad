@@ -144,6 +144,13 @@
                             setTimeout(function () {
                                 location.reload();
                             }, 1500);
+                        },
+                        error: function (xhr) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Tidak bisa dihapus',
+                                text: (xhr.responseJSON && xhr.responseJSON.message) || 'Data gagal dihapus.'
+                            });
                         }
                     });
                 }
