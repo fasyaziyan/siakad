@@ -48,6 +48,9 @@ class IsolasiSekolahTest extends TestCase
             'tingkat' => self::B_TINGKAT,
             'admin' => $this->adminB->id,
             'jadwal' => $this->jadwalB,
+            // Impor: jenis bukan data sekolah; token pratinjau tidak dikenal.
+            'jenis' => 'siswa',
+            'token' => 'tokenSekolahLain',
         ];
     }
 
@@ -96,9 +99,11 @@ class IsolasiSekolahTest extends TestCase
                     continue;
                 }
 
-                // Satu-satunya route ber-ID yang tidak 404: daftar mapel per kelas
-                // (parameter biasa, bukan model). Isinya harus kosong.
-                $this->assertSame('nilai.showmapel', $route->getName(), "$method $url membalas $status");
+                // Route ber-parameter yang tidak 404: daftar mapel per kelas
+                // (parameter biasa, bukan model), dan halaman impor yang
+                // parameternya bukan data sekolah (template, unggah tanpa file,
+                // hasil dengan token yang tidak dikenal). Isinya harus kosong.
+                $this->assertContains($route->getName(), ['nilai.showmapel', 'impor.template', 'impor.unggah', 'impor.hasil'], "$method $url membalas $status");
                 $this->assertDoesNotMatchRegularExpression('/Sekolah Lain|'.self::B_MAPEL.'/', (string) $response->getContent());
             }
         }

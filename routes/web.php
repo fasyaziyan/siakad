@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
@@ -103,6 +104,17 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         // Semua mapel satu kelas sekaligus: centang mapel dan pilih gurunya.
         Route::get('/kelas/{kelas}', [MapelController::class, 'kelas'])->name('mapel.kelas');
         Route::post('/kelas/{kelas}', [MapelController::class, 'simpanKelas'])->name('mapel.simpan_kelas');
+    });
+
+    // Impor guru dan siswa dari Excel.
+    Route::prefix('impor')->name('impor.')->group(function () {
+        Route::get('/', [ImporController::class, 'index'])->name('index');
+        Route::get('/{jenis}/template', [ImporController::class, 'template'])->name('template');
+        Route::post('/{jenis}', [ImporController::class, 'unggah'])->name('unggah');
+        Route::get('/{jenis}/pratinjau/{token}', [ImporController::class, 'pratinjau'])->name('pratinjau');
+        Route::post('/{jenis}/simpan/{token}', [ImporController::class, 'simpan'])->name('simpan');
+        Route::get('/{jenis}/hasil/{token}', [ImporController::class, 'hasil'])->name('hasil');
+        Route::get('/{jenis}/password/{token}', [ImporController::class, 'unduhPassword'])->name('password');
     });
 
     // Katalog mata pelajaran sekolah.
