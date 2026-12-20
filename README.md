@@ -11,6 +11,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 - Per-school identity (name, level, Kemendikdasmen or Kemenag, report-card letterhead and principal) set by the school's admin. See [docs/multi-sekolah.md](docs/multi-sekolah.md).
 - Operator area at `/pengelola` (super admin): all schools with usage, add, edit, stop or reactivate a school, reset a school admin's password, and log in as a school admin to help, with every action logged.
 - Personal data (UU PDP): access log of student data for the school's admin, encrypted NIK, export and deletion of all data of one school from the operator page, and template agreements. See [docs/data-pribadi.md](docs/data-pribadi.md).
+- Operations: daily backup of the database and of each school's data with retention, application errors listed on the operator page, and a version number with release notes for school admins. See [docs/operasional.md](docs/operasional.md).
 
 **Roles and access**
 - Separate logins and dashboards for **admin**, **teachers** and **students** (multi-guard authentication with role-based access).

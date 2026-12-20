@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
 use App\Http\Middleware\TentukanSekolah;
 use App\Http\Middleware\WajibGantiPassword;
+use App\Models\LogError;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -53,5 +54,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['sidebar_ciut']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Error yang dilaporkan (bukan 404, 403, validasi, dst.) juga dicatat di
+        // tabel log_error untuk menu Error di halaman pengelola.
+        $exceptions->report(function (Throwable $e) {
+            LogError::catat($e);
+        });
     })->create();

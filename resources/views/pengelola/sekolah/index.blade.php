@@ -9,10 +9,24 @@
 
 @include('pengelola._pesan')
 
-<div class="mb-6 grid gap-4 sm:grid-cols-3">
+@if ($backup === null || $backup['tanggal']->lt(now()->subHours(36)))
+<div role="alert" class="alert alert-warning alert-soft mb-6">
+    <span class="icon-[lucide--database-backup] size-5"></span>
+    <span>
+        {{ $backup === null ? 'Belum ada backup.' : 'Backup terakhir '.$backup['tanggal']->diffForHumans().'.' }}
+        Pastikan cron <span class="font-mono">php artisan schedule:run</span> jalan di server, atau jalankan <span class="font-mono">php artisan siakad:backup</span>. Lihat docs/operasional.md.
+    </span>
+</div>
+@endif
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
     <x-stat label="Sekolah aktif" :nilai="$sekolah->where('aktif', true)->count().' dari '.$sekolah->count()" icon="icon-[lucide--school]" />
     <x-stat label="Siswa aktif" :nilai="$pemakaian->sum('siswa')" icon="icon-[lucide--users]" warna="bg-info/10 text-info" />
     <x-stat label="Guru" :nilai="$pemakaian->sum('guru')" icon="icon-[lucide--contact-round]" warna="bg-success/10 text-success" />
+    <x-stat label="Backup terakhir" :nilai="$backup ? $backup['tanggal']->translatedFormat('j M H:i') : 'Belum ada'" icon="icon-[lucide--database-backup]" warna="bg-warning/10 text-warning" />
+    <a href="{{ route('pengelola.error') }}">
+        <x-stat label="Error 24 jam" :nilai="$error" icon="icon-[lucide--bug]" :warna="$error ? 'bg-error/10 text-error' : 'bg-base-200 text-base-content/60'" />
+    </a>
 </div>
 
 <x-card :padding="false">

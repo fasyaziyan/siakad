@@ -14,3 +14,9 @@ Schedule::command('update:status')->everyMinute();
 // Hapus log akses data pribadi yang sudah lewat masa simpannya
 // (config siakad.log_akses_hari).
 Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->dailyAt('01:30');
+
+// Backup harian database dan data tiap sekolah (docs/operasional.md).
+Schedule::command('siakad:backup')->dailyAt('02:00')->withoutOverlapping();
+
+// Hapus catatan error yang lebih tua dari 90 hari.
+Schedule::command('model:prune', ['--model' => [\App\Models\LogError::class]])->dailyAt('01:40');

@@ -48,7 +48,7 @@ Untuk sekolah yang sudah berhenti dan tidak memerlukan datanya lagi:
 2. Hentikan sekolah di halaman pengelola (kalau belum).
 3. Di kartu **Data sekolah**, ketik slug sekolah lalu tekan **Hapus semua data**.
 
-Semua baris sekolah itu di semua tabel, baris sekolahnya sendiri, dan foto siswa dan gurunya dihapus dalam satu transaksi. Tidak bisa dibatalkan. Log pengelola tetap ada dengan keterangan nama sekolah dan jumlah baris yang dihapus. **Backup database lama masih berisi data sekolah itu** sampai backup itu terhapus sesuai masa simpannya; sebutkan masa simpan backup di perjanjian dengan sekolah.
+Semua baris sekolah itu di semua tabel, baris sekolahnya sendiri, dan foto siswa dan gurunya dihapus dalam satu transaksi. Tidak bisa dibatalkan. Log pengelola tetap ada dengan keterangan nama sekolah dan jumlah baris yang dihapus. **Backup database lama masih berisi data sekolah itu** sampai backup itu terhapus sesuai masa simpannya (`SIAKAD_BACKUP_HARI`, lihat operasional.md); sebutkan masa simpan backup di perjanjian dengan sekolah.
 
 Daftar tabel yang diekspor dan dihapus ada di `App\Support\TabelSekolah`. Tabel baru yang punya kolom `sekolah_id` wajib ditambahkan di sana (tesnya akan gagal kalau lupa).
 
