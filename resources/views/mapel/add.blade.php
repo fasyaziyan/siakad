@@ -1,60 +1,21 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Tambah Data Mapel" icon="mdi-file-document-box" :breadcrumb="['Mata Pelajaran', 'Tambah Data Mapel']" />
+<x-page-header judul="Tambah Data Mapel" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Mata Pelajaran', 'Tambah Data Mapel']" />
 
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('mapel.store') }}" method="post" enctype='multipart/form-data'>
-                @csrf
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Nama Mapel</label>
-                            <input class="form-control" autocomplete="off" name="nama_mapel"
-                                value="{{ old('nama_mapel') }}">
-                            @error('nama_mapel')
-                            <h6 class="text-danger">{{ $message }}</h6>
-                            @enderror
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Kelas</label>
-                            <select class="form-control" name="id_kelas">
-                                <option disabled selected>Pilih Kelas</option>
-                                @foreach ($kelas as $data)
-                                <option value="{{ $data->id_kelas }}"
-                                    {{ old('id_kelas') == $data->id_kelas ? 'selected' : ''}}>
-                                    {{ $data->tingkat->nama_tingkat }}
-                                    {{ $data->nama_kelas }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Pilih Guru Pengajar</label>
-                    <select class="form-control js-example-basic-single" name="nip">
-                        <option disabled selected>Pilih Guru</option>
-                        @foreach ($guru as $data)
-                        <option value="{{ $data->nip }}" {{ old('nip') == $data->nip ? 'selected' : ''}}>
-                            {{ $data->nama_guru }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-gradient-primary float-right">Submit</button>
-            </form>
+<form action="{{ route('mapel.store') }}" method="post">
+    @csrf
+    <x-card>
+        @include('mapel._form', ['mapel' => null])
+        <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
+            <a href="{{ route('mapel.index') }}" class="btn btn-ghost">Batal</a>
+            <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
-    </div>
-</div>
+    </x-card>
+</form>
 @endsection
 @section('script')
 <script type="module">
-    $(document).ready(function () {
-        $('.js-example-basic-single').select2();
-    });
-
+    $('.js-example-basic-single').select2({ width: '100%' });
 </script>
 @endsection

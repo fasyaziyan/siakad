@@ -1,57 +1,52 @@
-<nav class="navbar default-layout-navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row"
-    style='background-color: #9561e2; height:50px;'>
-    <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center"
-        style='background-color: #9561e2; height:0'>
-        <a class="navbar-brand brand-logo" style="color: aliceblue">
-            <h3>SIAKAD</h3>
-        </a>
-
-        <a class="navbar-brand brand-logo-mini" href="#" > <span class="mdi mdi-apps" style="color: aliceblue"></span></a>
+@php
+    $pengguna = Auth::guard('user')->user() ?? Auth::guard('guru')->user() ?? Auth::guard('siswa')->user();
+    $namaPengguna = Auth::guard('user')->check() ? $pengguna->name
+        : (Auth::guard('guru')->check() ? $pengguna->nama_guru : $pengguna?->nama);
+    $peran = Auth::guard('user')->check() ? 'Administrator' : (Auth::guard('guru')->check() ? 'Guru' : 'Siswa');
+    $inisial = collect(preg_split('/\s+/', trim((string) $namaPengguna)))->filter()->take(2)
+        ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))->implode('');
+@endphp
+<header class="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-base-300 bg-base-100/90 px-4 backdrop-blur sm:px-6">
+    <label for="sidebar" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="Buka menu">
+        <span class="icon-[lucide--menu] size-5"></span>
+    </label>
+    <button type="button" class="btn btn-ghost btn-square btn-sm max-lg:hidden" data-ciutkan-sidebar aria-label="Ciutkan menu">
+        <span class="icon-[lucide--panel-left] size-5"></span>
+    </button>
+    <div class="hidden items-center gap-2 text-sm text-base-content/60 sm:flex">
+        <span class="icon-[lucide--calendar] size-4"></span>
+        {{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}
     </div>
-    <div class="navbar-menu-wrapper d-flex align-items-stretch" style="height: 50px;">
-        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize" style="padding: 0px; height: 50px;">
-            <span class="mdi mdi-menu" style="color: aliceblue"></span>
-        </button>
-        <ul class="navbar-nav navbar-nav-right">
-            <li class="nav-item nav-profile dropdown" style="height: 50px;">
-                <a class="nav-link dropdown-toggle" id="profileDropdown" href="#" data-toggle="dropdown"
-                    aria-expanded="false" style="padding-top: 0px; padding-bottom: 0px; height: 50px;">
-                    <div class="nav-profile-img">
-                        <img src="{{ asset ('images/faces-clipart/pic-1.png') }}" alt="image">
-                        <span class="availability-status online"></span>
-                    </div>
-                    <div class="nav-profile-text">
-                        @if (Auth::guard('user')->user())
-                        <p class="mb-1 text-black" style="color: aliceblue; font-weight: bold">
-                            {{ Auth::guard('user')->user()->name }}</p>
-                        @elseif (Auth::guard('siswa')->user())
-                        <p class="mb-1 text-black" style="color: aliceblue; font-weight: bold">
-                            {{ Auth::guard('siswa')->user()->nama }}</p>
-                        @elseif (Auth::guard('guru')->user())
-                        <p class="mb-1 text-black" style="color: aliceblue; font-weight: bold">
-                            {{ Auth::guard('guru')->user()->nama_guru }}</p>
-                        @endif
-                    </div>
-                </a>
-                <div class="dropdown-menu navbar-dropdown" aria-labelledby="profileDropdown">
-                    @if(Auth::guard('guru')->user())
-                    <a class="dropdown-item" href="{{ route('guru.change_password')}}">
-                        <i class="mdi mdi-cached mr-2 text-success"></i> Change Password </a>
-                    <div class="dropdown-divider"></div>
-                    @endif
-                    <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                  document.getElementById('logout-form').submit();">
-                        <i class="mdi mdi-logout mr-2 text-primary">
-                            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                @csrf
-                            </form>
-                        </i>Signout</a>
+
+    <div class="ml-auto dropdown dropdown-end">
+        <div tabindex="0" role="button" class="btn btn-ghost h-auto gap-3 px-2 py-1 font-normal">
+            <div class="avatar avatar-placeholder">
+                <div class="w-9 rounded-full bg-primary text-primary-content">
+                    <span class="text-sm font-semibold">{{ $inisial }}</span>
                 </div>
+            </div>
+            <div class="hidden text-left leading-tight sm:block">
+                <div class="text-sm font-semibold">{{ $namaPengguna }}</div>
+                <div class="text-xs text-base-content/50">{{ $peran }}</div>
+            </div>
+            <span class="icon-[lucide--chevron-down] size-4 text-base-content/50"></span>
+        </div>
+        <ul tabindex="0" class="menu dropdown-content z-30 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+            @if (Auth::guard('guru')->check())
+            <li>
+                <a href="{{ route('guru.change_password') }}">
+                    <span class="icon-[lucide--key-round] size-4"></span> Ganti password
+                </a>
+            </li>
+            @endif
+            <li>
+                <form action="{{ route('logout') }}" method="POST" class="contents">
+                    @csrf
+                    <button type="submit" class="text-error">
+                        <span class="icon-[lucide--log-out] size-4"></span> Keluar
+                    </button>
+                </form>
             </li>
         </ul>
-        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button"
-            data-toggle="offcanvas">
-            <span class="mdi mdi-menu"></span>
-        </button>
     </div>
-</nav>
+</header>

@@ -1,30 +1,23 @@
 @extends('layout.master')
 @section('title', 'Siakad | Admin')
 @section('content')
-<x-page-header judul="Admin" icon="mdi-account-card-details" :breadcrumb="['Admin', 'Home']" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Admin</h4>
-        </div>
-        <div class="card-body">
-            <a class='btn btn-info  btn-gradient-info' href="{{ route('admin.create') }}"><i
-                    class='mdi mdi-plus menu-icon'></i>
-                Tambah Admin</a>
-            <br><br>
-            <table class="display cell-border comapct" id="table">
-                <thead>
-                    <tr>
-                        <th style="text-align: center;" width="20px"> No </th>
-                        <th> Nama </th>
-                        <th> Email </th>
-                        <th> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Admin" icon="icon-[lucide--shield-user]" :breadcrumb="['Pengaturan', 'Admin']">
+    <a class="btn btn-primary" href="{{ route('admin.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Admin
+    </a>
+</x-page-header>
+<x-card judul="Data Admin">
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th class="w-28 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">

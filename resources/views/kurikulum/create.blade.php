@@ -1,51 +1,21 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kurikulum')
-
 @section('content')
-<x-page-header judul="Tambah Data Kurikulum" icon="mdi-account-card-details" :breadcrumb="['Kurikulum', 'Tambah Data Kurikulum']" />
+<x-page-header judul="Tambah Data Kurikulum" icon="icon-[lucide--layers]" :breadcrumb="['Data master', 'Kurikulum', 'Tambah Data Kurikulum']" />
 
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('kurikulum.store') }}" method="post" enctype='multipart/form-data'>
-                @csrf
-                <div class="row">
-                  <div class="col-md-6">
-                      <div class="form-group">
-                          <label>Tahun Ajaran</label>
-                          <div class="row">
-                            <div class="col-md-4">
-                                <input class="form-control" autocomplete="off" name="tahun_ajaran1" value="{{ old('tahun_ajaran1') }}">
-                                @error('tahun_ajaran1')
-                                    <h6 class="text-danger">{{ $message }}</h6>
-                                @enderror
-                            </div>
-                            <div class="col-md-1">
-                                <h5 style="margin-top:10px">/</h5>
-                            </div>
-                            <div class="col-md-4">
-                                <input class="form-control" autocomplete="off" name="tahun_ajaran2" value="{{ old('tahun_ajaran2') }}">
-                                @error('tahun_ajaran2')
-                                    <h6 class="text-danger">{{ $message }}</h6>
-                                @enderror
-                            </div>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="col-md-6">
-                      <div class="form-group">
-                          <label>Semester</label>
-                          <select class="form-control" name="semester">
-                            <option disabled selected>Pilih Semester</option>
-                            <option value="Ganjil" {{ old('semester') == "Ganjil" ? 'selected' : ''}}>Semester Ganjil (I)</option>
-                            <option value="Genap" {{ old('semseter') == "Genap" ? 'selected' : ''}}>Semester Genap (II)</option>
-                          </select>
-                      </div>
-                  </div>
-              </div>
-                <button type="submit" class="btn btn-gradient-primary mr-2 float-right">Submit</button>
+<form action="{{ route('kurikulum.store') }}" method="post">
+    @csrf
+    <x-card class="max-w-3xl">
+        @include('kurikulum._form', [
+            'terkunci' => false,
+            'tahun_ajaran1' => old('tahun_ajaran1'),
+            'tahun_ajaran2' => old('tahun_ajaran2'),
+            'semester' => old('semester'),
+        ])
+        <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
+            <a href="{{ route('kurikulum.index') }}" class="btn btn-ghost">Batal</a>
+            <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
-    </div>
-    </form>
-</div>
+    </x-card>
+</form>
 @endsection

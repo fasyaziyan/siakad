@@ -1,30 +1,23 @@
 @extends('layout.master')
 @section('title', 'Siakad | Guru')
 @section('content')
-<x-page-header judul="Guru" icon="mdi-account-card-details" :breadcrumb="['Guru', 'Home']" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Guru</h4>
-        </div>
-        <div class="card-body">
-            <a class='btn btn-info  btn-gradient-info' href="{{ route('guru.create') }}"><i
-                    class='mdi mdi-plus menu-icon'></i>
-                Tambah Guru</a>
-            <br><br>
-            <table class="display cell-border comapct" id="table">
-                <thead>
-                    <tr>
-                        <th style="text-align: center;"> No </th>
-                        <th> Nama </th>
-                        <th> Alamat </th>
-                        <th> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Guru" icon="icon-[lucide--contact-round]" :breadcrumb="['Data master', 'Guru']">
+    <a class="btn btn-primary" href="{{ route('guru.create') }}">
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Guru
+    </a>
+</x-page-header>
+<x-card judul="Data Guru">
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th>Nama</th>
+                <th>Alamat</th>
+                <th class="w-28 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
