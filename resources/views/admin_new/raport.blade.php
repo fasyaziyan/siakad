@@ -3,11 +3,10 @@
 @section('content')
 <x-page-header judul="Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & Rapot', 'Rapot Siswa']" />
 <div class="grid gap-6 xl:grid-cols-4">
-    <x-card judul="Nilai KKM" keterangan="Batas nilai tuntas untuk semua mapel.">
-        <div class="join w-full">
-            <input type="text" class="input join-item w-full text-center text-lg font-semibold" id="kkm" name="set_kkm" value="{{ $kkm }}" inputmode="numeric" autocomplete="off" aria-label="Nilai KKM">
-            <button type="button" class="btn btn-primary join-item simpan_kkm">Simpan</button>
-        </div>
+    <x-card judul="Kriteria dan predikat" keterangan="Kriteria ketercapaian diatur per mata pelajaran, dengan kriteria bawaan untuk yang belum diatur.">
+        <a href="{{ route('penilaian.edit') }}" class="btn btn-primary btn-sm w-full">
+            <span class="icon-[lucide--sliders-horizontal] size-4"></span> Pengaturan Penilaian
+        </a>
     </x-card>
     <x-card judul="Data Rapot Siswa" class="xl:col-span-3">
         <x-slot:aksi>
@@ -80,37 +79,4 @@
     });
 
 </script>
-<script type="module">
-    $(document).ready(function() {
-        $('.simpan_kkm').on('click', function() {
-            var kkm = $('#kkm').val();
-            if (kkm == '') {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'KKM belum diisi',
-                    text: 'Kolom KKM tidak boleh kosong.',
-                })
-            } else {
-                $.ajax({
-                    url: "{{ route('nilai.setkkm') }}",
-                    type: "POST",
-                    data: {
-                        _token: "{{ csrf_token() }}",
-                        set_kkm: kkm
-                    },
-                    success: function(data) {
-                        siakad.toast('KKM berhasil diubah');
-                    },
-                    error: function(xhr) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'KKM gagal disimpan',
-                            text: (xhr.responseJSON && xhr.responseJSON.message) || 'Periksa lagi nilai KKM.',
-                        })
-                    }
-                });
-            }
-        });
-    });
-    </script>
 @endsection

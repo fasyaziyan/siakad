@@ -3,6 +3,7 @@
 namespace Tests\Concerns;
 
 use App\Models\Sekolah;
+use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use App\User;
 use Illuminate\Support\Facades\DB;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Sekolah kedua (SMP Negeri 1 Contoh, subdomain smpn1) dengan data lengkap
- * sendiri: admin, wali kelas, kelas, mapel, siswa, nilai, rapot, KKM, jadwal
+ * sendiri: admin, wali kelas, kelas, mapel, siswa, nilai, rapot, kriteria penilaian, jadwal
  * aktif dan riwayat. Dipakai untuk membuktikan data antar sekolah tidak bocor.
  *
  * Sekolah pertama dibuka di mtsalfajar.siakad.test, sekolah ini di
@@ -99,7 +100,7 @@ trait SeedsSekolahLain
         DB::table('riwayat_kelas')->insert($b + [
             'id_siswa' => self::B_SISWA, 'id_kuri' => self::B_KURIKULUM, 'id_kelas' => self::B_KELAS, 'status' => 'aktif', 'sumber' => 'input',
         ]);
-        DB::table('kkm')->insert($b + ['set_kkm' => 60]);
+        Penilaian::simpan($this->sekolahB, ['kriteria' => 60]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -113,7 +114,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'kkm', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),

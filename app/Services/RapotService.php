@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Kelas;
-use App\Models\KKM;
 use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Rapot;
@@ -11,6 +10,7 @@ use App\Models\RiwayatKelas;
 use App\Models\Scopes\SekolahScope;
 use App\Models\Siswa;
 use App\Support\NamaFilePdf;
+use App\Support\Penilaian;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Satu-satunya tempat logika rapot: baris nilai per mapel, total, rata-rata,
- * KKM, dan cetak PDF. Dipakai oleh halaman rapot admin, wali kelas dan siswa.
+ * kriteria per mapel, predikat, dan cetak PDF. Dipakai oleh halaman rapot admin, wali kelas dan siswa.
  */
 class RapotService
 {
@@ -244,11 +244,11 @@ class RapotService
     }
 
     /**
-     * KKM sekolah.
+     * Aturan penilaian sekolah aktif (kriteria bawaan dan predikat).
      */
-    public function kkm(): mixed
+    public function penilaian(): Penilaian
     {
-        return KKM::nilai();
+        return Penilaian::untuk();
     }
 
     /**
@@ -296,12 +296,24 @@ class RapotService
             ->selectRaw('COALESCE(detnilai.snapshot_nama_mapel, mapel.nama_mapel) AS nama_mapel')
             ->selectRaw('detnilai.id AS id_detnilai')
             ->selectRaw('mata_pelajaran.kode AS kode_mapel')
+            ->selectRaw('mata_pelajaran.kriteria AS kriteria_mapel')
+            ->selectRaw('rapot.kkm AS kriteria_rapot')
             // Urutan rapor dari katalog mata pelajaran; mapel tanpa katalog di belakang.
             ->orderByRaw('CASE WHEN mata_pelajaran.urutan IS NULL THEN 1 ELSE 0 END')
             ->orderBy('mata_pelajaran.urutan')
             ->orderByRaw('COALESCE(detnilai.snapshot_nama_mapel, mapel.nama_mapel)')
             ->orderBy('detnilai.id')
             ->get();
+
+        // Kriteria tiap mapel: yang disalin saat dikunci (rapot lama: satu KKM
+        // di rapot.kkm), atau kriteria mata pelajaran / bawaan sekolah sekarang.
+        $penilaian = $this->penilaian();
+        foreach ($nilai as $baris) {
+            $baris->kriteria = $terkunci && ($baris->snapshot_kriteria ?? $baris->kriteria_rapot) !== null
+                ? (int) ($baris->snapshot_kriteria ?? $baris->kriteria_rapot)
+                : $penilaian->kriteriaMapel($baris->kriteria_mapel);
+            $baris->predikat = $penilaian->predikat($baris->nilai);
+        }
 
         $total = $nilai->sum('nilai');
         $rataRata = $nilai->isEmpty() ? 0 : $total / $nilai->count();
@@ -311,10 +323,7 @@ class RapotService
             ->where('id_kuri', $idKuri)
             ->first();
 
-        // KKM yang disalin saat dikunci; KKM sekolah kalau belum dikunci.
-        $kkm = $terkunci && $catatan?->kkm !== null ? $catatan->kkm : $this->kkm();
-
-        return new RapotData($nilai, $total, $rataRata, $kkm, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat);
+        return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat);
     }
 
     /**

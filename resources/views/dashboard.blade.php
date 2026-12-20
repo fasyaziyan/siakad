@@ -43,7 +43,7 @@
             <canvas id="myChart"></canvas>
         </div>
     </x-card>
-    <x-card judul="Peringkat Kelas" keterangan="Total nilai semester berjalan" class="xl:col-span-2">
+    <x-card judul="Siswa Perlu Perhatian" keterangan="Nilai di bawah kriteria atau alpa {{ \App\Http\Controllers\HomeController::ALPA_PERHATIAN }} hari lebih, semester berjalan" class="xl:col-span-2">
         <x-slot:aksi>
             <select class="select select-sm w-40" name="id_kelas" aria-label="Pilih kelas">
                 <option selected disabled>Pilih Kelas</option>
@@ -56,9 +56,9 @@
         <table class="table" id="mytable">
             <thead>
                 <tr>
-                    <th class="w-12">#</th>
                     <th>Nama</th>
-                    <th class="text-right">Total Nilai</th>
+                    <th class="text-center">Di bawah kriteria</th>
+                    <th class="text-center">Alpa</th>
                 </tr>
             </thead>
             <tbody>
@@ -99,25 +99,28 @@
         searching: false,
         ordering: false,
         pageLength: 5,
-        language: { emptyTable: 'Pilih kelas untuk melihat peringkat' },
+        language: { emptyTable: 'Pilih kelas untuk melihat siswa yang perlu perhatian' },
         columnDefs: [
-            { targets: 0, orderable: false, render: (no) => `<span class="badge badge-sm ${no === 1 ? 'badge-warning' : (no <= 3 ? 'badge-soft badge-warning' : 'badge-ghost')}">${no}</span>` },
-            { targets: 2, className: 'text-right font-semibold tabular-nums' },
+            { targets: [1, 2], className: 'text-center tabular-nums' },
         ],
     };
     let table = $('#mytable').DataTable(opsi);
+    const teks = (isi) => $('<div>').text(isi).html().replace(/"/g, '&quot;');
 
     $('select[name="id_kelas"]').on('change', function () {
         $.ajax({
-            url: '{{ route('peringkat') }}',
+            url: '{{ route('perhatian') }}',
             type: 'GET',
             data: { id_kelas: $(this).val() },
             success: function (data) {
                 table.destroy();
-                table = $('#mytable').DataTable({ ...opsi, language: { emptyTable: 'Belum ada siswa di kelas ini' } });
-                let no = 1;
-                $.each(data, function (nama, total) {
-                    table.row.add([no++, $('<div>').text(nama).html(), total]);
+                table = $('#mytable').DataTable({ ...opsi, language: { emptyTable: 'Tidak ada siswa yang perlu perhatian di kelas ini' } });
+                $.each(data, function (_, baris) {
+                    table.row.add([
+                        teks(baris.nama),
+                        baris.di_bawah > 0 ? `<span class="badge badge-warning badge-soft" title="${teks(baris.mapel)}">${baris.di_bawah} mapel</span>` : '-',
+                        baris.alpa > 0 ? baris.alpa + ' hari' : '-',
+                    ]);
                 });
                 table.draw();
             }

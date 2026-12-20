@@ -3,8 +3,8 @@
 /**
  * Bukti di MySQL dan MariaDB bahwa migration multi sekolah memindahkan data
  * lama ke sekolah pertama tanpa kehilangan baris, dan migration ID internal
- * menyalin NISN dan NIP lama, data lama tetap aktif dan kolom lama terhapus
- * (dipakai di CI).
+ * menyalin NISN dan NIP lama, data lama tetap aktif, kolom lama terhapus dan
+ * KKM lama jadi kriteria bawaan sekolah (dipakai di CI).
  *
  *   php .github/scripts/cek-migrasi-sekolah.php isi   # data lama, sebelum migration
  *   php artisan migrate --force
@@ -70,7 +70,15 @@ if ($langkah === 'cek') {
     }
     $id = $sekolah[0]->id;
 
-    foreach ($tabel as $t) {
+    // KKM lama pindah ke pengaturan penilaian sekolah; tabel kkm dihapus.
+    if (Schema::hasTable('kkm')) {
+        gagal('Tabel kkm seharusnya sudah dihapus.');
+    }
+    if ((json_decode((string) $sekolah[0]->pengaturan, true)['penilaian']['kriteria'] ?? null) !== 75) {
+        gagal('KKM lama (75) harus jadi kriteria bawaan sekolah pertama.');
+    }
+
+    foreach (array_diff($tabel, ['kkm']) as $t) {
         if (DB::table($t)->count() !== 1) {
             gagal("Tabel $t seharusnya tetap berisi 1 baris.");
         }

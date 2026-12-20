@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\MataPelajaran;
 use App\Models\Nilai;
 use App\Models\Rapot;
+use App\Models\Siswa;
+use App\Services\RapotService;
+use App\Support\Penilaian;
 use Tests\TestCase;
 
 /** Alur isi nilai oleh guru dan catatan rapot oleh wali kelas. */
@@ -46,14 +50,51 @@ class NilaiRapotTest extends TestCase
         $this->assertSame([2, 1, 0], [(int) $rapot->sakit, (int) $rapot->izin, (int) $rapot->alpa]);
     }
 
-    public function test_admin_mengubah_kkm(): void
+    public function test_admin_mengubah_pengaturan_penilaian(): void
+    {
+        $this->actingAs($this->admin, 'user')->get('/pengaturan-penilaian')
+            ->assertOk()
+            ->assertSee('Kriteria bawaan')
+            ->assertSee('Matematika')
+            ->assertSee('name="kriteria_mapel['.$this->mpMtk.']"', false);
+
+        $this->actingAs($this->admin, 'user')
+            ->post('/pengaturan-penilaian', [
+                'kriteria' => 80,
+                'predikat' => ['A' => 92, 'B' => 82, 'C' => 72],
+                'kriteria_mapel' => [$this->mpMtk => 70, $this->mpBindo => ''],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/pengaturan-penilaian');
+
+        $penilaian = Penilaian::untuk($this->sekolah->fresh());
+        $this->assertSame(80, $penilaian->kriteria());
+        $this->assertSame(['A' => 92, 'B' => 82, 'C' => 72], $penilaian->batasPredikat());
+        $this->assertSame(70, MataPelajaran::find($this->mpMtk)->kriteria);
+        $this->assertNull(MataPelajaran::find($this->mpBindo)->kriteria);
+
+        // Rapor memakai kriteria tiap mata pelajaran dan predikat baru.
+        $data = app(RapotService::class)->kelasSekarang(Siswa::findOrFail(self::SISWA_1));
+        $this->assertSame(['Bahasa Indonesia' => 80, 'Matematika' => 70], $data->nilai->pluck('kriteria', 'nama_mapel')->all());
+        $this->assertSame(['Bahasa Indonesia' => 'D', 'Matematika' => 'C'], $data->nilai->pluck('predikat', 'nama_mapel')->all());
+    }
+
+    public function test_pengaturan_penilaian_ditolak_kalau_tidak_masuk_akal(): void
     {
         $this->actingAs($this->admin, 'user')
-            ->from('/nilai/show')
-            ->post('/nilai/setkkm', ['set_kkm' => 80])
-            ->assertRedirect('/nilai/show');
+            ->post('/pengaturan-penilaian', ['kriteria' => 101, 'predikat' => ['A' => 90, 'B' => 75, 'C' => 70]])
+            ->assertSessionHasErrors(['kriteria' => 'Kriteria harus 0 sampai 100.']);
 
-        $this->assertDatabaseHas('kkm', ['id' => 1, 'set_kkm' => 80]);
+        $this->actingAs($this->admin, 'user')
+            ->post('/pengaturan-penilaian', ['kriteria' => 75, 'predikat' => ['A' => 70, 'B' => 75, 'C' => 60]])
+            ->assertSessionHasErrors(['predikat' => 'Batas predikat harus urut: A lebih besar dari B, dan B lebih besar dari C.']);
+
+        $this->actingAs($this->admin, 'user')
+            ->post('/pengaturan-penilaian', ['kriteria' => 75, 'predikat' => ['A' => 90, 'B' => 75, 'C' => 70], 'kriteria_mapel' => [$this->mpMtk => 'abc']])
+            ->assertSessionHasErrors(['kriteria_mapel.'.$this->mpMtk => 'Kriteria harus angka bulat.']);
+
+        $this->assertSame(75, Penilaian::untuk($this->sekolah->fresh())->kriteria());
+        $this->assertNull(MataPelajaran::find($this->mpMtk)->kriteria);
     }
 
     public function test_detail_rapot_wali_menghitung_total_dan_rata_rata(): void
