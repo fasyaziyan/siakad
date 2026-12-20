@@ -120,8 +120,9 @@ jobs:
           php artisan migrate:status
 
       # Seperti server sekarang: database berisi data lama tanpa kolom
-      # sekolah_id. Migration multi sekolah harus memindahkan semuanya ke
-      # sekolah pertama, dan bisa di-rollback.
+      # sekolah_id, dengan NISN dan NIP sebagai kunci. Migration multi sekolah
+      # dan ID internal harus memindahkan semuanya ke sekolah pertama tanpa
+      # kehilangan baris, dan bisa di-rollback.
       - name: Migrasi data lama ke sekolah pertama
         run: |
           php artisan migrate:fresh --force --no-interaction \
@@ -134,7 +135,7 @@ jobs:
           php .github/scripts/cek-migrasi-sekolah.php isi
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
-          php artisan migrate:rollback --step=1 --force --no-interaction
+          php artisan migrate:rollback --step=2 --force --no-interaction
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
 

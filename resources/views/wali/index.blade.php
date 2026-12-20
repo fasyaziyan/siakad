@@ -49,7 +49,7 @@
                     <td>{{ $item->siswa->namaStatus() }} {{ $item->siswa->tanggal_keluar?->format('d-m-Y') }}</td>
                     <td>{{ $item->terakhir ? $item->terakhir->namaTingkat().' - '.$item->terakhir->namaKelas().', '.$item->terakhir->tahunAjaran().' '.$item->terakhir->namaSemester() : '-' }}</td>
                     <td class="text-center">
-                        <a href="{{ route('wali.detail_rapot', $item->siswa->nisn) }}" class="btn btn-ghost btn-sm btn-square" title="Lihat rapot" aria-label="Lihat rapot">
+                        <a href="{{ route('wali.detail_rapot', $item->siswa->id_siswa) }}" class="btn btn-ghost btn-sm btn-square" title="Lihat rapot" aria-label="Lihat rapot">
                             <span class="icon-[lucide--eye] size-4"></span>
                         </a>
                     </td>
@@ -100,8 +100,8 @@
                     render: function (data, type, row) {
                         return siakad.tombolAksi({
                             lain: [
-                                { url: siakad.isiUrl('{{ route('wali.profil_siswa', '__id__') }}', row.nisn), judul: 'Profil siswa', ikon: 'icon-[lucide--user-round]' },
-                                { url: siakad.isiUrl('{{ route('wali.detail_rapot', '__id__') }}', row.nisn), judul: 'Lihat rapot', ikon: 'icon-[lucide--eye]' },
+                                { url: siakad.isiUrl('{{ route('wali.profil_siswa', '__id__') }}', row.id_siswa), judul: 'Profil siswa', ikon: 'icon-[lucide--user-round]' },
+                                { url: siakad.isiUrl('{{ route('wali.detail_rapot', '__id__') }}', row.id_siswa), judul: 'Lihat rapot', ikon: 'icon-[lucide--eye]' },
                             ],
                         });
                     }

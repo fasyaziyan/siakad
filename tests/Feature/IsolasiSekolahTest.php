@@ -37,8 +37,8 @@ class IsolasiSekolahTest extends TestCase
     private function idSekolahB(): array
     {
         return [
-            'siswa' => self::B_NISN,
-            'guru' => self::B_NIP,
+            'siswa' => self::B_SISWA,
+            'guru' => self::B_GURU,
             'kelas' => self::B_KELAS,
             'id_kelas' => self::B_KELAS,
             'mapel' => self::B_MAPEL,
@@ -87,7 +87,7 @@ class IsolasiSekolahTest extends TestCase
             $method = in_array('POST', $route->methods(), true) ? 'post' : 'get';
 
             foreach ([[], $this->ajaxHeaders()] as $header) {
-                $response = $this->actingAs($akun, $guard)->{$method}($url, ['nisn' => self::B_NISN, 'alasan' => 'tes', 'nilai' => [1]], $header);
+                $response = $this->actingAs($akun, $guard)->{$method}($url, ['id_siswa' => self::B_SISWA, 'alasan' => 'tes', 'nilai' => [1]], $header);
                 $diuji++;
 
                 $status = $response->getStatusCode();
@@ -154,13 +154,13 @@ class IsolasiSekolahTest extends TestCase
 
     public function test_sekolah_lain_bisa_membuka_datanya_sendiri(): void
     {
-        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::B_NISN)
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::B_SISWA)
             ->assertOk()->assertSee(self::B_NAMA_SISWA);
         $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/dashboard')
             ->assertOk()->assertSee('SMP Negeri 1 Contoh')->assertDontSee('MTs Al Fajar Kandat');
 
         // Siswa sekolah A tidak terlihat dari sekolah B.
-        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::NISN_1)->assertNotFound();
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/siswa/edit/'.self::SISWA_1)->assertNotFound();
     }
 
     public function test_login_dicari_di_sekolah_yang_dibuka(): void
@@ -176,14 +176,14 @@ class IsolasiSekolahTest extends TestCase
         // Email yang sama di dua sekolah: masing-masing masuk ke akunnya sendiri.
         $this->post(self::HOST_B.'/postlogin', ['email' => 'wali@siakad.test', 'password' => self::PASSWORD])
             ->assertRedirect('/dashboard');
-        $this->assertSame(self::B_NIP, (string) Auth::guard('guru')->user()->getKey());
+        $this->assertSame(self::B_GURU, (string) Auth::guard('guru')->user()->getKey());
 
         Auth::guard('guru')->logout();
         $this->app['auth']->forgetGuards();
 
         $this->post(self::HOST_A.'/postlogin', ['email' => 'wali@siakad.test', 'password' => self::PASSWORD])
             ->assertRedirect('/dashboard');
-        $this->assertSame(self::NIP_WALI, (string) Auth::guard('guru')->user()->getKey());
+        $this->assertSame(self::GURU_WALI, (string) Auth::guard('guru')->user()->getKey());
     }
 
     public function test_sesi_login_sekolah_lain_dianggap_tamu(): void
@@ -221,19 +221,19 @@ class IsolasiSekolahTest extends TestCase
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/siswa', $siswa)->assertSessionHasErrors('id_kelas');
 
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/kelas', [
-            'nama_kelas' => 'X', 'id_tingkat' => self::B_TINGKAT, 'nip' => self::B_NIP, 'id_kuri' => self::B_KURIKULUM,
-        ])->assertSessionHasErrors(['id_tingkat', 'nip', 'id_kuri']);
+            'nama_kelas' => 'X', 'id_tingkat' => self::B_TINGKAT, 'id_wali' => self::B_GURU, 'id_kuri' => self::B_KURIKULUM,
+        ])->assertSessionHasErrors(['id_tingkat', 'id_wali', 'id_kuri']);
 
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/kelas/update/'.self::KELAS, [
-            'id_kelas' => self::KELAS, 'nama_kelas' => 'A', 'id_tingkat' => self::B_TINGKAT, 'nip' => self::B_NIP, 'id_kuri' => self::B_KURIKULUM,
-        ])->assertSessionHasErrors(['id_tingkat', 'nip', 'id_kuri']);
+            'id_kelas' => self::KELAS, 'nama_kelas' => 'A', 'id_tingkat' => self::B_TINGKAT, 'id_wali' => self::B_GURU, 'id_kuri' => self::B_KURIKULUM,
+        ])->assertSessionHasErrors(['id_tingkat', 'id_wali', 'id_kuri']);
 
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/mapel', [
-            'nama_mapel' => 'IPA', 'nip' => self::B_NIP, 'id_kelas' => self::B_KELAS,
-        ])->assertSessionHasErrors(['nip', 'id_kelas']);
+            'nama_mapel' => 'IPA', 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
+        ])->assertSessionHasErrors(['id_guru', 'id_kelas']);
 
         $this->assertSame(0, DB::table('siswa')->where('nisn', '0012399999')->count());
-        $this->assertSame(self::NIP_WALI, DB::table('kelas')->where('id_kelas', self::KELAS)->value('nip'));
+        $this->assertSame(self::GURU_WALI, DB::table('kelas')->where('id_kelas', self::KELAS)->value('id_wali'));
         $this->assertSame(1, DB::table('mapel')->where('sekolah_id', $this->sekolahB->id)->count());
     }
 
@@ -243,16 +243,16 @@ class IsolasiSekolahTest extends TestCase
 
         // Mapel sekolah B: 404 karena tidak terlihat dari sekolah A.
         $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/rapot/mapel/create', [
-            'id_mapel' => [self::B_MAPEL], 'nisn' => [self::B_NISN], 'nilai' => [99],
+            'id_mapel' => [self::B_MAPEL], 'id_siswa' => [self::B_SISWA], 'nilai' => [99],
         ])->assertNotFound();
 
         // Siswa sekolah B lewat mapel sekolah A: ditolak, bukan siswa kelas itu.
         $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/rapot/mapel/create', [
-            'id_mapel' => [self::MAPEL_MTK], 'nisn' => [self::B_NISN], 'nilai' => [99],
+            'id_mapel' => [self::MAPEL_MTK], 'id_siswa' => [self::B_SISWA], 'nilai' => [99],
         ])->assertStatus(422);
 
         $this->actingAs($this->wali, 'guru')->post(self::HOST_A.'/wali/catatan', [
-            'nisn' => self::B_NISN, 'keterangan' => 'Diubah sekolah lain', 'sakit' => 9, 'izin' => 9, 'alpa' => 9,
+            'id_siswa' => self::B_SISWA, 'keterangan' => 'Diubah sekolah lain', 'sakit' => 9, 'izin' => 9, 'alpa' => 9,
         ])->assertNotFound();
 
         $this->assertEquals($sebelum, $this->dataSekolahB());
@@ -278,10 +278,10 @@ class IsolasiSekolahTest extends TestCase
 
         // Kenaikan kelas sekolah A tidak bisa memindah siswa ke kelas sekolah B.
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/kenaikan', [
-            'kelas' => self::B_KELAS, 'tujuan' => [self::B_NISN => self::KELAS],
+            'kelas' => self::B_KELAS, 'tujuan' => [self::B_SISWA => self::KELAS],
         ])->assertNotFound();
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/kenaikan', [
-            'kelas' => self::KELAS, 'tujuan' => [self::NISN_1 => self::B_KELAS],
+            'kelas' => self::KELAS, 'tujuan' => [self::SISWA_1 => self::B_KELAS],
         ])->assertSessionHasErrors('tujuan');
 
         $this->assertEquals($sebelum, $this->dataSekolahB());
@@ -303,7 +303,7 @@ class IsolasiSekolahTest extends TestCase
         DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->delete();
 
         $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show')->assertOk();
-        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show/'.self::B_NISN)->assertOk();
+        $this->actingAs($this->adminB, 'user')->get(self::HOST_B.'/nilai/show/'.self::B_SISWA)->assertOk();
         $this->actingAs($this->adminB, 'user')->post(self::HOST_B.'/nilai/setkkm', ['set_kkm' => 70])->assertRedirect();
 
         $this->assertSame(70, (int) DB::table('kkm')->where('sekolah_id', $this->sekolahB->id)->value('set_kkm'));
@@ -323,7 +323,7 @@ class IsolasiSekolahTest extends TestCase
 
         $this->assertSame($this->sekolahB->id, (int) DB::table('siswa')->where('nisn', '0099999998')->value('sekolah_id'));
         // Riwayat kelas yang dicatat otomatis ikut sekolah B.
-        $this->assertSame($this->sekolahB->id, (int) DB::table('riwayat_kelas')->where('nisn', '0099999998')->value('sekolah_id'));
+        $this->assertSame($this->sekolahB->id, (int) DB::table('riwayat_kelas')->where('id_siswa', DB::table('siswa')->where('nisn', '0099999998')->value('id_siswa'))->value('sekolah_id'));
         $this->assertSame($this->sekolahB->id, (int) DB::table('jadwal')->where('judul', 'Baru')->value('sekolah_id'));
     }
 
@@ -390,8 +390,8 @@ class IsolasiSekolahTest extends TestCase
         $this->assertSame(2, Kelas::count());
 
         SekolahAktif::set($this->sekolahB);
-        $this->assertSame([self::B_NISN], Siswa::pluck('nisn')->all());
-        $this->assertNull(Guru::find(self::NIP_WALI));
+        $this->assertSame([self::B_SISWA], Siswa::pluck('id_siswa')->all());
+        $this->assertNull(Guru::find(self::GURU_WALI));
         $this->assertNull(Kurikulum::find(self::KURIKULUM));
     }
 }

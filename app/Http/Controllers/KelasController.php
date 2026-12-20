@@ -29,7 +29,7 @@ class KelasController extends Controller
                     // mencarinya sebagai relasi `kelas` di baris Kelas, yang tidak ada,
                     // jadi kolom itu tidak pernah ikut dicari atau diurutkan.
                     'kurikulum.tahun_ajaran' => DB::table('kurikulum')->whereColumn('kurikulum.id_kuri', 'kelas.id_kuri')->select('kurikulum.tahun_ajaran'),
-                    'guru.nama_guru' => DataTablesSql::namaGuru('kelas.nip'),
+                    'guru.nama_guru' => DataTablesSql::namaGuru('kelas.id_wali'),
                 ],
                 ['kelas.id_kelas'],
             )
@@ -55,7 +55,7 @@ class KelasController extends Controller
 
         $kelas = new Kelas;
         $kelas->id_kelas = $id;
-        $kelas->nip = $request->nip;
+        $kelas->id_wali = $request->id_wali;
         $kelas->id_tingkat = $request->id_tingkat;
         $kelas->nama_kelas = $request->nama_kelas;
         $kelas->id_kuri = $request->id_kuri;
@@ -80,7 +80,7 @@ class KelasController extends Controller
         }
 
         $kelas -> id_kelas = $request->id_kelas;
-        $kelas -> nip = $request->nip;
+        $kelas->id_wali = $request->id_wali;
         $kelas -> id_tingkat = $request->id_tingkat;
         $kelas -> nama_kelas = $request->nama_kelas;
         $kelas->id_kuri = $request->id_kuri;

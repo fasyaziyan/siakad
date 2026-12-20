@@ -27,7 +27,7 @@ class GuruController extends Controller
                     'nama_guru' => 'guru.nama_guru',
                     'alamat' => 'guru.alamat',
                 ],
-                ['guru.nip'],
+                ['guru.id_guru'],
             )
                     ->addIndexColumn()
                     ->rawColumns(['action'])
@@ -77,7 +77,7 @@ class GuruController extends Controller
     public function edit(Request $request, Guru $guru){
         $mapel = Mapel::get();
         $kelas = Kelas::get();
-        $detguru = Detail_guru::where('nip', $guru->nip)->get();
+        $detguru = Detail_guru::where('id_guru', $guru->id_guru)->get();
         return view('guru.edit', compact('guru', 'kelas', 'mapel', 'detguru'));
     }
     public function update(UpdateGuruRequest $request, Guru $guru){
@@ -119,10 +119,10 @@ class GuruController extends Controller
         return view('guru.profile', compact('guru'));
     }
     public function raport (Request $request){
-        $nip = Auth::guard('guru')->user()->nip;
+        $idGuru = Auth::guard('guru')->user()->getKey();
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Mapel::where('mapel.nip', $nip)->with('kelas.tingkat'),
+                Mapel::where('mapel.id_guru', $idGuru)->with('kelas.tingkat'),
                 [
                     'nama_mapel' => 'mapel.nama_mapel',
                     'kelas.tingkat.nama_tingkat' => DataTablesSql::tingkatKelas('mapel.id_kelas'),
@@ -134,7 +134,6 @@ class GuruController extends Controller
                     ->make(true);
         }
         $jadwal = Jadwal::where('status', 'Active')->get();
-        // $cek = Kelas::where('nip', $nip)->exists();
         // dd($cek);
         return view('guru_new.raport', compact('jadwal'));
     }

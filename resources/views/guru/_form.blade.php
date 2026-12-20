@@ -6,11 +6,8 @@
     $nilai = fn (string $kolom) => old($kolom, $guru?->{$kolom});
 @endphp
 <div class="grid gap-x-6 md:grid-cols-2">
-    @if ($guru)
-    <x-input label="NIP" name="nip" :value="$guru->nip" disabled />
-    @else
-    <x-input label="NIP" name="nip" :value="old('nip')" />
-    @endif
+    {{-- NIP bukan kunci lagi, jadi bisa dikoreksi. --}}
+    <x-input label="NIP" name="nip" :value="$nilai('nip')" />
     <x-input label="Nama Lengkap" name="nama_guru" :value="$nilai('nama_guru')" />
     <x-select label="Jenis Kelamin" name="jenis_kelamin">
         <option @selected(! $nilai('jenis_kelamin')) disabled value>Pilih Jenis Kelamin</option>

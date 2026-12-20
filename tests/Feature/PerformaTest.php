@@ -26,7 +26,7 @@ class PerformaTest extends TestCase
         // dan yang menang adalah siswa yang muncul terakhir (nisn lebih besar).
         $this->tambahSiswa('0012345682', 'Siti Aminah', [self::MAPEL_MTK => 60, self::MAPEL_BINDO => 40]);
         // Nilai yang masih kosong dihitung 0.
-        DB::table('detnilai')->where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->update(['nilai' => null]);
+        DB::table('detnilai')->where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->update(['nilai' => null]);
 
         $response = $this->actingAs($this->admin, 'user')
             ->get('/dashboard/peringkat?id_kelas='.self::KELAS)
@@ -86,7 +86,7 @@ class PerformaTest extends TestCase
         $this->assertSame('[85,77.5]', $response->viewData('nilai_rata'));
 
         foreach (['MPL-000003' => 'IPA', 'MPL-000004' => 'IPS', 'MPL-000005' => 'Fiqih'] as $id => $nama) {
-            DB::table('mapel')->insert(['sekolah_id' => $this->sekolahId(), 'id_mapel' => $id, 'nama_mapel' => $nama, 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('mapel')->insert(['sekolah_id' => $this->sekolahId(), 'id_mapel' => $id, 'nama_mapel' => $nama, 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now()]);
         }
 
         $banyak = $this->hitungQuery(function () use (&$response) {
@@ -206,12 +206,12 @@ class PerformaTest extends TestCase
 
     public function test_halaman_rapot_admin_membuat_baris_nilai_yang_kurang_tanpa_mengubah_nilai(): void
     {
-        DB::table('detnilai')->where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->delete();
+        DB::table('detnilai')->where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->delete();
 
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)->assertOk();
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)->assertOk();
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)->assertOk();
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)->assertOk();
 
-        $baris = Nilai::where('nisn', self::NISN_1)->orderBy('id_mapel')->get();
+        $baris = Nilai::where('id_siswa', self::SISWA_1)->orderBy('id_mapel')->get();
         $this->assertSame([self::MAPEL_MTK, self::MAPEL_BINDO], [$baris[0]->id_mapel, $baris[1]->id_mapel]);
         $this->assertNull($baris[0]->nilai);
         $this->assertSame(self::KELAS, $baris[0]->id_kelas);
@@ -222,18 +222,18 @@ class PerformaTest extends TestCase
 
     public function test_siapkan_baris_nilai_satu_query_kalau_semua_sudah_ada(): void
     {
-        $nisn = [self::NISN_1, self::NISN_2];
+        $nisn = [self::SISWA_1, self::SISWA_2];
         $mapel = [self::MAPEL_MTK, self::MAPEL_BINDO];
 
         $this->assertSame(1, $this->hitungQuery(fn () => Nilai::siapkanBaris($nisn, $mapel, self::KURIKULUM, self::KELAS)));
 
-        DB::table('detnilai')->where('nisn', self::NISN_2)->delete();
+        DB::table('detnilai')->where('id_siswa', self::SISWA_2)->delete();
         $jumlahQuery = $this->hitungQuery(fn () => Nilai::siapkanBaris($nisn, $mapel, self::KURIKULUM, self::KELAS));
 
         // 1 select + 2 insert untuk dua baris yang hilang.
         $this->assertSame(3, $jumlahQuery);
         $this->assertSame(4, Nilai::count());
-        $this->assertEquals(80, Nilai::where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->value('nilai'));
+        $this->assertEquals(80, Nilai::where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->value('nilai'));
     }
 
     public function test_halaman_input_nilai_guru_tidak_menambah_query_per_siswa(): void
@@ -274,7 +274,7 @@ class PerformaTest extends TestCase
     {
         $now = now();
         DB::table('siswa')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Kediri',
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => '-', 'nama_ibu' => '-', 'alamat' => '-', 'telepon' => '-',
             'agama' => 'Islam', 'id_kelas' => $idKelas, 'email' => "$nisn@siakad.test", 'password' => 'x',
             'level' => 'siswa', 'foto' => 'default.png', 'created_at' => $now, 'updated_at' => $now,
@@ -282,7 +282,7 @@ class PerformaTest extends TestCase
 
         foreach ($nilai as $idMapel => $angka) {
             DB::table('detnilai')->insert([
-                'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kelas' => $idKelas, 'id_kuri' => self::KURIKULUM, 'id_mapel' => $idMapel,
+                'sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'id_kelas' => $idKelas, 'id_kuri' => self::KURIKULUM, 'id_mapel' => $idMapel,
                 'nilai' => $angka, 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
@@ -292,7 +292,7 @@ class PerformaTest extends TestCase
     {
         DB::table('kelas')->insert([
             'sekolah_id' => $this->sekolahId(), 'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM,
-            'nip' => self::NIP_GURU, 'created_at' => now(), 'updated_at' => now(),
+            'id_wali' => self::GURU_MAPEL, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 

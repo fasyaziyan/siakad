@@ -18,7 +18,7 @@ class EnsureWaliKelas
     {
         $guru = Auth::guard('guru')->user();
 
-        if (! $guru || ! Kelas::where('nip', $guru->getRawOriginal('nip'))->exists()) {
+        if (! $guru || ! Kelas::where('id_wali', $guru->getKey())->exists()) {
             abort(403, 'Menu ini hanya untuk wali kelas.');
         }
 

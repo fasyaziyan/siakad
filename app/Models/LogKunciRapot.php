@@ -15,7 +15,7 @@ class LogKunciRapot extends Model
 
     protected $table = 'log_kunci_rapot';
 
-    protected $fillable = ['nisn', 'id_kuri', 'aksi', 'alasan', 'oleh'];
+    protected $fillable = ['id_siswa', 'id_kuri', 'aksi', 'alasan', 'oleh'];
 
     public const KUNCI = 'kunci';
     public const BUKA = 'buka';

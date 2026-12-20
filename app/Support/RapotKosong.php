@@ -25,7 +25,7 @@ class RapotKosong
     {
         return DB::table('rapot')
             ->join('riwayat_kelas', function ($join) {
-                $join->on('riwayat_kelas.nisn', '=', 'rapot.nisn')
+                $join->on('riwayat_kelas.id_siswa', '=', 'rapot.id_siswa')
                     ->on('riwayat_kelas.id_kuri', '=', 'rapot.id_kuri');
             })
             ->whereColumn('riwayat_kelas.id_kelas', '<>', 'rapot.id_kelas')
@@ -37,7 +37,7 @@ class RapotKosong
             ->when(Schema::hasColumn('rapot', 'kkm'), fn ($q) => $q->whereNull('rapot.kkm'))
             ->whereNotExists(function ($q) {
                 $q->select(DB::raw(1))->from('detnilai')
-                    ->whereColumn('detnilai.nisn', 'rapot.nisn')
+                    ->whereColumn('detnilai.id_siswa', 'rapot.id_siswa')
                     ->whereColumn('detnilai.id_kuri', 'rapot.id_kuri')
                     ->whereColumn('detnilai.id_kelas', 'rapot.id_kelas')
                     ->whereNotNull('detnilai.nilai');

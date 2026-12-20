@@ -40,7 +40,7 @@ class BarisGandaTest extends TestCase
         Storage::fake('local');
         $baru = $this->buatNilaiGanda();
         DB::table('rapot')->insert([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'sakit' => 1, 'izin' => 0, 'alpa' => 0, 'keterangan' => 'Pertahankan prestasimu.',
             'created_at' => now()->subDay(), 'updated_at' => now()->subDay(),
         ]);
@@ -49,7 +49,7 @@ class BarisGandaTest extends TestCase
             ->expectsOutputToContain('2 baris dihapus')
             ->assertSuccessful();
 
-        $sisa = DB::table('detnilai')->where('nisn', self::NISN_1)->where('id_mapel', self::MAPEL_MTK)->get();
+        $sisa = DB::table('detnilai')->where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->get();
         $this->assertCount(1, $sisa);
         $this->assertSame($baru, (int) $sisa->first()->id);
         $this->assertSame(65, (int) $sisa->first()->nilai);
@@ -80,7 +80,7 @@ class BarisGandaTest extends TestCase
     private function buatNilaiGanda(): int
     {
         return DB::table('detnilai')->insertGetId([
-            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 65,
             'created_at' => now()->addMinute(), 'updated_at' => now()->addMinute(),
         ]);

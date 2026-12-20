@@ -7,11 +7,12 @@ use App\Models\Guru;
 trait ComparesNip
 {
     /**
-     * Model Guru memakai primary key nip tanpa $keyType string, jadi
-     * $guru->nip di-cast ke integer. Bandingkan dengan nilai asli dari database.
+     * Apakah $idGuru (misalnya kelas.id_wali atau mapel.id_guru) menunjuk guru
+     * ini. Dibandingkan sebagai teks: ID lama berupa NIP yang bisa terbaca
+     * sebagai angka.
      */
-    protected function samaNip(Guru $guru, $nip): bool
+    protected function samaNip(Guru $guru, $idGuru): bool
     {
-        return $nip !== null && (string) $guru->getRawOriginal('nip') === (string) $nip;
+        return $idGuru !== null && (string) $guru->getKey() === (string) $idGuru;
     }
 }

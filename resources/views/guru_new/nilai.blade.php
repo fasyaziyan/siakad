@@ -4,7 +4,7 @@
 @php
     // Baris yang bisa diisi (rapot belum dikunci). Ringkasan awal dihitung di
     // server; selagi guru mengetik, angkanya diperbarui resources/js/form-nilai.js.
-    $bisaDiisi = $detnilai->reject(fn ($data) => in_array((string) $data->nisn, $terkunci, true))->values();
+    $bisaDiisi = $detnilai->reject(fn ($data) => in_array((string) $data->id_siswa, $terkunci, true))->values();
     $nilaiAwal = $bisaDiisi->map(fn ($data, $i) => old('nilai.'.$i, $data->nilai));
     $belumDinilai = $nilaiAwal->filter(fn ($n) => $n === null || $n === '')->count();
     $diBawahKkm = $kkm === null ? 0 : $nilaiAwal->filter(fn ($n) => is_numeric($n) && $n < $kkm)->count();
@@ -55,7 +55,7 @@
                 </thead>
                 <tbody>
                     @foreach ($detnilai as $data)
-                    @if (in_array((string) $data->nisn, $terkunci, true))
+                    @if (in_array((string) $data->id_siswa, $terkunci, true))
                     {{-- Rapot dikunci: hanya ditampilkan, tidak ikut dikirim. --}}
                     <tr class="bg-base-200/50">
                         <td class="text-center">{{ $loop->iteration }}</td>
@@ -68,7 +68,7 @@
                     <tr>
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td class="font-medium">
-                            <input type="hidden" name="nisn[{{ $i }}]" value="{{ $data->nisn }}">
+                            <input type="hidden" name="id_siswa[{{ $i }}]" value="{{ $data->id_siswa }}">
                             {{ $data->nama }}
                         </td>
                         <td class="text-center">

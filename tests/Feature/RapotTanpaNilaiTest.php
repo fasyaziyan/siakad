@@ -20,7 +20,7 @@ class RapotTanpaNilaiTest extends TestCase
     /** Siswa Budi belum punya baris nilai; baris rapot (catatan) tetap ada. */
     private function hapusNilaiBudi(): void
     {
-        DB::table('detnilai')->where('nisn', self::NISN_1)->delete();
+        DB::table('detnilai')->where('id_siswa', self::SISWA_1)->delete();
     }
 
     /** Kelas tanpa mapel, jadi halaman admin/wali juga tidak membuat baris nilai. */
@@ -34,7 +34,7 @@ class RapotTanpaNilaiTest extends TestCase
     {
         $this->hapusNilaiBudi();
 
-        $data = app(RapotService::class)->kelasSekarang(Siswa::findOrFail(self::NISN_1));
+        $data = app(RapotService::class)->kelasSekarang(Siswa::findOrFail(self::SISWA_1));
 
         $this->assertTrue($data->nilai->isEmpty());
         $this->assertEquals(0, $data->total);
@@ -57,9 +57,9 @@ class RapotTanpaNilaiTest extends TestCase
     {
         $this->kosongkanMapelKelas();
 
-        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)
             ->assertOk()->assertSee(self::PESAN)->assertSee('Pertahankan prestasimu.');
-        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::NISN_1)
+        $this->actingAs($this->wali, 'guru')->get('/wali/rapot/'.self::SISWA_1)
             ->assertOk()->assertSee(self::PESAN)->assertSee('Pertahankan prestasimu.');
     }
 
@@ -69,14 +69,14 @@ class RapotTanpaNilaiTest extends TestCase
 
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot_cetak/'.self::KURIKULUM)
             ->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->actingAs($this->wali, 'guru')->get('/wali/cetak/'.self::NISN_1)
+        $this->actingAs($this->wali, 'guru')->get('/wali/cetak/'.self::SISWA_1)
             ->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
     public function test_cetak_pdf_tanpa_nilai_dan_tanpa_baris_rapot(): void
     {
         $this->hapusNilaiBudi();
-        DB::table('rapot')->where('nisn', self::NISN_1)->delete();
+        DB::table('rapot')->where('id_siswa', self::SISWA_1)->delete();
 
         $this->actingAs($this->siswa, 'siswa')->get('/siswa/rapot_cetak/'.self::KURIKULUM)
             ->assertOk()->assertHeader('Content-Type', 'application/pdf');
@@ -85,7 +85,7 @@ class RapotTanpaNilaiTest extends TestCase
     public function test_isi_cetak_rapot_tanpa_nilai(): void
     {
         $this->hapusNilaiBudi();
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $data = app(RapotService::class)->kelasSekarang($siswa);
 
         $html = view('rapot.cetak', $data->toView() + ['siswa' => $siswa, 'no' => 1])->render();
@@ -97,7 +97,7 @@ class RapotTanpaNilaiTest extends TestCase
 
     public function test_isi_cetak_rapot_dengan_nilai_tidak_berubah(): void
     {
-        $siswa = Siswa::findOrFail(self::NISN_1);
+        $siswa = Siswa::findOrFail(self::SISWA_1);
         $data = app(RapotService::class)->kelasSekarang($siswa);
 
         $html = view('rapot.cetak', $data->toView() + ['siswa' => $siswa, 'no' => 1])->render();

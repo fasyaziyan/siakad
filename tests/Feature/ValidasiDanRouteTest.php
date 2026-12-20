@@ -16,10 +16,10 @@ class ValidasiDanRouteTest extends TestCase
     {
         return [
             'tambah guru' => ['/guru/create', '/guru', ['nip' => 'NIP harus diisi!', 'nama_guru' => 'Nama harus diisi!']],
-            'ubah guru' => ['/guru/edit/'.self::NIP_GURU, '/guru/update/'.self::NIP_GURU, ['nama_guru' => 'Nama harus diisi!']],
+            'ubah guru' => ['/guru/edit/'.self::GURU_MAPEL, '/guru/update/'.self::GURU_MAPEL, ['nama_guru' => 'Nama harus diisi!']],
             'tambah siswa' => ['/siswa/create', '/siswa', ['nisn' => 'NISN harus diisi!', 'id_kelas' => 'Kelas harus diisi!']],
-            'ubah siswa' => ['/siswa/edit/'.self::NISN_1, '/siswa/update/'.self::NISN_1, ['nama' => 'Nama harus diisi!']],
-            'tambah kelas' => ['/kelas/create', '/kelas', ['nama_kelas' => 'Nama Kelas harus diisi!', 'nip' => 'NIP harus diisi!']],
+            'ubah siswa' => ['/siswa/edit/'.self::SISWA_1, '/siswa/update/'.self::SISWA_1, ['nama' => 'Nama harus diisi!']],
+            'tambah kelas' => ['/kelas/create', '/kelas', ['nama_kelas' => 'Nama Kelas harus diisi!', 'id_wali' => 'Wali kelas harus dipilih!']],
             'ubah kelas' => ['/kelas/edit/'.self::KELAS, '/kelas/update/'.self::KELAS, ['nama_kelas' => 'Nama Kelas harus diisi!']],
             'tambah mapel' => ['/mapel/create', '/mapel', ['nama_mapel' => 'Nama mapel harus diisi!']],
             'ubah mapel' => ['/mapel/edit/'.self::MAPEL_MTK, '/mapel/update/'.self::MAPEL_MTK, ['id_kelas' => 'Kelas harus diisi!']],
@@ -45,11 +45,11 @@ class ValidasiDanRouteTest extends TestCase
         // Tambah data baru memakai IdGenerator yang hanya jalan di MySQL/MariaDB,
         // jadi yang dites di SQLite adalah ubah data.
         $this->actingAs($this->admin, 'user')
-            ->post('/mapel/update/'.self::MAPEL_MTK, ['id_mapel' => self::MAPEL_MTK, 'nama_mapel' => 'Matematika Wajib', 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS])
+            ->post('/mapel/update/'.self::MAPEL_MTK, ['id_mapel' => self::MAPEL_MTK, 'nama_mapel' => 'Matematika Wajib', 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS])
             ->assertRedirect(route('mapel.index'))
             ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('mapel', ['id_mapel' => self::MAPEL_MTK, 'nama_mapel' => 'Matematika Wajib', 'nip' => self::NIP_GURU]);
+        $this->assertDatabaseHas('mapel', ['id_mapel' => self::MAPEL_MTK, 'nama_mapel' => 'Matematika Wajib', 'id_guru' => self::GURU_MAPEL]);
     }
 
     public function test_ubah_kurikulum_lewat_route_model_binding(): void

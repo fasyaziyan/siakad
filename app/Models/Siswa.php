@@ -7,13 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class Siswa extends Authenticatable
 {
     use MilikSekolah, Notifiable;
     protected $table = 'siswa';
 
-    protected $primaryKey = 'nisn';
+    // ID internal: NISN lama untuk siswa lama, ULID untuk siswa baru. NISN
+    // sendiri hanya data (kolom nisn), unik per sekolah.
+    protected $primaryKey = 'id_siswa';
     public $incrementing = false;
     protected $keyType = 'string';
 
@@ -23,7 +26,7 @@ class Siswa extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'email', 'password', 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'telepon','agama','nama_ayah','nama_ibu', 'id_kelas', 'level', 'foto'
+        'nisn', 'email', 'password', 'nama', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'telepon','agama','nama_ayah','nama_ibu', 'id_kelas', 'level', 'foto'
     ];
 
     /**
@@ -97,6 +100,10 @@ class Siswa extends Authenticatable
      */
     protected static function booted(): void
     {
+        static::creating(function (Siswa $siswa) {
+            $siswa->id_siswa ??= (string) Str::ulid();
+        });
+
         static::created(function (Siswa $siswa) {
             if ($siswa->isAktif()) {
                 RiwayatKelas::catatSekarang($siswa);
@@ -104,10 +111,6 @@ class Siswa extends Authenticatable
         });
 
         static::updated(function (Siswa $siswa) {
-            if ($siswa->wasChanged('nisn')) {
-                RiwayatKelas::where('nisn', $siswa->getOriginal('nisn'))->update(['nisn' => $siswa->nisn]);
-            }
-
             // Siswa lulus atau keluar tidak punya semester berjalan.
             if ($siswa->wasChanged('id_kelas') && $siswa->isAktif()) {
                 $kelasLama = $siswa->getOriginal('id_kelas');
@@ -117,21 +120,21 @@ class Siswa extends Authenticatable
                 // Pindah ke semester lain: semester lama ditutup di kelas lamanya.
                 // Pindah di semester yang sama: dicatat di kelas yang baru saja.
                 if ($kuriLama !== $kuriBaru) {
-                    RiwayatKelas::tutupSemester($siswa->nisn, $kelasLama, $kuriLama);
+                    RiwayatKelas::tutupSemester($siswa->id_siswa, $kelasLama, $kuriLama);
                 }
                 RiwayatKelas::catatSekarang($siswa);
             }
         });
 
-        static::deleted(fn (Siswa $siswa) => RiwayatKelas::where('nisn', $siswa->nisn)->delete());
+        static::deleted(fn (Siswa $siswa) => RiwayatKelas::where('id_siswa', $siswa->id_siswa)->delete());
     }
 
     public function riwayatKelas(){
-        return $this -> hasMany(RiwayatKelas::class, 'nisn', 'nisn');
+        return $this -> hasMany(RiwayatKelas::class, 'id_siswa', 'id_siswa');
     }
 
     public function rapot(){
-        return $this -> hasMany(Rapot::class, 'nisn', 'nisn');
+        return $this -> hasMany(Rapot::class, 'id_siswa', 'id_siswa');
     }
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');

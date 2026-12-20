@@ -22,7 +22,7 @@ class CetakPdfTest extends TestCase
     public function test_wali_kelas_cetak_rapot_siswa(): void
     {
         $response = $this->actingAs($this->wali, 'guru')
-            ->get('/wali/cetak/'.self::NISN_2);
+            ->get('/wali/cetak/'.self::SISWA_2);
 
         $this->assertPdf($response, 'VII-A_Siti Aminah_Ganjil.pdf');
     }

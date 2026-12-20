@@ -30,7 +30,7 @@ class GantiPasswordGuruTest extends TestCase
             ->assertHasNoErrors()
             ->assertDispatched('swal:modal', title: 'Berhasil', icon: 'success');
 
-        $this->assertTrue(Hash::check('passwordbaru', Guru::find(self::NIP_GURU)->password));
+        $this->assertTrue(Hash::check('passwordbaru', Guru::find(self::GURU_MAPEL)->password));
     }
 
     public function test_password_lama_salah_ditolak(): void
@@ -44,7 +44,7 @@ class GantiPasswordGuruTest extends TestCase
             ->assertHasErrors(['oldPassword'])
             ->assertNotDispatched('swal:modal');
 
-        $this->assertTrue(Hash::check(self::PASSWORD, Guru::find(self::NIP_GURU)->password));
+        $this->assertTrue(Hash::check(self::PASSWORD, Guru::find(self::GURU_MAPEL)->password));
     }
 
     public function test_validasi_saat_mengetik(): void

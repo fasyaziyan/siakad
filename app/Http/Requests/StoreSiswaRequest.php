@@ -18,7 +18,9 @@ class StoreSiswaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nisn' => 'required|numeric|min:10|unique:siswa',
+            // NISN unik di sekolah ini; siswa yang pindah ke sekolah klien lain boleh
+            // terdaftar lagi dengan NISN yang sama.
+            'nisn' => ['required', 'numeric', 'min:10', SekolahAktif::unique('siswa', 'nisn')],
             'nama' => 'required',
             'jenis_kelamin' => 'required',
             'tempat_lahir' => 'required',
@@ -40,7 +42,7 @@ class StoreSiswaRequest extends FormRequest
             'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini.',
             'nisn.required' => 'NISN harus diisi!',
             'nisn.min' => 'NISN harus 10 karakter!',
-            'nisn.unique' => 'NISN sudah terdaftar!',
+            'nisn.unique' => 'NISN sudah terdaftar di sekolah ini!',
             'nisn.numeric' => 'NISN harus berupa angka!',
             'nama.required' => 'Nama harus diisi!',
             'jenis_kelamin.required' => 'Jenis kelamin harus diisi!',

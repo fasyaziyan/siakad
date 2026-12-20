@@ -44,14 +44,14 @@ trait MilikSekolah
     }
 
     /**
-     * Sekolah dari siswa (nisn), kelas (id_kelas) atau mapel (id_mapel) yang
+     * Sekolah dari siswa (id_siswa), kelas (id_kelas) atau mapel (id_mapel) yang
      * ditunjuk baris ini. Dipakai di perintah artisan yang tidak punya sekolah
      * aktif, misalnya siakad:kunci-rapot dan siakad:riwayat.
      */
     protected function sekolahDariRelasi(): ?int
     {
         $sumber = [
-            'nisn' => Siswa::class,
+            'id_siswa' => Siswa::class,
             'id_kelas' => Kelas::class,
             'id_mapel' => Mapel::class,
         ];
