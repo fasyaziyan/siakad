@@ -71,7 +71,6 @@ trait SeedsSiakadData
             'name' => 'Admin Sekolah',
             'email' => 'admin@siakad.test',
             'password' => $password,
-            'level' => 'admin',
         ]);
 
         DB::table('kurikulum')->insert([
@@ -220,7 +219,6 @@ trait SeedsSiakadData
             'id_kelas' => self::KELAS,
             'email' => $email,
             'password' => $password,
-            'level' => 'siswa',
             'foto' => 'default.png',
             'sekolah_id' => $this->sekolah->id,
             'created_at' => $now,

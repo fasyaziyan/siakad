@@ -13,6 +13,9 @@
         </div>
     </x-card>
 </form>
+@include('partials.reset-password', ['aksi' => route('guru.reset_password', $guru->id_guru)])
+@include('partials.status-master', ['aksi' => route('guru.aktif', $guru->id_guru), 'aktif' => $guru->aktif, 'jenis' => 'guru',
+    'akibat' => 'Guru nonaktif tidak bisa login dan tidak muncul di pilihan wali kelas dan guru pengajar. Ganti dulu wali kelas dan mapel yang dipegangnya.'])
 @endsection
 @section('script')
 <script type="module">

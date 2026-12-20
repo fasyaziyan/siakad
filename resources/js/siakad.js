@@ -34,8 +34,8 @@ function tampilkan(pesan) {
         case 'password_awal':
             return Swal.fire({
                 icon: 'info',
-                title: 'Password awal akun baru',
-                html: 'Email: <b>' + escapeHtml(pesan.email) + '</b><br>' +
+                title: 'Password awal akun',
+                html: 'Login: <b>' + escapeHtml(pesan.email) + '</b><br>' +
                     'Password: <b style="font-family: monospace; font-size: 1.2em;">' + escapeHtml(pesan.password) + '</b><br><br>' +
                     'Password ini hanya ditampilkan sekali. Catat dan berikan ke pemilik akun.',
                 allowOutsideClick: false,
@@ -134,6 +134,15 @@ export function tombolAksi({ ubah, lain = [], hapus } = {}) {
 }
 
 /**
+ * Nama di kolom DataTables, ditambah tanda Nonaktif untuk guru, kelas atau
+ * mapel yang dinonaktifkan.
+ */
+export function namaDenganStatus(nama, row) {
+    const tanda = row && row.aktif === false ? ' <span class="badge badge-neutral badge-soft badge-sm">Nonaktif</span>' : '';
+    return escapeHtml(nama ?? '') + tanda;
+}
+
+/**
  * Isi URL route dari Blade, misalnya route('guru.edit', '__id__'), dengan id baris.
  */
 export const isiUrl = (pola, id) => pola.replace('__id__', encodeURIComponent(id));
@@ -156,4 +165,4 @@ export function pratinjauFoto(input, gambar) {
     });
 }
 
-window.siakad = { konfirmasiPost, pratinjauFoto, tombolAksi, isiUrl, toast: (judul, icon = 'success') => Toast.fire({ icon, title: judul }) };
+window.siakad = { konfirmasiPost, pratinjauFoto, tombolAksi, isiUrl, namaDenganStatus, toast: (judul, icon = 'success') => Toast.fire({ icon, title: judul }) };

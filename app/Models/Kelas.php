@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BisaNonaktif;
 use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Kelas extends Model
 {
-    use MilikSekolah;
+    use BisaNonaktif, MilikSekolah;
 
     protected $table = 'kelas';
 

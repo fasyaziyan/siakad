@@ -3,7 +3,8 @@
 /**
  * Bukti di MySQL dan MariaDB bahwa migration multi sekolah memindahkan data
  * lama ke sekolah pertama tanpa kehilangan baris, dan migration ID internal
- * menyalin NISN dan NIP lama (dipakai di CI).
+ * menyalin NISN dan NIP lama, data lama tetap aktif dan kolom lama terhapus
+ * (dipakai di CI).
  *
  *   php .github/scripts/cek-migrasi-sekolah.php isi   # data lama, sebelum migration
  *   php artisan migrate --force
@@ -39,7 +40,7 @@ if ($langkah === 'isi') {
 
     $now = now();
     $w = ['created_at' => $now, 'updated_at' => $now];
-    DB::table('users')->insert($w + ['name' => 'Admin', 'email' => 'admin@siakad.test', 'password' => 'x', 'level' => 'admin']);
+    DB::table('users')->insert($w + ['name' => 'Admin', 'email' => 'admin@siakad.test', 'password' => 'x']);
     DB::table('kurikulum')->insert($w + ['id_kuri' => 'KRK-000001', 'tahun_ajaran' => '2025/2026', 'semester' => 'Genap']);
     DB::table('tingkat')->insert($w + ['id_tingkat' => 'TKT-0001', 'nama_tingkat' => 'VII']);
     DB::table('guru')->insert($w + ['nip' => '198701012010011001', 'nama_guru' => 'Wali', 'jenis_kelamin' => 'L', 'tempat_lahir' => 'Kediri',
@@ -91,6 +92,24 @@ if ($langkah === 'cek') {
         if (DB::table($t)->value('id_siswa') !== '0012345678') {
             gagal("$t.id_siswa harus menunjuk siswa lama.");
         }
+    }
+
+    // Data lama tetap aktif dan tidak dipaksa ganti password; kolom lama sudah dihapus.
+    foreach (['guru', 'kelas', 'mapel'] as $t) {
+        if (DB::table($t)->where('aktif', true)->count() !== 1) {
+            gagal("$t lama harus tetap aktif.");
+        }
+    }
+    foreach (['users', 'guru', 'siswa'] as $t) {
+        if (DB::table($t)->where('harus_ganti_password', true)->exists()) {
+            gagal("Akun lama di $t tidak boleh dipaksa ganti password.");
+        }
+        if (Schema::hasColumn($t, 'level')) {
+            gagal("Kolom $t.level seharusnya sudah dihapus.");
+        }
+    }
+    if (Schema::hasColumn('rapot', 'n_tik')) {
+        gagal('Kolom rapot.n_tik seharusnya sudah dihapus.');
     }
 
     try {

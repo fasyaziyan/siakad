@@ -147,7 +147,6 @@ class StatusSiswa
     {
         return ($rapot->keterangan === null || trim((string) $rapot->keterangan) === '')
             && $rapot->sakit === null && $rapot->izin === null && $rapot->alpa === null
-            && ($rapot->n_tik === null || trim((string) $rapot->n_tik) === '')
             && $rapot->kkm === null;
     }
 }

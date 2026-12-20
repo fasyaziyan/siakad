@@ -32,13 +32,11 @@
             <span class="icon-[lucide--chevron-down] size-4 text-base-content/50"></span>
         </div>
         <ul tabindex="0" class="menu dropdown-content z-30 mt-2 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
-            @if (Auth::guard('guru')->check())
             <li>
-                <a href="{{ route('guru.change_password') }}">
+                <a href="{{ route('password.edit') }}">
                     <span class="icon-[lucide--key-round] size-4"></span> Ganti password
                 </a>
             </li>
-            @endif
             <li>
                 <form action="{{ route('logout') }}" method="POST" class="contents">
                     @csrf

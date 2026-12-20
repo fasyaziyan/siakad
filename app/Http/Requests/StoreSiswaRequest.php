@@ -30,8 +30,8 @@ class StoreSiswaRequest extends FormRequest
             'alamat' => 'required',
             'telepon' => 'required',
             'agama' => 'required',
-            'email' => 'required|email',
-            'id_kelas' => ['required', SekolahAktif::exists('kelas', 'id_kelas')],
+            'email' => 'nullable|email',
+            'id_kelas' => ['required', SekolahAktif::existsAktif('kelas', 'id_kelas')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -39,7 +39,7 @@ class StoreSiswaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini.',
+            'id_kelas.exists' => 'Kelas tidak ditemukan di sekolah ini atau sudah nonaktif.',
             'nisn.required' => 'NISN harus diisi!',
             'nisn.min' => 'NISN harus 10 karakter!',
             'nisn.unique' => 'NISN sudah terdaftar di sekolah ini!',

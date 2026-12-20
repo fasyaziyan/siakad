@@ -62,7 +62,7 @@ trait SeedsSekolahLain
 
         SekolahAktif::pakai($this->sekolahB, function () use ($password) {
             $this->adminB = User::forceCreate([
-                'id' => 2, 'name' => 'Admin Sekolah Lain', 'email' => 'admin-b@siakad.test', 'password' => $password, 'level' => 'admin',
+                'id' => 2, 'name' => 'Admin Sekolah Lain', 'email' => 'admin-b@siakad.test', 'password' => $password,
             ]);
         });
 
@@ -71,7 +71,7 @@ trait SeedsSekolahLain
         DB::table('guru')->insert($b + [
             'id_guru' => self::B_GURU, 'nip' => self::B_NIP, 'nama_guru' => self::B_NAMA_GURU, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Contoh',
             'tanggal_lahir' => '1970-01-01', 'alamat' => 'Contoh', 'telepon' => '081200000000', 'agama' => 'Islam',
-            'pendidikan' => 'S1', 'email' => 'wali@siakad.test', 'password' => $password, 'level' => 'guru',
+            'pendidikan' => 'S1', 'email' => 'wali@siakad.test', 'password' => $password,
         ]);
         DB::table('kelas')->insert($b + [
             'id_kelas' => self::B_KELAS, 'nama_kelas' => 'Lain', 'id_tingkat' => self::B_TINGKAT,
@@ -84,7 +84,7 @@ trait SeedsSekolahLain
             'id_siswa' => self::B_SISWA, 'nisn' => self::B_NISN, 'nama' => self::B_NAMA_SISWA, 'jenis_kelamin' => 'Laki-laki', 'tempat_lahir' => 'Contoh',
             'tanggal_lahir' => '2011-01-01', 'nama_ayah' => 'Ayah Lain', 'nama_ibu' => 'Ibu Lain', 'alamat' => 'Contoh',
             'telepon' => '081200000001', 'agama' => 'Islam', 'id_kelas' => self::B_KELAS, 'email' => 'siswa-b@siakad.test',
-            'password' => $password, 'level' => 'siswa', 'foto' => 'default.png',
+            'password' => $password, 'foto' => 'default.png',
         ]);
         DB::table('detnilai')->insert($b + [
             'id_siswa' => self::B_SISWA, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'id_mapel' => self::B_MAPEL, 'nilai' => 66,

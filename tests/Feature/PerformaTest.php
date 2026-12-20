@@ -277,7 +277,7 @@ class PerformaTest extends TestCase
             'sekolah_id' => $this->sekolahId(), 'id_siswa' => $nisn, 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => '-', 'nama_ibu' => '-', 'alamat' => '-', 'telepon' => '-',
             'agama' => 'Islam', 'id_kelas' => $idKelas, 'email' => "$nisn@siakad.test", 'password' => 'x',
-            'level' => 'siswa', 'foto' => 'default.png', 'created_at' => $now, 'updated_at' => $now,
+            'foto' => 'default.png', 'created_at' => $now, 'updated_at' => $now,
         ]);
 
         foreach ($nilai as $idMapel => $angka) {
