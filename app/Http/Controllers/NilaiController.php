@@ -5,9 +5,9 @@ use App\Models\Nilai;
 use App\Models\Mapel;
 use App\Models\Siswa;
 use App\Models\Kelas;
-use App\Models\Rapot;
 use App\Models\KKM;
 use App\Models\Jadwal;
+use App\Services\RapotService;
 use Yajra\DataTables\DataTables;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Http\Request;
@@ -51,8 +51,7 @@ class NilaiController extends Controller
         return redirect()->route('raport.mapel')->with('success', 'Data Nilai Berhasil Ditambahkan');
     }
     
-    public function shownilai (Request $request, $id_mapel){
-        $mapel = Mapel::findOrFail($id_mapel);
+    public function shownilai (Request $request, Mapel $mapel){
         $this->authorize('inputNilai', $mapel);
         $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
@@ -79,34 +78,9 @@ class NilaiController extends Controller
         return view('admin_new.raport', compact('kkm'));
     }
 
-    public function shownilaiadmin (Request $request, $nisn){
-        $siswa = Siswa::find($nisn);
-        $kkm = Kkm::first()->set_kkm;
-        // $siswa = Siswa::where('id_kelas', $mapel->id_kelas)->get();
-        // $jml = $siswa->count();
-        // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
-        // $detnilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->get();
-        $id_kelas = Siswa::where('nisn', $nisn)->value('id_kelas');
-        $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-        $mapel2 = Mapel::where('id_kelas', $id_kelas)->select('id_mapel')->get();
-        $mapel3 = [];
-        foreach ($mapel2 as $item => $value) {
-            $mapel3[] = $value->id_mapel;
-        }
-        foreach ($mapel3 as $item => $value) {
-            Nilai::firstOrCreate(['nisn' => $nisn, 'id_mapel' => $value, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
-        }
-        Rapot::updateOrCreate(['nisn' => $nisn, 'id_kelas' => $id_kelas, 'id_kuri' => $id_kuri]);
-        $nilai = Mapel::leftJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')->leftjoin('rapot', 'rapot.nisn', '=', 'detnilai.nisn')->where('mapel.id_kelas', '=', $id_kelas)->where('detnilai.nisn', '=', $nisn)->where('detnilai.id_kuri', '=', $id_kuri)->where('rapot.nisn', '=', $nisn)->where('rapot.id_kuri', '=', $id_kuri)->where('rapot.id_kelas', '=', $id_kelas)->get();
-        // dd($nilai);
-        $jumlah = [];
-        foreach ($nilai as $key => $value) {
-            $jumlah[$key] = $value->nilai;
-        }
-        $total = array_sum($jumlah);
-        $rata_rata = $total / count($jumlah);
-        Rapot::updateOrCreate(['nisn' => $nisn, 'id_kelas' => $id_kelas, 'id_kuri' => $id_kuri]);
-        return view('admin_new.detail_raport', compact('siswa', 'nilai', 'kkm', 'rata_rata', 'total'));
+    public function shownilaiadmin (RapotService $rapot, Siswa $siswa){
+        $rapot->siapkanBaris($siswa);
+        return view('admin_new.detail_raport', $rapot->kelasSekarang($siswa)->toView() + compact('siswa'));
     }
 
     public function nilaimapel (){
@@ -126,9 +100,8 @@ class NilaiController extends Controller
         return ;
     }
 
-    public function showmapel_detail ($id_mapel){
-        $mapel = Mapel::find($id_mapel);
-        $id_kelas = Mapel::where('id_mapel', $id_mapel)->value('id_kelas');
+    public function showmapel_detail (Mapel $mapel){
+        $id_kelas = Mapel::where('id_mapel', $mapel->id_mapel)->value('id_kelas');
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
         $siswa = Siswa::where('id_kelas', $id_kelas)->get();
         $siswa2 = [];
@@ -136,9 +109,9 @@ class NilaiController extends Controller
             $siswa2[] = $value->nisn;
         }
         foreach ($siswa2 as $item => $value) {
-            Nilai::firstOrCreate(['nisn' => $value, 'id_mapel' => $id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
+            Nilai::firstOrCreate(['nisn' => $value, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
         }
-        $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $id_mapel)->orderBy('siswa.nama', 'asc')->get();
+        $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);
         return view('admin_new.nilai_mapel_detail', compact('nilai', 'mapel', 'siswa'));
     }
@@ -175,8 +148,7 @@ class NilaiController extends Controller
         return redirect()->route('nilai.jadwal')->with('success', 'Jadwal berhasil ditambahkan');
     }
 
-    public function update_jadwal ($id){
-        $jadwal = Jadwal::find($id);
+    public function update_jadwal (Jadwal $jadwal){
         if ($jadwal->status == 'Inactive') {
             $jadwal->status = 'Active';
         } else {
@@ -187,8 +159,7 @@ class NilaiController extends Controller
         return ;
     }
 
-    public function delete_jadwal ($id){
-        $jadwal = Jadwal::find($id);
+    public function delete_jadwal (Jadwal $jadwal){
         $jadwal->delete();
         return ;
     }

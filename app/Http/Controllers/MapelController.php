@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Http\Requests\MapelRequest;
 use App\Models\Mapel;
 use App\Models\Guru;
 use App\Models\Kelas;
@@ -29,19 +31,9 @@ class MapelController extends Controller
         $kelas = Kelas::get();
         return view('mapel.add',compact('guru', 'mapel', 'kelas'));
     }
-    public function store(Request $request)
+    public function store(MapelRequest $request)
     {
         $id = IdGenerator::generate(['table' => 'mapel', 'field' => 'id_mapel', 'length' => 10, 'prefix' =>'MPL-']);
-
-        $request->validate([
-            'nama_mapel' => 'required',
-            'nip' => 'required',
-            'id_kelas' => 'required',
-        ], [
-            'nama_mapel.required' => 'Nama mapel harus diisi!',
-            'nip.required' => 'NIP harus diisi!',
-            'id_kelas.required' => 'Kelas harus diisi!',
-        ]);
 
         $mapel = new Mapel;
         $mapel->id_mapel = $id;
@@ -61,25 +53,12 @@ class MapelController extends Controller
         // }
         return redirect()->route('mapel.index')->with('simpan', 'Data Berhasil Ditambah');
     }
-    public function edit(Request $request, $id_mapel){
-        $mapel = Mapel::findorFail($id_mapel);
+    public function edit(Request $request, Mapel $mapel){
         $guru = Guru::get();
         $kelas = Kelas::get();
         return view('mapel.edit', compact('mapel', 'guru', 'kelas'));
     }
-    public function update(Request $request, $id_mapel){
-        $mapel = Mapel::find($id_mapel);
-
-        $request->validate([
-            'nama_mapel' => 'required',
-            'nip' => 'required',
-            'id_kelas' => 'required',
-        ], [
-            'nama_mapel.required' => 'Nama mapel harus diisi!',
-            'nip.required' => 'NIP harus diisi!',
-            'id_kelas.required' => 'Kelas harus diisi!',
-        ]);
-
+    public function update(MapelRequest $request, Mapel $mapel){
         $mapel -> id_mapel = $request->id_mapel;
         $mapel -> nama_mapel = $request->nama_mapel;
         $mapel -> nip = $request->nip;
@@ -88,8 +67,7 @@ class MapelController extends Controller
         $mapel -> update();
         return redirect()->route('mapel.index')->with('edit', 'Data Berhasil Diubah');
     }
-    public function destroy($id_mapel){
-        $mapel = Mapel::find($id_mapel);
+    public function destroy(Mapel $mapel){
         $mapel -> delete();
         return redirect()->back();
     }
