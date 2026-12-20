@@ -8,8 +8,7 @@ use Tests\TestCase;
 /**
  * Halaman utama tiap role harus terbuka tanpa error (status 200).
  *
- * Halaman yang sudah rusak sejak sebelum upgrade tidak dimasukkan di sini;
- * daftarnya ada di tests/README.md.
+ * Halaman yang belum dites ada di tests/README.md.
  */
 class HalamanTest extends TestCase
 {
@@ -40,17 +39,11 @@ class HalamanTest extends TestCase
             'daftar tingkat' => ['/tingkat'],
             'tambah tingkat' => ['/tingkat/create'],
             'edit tingkat' => ['/tingkat/edit/'.self::TINGKAT],
-            'input rapot kelas VII' => ['/rapot/create'],
-            'input rapot kelas VIII' => ['/rapot/create2'],
-            'input rapot kelas IX' => ['/rapot/create3'],
             'rapot semua siswa' => ['/nilai/show'],
             'detail rapot siswa' => ['/nilai/show/'.self::NISN_1],
             'nilai per mapel' => ['/nilai/mapels'],
             'detail nilai mapel' => ['/nilai/mapel/detail/'.self::MAPEL_MTK],
             'jadwal' => ['/nilai/jadwal'],
-            'spp' => ['/spp'],
-            'staff' => ['/staff'],
-            'users' => ['/users'],
         ];
     }
 

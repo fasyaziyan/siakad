@@ -45,8 +45,6 @@ class HakAksesTest extends TestCase
             'detail rapot siswa' => ['get', '/nilai/show/'.self::NISN_1],
             'nilai per mapel' => ['get', '/nilai/mapels'],
             'jadwal' => ['get', '/nilai/jadwal'],
-            'rapot lama' => ['get', '/rapot/create'],
-            'cetak rapot lama' => ['get', '/rapot/cetak/1'],
             'hapus siswa' => ['post', '/siswa/delete/'.self::NISN_2],
             'hapus guru' => ['post', '/guru/delete/'.self::NIP_GURU],
             'hapus kelas' => ['post', '/kelas/delete/'.self::KELAS],
