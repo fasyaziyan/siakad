@@ -202,7 +202,7 @@ class RiwayatKelasTest extends TestCase
 
         $this->actingAs(Siswa::findOrFail(self::NISN_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">150</th>', false)
+            ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A')
             ->assertDontSee('VII - Z');
     }
@@ -266,7 +266,7 @@ class RiwayatKelasTest extends TestCase
 
         $this->actingAs(Siswa::findOrFail(self::NISN_1), 'siswa')->get('/siswa/rapot/'.self::KURIKULUM)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">150</th>', false)
+            ->assertSee('<th class="text-center">150</th>', false)
             ->assertSee('VII - A');
 
         $this->assertNull($this->riwayat(self::NISN_1, self::KURIKULUM));

@@ -1,24 +1,19 @@
 @extends('layout.master')
 @section('title', 'Siakad | Rapot')
 @section('content')
-<x-page-header judul="Daftar Raport" icon="mdi-account-card-details" />
-
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <table class="display cell-border comapct" id="table">
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th style="text-align: center">Tahun Ajaran</th>
-                        <th style="text-align: center">Semester</th>
-                        <th style="text-align: center">Aksi</th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
-</div>
+<x-page-header judul="Daftar Rapot" icon="icon-[lucide--book-open-check]" keterangan="Rapot setiap semester yang sudah kamu jalani." />
+<x-card>
+    <table class="table" id="table">
+        <thead>
+            <tr>
+                <th class="w-12 text-center">No</th>
+                <th class="text-center">Tahun Ajaran</th>
+                <th class="text-center">Semester</th>
+                <th class="w-52 text-center">Aksi</th>
+            </tr>
+        </thead>
+    </table>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
@@ -32,8 +27,7 @@
                     name: 'DT_RowIndex',
                     orderable: false,
                     searchable: false,
-                    className: 'text-center', 
-                    width: '20px',
+                    className: 'text-center',
                 },
                 {
                     data: 'kurikulum.tahun_ajaran',
@@ -51,10 +45,10 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `
-                    <a href="{{ route('siswa.rapot_cetak', ':id_kuri') }}"  class="btn btn-success btn-icon-text btn-sm"><i class="mdi mdi-printer btn-icon-append"></i>Cetak</a>
-                    <a href="{{ route('siswa.rapot_detail', ':id_kuri') }}" class='btn btn-primary btn-icon-text btn-sm'><i class="mdi mdi-information-outline btn-icon-append"></i>Detail</a>
-                    `.replace(/:id_kuri/g, row.id_kuri);
+                    return `<div class="flex justify-center gap-2">
+                    <a href="{{ route('siswa.rapot_detail', ':id_kuri') }}" class="btn btn-primary btn-sm"><span class="icon-[lucide--eye] size-4"></span>Detail</a>
+                    <a href="{{ route('siswa.rapot_cetak', ':id_kuri') }}" class="btn btn-outline border-base-300 btn-sm"><span class="icon-[lucide--printer] size-4"></span>Cetak</a>
+                    </div>`.replace(/:id_kuri/g, encodeURIComponent(row.id_kuri));
                 }
             }]
         });

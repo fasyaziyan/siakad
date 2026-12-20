@@ -1,46 +1,35 @@
 @extends('layout.master')
 @section('title', 'Siakad | Raport')
 @section('content')
-<x-page-header judul="Raport Siswa" icon="mdi-account-card-details" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="card-title">Data Raport Siswa</h4>
+<x-page-header judul="Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & Rapot', 'Rapot Siswa']" />
+<div class="grid gap-6 xl:grid-cols-4">
+    <x-card judul="Nilai KKM" keterangan="Batas nilai tuntas untuk semua mapel.">
+        <div class="join w-full">
+            <input type="text" class="input join-item w-full text-center text-lg font-semibold" id="kkm" name="set_kkm" value="{{ $kkm }}" inputmode="numeric" autocomplete="off" aria-label="Nilai KKM">
+            <button type="button" class="btn btn-primary join-item simpan_kkm">Simpan</button>
         </div>
-        <div class="card-body">
-            <div class="form-group">
-                <label><b> Nilai KKM </b></label>
-                <div class="row">
-                    <div class="col-md-2">
-                        <input type="text" class="form-control" id="kkm" name="set_kkm" value="{{ $kkm }}" style="text-align: center" autocomplete="off">
-                    </div>
-                    <div class="col-md-2">
-                        <a type="button" class="btn btn-success btn-icon-text simpan_kkm"> Simpan <i class="mdi mdi-assistant btn-icon-append"></i></a>
-                    </div>
-                </div>
-            </div>
-            <br>
-            <div class="form-inline mb-3">
-                <label class="mr-2" for="filter_status">Tampilkan</label>
-                <select class="form-control" id="filter_status">
-                    <option value="aktif">Siswa aktif</option>
-                    <option value="lulus">Lulus</option>
-                    <option value="keluar">Keluar</option>
-                    <option value="semua">Semua</option>
-                </select>
-            </div>
-            <table class="display compact cell-border" id="table">
-                <thead>
-                    <tr>
-                        <th width="10px"><b> No </th>
-                        <th><b> Nama </th>
-                        <th style="text-align:center"><b> Kelas </th>
-                        <th style="text-align:center"><b> Aksi </th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
-    </div>
+    </x-card>
+    <x-card judul="Data Rapot Siswa" class="xl:col-span-3">
+        <x-slot:aksi>
+            <label class="text-sm text-base-content/70" for="filter_status">Tampilkan</label>
+            <select class="select select-sm w-36" id="filter_status">
+                <option value="aktif">Siswa aktif</option>
+                <option value="lulus">Lulus</option>
+                <option value="keluar">Keluar</option>
+                <option value="semua">Semua</option>
+            </select>
+        </x-slot:aksi>
+        <table class="table" id="table">
+            <thead>
+                <tr>
+                    <th class="w-12 text-center">No</th>
+                    <th>Nama</th>
+                    <th class="text-center">Kelas</th>
+                    <th class="w-40 text-center">Aksi</th>
+                </tr>
+            </thead>
+        </table>
+    </x-card>
 </div>
 @endsection
 @section('script')
@@ -62,14 +51,15 @@
                 },
                 {
                     data: 'nama',
-                    name: 'nama'
+                    name: 'nama',
+                    className: 'font-medium'
                 },
                 {
                     data: (data, type, row, meta) => {
                         const kelas = data.kelas.tingkat.nama_tingkat + '-' + data.kelas.nama_kelas
                         // Siswa lulus atau keluar: kelas terakhirnya.
                         return data.status && data.status !== 'aktif'
-                            ? (data.status === 'lulus' ? 'Lulus' : 'Keluar') + ' (' + kelas + ')'
+                            ? `<span class="badge badge-soft ${data.status === 'lulus' ? 'badge-success' : 'badge-neutral'}">${data.status === 'lulus' ? 'Lulus' : 'Keluar'} (${kelas})</span>`
                             : kelas
                     },
                     name: 'kelas.tingkat.nama_tingkat',
@@ -81,8 +71,8 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `<a href="{{ route('nilai.showadmin', ':nisn') }}" class="btn btn-outline-info btn-icon-text btn-sm"><i class="mdi mdi-information"></i>Detail Raport</a>
-                                `.replace(':nisn', row.nisn);
+                    return `<a href="{{ route('nilai.showadmin', ':nisn') }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--file-text] size-4"></span>Detail rapot</a>`
+                        .replace(':nisn', encodeURIComponent(row.nisn));
                 }
             }]
         });
@@ -97,8 +87,8 @@
             if (kkm == '') {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Oops...',
-                    text: 'Kolom KKM tidak boleh kosong!',
+                    title: 'KKM belum diisi',
+                    text: 'Kolom KKM tidak boleh kosong.',
                 })
             } else {
                 $.ajax({
@@ -109,10 +99,13 @@
                         set_kkm: kkm
                     },
                     success: function(data) {
+                        siakad.toast('KKM berhasil diubah');
+                    },
+                    error: function(xhr) {
                         Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil',
-                            text: 'KKM berhasil diubah!',
+                            icon: 'error',
+                            title: 'KKM gagal disimpan',
+                            text: (xhr.responseJSON && xhr.responseJSON.message) || 'Periksa lagi nilai KKM.',
                         })
                     }
                 });

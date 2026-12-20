@@ -62,7 +62,7 @@ class NilaiRapotTest extends TestCase
         $this->actingAs($this->wali, 'guru')
             ->get('/wali/rapot/'.self::NISN_2)
             ->assertOk()
-            ->assertSee('<th style="text-align: center">175</th>', false)
-            ->assertSee('<th style="text-align: center">87.5</th>', false);
+            ->assertSee('<th class="text-center">175</th>', false)
+            ->assertSee('<th class="text-center">87.5</th>', false);
     }
 }

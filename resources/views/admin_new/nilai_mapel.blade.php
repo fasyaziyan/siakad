@@ -1,60 +1,41 @@
 @extends('layout.master')
 @section('title', 'Siakad | Nilai & Raport')
 @section('content')
-<style>
-    div.hide {
-        display: none;
-    }
-
-</style>
-<x-page-header judul="Nilai Siswa Per Mata Pelajaran" icon="mdi-account-card-details" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <label>Pilih Kelas</label>
-                    <select class="form-control" id="id_kelas">
-                        <option disabled selected>Pilih Kelas</option>
-                        @foreach ($kelas as $data)
-                        <option value="{{ $data->id_kelas }}">{{ $data->tingkat->nama_tingkat }} -
-                            {{ $data->nama_kelas }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-6" style="margin-top: 30px">
-                    <a type="button" class="btn btn-success btn-md" id="cari">Cari</a>
-                </div>
-            </div>
-        </div>
+<x-page-header judul="Nilai Siswa per Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & Rapot', 'Nilai per Mapel']" />
+<x-card judul="Mata pelajaran" keterangan="Pilih kelas untuk melihat mapel dan nilainya.">
+    <x-slot:aksi>
+        <select class="select select-sm w-44" id="id_kelas" aria-label="Pilih kelas">
+            <option disabled selected>Pilih Kelas</option>
+            @foreach ($kelas as $data)
+            <option value="{{ $data->id_kelas }}">{{ $data->tingkat->nama_tingkat }} - {{ $data->nama_kelas }}</option>
+            @endforeach
+        </select>
+    </x-slot:aksi>
+    <div id="petunjuk" class="py-10 text-center text-base-content/50">
+        <span class="icon-[lucide--school] mx-auto mb-2 block size-8"></span>
+        Pilih kelas untuk melihat mata pelajarannya.
     </div>
-</div>
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body hide">
-            <div class="tampung">
-                <table class="display compact cell-border" id="table">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th style="text-align:center">Nama Mapel</th>
-                            <th style="text-align:center">Nama Guru Pengajar</th>
-                            <th style="text-align:center">Aksi</th>
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-        </div>
+    <div class="tampung hidden">
+        <table class="table" id="table">
+            <thead>
+                <tr>
+                    <th class="w-12 text-center">No</th>
+                    <th>Nama Mapel</th>
+                    <th>Nama Guru Pengajar</th>
+                    <th class="w-32 text-center">Aksi</th>
+                </tr>
+            </thead>
+        </table>
     </div>
-</div>
+</x-card>
 @endsection
 @section('script')
 <script type="module">
     $(document).ready(function () {
-        $('#cari').click(function () {
-            $('.card-body').removeClass('hide');
-            var id_kelas = $('#id_kelas').val();
+        $('#id_kelas').on('change', function () {
+            $('#petunjuk').addClass('hidden');
+            $('.tampung').removeClass('hidden');
+            const id_kelas = $(this).val();
             $('#table').DataTable().destroy();
             $('#table').DataTable({
                 ajax: '{{ route('nilai.showmapel',':id_kelas') }}'.replace(':id_kelas', id_kelas),
@@ -65,14 +46,14 @@
                         name: 'DT_RowIndex',
                         orderable: false,
                         searchable: true,
-                        className: 'text-center',
-                        width: '20px'
+                        className: 'text-center'
                     },
                     {
                         data: 'nama_mapel',
                         name: 'nama_mapel',
                         orderable: false,
                         searchable: true,
+                        className: 'font-medium',
                     },
                     {
                         data: (data, type, row, meta) => {
@@ -86,9 +67,8 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `
-                    <a href="{{ route('nilai.showmapel_detail', ':id_mapel') }}" class='btn btn-outline-info btn-icon-text'><i class="mdi mdi-eye"></i> Detail</a>
-                    `.replace(':id_mapel', row.id_mapel);
+                    return `<a href="{{ route('nilai.showmapel_detail', ':id_mapel') }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--eye] size-4"></span>Detail</a>`
+                        .replace(':id_mapel', encodeURIComponent(row.id_mapel));
                 }
             }]
             });
