@@ -2,19 +2,7 @@
 @section('title', 'Siakad | Kelas')
 
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Tambah Data Kelas
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Kelas</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Tambah Data Kelas</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Tambah Data Kelas" icon="mdi-account-card-details" :breadcrumb="['Kelas', 'Tambah Data Kelas']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -78,7 +66,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function() {
         $('.js-example-basic-single').select2();
     });

@@ -1,19 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-box menu-icon"></i>
-        </span> Siswa
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Siswa</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Home</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Siswa" icon="mdi-account-box" :breadcrumb="['Siswa', 'Home']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -50,7 +38,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         const tabel = $('#table').DataTable({
             processing: true,
@@ -91,15 +79,10 @@
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    return `
-                    <a href=":edit" class='btn btn-warning  btn-sm'><i
-                                class="mdi mdi-table-edit"></i> </a>
-                        <a href=":status" class='btn btn-outline-secondary btn-sm' title="Lulus/Keluar"><i
-                                class="mdi mdi-school"></i> </a>
-                        <a href="#" class='btn btn-danger  btn-sm delete' data-id="${row.nisn}"><i
-                                class="mdi mdi-delete"></i> </a>
-                    `.replace(':edit', `{{ route('siswa.edit', 'nisn') }}`.replace('nisn', row.nisn))
-                     .replace(':status', `{{ route('siswa.status', 'nisn') }}`.replace('nisn', row.nisn));
+                    const id = row.nisn;
+                    const aksi = siakad.tombolAksi({ ubah: siakad.isiUrl('{{ route('siswa.edit', '__id__') }}', id) });
+                    const lain = `<a href="${siakad.isiUrl('{{ route('siswa.status', '__id__') }}', id)}" class="btn btn-outline-secondary btn-sm" title="Lulus/Keluar"><i class="mdi mdi-school"></i></a> `;
+                    return aksi + lain + siakad.tombolAksi({ hapus: siakad.isiUrl('{{ route('siswa.destroy', '__id__') }}', id) });
                 }
             }]
         });
@@ -107,97 +90,5 @@
     });
 
 </script>
-@if (Session::has('simpan'))
-<script>
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener('mouseenter', Swal.stopTimer)
-            toast.addEventListener('mouseleave', Swal.resumeTimer)
-        }
-    })
-
-    Toast.fire({
-        icon: 'success',
-        title: 'Data Berhasil Ditambah'
-    })
-
-</script>
-@elseif(Session::has('edit'))
-<script>
-    const Toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.addEventListener('mouseenter', Swal.stopTimer)
-            toast.addEventListener('mouseleave', Swal.resumeTimer)
-        }
-    })
-
-    Toast.fire({
-        icon: 'success',
-        title: 'Data Berhasil Diubah'
-    })
-
-</script>
-@endif
-<script>
-    $(document).on('click', '.delete', function () {
-        var nisn = $(this).attr('data-id');
-        Swal.fire({
-            title: 'Apakah Anda Yakin?',
-            text: "Data yang dihapus tidak dapat dikembalikan!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Ya, Hapus!'
-        }).then((result) => {
-            if (result.value) {
-                $.ajax({
-                    url: "{{ route('siswa.destroy', ':nisn') }}".replace(':nisn',
-                        nisn),
-                    type: "POST",
-                    data: {
-                        '_token': "{{ csrf_token() }}",
-                        '_method': 'POST'
-                    },
-                    success: function (data) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Data Berhasil Dihapus',
-                            showConfirmButton: false,
-                            timer: 1500
-                        })
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1500);
-                    }
-                });
-            }
-        })
-    });
-
-</script>
-@if (Session::has('password_awal'))
-@php($akun = Session::get('password_awal'))
-<script>
-    Swal.fire({
-        icon: 'info',
-        title: 'Password awal akun baru',
-        html: 'Email: <b>' + @json($akun['email']).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') + '</b><br>' +
-            'Password: <b style="font-family: monospace; font-size: 1.2em;">' + @json($akun['password']) + '</b><br><br>' +
-            'Password ini hanya ditampilkan sekali. Catat dan berikan ke pemilik akun.',
-        allowOutsideClick: false,
-        confirmButtonText: 'Sudah dicatat',
-    })
-</script>
-@endif
+<x-flash />
 @endsection

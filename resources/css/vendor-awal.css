@@ -1,0 +1,7 @@
+/*
+ * Dimuat sebelum public/css/style.css (tema Purple Admin). Dulu file ini
+ * datang dari vendors/css/vendor.bundle.base.css dan CDN select2, dan tema
+ * menimpa sebagian aturannya. Urutan itu dipertahankan.
+ */
+@import 'perfect-scrollbar/css/perfect-scrollbar.css';
+@import 'select2/dist/css/select2.css';

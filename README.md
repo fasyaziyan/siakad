@@ -29,7 +29,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 - **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM, Livewire 4
 - **Database:** MySQL
-- **Frontend:** Blade, Bootstrap, jQuery, DataTables (server-side via `yajra/laravel-datatables`)
+- **Frontend:** Blade components, Bootstrap 4, jQuery, DataTables (server-side via `yajra/laravel-datatables`), bundled with **Vite**
 - **PDF:** `barryvdh/laravel-dompdf`
 
 ## Running locally
@@ -45,6 +45,17 @@ php artisan serve
 ```
 
 Then open `http://localhost:8000`.
+
+## Frontend assets
+
+JavaScript and CSS live in `resources/js` and `resources/css` and are bundled by Vite into `public/build`. The built files are committed, so the server only needs PHP; Node is needed only when you change the assets:
+
+```bash
+npm ci
+npm run build   # or `npm run dev` while working on the assets
+```
+
+Commit `public/build` together with the change. CI fails if `public/build` doesn't match a fresh build.
 
 ## Author
 

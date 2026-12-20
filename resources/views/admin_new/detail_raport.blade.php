@@ -8,13 +8,7 @@
         color: rgb(0, 0, 0);
     }
     </style>
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Detail Raport Siswa
-    </h3>
-</div>
+<x-page-header judul="Detail Raport Siswa" icon="mdi-account-card-details" />
 @include('layout._pesan')
 @include('rapot._pilih_semester', ['rute' => 'nilai.showadmin'])
 @if ($riwayat?->exists)

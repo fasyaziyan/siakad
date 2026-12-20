@@ -1,19 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Tingkat')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-file-document-box"></i>
-        </span> Tambah Data Tingkat
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Tingkat</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Tambah Data Tingkat</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Tambah Data Tingkat" icon="mdi-file-document-box" :breadcrumb="['Tingkat', 'Tambah Data Tingkat']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
