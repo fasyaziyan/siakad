@@ -26,11 +26,24 @@ class RapotService
     }
 
     /**
-     * Kurikulum kelas siswa sekarang.
+     * Kurikulum kelas siswa sekarang. Null untuk siswa lulus atau keluar:
+     * mereka tidak punya semester berjalan.
      */
     public function kurikulumSekarang(Siswa $siswa): ?string
     {
+        if (! $siswa->isAktif()) {
+            return null;
+        }
+
         return Kelas::where('id_kelas', $siswa->id_kelas)->value('id_kuri');
+    }
+
+    /**
+     * Semester terakhir siswa (urutan daftarSemester), null kalau tidak ada.
+     */
+    public function semesterTerakhir(Siswa $siswa): ?string
+    {
+        return $this->daftarSemester($siswa)->last()?->id_kuri;
     }
 
     /**
@@ -119,6 +132,19 @@ class RapotService
      */
     public function semester(Siswa $siswa, ?string $idKuri): RapotData
     {
+        if (! $siswa->isAktif()) {
+            // Lulus atau keluar: semua semester sudah lewat. Tanpa pilihan,
+            // yang dibuka semester terakhirnya.
+            $idKuri ??= $this->semesterTerakhir($siswa);
+            if ($idKuri === null) {
+                return $this->untuk($siswa, null, null, false);
+            }
+            $riwayat = $this->riwayat($siswa, $idKuri);
+            abort_if($riwayat === null, 404);
+
+            return $this->untuk($siswa, $riwayat, $idKuri, false);
+        }
+
         $sekarang = $this->kurikulumSekarang($siswa);
         if ($idKuri === null || $idKuri === $sekarang) {
             return $this->kelasSekarang($siswa);
@@ -145,6 +171,10 @@ class RapotService
      */
     public function siapkanBaris(Siswa $siswa): void
     {
+        if (! $siswa->isAktif()) {
+            // Siswa lulus atau keluar tidak punya semester berjalan.
+            return;
+        }
         $idKuri = $this->kurikulumSekarang($siswa);
         if ($this->kunci->terkunci($siswa->nisn, $idKuri)) {
             // Rapot yang dikunci tidak boleh bertambah baris.
@@ -174,6 +204,7 @@ class RapotService
      */
     public function simpanCatatan(Siswa $siswa, array $catatan): void
     {
+        abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar.');
         $idKuri = $this->kurikulumSekarang($siswa);
         abort_if($this->kunci->terkunci($siswa->nisn, $idKuri), 422, 'Rapot semester ini sudah dikunci.');
 

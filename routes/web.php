@@ -103,6 +103,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/delete/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
         Route::get('/pindah/{siswa}', [SiswaController::class, 'pindah'])->name('siswa.pindah');
         Route::post('/pindah/{siswa}', [SiswaController::class, 'simpan_pindah'])->name('siswa.simpan_pindah');
+        // Lulus atau keluar, dan membatalkannya.
+        Route::get('/status/{siswa}', [SiswaController::class, 'status'])->name('siswa.status');
+        Route::post('/status/{siswa}', [SiswaController::class, 'simpan_status'])->name('siswa.simpan_status');
+        Route::post('/aktifkan/{siswa}', [SiswaController::class, 'aktifkan'])->name('siswa.aktifkan');
     });
 
     // Tutup semester (kunci rapot) dan kenaikan kelas.
@@ -174,7 +178,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
 });
 
 // Siswa (guard siswa). Data selalu diambil dari siswa yang login, bukan dari URL.
-Route::middleware(['auth:user,guru,siswa', 'role:siswa'])->group(function () {
+// Siswa yang sudah lulus atau keluar dikeluarkan dari sesinya (siswa.aktif).
+Route::middleware(['auth:user,guru,siswa', 'role:siswa', 'siswa.aktif'])->group(function () {
     Route::get('/dashboard2', [HomeController::class, 'index_siswa'])->name('dashboard2');
     Route::prefix('siswa')->group(function () {
         Route::get('/profil', [SiswaController::class, 'profile'])->name('siswa.profile');

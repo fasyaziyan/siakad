@@ -30,7 +30,7 @@ class HomeController extends Controller
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function index(Request $request){
-        $siswa = Siswa::count();
+        $siswa = Siswa::aktif()->count();
         $kelas = Kelas::count();
         $guru = Guru::count();
         $mapel = Mapel::count();
@@ -39,7 +39,7 @@ class HomeController extends Controller
 
         // Jumlah siswa per kelas, urut id_kelas, dalam satu query (dulu satu query per kelas).
         $siswa_kelas_count = json_encode(
-            Kelas::withCount('siswa')->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
+            Kelas::withCount(['siswa' => fn ($query) => $query->aktif()])->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
         );
 
         $data_kelas = Kelas::with('tingkat')->get();
@@ -69,7 +69,7 @@ class HomeController extends Controller
             ->where('detnilai.id_kuri', $id_kuri)
             ->selectRaw('SUM(detnilai.nilai)');
 
-        $siswa = Siswa::where('id_kelas', $request->id_kelas)
+        $siswa = Siswa::aktif()->where('id_kelas', $request->id_kelas)
             ->orderBy('nama', 'asc')
             ->orderBy('nisn', 'asc')
             ->select('nama')
@@ -115,7 +115,7 @@ class HomeController extends Controller
             ->toBase()
             ->pluck('total', 'id_mapel');
 
-        $jumlah_siswa = Siswa::where('id_kelas', $id_kelas)->count();
+        $jumlah_siswa = Siswa::aktif()->where('id_kelas', $id_kelas)->count();
         $nilai_rata = [];
         foreach ($list_mapel as $value) {
             $total = $total_mapel[$value->id_mapel] ?? null;

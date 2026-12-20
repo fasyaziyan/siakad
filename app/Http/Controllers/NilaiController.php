@@ -39,7 +39,7 @@ class NilaiController extends Controller
         // Kelas dan kurikulum diambil dari mapel di server, bukan dari hidden input.
         $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-        $nisnKelas = Siswa::where('id_kelas', $id_kelas)->pluck('nisn')->map(fn ($nisn) => (string) $nisn)->all();
+        $nisnKelas = Siswa::aktif()->where('id_kelas', $id_kelas)->pluck('nisn')->map(fn ($nisn) => (string) $nisn)->all();
 
         $nisn = $request->input('nisn');
         $nilai = $request->input('nilai');
@@ -62,16 +62,16 @@ class NilaiController extends Controller
     
     public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
         $this->authorize('inputNilai', $mapel);
-        $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
+        $siswa2 = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
         // Rapot yang sudah dikunci hanya ditampilkan, tidak bisa diisi.
         $terkunci = $kunci->nisnTerkunci($id_kuri->id_kuri, $siswa2->pluck('nisn'));
         Nilai::siapkanBaris($siswa2->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri->id_kuri, $mapel->id_kelas);
         $terkunci = $terkunci->map(fn ($n) => (string) $n)->all();
-        $siswa = Siswa::where('id_kelas', $mapel->id_kelas)->get();
+        $siswa = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
         // $detnilai = Nilai::rightJoin('siswa', 'siswa.nisn', '=', 'detnilai.nisn')->where('siswa.id_kelas' , $mapel->id_kelas)->get();
-        $detnilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
+        $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
         // dd($id_kuri);
         return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci'));
     }
@@ -79,7 +79,7 @@ class NilaiController extends Controller
     public function show (Request $request){
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
-                Siswa::query()->with('kelas.tingkat'),
+                Siswa::query()->with('kelas.tingkat')->filterStatus($request->query('status')),
                 DataTablesSql::kolomSiswa(),
                 ['siswa.id_kelas', 'siswa.nama', 'siswa.nisn'],
             )
@@ -144,7 +144,9 @@ class NilaiController extends Controller
 
     private function riwayatRapot(Request $request, Siswa $siswa): RiwayatKelas
     {
-        $kuri = $this->semesterDipilih($request) ?? Kelas::whereKey($siswa->id_kelas)->value('id_kuri');
+        $kuri = $this->semesterDipilih($request) ?? ($siswa->isAktif()
+            ? Kelas::whereKey($siswa->id_kelas)->value('id_kuri')
+            : app(RapotService::class)->semesterTerakhir($siswa));
         return RiwayatKelas::where('nisn', $siswa->nisn)->where('id_kuri', $kuri)->firstOrFail();
     }
 
@@ -183,12 +185,12 @@ class NilaiController extends Controller
     public function showmapel_detail (Mapel $mapel){
         $id_kelas = $mapel->id_kelas;
         $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-        $siswa = Siswa::where('id_kelas', $id_kelas)->get();
+        $siswa = Siswa::aktif()->where('id_kelas', $id_kelas)->get();
         $terkunci = app(KunciRapot::class)->nisnTerkunci($id_kuri, $siswa->pluck('nisn'));
         Nilai::siapkanBaris($siswa->pluck('nisn')->diff($terkunci), [$mapel->id_mapel], $id_kuri, $id_kelas);
         // Hanya nilai semester kelas sekarang. Tanpa filter id_kuri, nilai mapel
         // yang sama dari semester lain ikut tampil dan siswa muncul dobel.
-        $nilai = Siswa::join('detnilai', function ($join) use ($mapel, $id_kuri) {
+        $nilai = Siswa::aktif()->join('detnilai', function ($join) use ($mapel, $id_kuri) {
             $join->on('detnilai.nisn', '=', 'siswa.nisn')
                 ->where('detnilai.id_mapel', $mapel->id_mapel)
                 ->where('detnilai.id_kuri', $id_kuri);

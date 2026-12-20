@@ -67,12 +67,15 @@ class RiwayatBackfill
         $sekarang = DB::table('siswa')
             ->join('kelas', 'kelas.id_kelas', '=', 'siswa.id_kelas')
             ->whereNotNull('kelas.id_kuri')
+            // Siswa lulus atau keluar tidak punya semester berjalan.
+            ->when($this->adaStatusSiswa(), fn ($query) => $query->where('siswa.status', 'aktif'))
             ->get(['siswa.nisn', 'kelas.id_kuri', 'siswa.id_kelas'])
             ->keyBy(fn ($r) => $this->kunci($r->nisn, $r->id_kuri));
 
         $this->siswaTanpaSemester = DB::table('siswa')
             ->leftJoin('kelas', 'kelas.id_kelas', '=', 'siswa.id_kelas')
             ->whereNull('kelas.id_kuri')
+            ->when($this->adaStatusSiswa(), fn ($query) => $query->where('siswa.status', 'aktif'))
             ->orderBy('siswa.nama')
             ->get(['siswa.nisn', 'siswa.nama', 'siswa.id_kelas'])
             ->map(fn ($r) => (array) $r);
@@ -216,6 +219,12 @@ class RiwayatBackfill
         }
 
         return $ditulis;
+    }
+
+    /** Kolom siswa.status hanya ada setelah migration status siswa. */
+    private function adaStatusSiswa(): bool
+    {
+        return Schema::hasColumn('siswa', 'status');
     }
 
     /** Kunci yang dibandingkan seperti MySQL: tanpa beda huruf besar/kecil dan spasi di akhir. */
