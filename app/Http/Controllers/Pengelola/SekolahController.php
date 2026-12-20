@@ -60,6 +60,7 @@ class SekolahController extends Controller
             'pemakaian' => $pemakaian->untuk($sekolah->getKey()),
             'admin' => $sekolah->admin()->orderBy('name')->get(),
             'log' => LogPengelola::with(['pengelola', 'admin'])->where('sekolah_id', $sekolah->getKey())->latest('id')->limit(20)->get(),
+            'tagihan' => $sekolah->tagihan()->latest('id')->limit(20)->get(),
         ]);
     }
 

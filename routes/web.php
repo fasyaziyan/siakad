@@ -9,6 +9,7 @@ use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KokurikulerController;
 use App\Http\Controllers\KurikulumController;
+use App\Http\Controllers\LanggananController;
 use App\Http\Controllers\LogAksesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Pengelola\ErrorController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
+use App\Http\Controllers\Pengelola\TagihanController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\SiswaController;
@@ -261,6 +263,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     // Yang baru di siakad, per versi.
     Route::get('/catatan-perubahan', CatatanPerubahanController::class)->name('catatan-perubahan');
 
+    // Langganan sekolah dan tagihannya (dibuat pengelola).
+    Route::get('/langganan', [LanggananController::class, 'show'])->name('langganan.show');
+    Route::get('/langganan/tagihan/{tagihan}/cetak', [LanggananController::class, 'cetak'])->whereNumber('tagihan')->name('langganan.cetak');
+
     // Identitas sekolah yang sedang dibuka (nama, kop dan kepala sekolah di rapor).
     Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
     Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
@@ -403,6 +409,10 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
         Route::get('/', [PengelolaSekolahController::class, 'index'])->name('index');
         Route::get('/log', [PengelolaSekolahController::class, 'log'])->name('log');
         Route::get('/error', [ErrorController::class, 'index'])->name('error');
+        Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan');
+        Route::get('/tagihan/{tagihan}/cetak', [TagihanController::class, 'cetak'])->whereNumber('tagihan')->name('tagihan.cetak');
+        Route::post('/tagihan/{tagihan}/lunas', [TagihanController::class, 'lunas'])->whereNumber('tagihan')->name('tagihan.lunas');
+        Route::post('/tagihan/{tagihan}/batal', [TagihanController::class, 'batal'])->whereNumber('tagihan')->name('tagihan.batal');
         Route::post('/error/selesai', [ErrorController::class, 'selesaiSemua'])->name('error.selesai-semua');
         Route::post('/error/{error}/selesai', [ErrorController::class, 'selesai'])->whereNumber('error')->name('error.selesai');
         Route::get('/sekolah/baru', [PengelolaSekolahController::class, 'create'])->name('sekolah.create');
@@ -416,6 +426,8 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
         Route::post('/sekolah/{sekolah}/masuk', MasukSekolahController::class)->name('sekolah.masuk');
         Route::post('/sekolah/{sekolah}/ekspor', [DataSekolahController::class, 'ekspor'])->name('sekolah.ekspor');
         Route::post('/sekolah/{sekolah}/hapus-data', [DataSekolahController::class, 'hapus'])->name('sekolah.hapus-data');
+        Route::put('/sekolah/{sekolah}/langganan', [TagihanController::class, 'langganan'])->name('sekolah.langganan');
+        Route::post('/sekolah/{sekolah}/tagihan', [TagihanController::class, 'store'])->name('sekolah.tagihan');
     });
 });
 
