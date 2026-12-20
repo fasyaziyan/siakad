@@ -51,7 +51,7 @@ class PasswordController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect($guard === 'siswa' ? '/dashboard2' : '/dashboard')->with('success', 'Password berhasil diganti.');
+        return redirect(LoginController::beranda($guard))->with('success', 'Password berhasil diganti.');
     }
 
     /** Admin: password baru untuk guru, siswa atau admin lain, ditampilkan sekali. */
@@ -94,7 +94,7 @@ class PasswordController extends Controller
      */
     public static function akunLogin(): array
     {
-        foreach (['user', 'guru', 'siswa'] as $guard) {
+        foreach (['user', 'guru', 'siswa', 'ortu'] as $guard) {
             if ($akun = Auth::guard($guard)->user()) {
                 return [$akun, $guard];
             }

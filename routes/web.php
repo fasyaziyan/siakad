@@ -14,6 +14,8 @@ use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\ModulController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\OrangTuaController;
+use App\Http\Controllers\OrtuController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PengumumanController;
@@ -66,7 +68,7 @@ Route::post('/postlogin',[LoginController::class, 'postlogin'])->name('postlogin
 
 // Semua peran: ganti password sendiri. Akun dengan password dari admin
 // diarahkan ke sini dulu (WajibGantiPassword).
-Route::middleware(['auth:user,guru,siswa', 'role:user,guru,siswa'])->group(function () {
+Route::middleware(['auth:user,guru,siswa,ortu', 'role:user,guru,siswa,ortu'])->group(function () {
     Route::get('/ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::post('/ganti-password', [PasswordController::class, 'update'])->name('password.update');
 });
@@ -119,6 +121,16 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru', 'modul:presensi'])-
 Route::middleware(['auth:user,guru,siswa', 'role:guru,siswa', 'siswa.aktif', 'modul:pengumuman'])->prefix('papan-pengumuman')->name('pengumuman.')->group(function () {
     Route::get('/', [PengumumanController::class, 'papan'])->name('papan');
     Route::get('/{pengumuman}', [PengumumanController::class, 'baca'])->name('baca');
+});
+
+// Orang tua (guard ortu, modul ortu): anak yang tertaut ke akunnya saja
+// (dicek di controller).
+Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->name('ortu.')->group(function () {
+    Route::get('/', [OrtuController::class, 'index'])->name('index');
+    Route::get('/anak/{siswa}', [OrtuController::class, 'anak'])->name('anak');
+    Route::get('/anak/{siswa}/rapor/{id_kuri}', [OrtuController::class, 'rapor'])->name('rapor');
+    Route::get('/anak/{siswa}/rapor/{id_kuri}/cetak', [OrtuController::class, 'cetak'])->name('cetak');
+    Route::get('/pengumuman/{pengumuman}', [OrtuController::class, 'pengumuman'])->name('pengumuman');
 });
 
 // Admin (guard user).
@@ -252,6 +264,20 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::post('/penerbitan-rapor/terbitkan', [RaporKelasController::class, 'terbitkan'])->name('rapor_kelas.terbitkan');
     Route::post('/penerbitan-rapor/batalkan', [RaporKelasController::class, 'batalkan'])->name('rapor_kelas.batalkan');
 
+    // Akun orang tua (modul ortu).
+    Route::prefix('orang-tua')->name('orang-tua.')->middleware('modul:ortu')->group(function () {
+        Route::get('/', [OrangTuaController::class, 'index'])->name('index');
+        Route::post('/buat-dari-siswa', [OrangTuaController::class, 'buatDariSiswa'])->name('buat_dari_siswa');
+        Route::get('/hasil/{token}', [OrangTuaController::class, 'hasil'])->name('hasil');
+        Route::get('/password/{token}', [OrangTuaController::class, 'unduhPassword'])->name('password');
+        Route::get('/create', [OrangTuaController::class, 'create'])->name('create');
+        Route::post('/', [OrangTuaController::class, 'store'])->name('store');
+        Route::get('/edit/{orangTua}', [OrangTuaController::class, 'edit'])->name('edit');
+        Route::post('/update/{orangTua}', [OrangTuaController::class, 'update'])->name('update');
+        Route::post('/reset-password/{orangTua}', [OrangTuaController::class, 'resetPassword'])->name('reset_password');
+        Route::post('/delete/{orangTua}', [OrangTuaController::class, 'destroy'])->name('destroy');
+    });
+
     // Pengumuman sekolah (modul pengumuman).
     Route::prefix('pengumuman')->name('pengumuman.')->middleware('modul:pengumuman')->group(function () {
         Route::get('/', [PengumumanController::class, 'index'])->name('index');
@@ -262,7 +288,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/delete/{pengumuman}', [PengumumanController::class, 'destroy'])->name('destroy');
     });
 
-    // Modul tambahan yang dipakai sekolah (presensi harian, pengumuman).
+    // Modul tambahan yang dipakai sekolah (presensi harian, pengumuman, akun orang tua).
     Route::get('/pengaturan-modul', [ModulController::class, 'edit'])->name('modul.edit');
     Route::post('/pengaturan-modul', [ModulController::class, 'update'])->name('modul.update');
     Route::post('/presensi/piket', [PresensiController::class, 'piket'])->middleware('modul:presensi')->name('presensi.piket');

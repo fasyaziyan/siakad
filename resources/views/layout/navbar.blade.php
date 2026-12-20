@@ -1,8 +1,9 @@
 @php
-    $pengguna = Auth::guard('user')->user() ?? Auth::guard('guru')->user() ?? Auth::guard('siswa')->user();
+    $pengguna = Auth::guard('user')->user() ?? Auth::guard('guru')->user() ?? Auth::guard('siswa')->user() ?? Auth::guard('ortu')->user();
     $namaPengguna = Auth::guard('user')->check() ? $pengguna->name
         : (Auth::guard('guru')->check() ? $pengguna->nama_guru : $pengguna?->nama);
-    $peran = Auth::guard('user')->check() ? 'Administrator' : (Auth::guard('guru')->check() ? 'Guru' : 'Siswa');
+    $peran = Auth::guard('user')->check() ? 'Administrator'
+        : (Auth::guard('guru')->check() ? 'Guru' : (Auth::guard('siswa')->check() ? 'Siswa' : 'Orang tua'));
     $inisial = collect(preg_split('/\s+/', trim((string) $namaPengguna)))->filter()->take(2)
         ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))->implode('');
 @endphp

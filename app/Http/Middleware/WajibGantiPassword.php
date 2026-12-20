@@ -22,7 +22,7 @@ class WajibGantiPassword
             return $next($request);
         }
 
-        foreach (['user', 'guru', 'siswa'] as $guard) {
+        foreach (['user', 'guru', 'siswa', 'ortu'] as $guard) {
             if (Auth::guard($guard)->user()?->harus_ganti_password) {
                 if ($request->expectsJson()) {
                     abort(403, 'Ganti password dulu.');

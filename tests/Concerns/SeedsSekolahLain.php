@@ -48,6 +48,8 @@ trait SeedsSekolahLain
 
     protected int $bPengumuman;
 
+    protected int $bOrangTua;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -120,6 +122,8 @@ trait SeedsSekolahLain
         ]);
         DB::table('penerbitan_rapor')->insert($b + ['id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'tanggal' => '2026-12-01', 'oleh' => 'Admin Sekolah Lain']);
         $this->bPengumuman = DB::table('pengumuman')->insertGetId($b + ['judul' => 'Pengumuman Sekolah Lain', 'isi' => 'Isi Pengumuman Sekolah Lain', 'tampil_mulai' => '2026-01-01', 'tanggal_kegiatan' => '2099-01-01']);
+        $this->bOrangTua = DB::table('orang_tua')->insertGetId($b + ['nama' => 'Ortu Sekolah Lain', 'telepon' => '081299999999', 'password' => $password, 'harus_ganti_password' => false, 'aktif' => true]);
+        DB::table('orang_tua_siswa')->insert(['id_orang_tua' => $this->bOrangTua, 'id_siswa' => self::B_SISWA, 'created_at' => $now, 'updated_at' => $now]);
         DB::table('presensi')->insert($b + ['id_siswa' => self::B_SISWA, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'tanggal' => '2026-12-01', 'status' => 'S', 'keterangan' => 'Presensi Sekolah Lain', 'oleh' => 'Admin Sekolah Lain']);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
@@ -134,7 +138,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman', 'orang_tua'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),
