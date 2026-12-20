@@ -1,5 +1,6 @@
 @php
     // Menu per peran. 'aktif' berisi pola nama route yang menandai menu itu.
+    $modul = \App\Support\ModulSekolah::untuk();
     if (Auth::guard('siswa')->check()) {
         $grup = [
             '' => [
@@ -8,6 +9,9 @@
                 ['Rapot', 'siswa.index_rapot', 'icon-[lucide--book-open-check]', ['siswa.index_rapot', 'siswa.rapot_detail']],
             ],
         ];
+        if ($modul->pakai('presensi')) {
+            $grup[''][] = ['Presensi', 'presensi.siswa', 'icon-[lucide--calendar-check-2]', ['presensi.siswa']];
+        }
     } elseif (Auth::guard('guru')->check()) {
         $idGuru = Auth::guard('guru')->user()->getKey();
         $grup = [
@@ -22,6 +26,9 @@
         }
         if (DB::table('kokurikuler')->where('id_koordinator', $idGuru)->exists()) {
             $grup[''][] = ['Kokurikuler', 'kokurikuler.saya', 'icon-[lucide--sprout]', ['kokurikuler.saya', 'kokurikuler.nilai']];
+        }
+        if ($modul->pakai('presensi') && app(\App\Services\PresensiHarian::class)->guruBisaMengisi(Auth::guard('guru')->user())) {
+            $grup[''][] = ['Presensi Harian', 'presensi.index', 'icon-[lucide--calendar-check-2]', ['presensi.index', 'presensi.isi', 'presensi.rekap']];
         }
         if (DB::table('kelas')->where('id_wali', $idGuru)->exists()) {
             $grup['Wali kelas'] = [
@@ -56,10 +63,14 @@
                 ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
                 ['Penilaian', 'penilaian.edit', 'icon-[lucide--sliders-horizontal]', ['penilaian.*']],
                 ['Rapor', 'pengaturan-rapor.edit', 'icon-[lucide--file-cog]', ['pengaturan-rapor.*']],
+                ['Modul', 'modul.edit', 'icon-[lucide--blocks]', ['modul.*']],
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
             ],
         ];
+        if ($modul->pakai('presensi')) {
+            $grup[''][] = ['Presensi Harian', 'presensi.index', 'icon-[lucide--calendar-check-2]', ['presensi.*']];
+        }
     }
 @endphp
 <aside class="drawer-side z-30">

@@ -33,7 +33,7 @@
     @include('rapot._tabel_nilai')
     @include('rapot._kokurikuler')
     @include('rapot._ekskul')
-    @include('rapot._catatan', ['bisa_ubah' => $boleh_ubah])
+    @include('rapot._catatan', ['bisa_ubah' => $boleh_ubah, 'presensi_otomatis' => \App\Support\ModulSekolah::nyala('presensi')])
     @if ($boleh_ubah)
     <div class="mt-6 flex justify-end border-t border-base-300 pt-6">
         @if ($jadwal->count() != 0)
