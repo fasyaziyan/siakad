@@ -146,6 +146,35 @@
             @endforeach
         </tbody>
     </table>
+
+    <p style="font-weight: bold; margin: 12px 0 4px;">B. EKSTRAKURIKULER</p>
+    <table border="1" width="100%" cellspacing="0" cellpadding="4">
+        <thead>
+            <tr style="background-color: #E5E7EB;">
+                <td class="tengah tebal" width="30px">NO</td>
+                <td class="tengah tebal" width="170px">KEGIATAN EKSTRAKURIKULER</td>
+                <td class="tengah tebal" width="80px">PREDIKAT</td>
+                <td class="tengah tebal">KETERANGAN</td>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($ekskul as $e)
+            <tr>
+                <td class="tengah">{{ $loop->iteration }}</td>
+                <td>{{ $e->nama }}</td>
+                <td class="tengah">{{ $e->predikat ?? '-' }}</td>
+                <td class="kecil">{{ $e->keterangan }}</td>
+            </tr>
+            @empty
+            <tr>
+                <td class="tengah">1</td>
+                <td>-</td>
+                <td class="tengah">-</td>
+                <td></td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
     <br>
     <table>
         <tr>

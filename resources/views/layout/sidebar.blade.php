@@ -17,6 +17,9 @@
                 ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show']],
             ],
         ];
+        if (DB::table('ekstrakurikuler')->where('id_pembina', $idGuru)->where('aktif', true)->exists()) {
+            $grup[''][] = ['Ekstrakurikuler', 'ekskul.saya', 'icon-[lucide--tent]', ['ekskul.saya', 'ekskul.anggota']];
+        }
         if (DB::table('kelas')->where('id_wali', $idGuru)->exists()) {
             $grup['Wali kelas'] = [
                 ['Rapot Siswa', 'wali.index_rapot', 'icon-[lucide--clipboard-list]', ['wali.*']],
@@ -40,6 +43,7 @@
             'Nilai & Rapot' => [
                 ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
                 ['Rapot Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
+                ['Ekstrakurikuler', 'ekskul.index', 'icon-[lucide--tent]', ['ekskul.*']],
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
             ],
             'Pengaturan' => [

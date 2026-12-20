@@ -58,3 +58,25 @@ Migration: `2026_12_31_000000_rincian_penilaian` (hanya tabel dan kolom baru yan
 3. Cek satu rapor di **Rapot Siswa** dan cetak PDF-nya untuk melihat format baru. Beri tahu guru bahwa deskripsi capaian sekarang bisa diisi, dan TP bisa ditambahkan di halaman input nilai.
 
 Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel dan kolom baru (nilai TP, SAS dan deskripsi hilang; nilai akhir tetap).
+
+## Ekstrakurikuler
+
+Bagian 3 tahap 3.
+
+- **Nilai & Rapot → Ekstrakurikuler** (`/ekstrakurikuler`, admin): daftar kegiatan dengan pembina (guru) dan tanda **Wajib** (Permendikdasmen 13/2025 mewajibkan sekolah menyediakan minimal Pramuka). Nama unik per sekolah (huruf besar/kecil diabaikan). Kegiatan yang sudah punya anggota tidak bisa dihapus; nonaktifkan saja.
+- **Anggota** (`/ekstrakurikuler/anggota/{id}`): siswa aktif yang ikut di semester berjalan, ditambah per kelas sekaligus atau dipilih satu per satu. Tiap anggota diberi predikat (Sangat Baik, Baik, Cukup, Kurang) dan keterangan, atau dikeluarkan. Semester anggota adalah semester kelas siswa saat ditambahkan, jadi setelah tutup semester daftar anggota mulai kosong lagi.
+- **Guru pembina** mendapat menu **Ekstrakurikuler** (`/ekskul-saya`) dan bisa mengisi anggota, predikat dan keterangan kegiatan yang dia bina, selama jadwal input nilai aktif (di luar jadwal hanya bisa melihat). Admin bisa kapan saja. Guru lain tidak bisa membuka kegiatan yang bukan binaannya.
+- **Rapor**: halaman rapor admin, wali kelas dan siswa punya tabel Ekstrakurikuler, dan cetak rapor punya bagian **B. Ekstrakurikuler** (kegiatan, predikat, keterangan; kegiatan wajib di atas).
+- Tutup semester menyalin nama kegiatan ke rapor yang dikunci, dan anggota yang rapornya dikunci tidak bisa diubah atau dikeluarkan.
+
+Tabel baru: `ekstrakurikuler` (nama, id_pembina, wajib, aktif) dan `anggota_ekskul` (id_ekskul, id_siswa, id_kuri, predikat, keterangan, snapshot_nama).
+
+### Deploy
+
+Migration: `2027_01_01_000000_create_ekstrakurikuler` (tabel baru saja).
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Tambahkan kegiatan ekstrakurikuler sekolah dan pembinanya, lalu anggota semester ini.
+
+Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel.
