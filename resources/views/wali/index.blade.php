@@ -28,6 +28,17 @@
         </table>
     </div>
 </x-card>
+@if ($kelas->isNotEmpty())
+<x-card judul="Rapor satu kelas" keterangan="Periksa kelengkapan rapor tiap siswa, cetak semua rapor kelas dalam satu PDF, atau unduh leger nilai." class="mt-6">
+    <div class="flex flex-wrap gap-2">
+        @foreach ($kelas as $data)
+        <a href="{{ route('rapor_kelas.show', $data->id_kelas) }}" class="btn btn-outline border-base-300">
+            <span class="icon-[lucide--list-checks] size-4"></span> {{ $data->tingkat->nama_tingkat }} - {{ $data->nama_kelas }}
+        </a>
+        @endforeach
+    </div>
+</x-card>
+@endif
 @if ($lulus_keluar->isNotEmpty())
 <x-card judul="Siswa lulus atau keluar" keterangan="Siswa yang Anda walikan di semester terakhirnya. Rapotnya tetap bisa dibuka dan dicetak." class="mt-6">
     <div class="overflow-x-auto">

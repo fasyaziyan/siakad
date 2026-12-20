@@ -1,4 +1,5 @@
-{{-- Ekstrakurikuler siswa di semester rapot ini. --}}
+{{-- Ekstrakurikuler siswa di semester rapot ini, kalau komponennya dipakai sekolah. --}}
+@if ($rapor->pakai('ekskul'))
 <div class="mt-6">
     <h3 class="mb-2 font-semibold">Ekstrakurikuler</h3>
     <div class="overflow-x-auto rounded-box border border-base-300">
@@ -28,3 +29,4 @@
         </table>
     </div>
 </div>
+@endif

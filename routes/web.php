@@ -15,6 +15,8 @@ use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\PengaturanRaporController;
+use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
@@ -88,6 +90,14 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('ekstrakur
 Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('kokurikuler')->name('kokurikuler.')->group(function () {
     Route::get('/nilai/{kokurikuler}', [KokurikulerController::class, 'nilai'])->name('nilai');
     Route::post('/nilai/{kokurikuler}', [KokurikulerController::class, 'simpanNilai'])->name('simpan_nilai');
+});
+
+// Admin dan wali kelas: kelengkapan rapor satu kelas, cetak satu kelas dan
+// leger. Wali hanya kelas yang dia walikan (dicek di controller).
+Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('rapor-kelas')->name('rapor_kelas.')->group(function () {
+    Route::get('/{kelas}', [RaporKelasController::class, 'show'])->name('show');
+    Route::get('/{kelas}/cetak', [RaporKelasController::class, 'cetak'])->name('cetak');
+    Route::get('/{kelas}/leger', [RaporKelasController::class, 'leger'])->name('leger');
 });
 
 // Admin (guard user).
@@ -215,6 +225,15 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     // Kriteria ketercapaian (bawaan dan per mata pelajaran) dan batas predikat.
     Route::get('/pengaturan-penilaian', [PenilaianController::class, 'edit'])->name('penilaian.edit');
     Route::post('/pengaturan-penilaian', [PenilaianController::class, 'update'])->name('penilaian.update');
+
+    // Penerbitan rapor per kelas: rapor tampil ke siswa setelah diterbitkan.
+    Route::get('/penerbitan-rapor', [RaporKelasController::class, 'index'])->name('rapor_kelas.index');
+    Route::post('/penerbitan-rapor/terbitkan', [RaporKelasController::class, 'terbitkan'])->name('rapor_kelas.terbitkan');
+    Route::post('/penerbitan-rapor/batalkan', [RaporKelasController::class, 'batalkan'])->name('rapor_kelas.batalkan');
+
+    // Komponen rapor, kolom tambahan, ukuran kertas dan tempat tanda tangan.
+    Route::get('/pengaturan-rapor', [PengaturanRaporController::class, 'edit'])->name('pengaturan-rapor.edit');
+    Route::post('/pengaturan-rapor', [PengaturanRaporController::class, 'update'])->name('pengaturan-rapor.update');
 
     Route::prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');

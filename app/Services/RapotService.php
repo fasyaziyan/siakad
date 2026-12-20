@@ -9,11 +9,13 @@ use App\Models\Kokurikuler;
 use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\NilaiKokurikuler;
+use App\Models\PenerbitanRapor;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Scopes\SekolahScope;
 use App\Models\Siswa;
 use App\Support\NamaFilePdf;
+use App\Support\PengaturanRapor;
 use App\Support\Penilaian;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
@@ -216,7 +218,7 @@ class RapotService
 
         Rapot::updateOrCreate(
             ['id_siswa' => $siswa->id_siswa, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $idKuri],
-            $catatan,
+            PengaturanRapor::untuk()->saringCatatan($catatan),
         );
     }
 
@@ -232,6 +234,7 @@ class RapotService
         abort_unless($rapot->bolehDikoreksi(), 422, 'Buka kunci rapot ini dulu sebelum mengoreksi.');
 
         $idKelas = $rapot->riwayat?->id_kelas;
+        $catatan = PengaturanRapor::untuk()->saringCatatan($catatan);
         $barisSah = $rapot->nilai->pluck('id_detnilai')->map(fn ($id) => (string) $id)->flip();
 
         DB::transaction(function () use ($siswa, $rapot, $nilai, $catatan, $idKelas, $barisSah) {
@@ -263,7 +266,9 @@ class RapotService
         $label = $rapot->label;
         $judul = $label['tingkat'].'-'.$label['kelas'].'_'.$siswa->nama.'_'.$label['semester'];
 
-        $pdf = Pdf::loadView('rapot.cetak', $rapot->toView() + ['siswa' => $siswa, 'no' => 1]);
+        $data = $rapot->toView();
+        $pdf = Pdf::loadView('rapot.cetak', $data + ['siswa' => $siswa, 'no' => 1])
+            ->setPaper($data['rapor']->ukuranPdf());
 
         return $pdf->stream(NamaFilePdf::aman($judul.'.pdf'));
     }
@@ -338,7 +343,8 @@ class RapotService
             ->first();
 
         return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat,
-            $this->ekskul($siswa, $idKuri), $this->kokurikuler($siswa, $idKuri));
+            $this->ekskul($siswa, $idKuri), $this->kokurikuler($siswa, $idKuri), PengaturanRapor::untuk(),
+            PenerbitanRapor::untuk($idKelas, $idKuri));
     }
 
     /**
