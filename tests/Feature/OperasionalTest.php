@@ -164,7 +164,8 @@ class OperasionalTest extends TestCase
         $sumber = tempnam(sys_get_temp_dir(), 'db');
         file_put_contents($sumber, 'isi database sqlite');
         File::ensureDirectoryExists($this->folderBackup);
-        config(['database.connections.sqlite.database' => $sumber]);
+        // Di CI MySQL/MariaDB koneksi bawaannya mysql; yang dites di sini salinan file SQLite.
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => $sumber]);
 
         $file = (new BackupDatabase())->buat($this->folderBackup);
 
