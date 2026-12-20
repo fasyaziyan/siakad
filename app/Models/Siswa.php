@@ -130,7 +130,13 @@ class Siswa extends Authenticatable
             }
         });
 
-        static::deleted(fn (Siswa $siswa) => RiwayatKelas::where('id_siswa', $siswa->id_siswa)->delete());
+        static::deleted(function (Siswa $siswa) {
+            RiwayatKelas::where('id_siswa', $siswa->id_siswa)->delete();
+            // Tautan ke akun orang tua; akunnya sendiri tetap ada.
+            if (\Illuminate\Support\Facades\Schema::hasTable('orang_tua_siswa')) {
+                \Illuminate\Support\Facades\DB::table('orang_tua_siswa')->where('id_siswa', $siswa->id_siswa)->delete();
+            }
+        });
     }
 
     public function riwayatKelas(){

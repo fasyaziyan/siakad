@@ -12,6 +12,8 @@ use App\Models\Sekolah;
  * - presensi: presensi harian per siswa. Rekap sakit, izin dan alpa
  *   semester berjalan mengisi rapor; wali tidak mengetik angkanya lagi.
  * - pengumuman: pengumuman dan agenda sekolah di dashboard guru dan siswa.
+ * - ortu: akun orang tua (login nomor HP) untuk rapor, presensi dan
+ *   pengumuman anaknya.
  *
  * Semua modul bawaannya mati, supaya sekolah yang sudah berjalan tidak
  * berubah sampai admin menyalakannya.
@@ -21,11 +23,13 @@ final class ModulSekolah
     public const MODUL = [
         'presensi' => 'Presensi harian',
         'pengumuman' => 'Pengumuman dan agenda',
+        'ortu' => 'Akun orang tua',
     ];
 
     public const KETERANGAN = [
         'presensi' => 'Wali kelas, guru piket atau admin mengisi hadir, sakit, izin dan alpa setiap hari. Angka ketidakhadiran di rapor dihitung dari presensi, tidak diketik lagi oleh wali.',
         'pengumuman' => 'Admin menulis pengumuman untuk guru, siswa atau orang tua, untuk semua kelas atau satu kelas. Pengumuman dengan tanggal kegiatan juga tampil sebagai agenda.',
+        'ortu' => 'Orang tua login dengan nomor HP untuk melihat rapor anak yang sudah terbit, presensi dan pengumuman. Satu akun bisa untuk beberapa anak.',
     ];
 
     private function __construct(private readonly array $data)

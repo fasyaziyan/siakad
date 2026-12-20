@@ -55,3 +55,28 @@ Migration: `2027_01_05_000000_create_pengumuman` (hanya tabel baru).
 3. Nyalakan modul Pengumuman dan agenda di Pengaturan → Modul kalau sekolah mau memakainya.
 
 Rollback: matikan modul, lalu `php artisan migrate:rollback --step=1`.
+
+## Akun orang tua
+
+Bagian 3 tahap 4, modul **Akun orang tua**.
+
+- **Login dengan nomor HP.** Di sekolah yang menyalakan modul ini, form login juga menerima nomor HP orang tua. Nomor dibakukan dulu: "+62 812-3456-7890", "6281234567890" dan "0812 3456 7890" sama dengan "081234567890". Nomor HP unik per sekolah. Urutan pengecekan tanpa @: NISN siswa, NIP guru, lalu nomor HP orang tua.
+- **Satu akun untuk beberapa anak.** Tabel `orang_tua_siswa` menautkan akun ke anaknya.
+- **Akun Orang Tua** (`/orang-tua`, admin, menu Data master): daftar akun dengan anaknya dan login terakhir, pencarian nama, nomor HP atau nama anak.
+  - **Buat akun dari data siswa:** satu akun untuk setiap nomor HP orang tua di data siswa aktif (`siswa.telepon_ortu`), jadi kakak beradik dengan nomor yang sama masuk ke satu akun. Nama akun dari nama ibu, lalu nama ayah. Nomor yang sudah punya akun hanya ditautkan ke anaknya. Siswa yang nomornya kosong atau bukan nomor HP dilewati dan ditampilkan jumlahnya. Bisa dijalankan lagi kapan saja tanpa membuat akun ganda.
+  - Password awal acak, wajib diganti saat login pertama. Daftar password akun baru tampil sekali dan bisa diunduh sebagai Excel satu kali (30 menit, terenkripsi di cache).
+  - Tambah satu akun, ubah nama, nomor HP, anak dan status aktif, buat password baru, hapus akun.
+- **Halaman orang tua** (`/ortu`): anak-anaknya yang masih aktif, pengumuman untuk orang tua (kalau modul pengumuman nyala, hanya untuk semua kelas atau kelas anaknya) dan agenda. Per anak (`/ortu/anak/{siswa}`): rapor yang sudah diterbitkan sekolah (lihat dan cetak PDF), dan presensi semester ini kalau modul presensi nyala. Anak yang tidak tertaut, sudah lulus atau keluar, dan rapor yang belum terbit tidak bisa dibuka.
+- Orang tua bisa mengganti password sendiri. Halaman peran lain mengarahkan orang tua ke login.
+
+Tabel baru: `orang_tua` (nama, telepon, password, harus_ganti_password, aktif, terakhir_login_at) dan `orang_tua_siswa`.
+
+### Deploy
+
+Migration: `2027_01_06_000000_create_orang_tua` (hanya tabel baru). Guard baru `ortu` ada di `config/auth.php`.
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Nyalakan modul Akun orang tua di Pengaturan → Modul, buka Data master → Akun Orang Tua, cek jumlah siswa yang nomor HP orang tuanya belum ada, lalu tekan Buat akun dan unduh daftar passwordnya.
+
+Rollback: matikan modul, lalu `php artisan migrate:rollback --step=1`.
