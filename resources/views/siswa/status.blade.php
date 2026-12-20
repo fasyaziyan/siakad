@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Lulus atau Keluar')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-school"></i>
-        </span> Lulus atau Keluar
-    </h3>
-</div>
+<x-page-header judul="Lulus atau Keluar" icon="mdi-school" />
 @include('layout._pesan')
 <div class="grid-margin stretch-card">
     <div class="card">

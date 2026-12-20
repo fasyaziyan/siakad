@@ -32,11 +32,14 @@ use Illuminate\Support\Facades\Route;
 // Route::get('/', [AuthLoginController::class, 'showLoginForm'])->name('login');
 // Route::post('/', [AuthLoginController::class, 'login'])->name('login');
 Route::post('/logout', [AuthLoginController::class, 'logout'])->name('logout');
+// Tamu yang membuka halaman lain diarahkan ke route('login'). Dulu /login
+// menampilkan form bawaan Laravel UI yang mengirim ke route yang tidak ada;
+// sekarang sama dengan halaman login di "/".
 Route::get('/', function () {
     return view('layout.login');
 });
-Route::get('/login',function () {
-    return view('auth.login');
+Route::get('/login', function () {
+    return view('layout.login');
 })->name('login');
 Route::post('/postlogin',[LoginController::class, 'postlogin'])->name('postlogin');
 Route::get('/logout',[LoginController::class, 'logout'])->name('logout');

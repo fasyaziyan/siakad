@@ -1,19 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-file-document-box"></i>
-        </span> Edit Data Mapel
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Mata Pelajaran</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Edit Data Mapel</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Edit Data Mapel" icon="mdi-file-document-box" :breadcrumb="['Mata Pelajaran', 'Edit Data Mapel']" />
 
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -66,7 +54,7 @@
 </div>
 @endsection
 @section('script')
-<script>
+<script type="module">
     $(document).ready(function () {
         $('.js-example-basic-single').select2();
     });

@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Change Password')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-account-card-details menu-icon"></i>
-        </span> Ganti Password
-    </h3>
-</div>
+<x-page-header judul="Ganti Password" icon="mdi-account-card-details" />
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-body">
@@ -17,7 +11,7 @@
 </div>
 @endsection
 @section('script')
-    <script>
+    <script type="module">
         window.addEventListener('swal:modal', event => {
             Swal.fire({
                 title: event.detail.title,

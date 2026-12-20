@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Semester')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-calendar-check menu-icon"></i>
-        </span> Semester
-    </h3>
-</div>
+<x-page-header judul="Semester" icon="mdi-calendar-check" />
 @include('layout._pesan')
 <div class="grid-margin stretch-card">
     <div class="card">

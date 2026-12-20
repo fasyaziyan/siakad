@@ -1,13 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kenaikan Kelas')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-stairs menu-icon"></i>
-        </span> Kenaikan Kelas
-    </h3>
-</div>
+<x-page-header judul="Kenaikan Kelas" icon="mdi-stairs" />
 @include('layout._pesan')
 <div class="grid-margin stretch-card">
     <div class="card">
@@ -99,7 +93,7 @@
 @endif
 @endsection
 @section('script')
-<script>
+<script type="module">
     $('#pakai_semua').click(function () {
         $('select.tujuan.naik').val($('#tujuan_semua').val());
     });

@@ -1,19 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<div class="page-header">
-    <h3 class="page-title">
-        <span class="page-title-icon bg-gradient-primary text-white mr-2">
-            <i class="mdi mdi-file-document-box"></i>
-        </span> Edit Data Siswa
-    </h3>
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Siswa</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Edit Data</li>
-        </ol>
-    </nav>
-</div>
+<x-page-header judul="Edit Data Siswa" icon="mdi-file-document-box" :breadcrumb="['Siswa', 'Edit Data']" />
 <div class="grid-margin stretch-card">
     <div class="card">
         <div class="card-body">
@@ -142,7 +130,7 @@
                         @else
                         <img class="preview-image mb-3 col-sm-3">
                         @endif
-                        <input class="form-control" autocomplete="off" name="foto" type="file" value="{{ old('foto') }}" onchange="previewImage()">
+                        <input class="form-control" autocomplete="off" name="foto" type="file" value="{{ old('foto') }}">
                         @error('foto')
                         <h6 class="text-danger">{{ $message }}</h6>
                         @enderror
@@ -154,14 +142,16 @@
 </div>
 @endsection
 @section('script')
-<script>
-    function previewImage() {
+<script type="module">
+    // Pratinjau foto sebelum disimpan.
+    document.querySelector('input[name="foto"]')?.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) {
+            return;
+        }
         const reader = new FileReader();
-        reader.onload = function () {
-            const preview = document.querySelector('.preview-image');
-            preview.src = reader.result;
-        };
-        reader.readAsDataURL(event.target.files[0]);
-    }
+        reader.onload = () => $('.preview-image').attr('src', reader.result);
+        reader.readAsDataURL(file);
+    });
 </script>
 @endsection

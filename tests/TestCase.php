@@ -19,6 +19,11 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Halaman dites tanpa membaca public/build/manifest.json, supaya tes
+        // tidak bergantung pada hasil npm run build. Aset Vite yang sebenarnya
+        // dites terpisah di Feature/AsetViteTest.
+        $this->withoutVite();
+
         $this->seedSiakadData();
     }
 }

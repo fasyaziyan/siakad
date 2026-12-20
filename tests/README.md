@@ -12,9 +12,11 @@ Tes memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak menyentuh databas
 
 ## CI
 
-GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Bisa juga dijalankan manual dari tab Actions (Run workflow).
+GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di tiap push ke `master` dan tiap PR ke `master`: sekali di SQLite, sekali di MySQL 8.0 dan sekali di MariaDB 10.11. Job MySQL/MariaDB juga menjalankan `php artisan migrate` di database kosong dulu sebelum tes. Tes yang memunculkan warning PHP dihitung gagal (`--fail-on-warning`). Job `Aset frontend (Vite)` menjalankan `npm ci` dan `npm run build`, lalu gagal kalau hasilnya berbeda dengan `public/build` yang di-commit. Bisa juga dijalankan manual dari tab Actions (Run workflow).
 
 ## Data tes
+
+Halaman dites tanpa membaca manifest Vite (`withoutVite()` di `tests/TestCase.php`), kecuali di `AsetViteTest`.
 
 Setiap tes mulai dari database kosong yang dibuat di `tests/Concerns/BuildsSiakadSchema.php`, lalu diisi data contoh dari `tests/Concerns/SeedsSiakadData.php`:
 
@@ -56,6 +58,8 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `LulusKeluarTest` | Admin mencatat siswa lulus atau keluar (per siswa atau Lulus di kenaikan kelas), rapot semester berjalan yang berisi dikunci dan yang kosong dihapus dari riwayat, siswa lulus/keluar hilang dari daftar kelas, input nilai, peringkat dan tutup semester, tidak bisa login dan sesinya ditutup, rapotnya tetap dibuka admin dan wali kelas terakhirnya, filter status di daftar siswa, batalkan (aktifkan lagi) |
 | `PenjagaDataTest` | Mapel yang sudah punya nilai tidak bisa dihapus (mapel tanpa nilai terhapus beserta baris kosongnya), kurikulum yang sudah dipakai tidak bisa diedit atau dihapus, edit mapel dan kurikulum dari form tidak mengubah ID-nya, halaman nilai per mapel hanya semester sekarang, perintah `siakad:rapot-kosong` (laporan, ekspor CSV lalu hapus, baris berisi atau bernilai tidak disentuh) |
 | `PerformaTest` | Jumlah query dashboard, peringkat, rata-rata siswa dan input nilai tidak bertambah per kelas/siswa/mapel; DataTables hanya memuat satu halaman dari database; urutan, pencarian dan paging DataTables serta hasil peringkat sama seperti dulu; baris nilai yang kurang dibuat tanpa mengubah nilai; index `siswa.id_kelas` |
+| `InputNilaiTest` | Form input nilai guru: kotak angka 0-100, tanda nilai di bawah KKM dan ringkasan di atas tabel, nilai di luar 0-100 atau bukan angka bulat ditolak per baris dengan isian lama tetap tampil, nilai kosong boleh, ringkasan setelah simpan |
+| `AsetViteTest` | Manifest Vite di `public/build` berisi semua entry dan filenya ada, semua halaman tiap role dan halaman login memuat aset Vite (bukan CDN atau salinan lama di `public/`), semua `<script>` di view bertipe `module` |
 
 ## Belum dites
 
