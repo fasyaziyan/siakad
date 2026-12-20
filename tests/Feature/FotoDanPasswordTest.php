@@ -55,6 +55,21 @@ class FotoDanPasswordTest extends TestCase
         $this->assertFileExists($this->publicDir.'/img/siswa/'.$fotoBaru);
     }
 
+    public function test_foto_disimpan_dengan_nama_acak_dan_ekstensi_dari_isi_file(): void
+    {
+        // Nama dari ULID (dulu time(): dua unggahan di detik yang sama, juga dari
+        // sekolah lain, saling menimpa), ekstensi dari isi file.
+        $this->actingAs($this->admin, 'user')
+            ->post('/siswa/update/'.self::SISWA_1, $this->formSiswa() + [
+                'foto' => UploadedFile::fake()->image('foto saya.jpg'),
+            ])
+            ->assertRedirect(route('siswa.index'));
+
+        $foto = Siswa::findOrFail(self::SISWA_1)->foto;
+        $this->assertMatchesRegularExpression('/^[0-9a-z]{26}\.jpg$/', $foto);
+        $this->assertFileExists($this->publicDir.'/img/siswa/'.$foto);
+    }
+
     public function test_hapus_siswa_tidak_menghapus_default_png(): void
     {
         file_put_contents($this->publicDir.'/img/siswa/default.png', 'foto bawaan');

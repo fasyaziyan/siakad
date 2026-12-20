@@ -8,6 +8,7 @@ use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KokurikulerController;
 use App\Http\Controllers\KurikulumController;
+use App\Http\Controllers\LogAksesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
 use App\Http\Controllers\MasukPengelolaController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\PengaturanRaporController;
 use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\PresensiController;
+use App\Http\Controllers\Pengelola\DataSekolahController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
 use App\Http\Controllers\Pengelola\SekolahController as PengelolaSekolahController;
@@ -101,8 +103,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('kokurikul
 // leger. Wali hanya kelas yang dia walikan (dicek di controller).
 Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('rapor-kelas')->name('rapor_kelas.')->group(function () {
     Route::get('/{kelas}', [RaporKelasController::class, 'show'])->name('show');
-    Route::get('/{kelas}/cetak', [RaporKelasController::class, 'cetak'])->name('cetak');
-    Route::get('/{kelas}/leger', [RaporKelasController::class, 'leger'])->name('leger');
+    Route::get('/{kelas}/cetak', [RaporKelasController::class, 'cetak'])->middleware('catat:cetak_rapor_kelas,kelas')->name('cetak');
+    Route::get('/{kelas}/leger', [RaporKelasController::class, 'leger'])->middleware('catat:unduh_leger,kelas')->name('leger');
 });
 
 // Presensi harian (modul presensi): admin semua kelas, wali kelas kelasnya,
@@ -128,8 +130,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru,siswa', 'siswa.aktif', 'mo
 Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->name('ortu.')->group(function () {
     Route::get('/', [OrtuController::class, 'index'])->name('index');
     Route::get('/anak/{siswa}', [OrtuController::class, 'anak'])->name('anak');
-    Route::get('/anak/{siswa}/rapor/{id_kuri}', [OrtuController::class, 'rapor'])->name('rapor');
-    Route::get('/anak/{siswa}/rapor/{id_kuri}/cetak', [OrtuController::class, 'cetak'])->name('cetak');
+    Route::get('/anak/{siswa}/rapor/{id_kuri}', [OrtuController::class, 'rapor'])->middleware('catat:lihat_rapor,siswa')->name('rapor');
+    Route::get('/anak/{siswa}/rapor/{id_kuri}/cetak', [OrtuController::class, 'cetak'])->middleware('catat:cetak_rapor,siswa')->name('cetak');
     Route::get('/pengumuman/{pengumuman}', [OrtuController::class, 'pengumuman'])->name('pengumuman');
 });
 
@@ -183,7 +185,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/{jenis}/pratinjau/{token}', [ImporController::class, 'pratinjau'])->name('pratinjau');
         Route::post('/{jenis}/simpan/{token}', [ImporController::class, 'simpan'])->name('simpan');
         Route::get('/{jenis}/hasil/{token}', [ImporController::class, 'hasil'])->name('hasil');
-        Route::get('/{jenis}/password/{token}', [ImporController::class, 'unduhPassword'])->name('password');
+        Route::get('/{jenis}/password/{token}', [ImporController::class, 'unduhPassword'])->middleware('catat:unduh_password')->name('password');
     });
 
     // Katalog mata pelajaran sekolah.
@@ -231,7 +233,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/', [SiswaController::class, 'index'])->name('siswa.index');
         Route::get('/create', [SiswaController::class, 'create'])->name('siswa.create');
         Route::post('/', [SiswaController::class, 'store'])->name('siswa.store');
-        Route::get('/edit/{siswa}', [SiswaController::class, 'edit'])->name('siswa.edit');
+        Route::get('/edit/{siswa}', [SiswaController::class, 'edit'])->middleware('catat:lihat_siswa,siswa')->name('siswa.edit');
         Route::post('/update/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
         Route::post('/delete/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
         Route::get('/pindah/{siswa}', [SiswaController::class, 'pindah'])->name('siswa.pindah');
@@ -251,6 +253,9 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/kenaikan', [SemesterController::class, 'simpanKenaikan'])->name('semester.simpan_kenaikan');
     });
 
+    // Log akses data pribadi siswa (siapa melihat, mengubah, mencetak).
+    Route::get('/log-akses', [LogAksesController::class, 'index'])->name('log-akses.index');
+
     // Identitas sekolah yang sedang dibuka (nama, kop dan kepala sekolah di rapor).
     Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
     Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
@@ -269,7 +274,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/', [OrangTuaController::class, 'index'])->name('index');
         Route::post('/buat-dari-siswa', [OrangTuaController::class, 'buatDariSiswa'])->name('buat_dari_siswa');
         Route::get('/hasil/{token}', [OrangTuaController::class, 'hasil'])->name('hasil');
-        Route::get('/password/{token}', [OrangTuaController::class, 'unduhPassword'])->name('password');
+        Route::get('/password/{token}', [OrangTuaController::class, 'unduhPassword'])->middleware('catat:unduh_password')->name('password');
         Route::get('/create', [OrangTuaController::class, 'create'])->name('create');
         Route::post('/', [OrangTuaController::class, 'store'])->name('store');
         Route::get('/edit/{orangTua}', [OrangTuaController::class, 'edit'])->name('edit');
@@ -309,7 +314,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::prefix('nilai')->group(function () {
         Route::get('/mapels', [NilaiController::class, 'nilaimapel'])->name('nilai.mapel');
         Route::get('/show', [NilaiController::class, 'show'])->name('nilai.show2');
-        Route::get('/show/{siswa}', [NilaiController::class, 'shownilaiadmin'])->name('nilai.showadmin');
+        Route::get('/show/{siswa}', [NilaiController::class, 'shownilaiadmin'])->middleware('catat:lihat_rapor,siswa')->name('nilai.showadmin');
         Route::get('/showmapel/{id_kelas}', [NilaiController::class, 'showmapel'])->name('nilai.showmapel');
         Route::get('/mapel/detail/{mapel}', [NilaiController::class, 'showmapel_detail'])->name('nilai.showmapel_detail');
         Route::post('/kunci/{siswa}', [NilaiController::class, 'kunci_rapot'])->name('nilai.kunci');
@@ -357,10 +362,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
     Route::prefix('wali')->middleware('wali')->group(function () {
         Route::get('/', [WaliController::class, 'index_rapot'])->name('wali.index_rapot');
         Route::get('/{kelas}', [WaliController::class, 'index_kelas'])->name('wali.index_kelas');
-        Route::get('/rapot/{siswa}', [WaliController::class, 'detail_rapot'])->name('wali.detail_rapot');
+        Route::get('/rapot/{siswa}', [WaliController::class, 'detail_rapot'])->middleware('catat:lihat_rapor,siswa')->name('wali.detail_rapot');
         Route::post('/catatan', [WaliController::class, 'set_catatan'])->middleware('jadwal.aktif')->name('wali.set_catatan');
-        Route::get('/cetak/{siswa}', [WaliController::class, 'cetak'])->name('wali.cetak');
-        Route::get('/profil/{siswa}', [WaliController::class, 'profil_siswa'])->name('wali.profil_siswa');
+        Route::get('/cetak/{siswa}', [WaliController::class, 'cetak'])->middleware('catat:cetak_rapor,siswa')->name('wali.cetak');
+        Route::get('/profil/{siswa}', [WaliController::class, 'profil_siswa'])->middleware('catat:lihat_siswa,siswa')->name('wali.profil_siswa');
     });
 });
 
@@ -401,6 +406,8 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
         Route::post('/sekolah/{sekolah}/admin/{admin}/password', [PengelolaSekolahController::class, 'passwordAdmin'])
             ->whereNumber('admin')->name('sekolah.password-admin');
         Route::post('/sekolah/{sekolah}/masuk', MasukSekolahController::class)->name('sekolah.masuk');
+        Route::post('/sekolah/{sekolah}/ekspor', [DataSekolahController::class, 'ekspor'])->name('sekolah.ekspor');
+        Route::post('/sekolah/{sekolah}/hapus-data', [DataSekolahController::class, 'hapus'])->name('sekolah.hapus-data');
     });
 });
 

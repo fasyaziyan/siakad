@@ -125,6 +125,10 @@ trait SeedsSekolahLain
         $this->bOrangTua = DB::table('orang_tua')->insertGetId($b + ['nama' => 'Ortu Sekolah Lain', 'telepon' => '081299999999', 'password' => $password, 'harus_ganti_password' => false, 'aktif' => true]);
         DB::table('orang_tua_siswa')->insert(['id_orang_tua' => $this->bOrangTua, 'id_siswa' => self::B_SISWA, 'created_at' => $now, 'updated_at' => $now]);
         DB::table('presensi')->insert($b + ['id_siswa' => self::B_SISWA, 'id_kelas' => self::B_KELAS, 'id_kuri' => self::B_KURIKULUM, 'tanggal' => '2026-12-01', 'status' => 'S', 'keterangan' => 'Presensi Sekolah Lain', 'oleh' => 'Admin Sekolah Lain']);
+        DB::table('log_akses')->insert([
+            'sekolah_id' => $this->sekolahB->id, 'peran' => 'user', 'pelaku_id' => '2', 'pelaku_nama' => 'Admin Sekolah Lain',
+            'aksi' => 'lihat_siswa', 'subjek_tipe' => 'siswa', 'subjek_id' => self::B_SISWA, 'ip' => '127.0.0.1', 'created_at' => $now,
+        ]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -138,7 +142,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman', 'orang_tua'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman', 'orang_tua', 'log_akses'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),
