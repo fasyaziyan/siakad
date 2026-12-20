@@ -48,6 +48,15 @@
                         <th width="100px" style="text-align: center"><b> Nilai </th>
                     </tr>
                 @foreach ($detnilai as $data)
+                @if (in_array((string) $data->nisn, $terkunci, true))
+                {{-- Rapot dikunci: hanya ditampilkan, tidak ikut dikirim. --}}
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td style="font: 15px sans-serif;">{{ $data->nama }} <small class="text-muted">(rapot dikunci)</small></td>
+                    <td style="text-align: center;">{{ $data->nilai }}</td>
+                </tr>
+                @continue
+                @endif
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <input type="hidden" name="id_mapel[]" value="{{ $mapel->id_mapel }}">
@@ -63,7 +72,9 @@
                 @endforeach
             </table>
             <br>
+            @if (count($terkunci) < $detnilai->count())
             <button type="submit" class="btn btn-gradient-primary mr-2 float-right save">Submit Nilai</button>
+            @endif
         </form>
     </div>
 </div>

@@ -16,6 +16,10 @@ use Illuminate\Database\Eloquent\Model;
  * sumber: input (dicatat aplikasi), migrasi (diisi siakad:riwayat dari data
  * semester berjalan), migrasi_perkiraan (diisi siakad:riwayat untuk semester
  * lalu; labelnya dari data sekarang, jadi bisa berbeda dari aslinya).
+ *
+ * dikunci_at: rapot semester itu dikunci (lihat App\Services\KunciRapot).
+ * dibuka_at: admin membuka kuncinya untuk koreksi; tidak ikut dikunci lagi
+ * oleh siakad:kunci-rapot sampai dikunci lagi oleh admin.
  */
 class RiwayatKelas extends Model
 {
@@ -28,10 +32,21 @@ class RiwayatKelas extends Model
 
     protected $casts = [
         'dikunci_at' => 'datetime',
+        'dibuka_at' => 'datetime',
     ];
 
     public const AKTIF = 'aktif';
     public const SELESAI = 'selesai';
+
+    public function terkunci(): bool
+    {
+        return $this->dikunci_at !== null;
+    }
+
+    public function dibuka(): bool
+    {
+        return $this->dikunci_at === null && $this->dibuka_at !== null;
+    }
 
     public function siswa()
     {
