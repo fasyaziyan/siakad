@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Pengelola;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogError;
 use App\Models\LogPengelola;
 use App\Models\Sekolah;
+use App\Services\Backup;
 use App\Services\BuatSekolah;
 use App\Services\PemakaianSekolah;
 use App\Support\PasswordAwal;
@@ -28,6 +30,8 @@ class SekolahController extends Controller
         return view('pengelola.sekolah.index', [
             'sekolah' => $sekolah,
             'pemakaian' => $pemakaian->semua(),
+            'backup' => Backup::terakhir(),
+            'error' => LogError::baru(),
         ]);
     }
 

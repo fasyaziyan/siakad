@@ -82,6 +82,7 @@
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
                 ['Log Akses Data', 'log-akses.index', 'icon-[lucide--scroll-text]', ['log-akses.*']],
+                ['Catatan Perubahan', 'catatan-perubahan', 'icon-[lucide--sparkles]', ['catatan-perubahan']],
             ],
         ];
         if ($modul->pakai('presensi')) {

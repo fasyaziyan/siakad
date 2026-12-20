@@ -80,4 +80,34 @@ return [
 
     'log_akses_hari' => (int) env('SIAKAD_LOG_AKSES_HARI', 365),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Backup harian
+    |--------------------------------------------------------------------------
+    |
+    | `php artisan siakad:backup` (dijadwalkan tiap pukul 02.00) menyimpan
+    | salinan database dan ZIP data tiap sekolah aktif di folder ini, satu
+    | folder per hari, dan menghapus folder yang lebih tua dari `hari`.
+    | mysqldump: path program mysqldump kalau tidak ada di PATH.
+    |
+    */
+
+    'backup' => [
+        'folder' => env('SIAKAD_BACKUP_FOLDER'),
+        'hari' => (int) env('SIAKAD_BACKUP_HARI', 14),
+        'mysqldump' => env('SIAKAD_MYSQLDUMP', 'mysqldump'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Versi siakad
+    |--------------------------------------------------------------------------
+    |
+    | Tampil di footer dan halaman Catatan Perubahan. Naikkan setiap rilis dan
+    | tulis perubahannya di docs/catatan-perubahan.md.
+    |
+    */
+
+    'versi' => '1.0.0',
+
 ];

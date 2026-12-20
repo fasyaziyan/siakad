@@ -1,0 +1,31 @@
+## Versi 1.0.0
+
+Rilis pertama siakad untuk banyak sekolah.
+
+**Data sekolah**
+- Identitas sekolah (nama, NPSN, jenjang, naungan, kop dan kepala sekolah) diatur sendiri di Pengaturan → Identitas Sekolah.
+- Halaman Persiapan Sekolah memandu langkah awal: tingkat, mata pelajaran, guru, kelas dan siswa.
+- Katalog mata pelajaran sekolah dan penugasan mengajar per kelas.
+- Impor guru dan siswa dari Excel, dengan pratinjau sebelum disimpan.
+- Data siswa dan guru lebih lengkap: NIS, NIK (disimpan terenkripsi), tanggal masuk, nomor HP orang tua, NUPTK.
+- Guru, kelas dan mata pelajaran yang tidak dipakai lagi dinonaktifkan, bukan dihapus, supaya nilai lama tetap utuh.
+
+**Login dan akun**
+- Siswa login dengan NISN, guru dengan NIP atau email.
+- Semua akun bisa mengganti password sendiri. Admin bisa membuat password baru untuk guru, siswa dan admin lain.
+
+**Penilaian dan rapor**
+- Kriteria ketercapaian per mata pelajaran dan batas predikat diatur per sekolah.
+- Rincian penilaian per tujuan pembelajaran, nilai sumatif akhir semester, nilai akhir dan deskripsi capaian yang tersusun otomatis.
+- Ekstrakurikuler dan kokurikuler di rapor.
+- Pengaturan rapor: bagian yang tampil, kolom tambahan, ukuran kertas dan tempat tanda tangan.
+- Penerbitan rapor per kelas, cetak rapor satu kelas dalam satu PDF, dan leger kelas dalam Excel.
+
+**Modul tambahan** (dinyalakan di Pengaturan → Modul)
+- Presensi harian: hadir, sakit, izin dan alpa per hari, langsung terhitung di rapor.
+- Pengumuman dan agenda untuk guru, siswa dan orang tua.
+- Akun orang tua: login dengan nomor HP untuk melihat rapor yang sudah terbit, presensi dan pengumuman anaknya.
+
+**Data pribadi**
+- Log akses data: siapa melihat, mengubah, mencetak atau mengunduh data siswa, di Pengaturan → Log Akses Data.
+- Backup otomatis setiap malam.
