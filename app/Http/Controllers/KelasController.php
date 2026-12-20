@@ -9,7 +9,7 @@ use App\Models\Kurikulum;
 use App\Rules\TingkatValidate;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
-use Barryvdh\DomPDF\Facade as PDF;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Yajra\DataTables\DataTables;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 
@@ -111,6 +111,6 @@ class KelasController extends Controller
         $siswa = Siswa::where('id_kelas', $kelas_id)->orderBy('nama', 'asc')->get();
         $pdf = PDF::loadView('admin_new.absen', compact('siswa', 'kelas', 'bulan'));
         $pdf->setPaper('A4', 'landscape');
-        return $pdf->stream("Absensi ".$kelas->tingkat->nama_tingkat."-".$kelas->nama_kelas." ".$bulan.".pdf");
+        return $pdf->stream($this->pdfFilename("Absensi ".$kelas->tingkat->nama_tingkat."-".$kelas->nama_kelas." ".$bulan.".pdf"));
     }
 }

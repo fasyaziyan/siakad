@@ -67,7 +67,7 @@
     <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.js">
     </script>
     {{-- <script src="{{asset('bootstrap/bootstrap.min.js')}}"></script> --}}
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {{-- Alpine.js sudah dibundel di @livewireScripts sejak Livewire 3, jadi tidak perlu dimuat lagi dari CDN. --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{asset('datetimepicker/jquery.datetimepicker.full.min.js')}}"></script>
     @yield('script')

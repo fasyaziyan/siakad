@@ -11,7 +11,7 @@ use Haruncpi\LaravelIdGenerator\IdGenerator;
 use App\config\app;
 use App\Models\Mapel;
 use Dompdf\Dompdf;
-use Barryvdh\DomPDF\Facade as PDF;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\KKM;
@@ -159,7 +159,7 @@ class RaportController extends Controller
         $siswa = Siswa::get();
         $kelas = Kelas::get();
         $pdf = PDF::loadview('cetak',compact('rapot', 'siswa', 'kelas', 'kkm'));
-        return $pdf->stream($rapot->siswa->nama."-".$rapot->kurikulum->tahun_ajaran.".pdf");
+        return $pdf->stream($this->pdfFilename($rapot->siswa->nama."-".$rapot->kurikulum->tahun_ajaran.".pdf"));
 
         // return view('cetak',compact('rapot','siswa', 'kelas', 'kkm'));
     }
@@ -208,7 +208,7 @@ class RaportController extends Controller
         $siswa = Siswa::get();
         $kelas = Kelas::get();
         $pdf = PDF::loadview('nilaikurang',compact('rapot', 'siswa', 'kelas', 'kkm', 'tampung'));
-        return $pdf->stream($judul." Rapot Kurang KKM.pdf");
+        return $pdf->stream($this->pdfFilename($judul." Rapot Kurang KKM.pdf"));
 
         // return view('n ilaikurang',compact('rapot','siswa', 'kelas', 'kkm', 'tampung'));
         // dd($rapot);

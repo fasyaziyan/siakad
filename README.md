@@ -1,6 +1,6 @@
 # SIAKAD — School Academic Information System
 
-A web-based academic information system for a school, built with **Laravel 8**. It replaces manual grade sheets and printed report cards with one system shared by administrators, teachers, homeroom teachers and students.
+A web-based academic information system for a school, built with **Laravel 13**. It replaces manual grade sheets and printed report cards with one system shared by administrators, teachers, homeroom teachers and students.
 
 Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested with the school's real data: **92 students, 14 teachers and 90 subjects**.
 
@@ -27,7 +27,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 ## Tech stack
 
-- **Backend:** PHP, Laravel 8, Eloquent ORM, Livewire
+- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM, Livewire 4
 - **Database:** MySQL
 - **Frontend:** Blade, Bootstrap, jQuery, DataTables (server-side via `yajra/laravel-datatables`)
 - **PDF:** `barryvdh/laravel-dompdf`
@@ -38,7 +38,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 git clone https://github.com/fasyaziyan/siakad.git
 cd siakad
 composer install
-# create a .env file with your DB_DATABASE, DB_USERNAME and DB_PASSWORD
+cp .env.example .env   # then fill in DB_DATABASE, DB_USERNAME and DB_PASSWORD
 php artisan key:generate
 php artisan migrate
 php artisan serve
