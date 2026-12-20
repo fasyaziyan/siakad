@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AreaPengelola;
+use App\Http\Middleware\BacaSaja;
 use App\Http\Middleware\CatatAkses;
 use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureModulAktif;
@@ -35,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,
         // supaya user, guru, siswa dan semua data lain hanya dicari di sekolah itu.
-        $middleware->web(append: [TentukanSekolah::class, WajibGantiPassword::class]);
+        $middleware->web(append: [TentukanSekolah::class, WajibGantiPassword::class, BacaSaja::class]);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, TentukanSekolah::class);
 
         // Cek role, wali kelas dan jadwal sebelum route model binding, supaya

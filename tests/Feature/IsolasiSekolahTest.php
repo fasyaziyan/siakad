@@ -68,6 +68,7 @@ class IsolasiSekolahTest extends TestCase
             'kokurikuler' => $this->bKokurikuler,
             'pengumuman' => $this->bPengumuman,
             'orangTua' => $this->bOrangTua,
+            'tagihan' => $this->bTagihan,
             // Impor: jenis bukan data sekolah; token pratinjau tidak dikenal.
             'jenis' => 'siswa',
             'token' => 'tokenSekolahLain',
@@ -414,9 +415,9 @@ class IsolasiSekolahTest extends TestCase
             ->map(fn ($c) => (new $c)->getTable())
             ->sort()->values()->all();
 
-        // log_pengelola dan log_error sengaja tidak disaring: hanya dibaca di
+        // log_pengelola, log_error dan tagihan sengaja tidak disaring: hanya dibaca di
         // area pengelola (semua sekolah) dan boleh tanpa sekolah.
-        $bukanDataSekolah = ['log_pengelola', 'log_error'];
+        $bukanDataSekolah = ['log_pengelola', 'log_error', 'tagihan'];
 
         $tabel = collect(Schema::getTableListing(schemaQualified: false))
             ->filter(fn ($t) => Schema::hasColumn($t, 'sekolah_id'))

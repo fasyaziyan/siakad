@@ -110,4 +110,38 @@ return [
 
     'versi' => '1.0.0',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Langganan
+    |--------------------------------------------------------------------------
+    |
+    | Lewat sekolah.langganan_sampai ada masa tenggang (hari), lalu sekolah
+    | jadi baca saja. Admin sekolah melihat peringatan mulai `peringatan_hari`
+    | sebelum langganan habis.
+    |
+    */
+
+    'langganan' => [
+        'tenggang_hari' => (int) env('SIAKAD_LANGGANAN_TENGGANG', 14),
+        'peringatan_hari' => (int) env('SIAKAD_LANGGANAN_PERINGATAN', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Penerima pembayaran
+    |--------------------------------------------------------------------------
+    |
+    | Tampil di halaman Langganan sekolah dan cetakan tagihan. rekening boleh
+    | beberapa baris (pakai \n), misalnya nama bank, nomor rekening dan atas
+    | nama, atau keterangan QRIS.
+    |
+    */
+
+    'penagih' => [
+        'nama' => env('SIAKAD_PENAGIH_NAMA'),
+        'alamat' => env('SIAKAD_PENAGIH_ALAMAT'),
+        'kontak' => env('SIAKAD_PENAGIH_KONTAK'),
+        'rekening' => str_replace('\\n', "\n", (string) env('SIAKAD_PENAGIH_REKENING', '')),
+    ],
+
 ];

@@ -118,6 +118,69 @@
     </div>
 </x-card>
 
+@php($langganan = $sekolah->langganan())
+<x-card judul="Langganan" class="mt-6">
+    <div class="grid gap-6 lg:grid-cols-2">
+        <div>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                <dt class="text-base-content/60">Status</dt>
+                <dd><span class="badge {{ $langganan->warna() }} badge-soft">{{ $langganan->nama() }}</span></dd>
+                <dt class="text-base-content/60">Berlaku sampai</dt>
+                <dd>{{ $langganan->sampai?->translatedFormat('j F Y') ?? 'Tanpa batas' }}</dd>
+                @if ($langganan->tenggangSampai)
+                <dt class="text-base-content/60">Baca saja mulai</dt>
+                <dd>{{ $langganan->tenggangSampai->copy()->addDay()->translatedFormat('j F Y') }}, kalau belum diperpanjang</dd>
+                @endif
+            </dl>
+            <form action="{{ route('pengelola.sekolah.langganan', $sekolah) }}" method="post" class="mt-4 grid gap-3 sm:grid-cols-2">
+                @csrf
+                @method('PUT')
+                <x-input label="Paket" name="paket" :value="old('paket', $sekolah->paket)" placeholder="Misalnya: Dasar, s.d. 300 siswa" />
+                <x-input label="Berlaku sampai (kosong: tanpa batas)" name="langganan_sampai" type="date" :value="old('langganan_sampai', $sekolah->langganan_sampai?->toDateString())" />
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="submit" class="btn btn-sm">Simpan langganan</button>
+                </div>
+            </form>
+        </div>
+        <div>
+            <form action="{{ route('pengelola.sekolah.tagihan', $sekolah) }}" method="post" class="grid gap-3 sm:grid-cols-2">
+                @csrf
+                <div class="sm:col-span-2 font-medium">Buat tagihan</div>
+                <x-input label="Keterangan" name="keterangan" :value="old('keterangan')" placeholder="Langganan siakad 1 tahun" penuh />
+                <x-input label="Jumlah (rupiah)" name="nominal" type="number" min="0" :value="old('nominal')" />
+                <x-input label="Jatuh tempo" name="jatuh_tempo" type="date" :value="old('jatuh_tempo', today()->addDays(14)->toDateString())" />
+                <x-input label="Awal periode" name="periode_mulai" type="date" :value="old('periode_mulai', ($sekolah->langganan_sampai ?? today()->subDay())->copy()->addDay()->toDateString())" />
+                <x-input label="Akhir periode" name="periode_sampai" type="date" :value="old('periode_sampai')" />
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="submit" class="btn btn-primary btn-sm">Buat tagihan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if ($tagihan->isNotEmpty())
+    <div class="-mx-6 mt-6 overflow-x-auto border-t border-base-300">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Nomor</th>
+                    <th>Keterangan</th>
+                    <th class="text-right">Jumlah</th>
+                    <th>Jatuh tempo</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($tagihan as $t)
+                @include('pengelola._tagihan_baris', ['t' => $t])
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    @endif
+</x-card>
+
 <x-card judul="Data sekolah" keterangan="Untuk sekolah yang meminta salinan datanya atau berhenti berlangganan. Lihat docs/data-pribadi.md." class="mt-6">
     <div class="grid gap-6 lg:grid-cols-2">
         <div>
