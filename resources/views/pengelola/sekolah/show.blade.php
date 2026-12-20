@@ -118,6 +118,38 @@
     </div>
 </x-card>
 
+<x-card judul="Data sekolah" keterangan="Untuk sekolah yang meminta salinan datanya atau berhenti berlangganan. Lihat docs/data-pribadi.md." class="mt-6">
+    <div class="grid gap-6 lg:grid-cols-2">
+        <div>
+            <p class="text-sm">Unduh semua data sekolah ini dalam satu file ZIP: satu CSV per tabel dan foto siswa dan guru. Password tidak ikut, NIK siswa sudah dibuka.</p>
+            <form action="{{ route('pengelola.sekolah.ekspor', $sekolah) }}" method="post" class="mt-3">
+                @csrf
+                <button type="submit" class="btn btn-sm">
+                    <span class="icon-[lucide--download] size-4"></span> Ekspor data (ZIP)
+                </button>
+            </form>
+            <p class="mt-2 text-xs text-base-content/60">File ini berisi data pribadi anak. Serahkan ke sekolah lewat jalur yang aman dan hapus salinanmu setelahnya.</p>
+        </div>
+        <div>
+            @if ($sekolah->aktif)
+            <p class="text-sm text-base-content/60">Hapus semua data hanya bisa dilakukan setelah sekolah dihentikan.</p>
+            @else
+            <form action="{{ route('pengelola.sekolah.hapus-data', $sekolah) }}" method="post" class="grid gap-3"
+                onsubmit="return confirm('Hapus SEMUA data {{ $sekolah->nama }}? Ini tidak bisa dibatalkan.')">
+                @csrf
+                <p class="text-sm">Hapus semua data sekolah ini: siswa, guru, nilai, rapor, akun dan foto. <span class="font-medium text-error">Tidak bisa dibatalkan.</span> Ekspor dulu kalau sekolah masih memerlukan datanya.</p>
+                <x-input label="Ketik slug sekolah ({{ $sekolah->slug }}) untuk menghapus" name="konfirmasi" />
+                <div class="flex justify-end">
+                    <button type="submit" class="btn btn-error btn-sm">
+                        <span class="icon-[lucide--trash-2] size-4"></span> Hapus semua data
+                    </button>
+                </div>
+            </form>
+            @endif
+        </div>
+    </div>
+</x-card>
+
 <x-card judul="Log sekolah ini" keterangan="20 catatan terakhir." class="mt-6" :padding="false">
     @include('pengelola._log', ['log' => $log])
 </x-card>

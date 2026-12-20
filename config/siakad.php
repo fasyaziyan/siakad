@@ -67,4 +67,17 @@ return [
 
     'slug_terlarang' => ['www', 'admin', 'pengelola', 'api', 'mail'],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Lama log akses data disimpan
+    |--------------------------------------------------------------------------
+    |
+    | Log akses data pribadi siswa (tabel log_akses) yang lebih tua dari ini
+    | (hari) dihapus `php artisan model:prune`, yang dijadwalkan tiap malam.
+    | Paling sedikit 30 hari.
+    |
+    */
+
+    'log_akses_hari' => (int) env('SIAKAD_LOG_AKSES_HARI', 365),
+
 ];
