@@ -12,6 +12,7 @@ class Kelas extends Model
     protected $fillable = ['nama_kelas', 'nip', 'id_tingkat', 'id_kuri'];
 
     public $incrementing = false;
+    protected $keyType = 'string';
     public function siswa(){
         return $this -> hashMany(Siswa::class);
     }
