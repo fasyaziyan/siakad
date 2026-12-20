@@ -43,7 +43,12 @@ class AdminController extends Controller
     public function update(Request $request, User $admin){
         $admin->name = $request->name;
         $admin->email = $request->email;
-        $admin->password = Hash::make($request['password']);
+
+        // Form edit tidak punya kolom password, jadi password lama tetap dipakai.
+        // Password hanya diganti kalau request membawa password baru yang tidak kosong.
+        if ($request->filled('password')) {
+            $admin->password = Hash::make($request->input('password'));
+        }
 
         $admin -> update();
         return redirect()->route('admin.index')->with('edit', 'Data Berhasil Diubah');
