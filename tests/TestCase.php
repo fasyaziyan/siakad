@@ -2,24 +2,23 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Tests\Concerns\BuildsSiakadSchema;
 use Tests\Concerns\SeedsSiakadData;
 
 abstract class TestCase extends BaseTestCase
 {
-    use BuildsSiakadSchema, SeedsSiakadData;
+    use RefreshDatabase, SeedsSiakadData;
 
     /**
-     * Tes memakai SQLite in-memory (lihat phpunit.xml). Setiap tes mendapat
-     * aplikasi baru, jadi database-nya juga baru: skema dan data contoh
-     * dibuat ulang di sini.
+     * Tes memakai SQLite in-memory (lihat phpunit.xml). Skemanya dibuat dari
+     * migration di database/migrations (RefreshDatabase), lalu setiap tes
+     * diisi data contoh yang sama.
      */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->buildSiakadSchema();
         $this->seedSiakadData();
     }
 }

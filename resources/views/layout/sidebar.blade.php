@@ -50,7 +50,7 @@
         </li>
 
         @php
-        $wali = DB::table('Kelas')->where('nip', Auth::guard('guru')->user()->nip)->exists();
+        $wali = DB::table('kelas')->where('nip', Auth::guard('guru')->user()->nip)->exists();
         @endphp
 
         @if(Auth::guard('guru')->user()->nip == $wali)
