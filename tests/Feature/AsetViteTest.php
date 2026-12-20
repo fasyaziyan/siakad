@@ -15,10 +15,8 @@ use Tests\TestCase;
 class AsetViteTest extends TestCase
 {
     private const ENTRY = [
-        'resources/css/vendor-awal.css',
         'resources/css/app.css',
         'resources/js/app.js',
-        'resources/css/login.css',
         'resources/js/login.js',
     ];
 
@@ -47,7 +45,7 @@ class AsetViteTest extends TestCase
     {
         foreach (['/', '/login'] as $url) {
             $response = $this->get($url)->assertOk()->assertSee(route('postlogin'), false);
-            $this->assertAsetAda($response, ['resources/css/login.css', 'resources/js/login.js']);
+            $this->assertAsetAda($response, ['resources/css/app.css', 'resources/js/login.js']);
         }
     }
 
@@ -76,10 +74,12 @@ class AsetViteTest extends TestCase
 
         $response = $this->actingAs($user, $guard)->get($url)->assertOk();
 
-        $this->assertAsetAda($response, ['resources/css/vendor-awal.css', 'resources/css/app.css', 'resources/js/app.js']);
+        $this->assertAsetAda($response, ['resources/css/app.css', 'resources/js/app.js']);
 
-        // Library tidak lagi dimuat dari CDN atau dari salinan lama di public/.
-        foreach (['cdn.jsdelivr.net', 'cdn.datatables.net', 'vendor.bundle.base.js', 'js/app.js"', 'css/app.css"'] as $lama) {
+        // Library tidak lagi dimuat dari CDN, dari salinan lama di public/, atau
+        // dari tema Purple Admin yang sudah diganti Tailwind + daisyUI.
+        foreach (['cdn.jsdelivr.net', 'cdn.datatables.net', 'vendor.bundle.base.js', 'js/app.js"', 'css/app.css"',
+            'css/style.css', 'materialdesignicons', 'class="mdi '] as $lama) {
             $response->assertDontSee($lama, false);
         }
     }

@@ -74,8 +74,8 @@ class RapotServiceTest extends TestCase
 
     public function test_admin_wali_dan_siswa_melihat_total_yang_sama(): void
     {
-        $total = '<th style="text-align: center">150</th>';
-        $rata = '<th style="text-align: center">75</th>';
+        $total = '<th class="text-center">150</th>';
+        $rata = '<th class="text-center">75</th>';
 
         $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::NISN_1)
             ->assertOk()->assertSee($total, false)->assertSee($rata, false);

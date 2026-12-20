@@ -71,8 +71,9 @@ export function konfirmasiPost(url, opsi = {}) {
         text: opsi.teks || 'Data yang dihapus tidak dapat dikembalikan!',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
+        // Tombol konfirmasi merah: aksinya menghapus atau tidak bisa dibatalkan.
+        customClass: { confirmButton: 'swal2-bahaya' },
+        reverseButtons: true,
         confirmButtonText: opsi.tombol || 'Ya, Hapus!',
         cancelButtonText: 'Batal',
     }).then((result) => {
@@ -118,15 +119,18 @@ export function pasangHapus() {
  * HTML tombol ubah dan hapus untuk kolom aksi DataTables. Sama dengan
  * markup tombol yang dulu ditulis ulang di tiap halaman.
  */
-export function tombolAksi({ ubah, hapus } = {}) {
+export function tombolAksi({ ubah, lain = [], hapus } = {}) {
     let html = '';
     if (ubah) {
-        html += `<a href="${escapeHtml(ubah)}" class="btn btn-warning btn-sm" title="Ubah"><i class="mdi mdi-table-edit"></i></a> `;
+        html += `<a href="${escapeHtml(ubah)}" class="btn btn-ghost btn-sm btn-square" title="Ubah" aria-label="Ubah"><span class="icon-[lucide--pencil] size-4"></span></a>`;
     }
+    lain.forEach(({ url, judul, ikon }) => {
+        html += `<a href="${escapeHtml(url)}" class="btn btn-ghost btn-sm btn-square" title="${escapeHtml(judul)}" aria-label="${escapeHtml(judul)}"><span class="${escapeHtml(ikon)} size-4"></span></a>`;
+    });
     if (hapus) {
-        html += `<a href="#" class="btn btn-danger btn-sm" title="Hapus" data-hapus="${escapeHtml(hapus)}"><i class="mdi mdi-delete"></i></a>`;
+        html += `<a href="#" class="btn btn-ghost btn-sm btn-square text-error" title="Hapus" aria-label="Hapus" data-hapus="${escapeHtml(hapus)}"><span class="icon-[lucide--trash-2] size-4"></span></a>`;
     }
-    return html;
+    return html ? `<div class="flex justify-center gap-1">${html}</div>` : '';
 }
 
 /**
@@ -134,4 +138,22 @@ export function tombolAksi({ ubah, hapus } = {}) {
  */
 export const isiUrl = (pola, id) => pola.replace('__id__', encodeURIComponent(id));
 
-window.siakad = { konfirmasiPost, tombolAksi, isiUrl, toast: (judul, icon = 'success') => Toast.fire({ icon, title: judul }) };
+/**
+ * Pratinjau foto yang dipilih sebelum form disimpan.
+ */
+export function pratinjauFoto(input, gambar) {
+    document.querySelector(input)?.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        const img = document.querySelector(gambar);
+        if (!file || !img) {
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+window.siakad = { konfirmasiPost, pratinjauFoto, tombolAksi, isiUrl, toast: (judul, icon = 'success') => Toast.fire({ icon, title: judul }) };

@@ -1,50 +1,46 @@
 @extends('layout.master')
 @section('title', 'Siakad | Jadwal Input Nilai')
 @section('content')
-<x-page-header judul="Jadwal Input Nilai" icon="mdi-account-card-details" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('jadwal.store') }}" method="post" enctype='multipart/form-data'>
-                @csrf
-                <div class="form-group">
-                    <label>Judul</label>
-                    <input class="form-control" type="text" name="judul" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label>Keterangan</label>
-                    <textarea class="form-control" name="keterangan"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Tanggal</label>
-                    <div class="input-group input-daterange d-flex align-items-center">
-                        <input type="text" class="form-control timepicker" name="tanggal_mulai" autocomplete="off">
-                        <div class="input-group-addon mx-2">Sampai</div>
-                        <input type="text" class="form-control timepicker" name="tanggal_selesai" autocomplete="off">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-gradient-primary mr-2">Simpan</button>
-        </div>
-        </form>
-    </div>
-</div>
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <table class="display compact cell-border" id="table">
-                <thead>
-                    <tr>
-                        <th style="text-align: center;"> No </th>
-                        <th style="text-align: center;"> Judul </th>
-                        <th style="text-align: center;"> Keterangan </th>
-                        <th style="text-align: center"> Tanggal Mulai </th>
-                        <th style="text-align: center"> Tanggal Selesai </th>
-                        <th style="text-align: center;"> Status </th>
-                    </tr>
-                </thead>
-            </table>
+<x-page-header judul="Jadwal Input Nilai" icon="icon-[lucide--calendar-clock]" :breadcrumb="['Nilai & Rapot', 'Jadwal Input Nilai']" />
+<div class="grid gap-6 2xl:grid-cols-3">
+    <form action="{{ route('jadwal.store') }}" method="post">
+        @csrf
+        <x-card judul="Tambah jadwal">
+            <div class="grid gap-x-6 md:grid-cols-2 2xl:grid-cols-1">
+            <x-input label="Judul" name="judul" penuh />
+            <x-textarea label="Keterangan" name="keterangan" rows="2" penuh />
+            <x-field label="Tanggal mulai">
+                <label class="input w-full">
+                    <span class="icon-[lucide--calendar] size-4 opacity-50"></span>
+                    <input type="text" class="timepicker" name="tanggal_mulai" autocomplete="off">
+                </label>
+            </x-field>
+            <x-field label="Tanggal selesai">
+                <label class="input w-full">
+                    <span class="icon-[lucide--calendar] size-4 opacity-50"></span>
+                    <input type="text" class="timepicker" name="tanggal_selesai" autocomplete="off">
+                </label>
+            </x-field>
             </div>
-    </div>
+            <div class="mt-4 flex justify-end">
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </x-card>
+    </form>
+    <x-card judul="Daftar jadwal" class="2xl:col-span-2">
+        <table class="table" id="table">
+            <thead>
+                <tr>
+                    <th class="w-12 text-center">No</th>
+                    <th>Judul</th>
+                    <th>Keterangan</th>
+                    <th class="text-center">Tanggal Mulai</th>
+                    <th class="text-center">Tanggal Selesai</th>
+                    <th class="text-center">Status</th>
+                </tr>
+            </thead>
+        </table>
+    </x-card>
 </div>
 @endsection
 @section('script')
@@ -63,7 +59,8 @@
                 },
                 {
                     data: 'judul',
-                    name: 'judul'
+                    name: 'judul',
+                    className: 'font-medium'
                 },
                 {
                     data: 'keterangan',
@@ -80,30 +77,27 @@
                     className: 'text-center'
                 },
                 {
+                    // Status jadwal dan tombol untuk mengubahnya. Jadwal yang
+                    // tidak aktif tidak bisa diaktifkan selagi ada jadwal aktif.
                     render: function (data, type, row) {
                         if (row.status == 'Active') {
-                            return `<div class="dropdown">
-                                        <button class="btn btn-success btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Active </button>
-                                            <div class="dropdown-menu">
-                                                <a href="#" class="dropdown-item update" data-id="${row.id}">Ubah Status</a>
-                                            </div>
+                            return `<div class="flex items-center justify-center gap-2">
+                                        <span class="badge badge-success badge-soft">Aktif</span>
+                                        <a href="#" class="btn btn-ghost btn-xs update" data-id="${row.id}">Ubah status</a>
                                     </div>`;
-                        }if (row.status == 'Inactive') {
-                            return `<div class="dropdown">
-                                        <button class="btn btn-warning btn-sm dropdown-toggle" @if($jadwal == true) Disabled @endif type="button" id="dropdownMenuButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Inactive </button>
-                                            <div class="dropdown-menu">
-                                                <a href="#" class="dropdown-item update" data-id="${row.id}">Ubah Status</a>
-                                            </div>
-                                    </div>`;
-                        }else {
-                            return `<div class="dropdown">
-                                        <button class="btn btn-danger btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Disabled </button>
-                                             <div class="dropdown-menu">
-                                                <a href="#" class="dropdown-item" data-hapus="${siakad.isiUrl('{{ route('jadwal.delete', '__id__') }}', row.id)}">Hapus</a>
-                                            </div>
-                                     </div>`;
                         }
+                        if (row.status == 'Inactive') {
+                            return `<div class="flex items-center justify-center gap-2">
+                                        <span class="badge badge-warning badge-soft">Belum aktif</span>
+                                        <button type="button" class="btn btn-ghost btn-xs update" data-id="${row.id}" @if($jadwal == true) disabled title="Masih ada jadwal yang aktif" @endif>Ubah status</button>
+                                    </div>`;
+                        }
+                        return `<div class="flex items-center justify-center gap-2">
+                                    <span class="badge badge-error badge-soft">Selesai</span>
+                                    <a href="#" class="btn btn-ghost btn-xs text-error" data-hapus="${siakad.isiUrl('{{ route('jadwal.delete', '__id__') }}', row.id)}">Hapus</a>
+                                </div>`;
                     },
+                    orderable: false,
                     className: 'text-center'
                 },
             ]
@@ -128,6 +122,6 @@
 <script type="module">
     $(document).ready(function() {
         $('.timepicker').datetimepicker();
-        });
+    });
 </script>
 @endsection

@@ -35,6 +35,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Dulu RedirectIfAuthenticated mengarahkan user yang sudah login ke "/".
         $middleware->redirectUsersTo('/');
+
+        // Diisi JS (resources/js/layout.js) untuk mengingat sidebar yang diciutkan,
+        // jadi tidak dienkripsi. Isinya hanya "1" atau "0".
+        $middleware->encryptCookies(except: ['sidebar_ciut']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

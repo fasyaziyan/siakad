@@ -1,0 +1,86 @@
+/*
+ * DataTables 1.13 tanpa tema bawaan (paket datatables.net, bukan -dt).
+ * Kelas daisyUI untuk kotak cari, pilihan jumlah baris dan tombol halaman
+ * dipasang di resources/js/datatables.js; di sini tata letak dan panah urut.
+ */
+.dataTables_wrapper {
+    @apply text-sm;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    @apply mb-4 inline-flex items-center;
+}
+
+.dataTables_wrapper .dataTables_length label,
+.dataTables_wrapper .dataTables_filter label {
+    @apply inline-flex items-center gap-2 text-base-content/70;
+}
+
+.dataTables_wrapper .dataTables_filter {
+    @apply float-right;
+}
+
+.dataTables_wrapper .dataTables_info {
+    @apply float-left pt-4 text-base-content/60;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    @apply float-right flex gap-1 pt-3;
+}
+
+.dataTables_wrapper .dataTables_paginate span {
+    @apply flex gap-1;
+}
+
+.dataTables_wrapper .dataTables_paginate .ellipsis {
+    @apply px-2 pt-1;
+}
+
+.dataTables_wrapper::after {
+    content: '';
+    @apply block clear-both;
+}
+
+.dataTables_wrapper .dataTables_processing {
+    @apply absolute top-1/2 left-1/2 z-10 -translate-x-1/2 rounded-box border border-base-300 bg-base-100 px-4 py-2 shadow;
+}
+
+.dataTables_wrapper {
+    @apply relative overflow-x-auto;
+}
+
+table.dataTable {
+    @apply w-full;
+}
+
+table.dataTable thead th {
+    @apply relative whitespace-nowrap;
+}
+
+table.dataTable thead th.sorting,
+table.dataTable thead th.sorting_asc,
+table.dataTable thead th.sorting_desc {
+    @apply cursor-pointer pr-7;
+}
+
+table.dataTable thead th.sorting::after,
+table.dataTable thead th.sorting_asc::after,
+table.dataTable thead th.sorting_desc::after {
+    @apply absolute right-2 top-1/2 -translate-y-1/2 text-xs text-base-content/30;
+    content: '\2195';
+}
+
+table.dataTable thead th.sorting_asc::after {
+    @apply text-primary;
+    content: '\2191';
+}
+
+table.dataTable thead th.sorting_desc::after {
+    @apply text-primary;
+    content: '\2193';
+}
+
+table.dataTable td.dataTables_empty {
+    @apply py-8 text-center text-base-content/50;
+}

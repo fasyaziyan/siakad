@@ -1,26 +1,17 @@
 @extends('layout.master')
 @section('title', 'Siakad | Admin')
-
 @section('content')
-<x-page-header judul="Data Admin" icon="mdi-account-card-details" :breadcrumb="['Admin', 'Ubah Data Admin']" />
+<x-page-header judul="Ubah Data Admin" icon="icon-[lucide--shield-user]" :breadcrumb="['Pengaturan', 'Admin', 'Ubah Data Admin']" />
 
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('admin.update', $admin->id) }}" method="post" enctype='multipart/form-data'>
-                @csrf
-                <div class="form-group">
-                    <label>Nama Lengkap</label>
-                    <input class="form-control" autocomplete="off" name="name" value="{{ $admin->name }}">
-                </div>
-
-                <div class="form-group">
-                    <label>Email</label>
-                    <input class="form-control" autocomplete="off" name="email" value="{{ $admin->email }}">
-                </div>
-                <button type="submit" class="btn btn-gradient-primary mr-2 float-right">Simpan</button>
+<form action="{{ route('admin.update', $admin->id) }}" method="post">
+    @csrf
+    <x-card class="max-w-2xl">
+        <x-input label="Nama Lengkap" name="name" :value="old('name', $admin->name)" />
+        <x-input label="Email" name="email" type="email" :value="old('email', $admin->email)" />
+        <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
+            <a href="{{ route('admin.index') }}" class="btn btn-ghost">Batal</a>
+            <button type="submit" class="btn btn-primary">Simpan</button>
         </div>
-    </div>
-    </form>
-</div>
+    </x-card>
+</form>
 @endsection

@@ -1,14 +1,10 @@
 @extends('layout.master')
 @section('title', 'Siakad | Change Password')
 @section('content')
-<x-page-header judul="Ganti Password" icon="mdi-account-card-details" />
-<div class="grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <livewire:guru-change-password />
-        </div>
-    </div>
-</div>
+<x-page-header judul="Ganti Password" icon="icon-[lucide--key-round]" :breadcrumb="['Profil', 'Ganti Password']" />
+<x-card class="max-w-xl">
+    <livewire:guru-change-password />
+</x-card>
 @endsection
 @section('script')
     <script type="module">

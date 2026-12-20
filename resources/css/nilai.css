@@ -1,48 +1,26 @@
-/* Form input nilai guru. */
-.tabel-nilai th,
-.tabel-nilai td {
-    border: 1px solid #888585;
-    color: #000;
-    vertical-align: middle;
-}
-
-.tabel-nilai thead th {
-    background-color: #c1c1b7;
-}
-
-.tabel-nilai .kolom-no {
-    width: 50px;
-    text-align: center;
-}
-
-.tabel-nilai .kolom-nilai {
-    width: 140px;
-    text-align: center;
-}
-
+/*
+ * Form input nilai guru. Kelas nilai-kosong, nilai-kurang dan is-invalid
+ * dipasang Blade (<x-input-nilai>) dan diperbarui resources/js/form-nilai.js.
+ */
 .tabel-nilai input[data-nilai] {
-    text-align: center;
+    @apply text-center tabular-nums;
 }
 
-/* Belum dinilai: garis merah seperti tampilan lama. */
+/* Belum dinilai. */
 .tabel-nilai input.nilai-kosong {
-    border: 1px solid #fe7c96;
+    @apply border-error/50 bg-error/5;
 }
 
 /* Di bawah KKM. */
 .tabel-nilai input.nilai-kurang {
-    background-color: #fff3cd;
-    border-color: #ffc107;
+    @apply border-warning bg-warning/15;
+}
+
+/* Di luar 0-100 atau ditolak server. */
+.tabel-nilai input.is-invalid {
+    @apply border-error outline-error;
 }
 
 .tabel-nilai .info-nilai {
-    display: block;
-    min-height: 1em;
-    font-size: 0.75rem;
-    color: #b45309;
-}
-
-.tabel-detail-kelas th {
-    padding: 4px 8px;
-    white-space: nowrap;
+    @apply block min-h-4 text-xs text-warning-content;
 }
