@@ -39,6 +39,7 @@
                 <tr>
                     <th>Sekolah</th>
                     <th>Status</th>
+                    <th>Langganan</th>
                     <th class="text-right">Admin</th>
                     <th class="text-right">Guru</th>
                     <th class="text-right">Siswa aktif</th>
@@ -60,6 +61,13 @@
                         <span class="badge badge-success badge-soft">Aktif</span>
                         @else
                         <span class="badge badge-error badge-soft">Dihentikan</span>
+                        @endif
+                    </td>
+                    <td class="text-sm whitespace-nowrap">
+                        @php($l = $s->langganan())
+                        <span class="badge {{ $l->warna() }} badge-soft badge-sm">{{ $l->nama() }}</span>
+                        @if ($l->sampai)
+                        <div class="text-xs text-base-content/60">s.d. {{ $l->sampai->format('d-m-Y') }}</div>
                         @endif
                     </td>
                     <td class="text-right tabular-nums">{{ $p['admin'] }}</td>

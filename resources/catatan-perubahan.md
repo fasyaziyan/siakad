@@ -29,3 +29,6 @@ Rilis pertama siakad untuk banyak sekolah.
 **Data pribadi**
 - Log akses data: siapa melihat, mengubah, mencetak atau mengunduh data siswa, di Pengaturan → Log Akses Data.
 - Backup otomatis setiap malam.
+
+**Langganan**
+- Halaman Pengaturan → Langganan: masa langganan sekolah, tagihan dan cara membayar.

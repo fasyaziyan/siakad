@@ -19,11 +19,13 @@ class Sekolah extends Model
     protected $fillable = [
         'slug', 'domain', 'nama', 'npsn', 'jenjang', 'naungan', 'instansi_induk', 'yayasan',
         'alamat', 'telepon', 'email', 'kepala_sekolah', 'nip_kepala_sekolah', 'aktif',
+        'langganan_sampai', 'paket',
     ];
 
     protected $casts = [
         'aktif' => 'boolean',
         'pengaturan' => 'array',
+        'langganan_sampai' => 'date',
     ];
 
     public const JENJANG = [
@@ -89,6 +91,16 @@ class Sekolah extends Model
         $port = in_array($request->getPort(), [80, 443, null], true) ? '' : ':'.$request->getPort();
 
         return $request->getScheme().'://'.$host.$port.$path;
+    }
+
+    public function langganan(): \App\Support\Langganan
+    {
+        return \App\Support\Langganan::untuk($this);
+    }
+
+    public function tagihan()
+    {
+        return $this->hasMany(Tagihan::class);
     }
 
     /** Admin sekolah ini, dicari tanpa saringan sekolah aktif. */

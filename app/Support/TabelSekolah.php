@@ -51,7 +51,7 @@ final class TabelSekolah
 
     /** Tabel yang tidak ikut ekspor atau hapus: milik pengelola, atau sistem. */
     public const BUKAN_DATA_SEKOLAH = [
-        'log_pengelola', 'log_error', 'sekolah', 'pengelola', 'migrations', 'failed_jobs', 'password_resets',
+        'log_pengelola', 'log_error', 'tagihan', 'sekolah', 'pengelola', 'migrations', 'failed_jobs', 'password_resets',
         'cache', 'cache_locks', 'sessions', 'jobs', 'job_batches',
     ];
 

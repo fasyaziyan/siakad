@@ -21,6 +21,7 @@
             </a>
             <nav class="hidden gap-1 sm:flex">
                 <a href="{{ route('pengelola.index') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.index', 'pengelola.sekolah.*')])>Sekolah</a>
+                <a href="{{ route('pengelola.tagihan') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.tagihan')])>Tagihan</a>
                 <a href="{{ route('pengelola.log') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.log')])>Log</a>
                 <a href="{{ route('pengelola.error') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.error')])>
                     Error
@@ -42,6 +43,7 @@
     </header>
     <nav class="flex gap-1 border-b border-base-300 bg-base-100 px-4 py-2 sm:hidden">
         <a href="{{ route('pengelola.index') }}" class="btn btn-ghost btn-sm">Sekolah</a>
+        <a href="{{ route('pengelola.tagihan') }}" class="btn btn-ghost btn-sm">Tagihan</a>
         <a href="{{ route('pengelola.log') }}" class="btn btn-ghost btn-sm">Log</a>
         <a href="{{ route('pengelola.error') }}" class="btn btn-ghost btn-sm">Error</a>
     </nav>

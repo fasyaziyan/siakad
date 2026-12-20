@@ -50,6 +50,8 @@ trait SeedsSekolahLain
 
     protected int $bOrangTua;
 
+    protected int $bTagihan;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -129,6 +131,10 @@ trait SeedsSekolahLain
             'sekolah_id' => $this->sekolahB->id, 'peran' => 'user', 'pelaku_id' => '2', 'pelaku_nama' => 'Admin Sekolah Lain',
             'aksi' => 'lihat_siswa', 'subjek_tipe' => 'siswa', 'subjek_id' => self::B_SISWA, 'ip' => '127.0.0.1', 'created_at' => $now,
         ]);
+        $this->bTagihan = DB::table('tagihan')->insertGetId([
+            'nomor' => 'INV-2026-9999', 'sekolah_id' => $this->sekolahB->id, 'nama_sekolah' => 'SMP Negeri 1 Contoh',
+            'keterangan' => 'Tagihan Sekolah Lain', 'nominal' => 999000, 'status' => 'belum', 'created_at' => $now, 'updated_at' => $now,
+        ]);
         $this->jadwalB = DB::table('jadwal')->insertGetId($b + [
             'judul' => 'Jadwal Sekolah Lain', 'tanggal_mulai' => $now->copy()->subDay(), 'tanggal_selesai' => $now->copy()->addWeek(), 'status' => 'Active',
         ]);
@@ -142,7 +148,7 @@ trait SeedsSekolahLain
      */
     protected function dataSekolahB(): array
     {
-        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman', 'orang_tua', 'log_akses'];
+        $tabel = ['users', 'guru', 'siswa', 'kurikulum', 'tingkat', 'kelas', 'mapel', 'rapot', 'detnilai', 'jadwal', 'riwayat_kelas', 'log_kunci_rapot', 'ekstrakurikuler', 'anggota_ekskul', 'kokurikuler', 'nilai_kokurikuler', 'penerbitan_rapor', 'presensi', 'pengumuman', 'orang_tua', 'log_akses', 'tagihan'];
 
         return collect($tabel)->mapWithKeys(fn ($t) => [
             $t => DB::table($t)->where('sekolah_id', $this->sekolahB->id)->get()->map(fn ($r) => (array) $r)->sortBy(fn ($r) => json_encode($r))->values()->all(),
