@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -53,11 +54,17 @@ class ValidasiDanRouteTest extends TestCase
 
     public function test_ubah_kurikulum_lewat_route_model_binding(): void
     {
+        // Kurikulum yang belum dipakai (yang sudah punya nilai dikunci, lihat PenjagaDataTest).
+        DB::table('kurikulum')->insert([
+            'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
         $this->actingAs($this->admin, 'user')
-            ->post('/kurikulum/update/'.self::KURIKULUM, ['tahun_ajaran1' => '2027', 'tahun_ajaran2' => '2028', 'semester' => 'Genap', 'id_kuri' => self::KURIKULUM])
+            ->post('/kurikulum/update/KRK-000002', ['tahun_ajaran1' => '2027', 'tahun_ajaran2' => '2028', 'semester' => 'Genap', 'id_kuri' => 'KRK-000002'])
             ->assertRedirect(route('kurikulum.index'));
 
-        $this->assertDatabaseHas('kurikulum', ['id_kuri' => self::KURIKULUM, 'tahun_ajaran' => '2027/2028', 'semester' => 'Genap']);
+        $this->assertDatabaseHas('kurikulum', ['id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2027/2028', 'semester' => 'Genap']);
     }
 
     public static function idTidakAda(): array
