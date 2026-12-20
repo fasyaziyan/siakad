@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\RiwayatKelas;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Mengisi riwayat_kelas dari data yang sudah ada, untuk perintah siakad:riwayat.
@@ -85,11 +86,13 @@ class RiwayatBackfill
 
         $rapot = DB::table('rapot')
             ->whereNotNull('id_kuri')->whereNotNull('id_kelas')
-            ->get(['nisn', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'n_tik'])
+            ->get(['nisn', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'n_tik', ...$this->kolomKkm()])
             ->map(function ($r) {
+                // Baris yang menyimpan KKM rapot yang dikunci bukan baris kosong.
                 $r->kosong = ($r->keterangan === null || trim($r->keterangan) === '')
                     && $r->sakit === null && $r->izin === null && $r->alpa === null
-                    && ($r->n_tik === null || trim($r->n_tik) === '');
+                    && ($r->n_tik === null || trim($r->n_tik) === '')
+                    && ($r->kkm ?? null) === null;
 
                 return $r;
             })
@@ -216,6 +219,12 @@ class RiwayatBackfill
     }
 
     /** Kunci yang dibandingkan seperti MySQL: tanpa beda huruf besar/kecil dan spasi di akhir. */
+    /** Kolom rapot.kkm hanya ada setelah migration kunci rapot. */
+    private function kolomKkm(): array
+    {
+        return Schema::hasColumn('rapot', 'kkm') ? ['kkm'] : [];
+    }
+
     private function kunci(string $nisn, string $idKuri): string
     {
         return $this->kunciKelas($nisn).'|'.$this->kunciKelas($idKuri);

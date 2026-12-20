@@ -28,17 +28,21 @@ class RapotServiceTest extends TestCase
         $this->assertEquals(87.5, $data->rataRata);
         $this->assertEquals(75, $data->kkm);
         $this->assertSame('Pertahankan prestasimu.', $data->nilai->first()->keterangan);
-        $this->assertSame(['nilai', 'total', 'rata_rata', 'kkm', 'catatan', 'label', 'id_kuri', 'semester_sekarang'], array_keys($data->toView()));
+        $this->assertSame(['nilai', 'total', 'rata_rata', 'kkm', 'catatan', 'label', 'id_kuri', 'semester_sekarang',
+            'rapot_terkunci', 'rapot_dibuka', 'boleh_koreksi', 'riwayat'], array_keys($data->toView()));
     }
 
     public function test_rapot_per_kurikulum_sama_dengan_kurikulum_sekarang(): void
     {
         $siswa = Siswa::findOrFail(self::NISN_1);
 
-        $this->assertEquals(
-            $this->rapot()->kelasSekarang($siswa)->toView(),
-            $this->rapot()->kurikulum($siswa, self::KURIKULUM)->toView(),
-        );
+        $sekarang = $this->rapot()->kelasSekarang($siswa)->toView();
+        $perKurikulum = $this->rapot()->kurikulum($siswa, self::KURIKULUM)->toView();
+
+        // Riwayat yang sama, hanya yang pertama baru saja dibuat.
+        $this->assertSame($sekarang['riwayat']->id, $perKurikulum['riwayat']->id);
+        unset($sekarang['riwayat'], $perKurikulum['riwayat']);
+        $this->assertEquals($sekarang, $perKurikulum);
     }
 
     public function test_siapkan_baris_membuat_baris_kosong_tanpa_menimpa_nilai(): void

@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Kelas;
+use App\Models\KKM;
+use App\Models\Kurikulum;
+use App\Models\LogKunciRapot;
+use App\Models\Mapel;
+use App\Models\Nilai;
+use App\Models\Rapot;
+use App\Models\RiwayatKelas;
+use App\Models\Siswa;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Kunci rapot per siswa per semester, buka kunci oleh admin, dan tutup
+ * semester untuk seluruh sekolah.
+ *
+ * Saat dikunci: label kelas, tingkat, wali dan semester di riwayat_kelas
+ * dibekukan, nama mapel dan NIP guru disalin ke detnilai.snapshot_*, dan KKM
+ * sekolah disalin ke rapot.kkm. Setelah itu nilai dan catatan wali tidak bisa
+ * diubah sampai admin membuka kuncinya.
+ */
+class KunciRapot
+{
+    /**
+     * Semester yang sedang dipakai kelas (seharusnya hanya satu untuk seluruh
+     * sekolah).
+     *
+     * @return Collection<int, string>
+     */
+    public function semesterAktif(): Collection
+    {
+        return Kelas::whereNotNull('id_kuri')->distinct()->orderBy('id_kuri')->pluck('id_kuri');
+    }
+
+    public function terkunci(string $nisn, ?string $idKuri): bool
+    {
+        return $idKuri !== null && RiwayatKelas::where('nisn', $nisn)
+            ->where('id_kuri', $idKuri)
+            ->whereNotNull('dikunci_at')
+            ->exists();
+    }
+
+    /**
+     * NISN yang rapotnya di semester ini sudah dikunci.
+     *
+     * @param  iterable<string>  $nisn
+     * @return Collection<int, string>
+     */
+    public function nisnTerkunci(?string $idKuri, iterable $nisn): Collection
+    {
+        $nisn = collect($nisn)->values();
+        if ($idKuri === null || $nisn->isEmpty()) {
+            return collect();
+        }
+
+        $terkunci = RiwayatKelas::where('id_kuri', $idKuri)
+            ->whereIn('nisn', $nisn)
+            ->whereNotNull('dikunci_at')
+            ->pluck('nisn')
+            ->map(fn ($n) => mb_strtolower(rtrim((string) $n)))
+            ->flip();
+
+        // Dibandingkan seperti MySQL (tidak membedakan huruf besar/kecil).
+        return $nisn->filter(fn ($n) => $terkunci->has(mb_strtolower(rtrim((string) $n))))->values();
+    }
+
+    /**
+     * Kunci satu rapot. False kalau sudah terkunci.
+     */
+    public function kunci(RiwayatKelas $riwayat, ?string $oleh, ?string $alasan = null): bool
+    {
+        if ($riwayat->terkunci()) {
+            return false;
+        }
+
+        DB::transaction(function () use ($riwayat, $oleh, $alasan) {
+            $riwayat->bekukanLabel();
+            $riwayat->dikunci_at = now();
+            $riwayat->dikunci_oleh = $oleh;
+            $riwayat->dibuka_at = null;
+            $riwayat->save();
+
+            $this->bekukanNilai($riwayat);
+
+            LogKunciRapot::create([
+                'nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri,
+                'aksi' => LogKunciRapot::KUNCI, 'alasan' => $alasan, 'oleh' => $oleh,
+            ]);
+        });
+
+        return true;
+    }
+
+    /**
+     * Buka kunci satu rapot supaya bisa dikoreksi. Label dan salinan nama
+     * mapel tetap; KKM tetap yang lama.
+     */
+    public function buka(RiwayatKelas $riwayat, ?string $oleh, string $alasan): void
+    {
+        if (! $riwayat->terkunci()) {
+            return;
+        }
+
+        DB::transaction(function () use ($riwayat, $oleh, $alasan) {
+            $riwayat->dikunci_at = null;
+            $riwayat->dikunci_oleh = null;
+            $riwayat->dibuka_at = now();
+            $riwayat->save();
+
+            LogKunciRapot::create([
+                'nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri,
+                'aksi' => LogKunciRapot::BUKA, 'alasan' => $alasan, 'oleh' => $oleh,
+            ]);
+        });
+    }
+
+    /**
+     * Salin nama mapel, NIP guru dan KKM ke baris rapot itu. Yang sudah
+     * tersalin tidak diubah. updated_at tidak ikut berubah.
+     */
+    public function bekukanNilai(RiwayatKelas $riwayat): void
+    {
+        $baris = Nilai::where('nisn', $riwayat->nisn)->where('id_kuri', $riwayat->id_kuri);
+
+        $idMapel = (clone $baris)->whereNull('snapshot_nama_mapel')->whereNotNull('id_mapel')
+            ->distinct()->pluck('id_mapel');
+        foreach (Mapel::whereIn('id_mapel', $idMapel)->get() as $mapel) {
+            (clone $baris)->where('id_mapel', $mapel->id_mapel)->whereNull('snapshot_nama_mapel')
+                ->toBase()
+                ->update(['snapshot_nama_mapel' => $mapel->nama_mapel, 'snapshot_nip_guru' => $mapel->nip]);
+        }
+
+        $kunciRapot = ['nisn' => $riwayat->nisn, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
+        $adaRapot = Rapot::where($kunciRapot)->exists();
+        if (! $adaRapot && ! (clone $baris)->where('id_kelas', $riwayat->id_kelas)->exists()) {
+            // Tidak ada nilai dan catatan: tidak perlu baris rapot hanya untuk KKM.
+            return;
+        }
+        if (! $adaRapot) {
+            Rapot::create($kunciRapot);
+        }
+
+        Rapot::where($kunciRapot)->whereNull('kkm')->toBase()->update(['kkm' => KKM::first()?->set_kkm]);
+    }
+
+    /**
+     * Pesan kesalahan kalau semester tujuan tidak boleh dipakai, null kalau
+     * boleh. Semester tujuan harus kurikulum yang belum punya nilai, supaya
+     * nilai semester lama tidak tertimpa.
+     */
+    public function cekTujuan(?string $asal, ?string $tujuan): ?string
+    {
+        if ($tujuan === null || $tujuan === '' || ! Kurikulum::whereKey($tujuan)->exists()) {
+            return 'Pilih semester tujuan.';
+        }
+        if (mb_strtolower($tujuan) === mb_strtolower((string) $asal)) {
+            return 'Semester tujuan harus berbeda dari semester yang ditutup.';
+        }
+        if (Nilai::where('id_kuri', $tujuan)->whereNotNull('nilai')->exists()
+            || RiwayatKelas::where('id_kuri', $tujuan)->whereNotNull('dikunci_at')->exists()) {
+            return 'Semester tujuan sudah pernah dipakai dan punya nilai. Buat kurikulum baru di menu Kurikulum untuk semester berikutnya.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Tutup semester: kunci semua rapot semester asal, lalu pindahkan semua
+     * kelas semester asal ke semester tujuan. Siswa tetap di kelasnya; riwayat
+     * semester tujuan dicatat otomatis (lihat Kelas::booted).
+     *
+     * @return array{kelas: int, dikunci: int}
+     */
+    public function tutupSemester(?string $asal, ?string $tujuan, ?string $oleh): array
+    {
+        if ($asal === null || ! $this->semesterAktif()->contains($asal)) {
+            throw ValidationException::withMessages(['asal' => 'Pilih semester yang sedang berjalan.']);
+        }
+        if ($pesan = $this->cekTujuan($asal, $tujuan)) {
+            throw ValidationException::withMessages(['tujuan' => $pesan]);
+        }
+
+        return DB::transaction(function () use ($asal, $tujuan, $oleh) {
+            $kelas = Kelas::where('id_kuri', $asal)->get();
+
+            // Pastikan semua siswa tercatat di semester asal sebelum dikunci.
+            Siswa::whereIn('id_kelas', $kelas->pluck('id_kelas'))->get()
+                ->each(fn (Siswa $siswa) => RiwayatKelas::catatSekarang($siswa));
+
+            $dikunci = 0;
+            RiwayatKelas::where('id_kuri', $asal)->whereNull('dikunci_at')->get()
+                ->each(function (RiwayatKelas $riwayat) use ($oleh, &$dikunci) {
+                    $dikunci += $this->kunci($riwayat, $oleh, 'Tutup semester') ? 1 : 0;
+                });
+
+            foreach ($kelas as $satu) {
+                $satu->id_kuri = $tujuan;
+                $satu->save();
+            }
+
+            return ['kelas' => $kelas->count(), 'dikunci' => $dikunci];
+        });
+    }
+}

@@ -50,6 +50,15 @@ class HakAksesTest extends TestCase
             'hapus kelas' => ['post', '/kelas/delete/'.self::KELAS],
             'hapus admin' => ['post', '/admin/delete/1'],
             'buka jadwal' => ['post', '/nilai/jadwal/update/1'],
+            'semester' => ['get', '/semester'],
+            'tutup semester' => ['post', '/semester/tutup'],
+            'kenaikan kelas' => ['get', '/semester/kenaikan'],
+            'simpan kenaikan kelas' => ['post', '/semester/kenaikan'],
+            'pindah kelas' => ['get', '/siswa/pindah/'.self::NISN_1],
+            'simpan pindah kelas' => ['post', '/siswa/pindah/'.self::NISN_1],
+            'kunci rapot' => ['post', '/nilai/kunci/'.self::NISN_1],
+            'buka kunci rapot' => ['post', '/nilai/buka/'.self::NISN_1],
+            'koreksi rapot' => ['post', '/nilai/koreksi/'.self::NISN_1],
         ];
     }
 

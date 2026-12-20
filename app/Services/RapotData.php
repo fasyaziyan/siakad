@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Rapot;
+use App\Models\RiwayatKelas;
 use Illuminate\Support\Collection;
 
 /**
@@ -14,7 +15,8 @@ use Illuminate\Support\Collection;
  *
  * label berisi kelas, tingkat, semester, tahun ajaran dan wali kelas rapot
  * itu (bukan kelas siswa sekarang). sekarang = semester yang sedang berjalan,
- * satu-satunya yang catatannya boleh diubah wali kelas.
+ * satu-satunya yang catatannya boleh diubah wali kelas, selama belum dikunci.
+ * riwayat = kelas siswa di semester itu, dengan status kuncinya.
  */
 final class RapotData
 {
@@ -27,7 +29,22 @@ final class RapotData
         public readonly array $label = [],
         public readonly ?string $idKuri = null,
         public readonly bool $sekarang = true,
+        public readonly ?RiwayatKelas $riwayat = null,
     ) {
+    }
+
+    public function terkunci(): bool
+    {
+        return $this->riwayat?->terkunci() ?? false;
+    }
+
+    /**
+     * Semester lalu yang kuncinya dibuka admin: nilai dan catatan boleh
+     * dikoreksi admin.
+     */
+    public function bolehDikoreksi(): bool
+    {
+        return ! $this->sekarang && ($this->riwayat?->exists ?? false) && $this->riwayat->dibuka();
     }
 
     /**
@@ -44,6 +61,10 @@ final class RapotData
             'label' => $this->label,
             'id_kuri' => $this->idKuri,
             'semester_sekarang' => $this->sekarang,
+            'rapot_terkunci' => $this->terkunci(),
+            'rapot_dibuka' => $this->riwayat?->dibuka() ?? false,
+            'boleh_koreksi' => $this->bolehDikoreksi(),
+            'riwayat' => $this->riwayat,
         ];
     }
 }

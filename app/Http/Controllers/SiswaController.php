@@ -9,6 +9,8 @@ use App\Models\Siswa;
 use App\Models\Kelas;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Nilai;
+use App\Services\KunciRapot;
 use App\Services\RapotService;
 use App\Support\DataTablesSql;
 use App\Support\PasswordAwal;
@@ -88,7 +90,8 @@ class SiswaController extends Controller
         $siswa->agama = $request->agama;
         $siswa->nama_ayah = $request->nama_ayah;
         $siswa->nama_ibu = $request->nama_ibu;
-        $siswa->id_kelas = $request->id_kelas;
+        // Kelas tidak diubah dari form ini, tapi lewat Pindah kelas atau
+        // Kenaikan kelas, supaya riwayat rapot tercatat dengan benar.
         $siswa->email = $request->email;
 
         if ($request->hasFile('foto')) {
@@ -106,6 +109,40 @@ class SiswaController extends Controller
         $siswa->update();
         return redirect()->route('siswa.index')->with('edit', 'Data Berhasil Diubah');
     }
+    /**
+     * Pindah kelas di semester yang sama (misalnya salah kelas atau pindah di
+     * tengah semester). Naik kelas ke semester baru lewat menu Semester.
+     */
+    public function pindah(Siswa $siswa){
+        $siswa->load('kelas.tingkat', 'kelas.kurikulum');
+        $kelas = $this->kelasPindah($siswa);
+        $nilai_terisi = Nilai::where('nisn', $siswa->nisn)->where('id_kuri', $siswa->kelas?->id_kuri)
+            ->where('id_kelas', $siswa->id_kelas)->whereNotNull('nilai')->count();
+        return view('siswa.pindah', compact('siswa', 'kelas', 'nilai_terisi'));
+    }
+
+    public function simpan_pindah(Request $request, KunciRapot $kunci, Siswa $siswa){
+        $request->validate(['id_kelas' => 'required'], ['id_kelas.required' => 'Pilih kelas tujuan!']);
+        $tujuan = $this->kelasPindah($siswa)->firstWhere('id_kelas', $request->input('id_kelas'));
+        if ($tujuan === null) {
+            return back()->withErrors(['id_kelas' => 'Kelas tujuan harus kelas lain di semester yang sama.']);
+        }
+        if ($kunci->terkunci($siswa->nisn, $tujuan->id_kuri)) {
+            return back()->withErrors(['id_kelas' => 'Rapot siswa ini di semester sekarang sudah dikunci.']);
+        }
+
+        $siswa->id_kelas = $tujuan->id_kelas;
+        $siswa->save();
+        return redirect()->route('siswa.index')->with('edit', 'Siswa dipindah ke kelas '.$tujuan->tingkat?->nama_tingkat.' '.$tujuan->nama_kelas);
+    }
+
+    private function kelasPindah(Siswa $siswa)
+    {
+        $idKuri = Kelas::whereKey($siswa->id_kelas)->value('id_kuri');
+        return Kelas::with('tingkat')->where('id_kuri', $idKuri)->whereNotNull('id_kuri')
+            ->where('id_kelas', '!=', $siswa->id_kelas)->get();
+    }
+
     public function destroy(Siswa $siswa){
         $this->hapusFoto('img/siswa', $siswa->foto);
         $siswa->delete();

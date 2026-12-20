@@ -67,12 +67,28 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label>Tahun Ajaran</label>
+                            @if ($semester_terkunci)
+                            {{-- Kelas sudah punya nilai: semester diganti lewat menu Semester. --}}
+                            <input type="hidden" name="id_kuri" value="{{ $kelas->id_kuri }}">
+                            <select class="form-control" disabled>
+                                @foreach ($kurikulum as $data)
+                                @if ($data->id_kuri == $kelas->id_kuri)
+                                <option selected>Semester {{ $data->semester }} {{ $data->tahun_ajaran }}</option>
+                                @endif
+                                @endforeach
+                            </select>
+                            <small class="text-muted">Kelas ini sudah punya nilai. Ganti semester lewat menu <a href="{{ route('semester.index') }}">Semester</a>.</small>
+                            @else
                             <select class="form-control js-example-basic-single" name="id_kuri">
                                 <option disabled selected>Pilih Tahun Ajaran</option>
                                 @foreach ($kurikulum as $data)
                                 <option value="{{ $data->id_kuri }}" {{ $data->id_kuri == $kelas->id_kuri ? 'selected' : '' }}>Semester {{ $data->semester }} {{ $data->tahun_ajaran }}</option>
                                 @endforeach
                             </select>
+                            @endif
+                            @error('id_kuri')
+                            <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
                     </div>
                 </div>
