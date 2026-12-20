@@ -43,6 +43,7 @@
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
             ],
             'Pengaturan' => [
+                ['Persiapan Sekolah', 'persiapan.index', 'icon-[lucide--list-checks]', ['persiapan.*']],
                 ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
