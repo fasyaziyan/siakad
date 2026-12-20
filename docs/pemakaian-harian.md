@@ -1,0 +1,35 @@
+# Pemakaian harian: modul sekolah dan presensi harian
+
+Tahap 4 roadmap produk. Fitur di sini berupa **modul**: setiap sekolah menyalakan sendiri yang dipakainya di **Pengaturan → Modul** (`/pengaturan-modul`, admin). Semua modul bawaannya mati, jadi sekolah yang sudah berjalan tidak berubah sampai admin menyalakannya. Modul yang mati tidak muncul di menu, halamannya membalas 404, dan datanya tetap tersimpan.
+
+Modul disimpan di `sekolah.pengaturan['modul']` (`App\Support\ModulSekolah`). Route modul memakai middleware `modul:nama`.
+
+## Presensi harian
+
+Bagian 1 tahap 4. Menggantikan angka sakit, izin dan alpa yang diketik wali di rapot dan lembar absen kosong.
+
+- **Presensi Harian** (`/presensi`): daftar kelas yang boleh diisi akun itu dengan status hari ini (berapa siswa sudah diisi, berapa tidak hadir). Tanggal bisa dipilih.
+- **Isi satu kelas** (`/presensi/kelas/{kelas}?tanggal=`): tiap siswa aktif dengan pilihan H, S, I, A dan keterangan. Siswa yang belum diisi awalnya hadir, jadi biasanya cukup menandai yang tidak hadir lalu simpan. Bisa diubah lagi di hari yang sama, dan presensi satu tanggal bisa dihapus (misalnya hari libur yang terisi). Dibuat supaya enak dipakai dari HP.
+- **Rekap bulanan** (`/presensi/kelas/{kelas}/rekap?bulan=YYYY-MM`): tabel siswa × tanggal yang sudah diisi, dengan jumlah H, S, I, A di bulan itu.
+- **Yang boleh mengisi:** admin (semua kelas), wali kelas (kelasnya), dan **guru piket** yang dipilih admin di halaman Presensi Harian (semua kelas). Guru lain mendapat 403. Presensi tidak bergantung pada jadwal input nilai.
+- **Tanggal:** tidak boleh di masa depan, dan tidak sebelum semester kelas itu tercatat dimulai (riwayat kelas), supaya presensi tidak masuk ke semester yang salah. Presensi yang sudah tercatat di semester lain tidak bisa diubah dari kelas sekarang.
+- **Rapot dikunci:** siswa yang rapotnya sudah dikunci dilewati.
+- **Ke rapor:** setiap kali presensi disimpan atau dihapus, jumlah sakit, izin dan alpa siswa di semester itu ditulis ke `rapot`. Rapor, cetak, leger, cek kelengkapan dan daftar siswa perlu perhatian tetap membaca `rapot` seperti dulu.
+- **Wali kelas:** selama modul nyala, kotak sakit, izin dan alfa di halaman rapot siswa tidak bisa diketik lagi, dengan keterangan "dihitung dari presensi harian". Koreksi rapot lama oleh admin (setelah kunci dibuka) tetap bisa mengubah angkanya.
+- **Siswa:** menu **Presensi** (`/presensi-saya`) berisi jumlah hadir, sakit, izin dan alpa semester ini, dan daftar hari tidak hadir dengan keterangannya.
+
+**Sebaiknya dinyalakan di awal semester.** Begitu presensi satu kelas mulai diisi, angka sakit, izin dan alpa yang sudah diketik wali di semester itu diganti hitungan presensi (yang baru berisi hari-hari sejak presensi dipakai). Semester yang sudah lewat tidak tersentuh.
+
+Lembar absen kosong (Kelas → Absen) tetap ada untuk sekolah yang belum memakai presensi harian.
+
+Tabel baru: `presensi` (id_siswa, id_kelas, id_kuri, tanggal, status H/S/I/A, keterangan, oleh; unik per siswa per tanggal).
+
+### Deploy
+
+Migration: `2027_01_04_000000_create_presensi` (hanya membuat tabel baru, tidak mengubah data lama).
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Modul presensi masih mati. Nyalakan di Pengaturan → Modul kalau sekolah mau memakainya, lalu pilih guru piket di halaman Presensi Harian kalau perlu.
+
+Rollback: matikan modul dulu, lalu `php artisan migrate:rollback --step=1` menghapus tabel `presensi`. Angka ketidakhadiran yang sudah ditulis ke rapot tetap ada.
