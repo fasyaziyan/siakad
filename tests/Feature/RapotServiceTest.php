@@ -33,7 +33,7 @@ class RapotServiceTest extends TestCase
         $this->assertSame(['B', 'A'], $data->nilai->pluck('predikat')->all());
         $this->assertSame('Pertahankan prestasimu.', $data->nilai->first()->keterangan);
         $this->assertSame(['nilai', 'total', 'rata_rata', 'penilaian', 'catatan', 'label', 'id_kuri', 'semester_sekarang',
-            'rapot_terkunci', 'rapot_dibuka', 'boleh_koreksi', 'riwayat', 'ekskul', 'kokurikuler'], array_keys($data->toView()));
+            'rapot_terkunci', 'rapot_dibuka', 'boleh_koreksi', 'riwayat', 'ekskul', 'kokurikuler', 'rapor'], array_keys($data->toView()));
     }
 
     public function test_rapot_per_kurikulum_sama_dengan_kurikulum_sekarang(): void

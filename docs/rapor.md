@@ -102,3 +102,23 @@ Migration: `2027_01_02_000000_create_kokurikuler` (tabel baru saja).
 3. Tambahkan kegiatan kokurikuler semester ini, kelas dan dimensinya, lalu koordinator mengisi capaian.
 
 Rollback: `php artisan migrate:rollback --step=1` menghapus ketiga tabel.
+
+## Pengaturan rapor
+
+Bagian 5a tahap 3. Tiap sekolah mengatur bentuk rapornya sendiri di **Pengaturan → Rapor** (`/pengaturan-rapor`, admin). Disimpan di `sekolah.pengaturan['rapor']`, tanpa migrasi.
+
+- **Komponen rapor**: kokurikuler, ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan tanda tangan orang tua/wali bisa dimatikan. Intrakurikuler selalu ada. Komponen yang dimatikan tidak tampil di halaman rapor (admin, wali, siswa) maupun cetakannya, dan datanya tetap tersimpan. Huruf bagian di cetak rapor mengikuti komponen yang dipakai (misalnya tanpa kokurikuler: B. Ekstrakurikuler, C. Ketidakhadiran, D. Catatan Wali Kelas).
+- Menyimpan catatan wali atau koreksi admin tidak mengubah isian komponen yang dimatikan, jadi isian lama tidak terhapus.
+- **Kolom tambahan**: kriteria dan predikat di tabel intrakurikuler cetak rapor. Bawaannya mati, sesuai format Kurikulum Merdeka.
+- **Ukuran kertas**: A4 (bawaan) atau F4/Folio (215 x 330 mm).
+- **Tempat tanda tangan**: misalnya "Kediri", ditulis di atas tanda tangan kepala sekolah diikuti tanggal rapor.
+- Kop, kepala sekolah dan NIP-nya tetap dari **Identitas Sekolah**.
+
+Sekolah yang belum mengatur apa pun mendapat rapor seperti sebelumnya: semua komponen nyala, A4, tanpa kolom kriteria dan predikat. Bedanya hanya ketidakhadiran dan catatan wali kelas sekarang bagian berhuruf (D dan E) di bawah ekstrakurikuler.
+
+### Deploy
+
+Tanpa migrasi.
+
+1. `git pull`, `php artisan optimize:clear`.
+2. Buka Pengaturan → Rapor dan sesuaikan dengan rapor sekolah.

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
+use App\Support\PengaturanRapor;
 use App\Support\Penilaian;
 use Illuminate\Support\Collection;
 
@@ -21,6 +22,7 @@ use Illuminate\Support\Collection;
  * riwayat = kelas siswa di semester itu, dengan status kuncinya.
  * ekskul = kegiatan ekstrakurikuler siswa di semester itu (nama, predikat,
  * keterangan). kokurikuler = kegiatan kokurikuler dengan deskripsi capaiannya.
+ * rapor = bentuk rapor sekolah (komponen yang dipakai, kertas, tempat).
  */
 final class RapotData
 {
@@ -36,6 +38,7 @@ final class RapotData
         public readonly ?RiwayatKelas $riwayat = null,
         public readonly Collection $ekskul = new Collection(),
         public readonly Collection $kokurikuler = new Collection(),
+        public readonly ?PengaturanRapor $rapor = null,
     ) {
     }
 
@@ -73,6 +76,7 @@ final class RapotData
             'riwayat' => $this->riwayat,
             'ekskul' => $this->ekskul,
             'kokurikuler' => $this->kokurikuler,
+            'rapor' => $this->rapor ?? PengaturanRapor::untuk(),
         ];
     }
 }
