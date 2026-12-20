@@ -222,6 +222,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
         Route::middleware('jadwal.aktif')->group(function () {
             Route::get('/mapel/{mapel}', [NilaiController::class, 'shownilai'])->name('nilai.show');
             Route::post('/mapel/create', [NilaiController::class, 'store'])->name('nilai.store');
+            // Tujuan pembelajaran mapel ini di semester berjalan.
+            Route::post('/mapel/{mapel}/tujuan', [NilaiController::class, 'simpanTujuan'])->name('nilai.tujuan');
             Route::post('/update', [NilaiController::class, 'update'])->name('nilai.update');
         });
     });

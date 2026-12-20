@@ -11,6 +11,8 @@ use App\Models\Sekolah;
  *   punya kriteria sendiri (mata_pelajaran.kriteria); yang kosong memakai ini.
  *   Menggantikan satu KKM untuk semua mapel (tabel kkm lama).
  * - predikat: batas bawah predikat A, B dan C; di bawah C adalah D.
+ * - bobot_tp: bobot (persen) rata-rata sumatif tujuan pembelajaran di nilai
+ *   akhir; sisanya bobot sumatif akhir semester.
  *
  * Sekolah yang belum mengaturnya memakai BAWAAN.
  */
@@ -20,6 +22,7 @@ final class Penilaian
         'kriteria' => 75,
         // Sama dengan batas yang dulu ditulis langsung di cetak rapor.
         'predikat' => ['A' => 90, 'B' => 75, 'C' => 70],
+        'bobot_tp' => 50,
     ];
 
     /** Predikat dari yang tertinggi; di bawah batas C adalah D. */
@@ -50,6 +53,7 @@ final class Penilaian
         return new self([
             'kriteria' => (int) ($data['kriteria'] ?? self::BAWAAN['kriteria']),
             'predikat' => array_map('intval', $predikat),
+            'bobot_tp' => max(0, min(100, (int) ($data['bobot_tp'] ?? self::BAWAAN['bobot_tp']))),
         ]);
     }
 
@@ -69,6 +73,38 @@ final class Penilaian
     public function batasPredikat(): array
     {
         return $this->data['predikat'];
+    }
+
+    /** Bobot (persen) rata-rata sumatif tujuan pembelajaran di nilai akhir. */
+    public function bobotTp(): int
+    {
+        return $this->data['bobot_tp'];
+    }
+
+    /** Bobot (persen) sumatif akhir semester di nilai akhir. */
+    public function bobotSas(): int
+    {
+        return 100 - $this->data['bobot_tp'];
+    }
+
+    /**
+     * Nilai akhir dari rata-rata sumatif tujuan pembelajaran dan sumatif akhir
+     * semester, dibulatkan. Kalau salah satunya kosong, yang ada dipakai
+     * penuh; keduanya kosong: null.
+     */
+    public function nilaiAkhir(int|float|null $rataTp, int|float|null $sas): ?int
+    {
+        if ($rataTp === null && $sas === null) {
+            return null;
+        }
+        if ($rataTp === null) {
+            return (int) round($sas);
+        }
+        if ($sas === null) {
+            return (int) round($rataTp);
+        }
+
+        return (int) round(($rataTp * $this->bobotTp() + $sas * $this->bobotSas()) / 100);
     }
 
     /** Predikat A sampai D untuk satu nilai; null kalau nilainya kosong. */

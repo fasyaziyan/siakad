@@ -8,9 +8,12 @@ use App\Models\Kelas;
 use App\Models\Jadwal;
 use App\Models\LogKunciRapot;
 use App\Models\RiwayatKelas;
+use App\Models\TujuanPembelajaran;
 use App\Services\KunciRapot;
 use App\Services\RapotService;
+use App\Services\RincianNilai;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Support\DataTablesSql;
 use App\Support\Penilaian;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
@@ -20,16 +23,28 @@ use Illuminate\Support\Carbon;
 
 class NilaiController extends Controller
 {
-    public function store(Request $request){
+    public function store(Request $request, RincianNilai $rincian){
         $request->validate([
             'id_mapel' => 'required|array|min:1',
             'id_siswa' => 'required|array',
-            'nilai' => 'required|array',
+            'nilai' => 'nullable|array',
             // Boleh kosong (belum dinilai), selain itu angka bulat 0-100.
             'nilai.*' => 'nullable|integer|between:0,100',
+            'tp' => 'nullable|array',
+            'tp.*' => 'nullable|array',
+            'tp.*.*' => 'nullable|integer|between:0,100',
+            'sas' => 'nullable|array',
+            'sas.*' => 'nullable|integer|between:0,100',
+            'deskripsi' => 'nullable|array',
+            'deskripsi.*' => 'nullable|string|max:1000',
         ], [
             'nilai.*.integer' => 'Nilai harus angka bulat.',
             'nilai.*.between' => 'Nilai harus 0 sampai 100.',
+            'tp.*.*.integer' => 'Nilai harus angka bulat.',
+            'tp.*.*.between' => 'Nilai harus 0 sampai 100.',
+            'sas.*.integer' => 'Nilai harus angka bulat.',
+            'sas.*.between' => 'Nilai harus 0 sampai 100.',
+            'deskripsi.*.max' => 'Deskripsi paling panjang 1000 huruf.',
         ]);
 
         // Form mengirim id_mapel per baris; semuanya harus mapel yang sama.
@@ -47,24 +62,93 @@ class NilaiController extends Controller
         $siswaKelas = Siswa::aktif()->where('id_kelas', $id_kelas)->pluck('id_siswa')->map(fn ($id) => (string) $id)->all();
 
         $idSiswa = $request->input('id_siswa');
-        $nilai = $request->input('nilai');
-        foreach ($nilai as $item => $value) {
-            if (! in_array((string) ($idSiswa[$item] ?? ''), $siswaKelas, true)) {
+        foreach ($idSiswa as $item => $value) {
+            if (! in_array((string) $value, $siswaKelas, true)) {
                 abort(422, 'Siswa tidak terdaftar di kelas mapel ini.');
             }
         }
 
-        $terkunci = app(KunciRapot::class)->siswaTerkunci($id_kuri, array_map(fn ($item) => (string) ($idSiswa[$item] ?? ''), array_keys($nilai)));
+        $terkunci = app(KunciRapot::class)->siswaTerkunci($id_kuri, array_map(fn ($id) => (string) $id, array_values($idSiswa)));
         if ($terkunci->isNotEmpty()) {
             $nama = Siswa::whereIn('id_siswa', $terkunci)->orderBy('nama')->pluck('nama');
             abort(422, 'Rapot semester ini sudah dikunci untuk: '.$nama->implode(', ').'.');
         }
 
-        foreach ($nilai as $item => $value) {
-            Nilai::updateOrCreate(['id_siswa' => $idSiswa[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
+        $penilaian = Penilaian::untuk();
+        $kriteria = $this->kriteria($mapel);
+        $tujuan = $rincian->tujuan($mapel, $id_kuri);
+        $nilai = $request->input('nilai', []);
+        $deskripsi = $request->input('deskripsi', []);
+        $akhir = [];
+
+        DB::transaction(function () use ($idSiswa, $tujuan, $rincian, $mapel, $id_kuri, $id_kelas, $request, $nilai, $deskripsi, $penilaian, $kriteria, &$akhir) {
+            foreach ($idSiswa as $item => $satu) {
+                if ($tujuan->isNotEmpty()) {
+                    // Nilai akhir dihitung dari tujuan pembelajaran dan sumatif akhir semester.
+                    $akhir[$item] = $rincian->simpanSiswa($mapel, $id_kuri, (string) $satu, $tujuan,
+                        (array) $request->input('tp.'.$item, []), $request->input('sas.'.$item), $deskripsi[$item] ?? null, $penilaian, $kriteria);
+                    continue;
+                }
+
+                $akhir[$item] = $nilai[$item] ?? null;
+                $data = ['id_kelas' => $id_kelas, 'nilai' => $akhir[$item]];
+                if (array_key_exists($item, $deskripsi)) {
+                    $data['deskripsi'] = RincianNilai::deskripsiDisimpan($deskripsi[$item], null);
+                }
+                Nilai::updateOrCreate(['id_siswa' => $satu, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], $data);
+            }
+        });
+
+        return redirect()->route('raport.mapel')->with('success', $this->ringkasanNilai($mapel, $akhir));
+    }
+
+    /**
+     * Tujuan pembelajaran mapel ini di semester berjalan: ubah teks, hapus,
+     * atau tambah satu. Nilai akhir siswa dihitung ulang (rapot yang dikunci
+     * tidak berubah).
+     */
+    public function simpanTujuan(Request $request, RincianNilai $rincian, KunciRapot $kunci, Mapel $mapel){
+        $this->authorize('inputNilai', $mapel);
+        $data = $request->validate([
+            'tujuan' => 'nullable|array',
+            'tujuan.*' => 'nullable|string|max:500',
+            'hapus' => 'nullable|array',
+            'baru' => 'nullable|string|max:500',
+        ], [
+            'tujuan.*.max' => 'Tujuan pembelajaran paling panjang 500 huruf.',
+            'baru.max' => 'Tujuan pembelajaran paling panjang 500 huruf.',
+        ]);
+
+        $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->value('id_kuri');
+        $tujuan = $rincian->tujuan($mapel, $id_kuri)->keyBy(fn ($tp) => (string) $tp->id);
+        $hapus = collect($data['hapus'] ?? [])->map(fn ($id) => (string) $id)->intersect($tujuan->keys());
+        $baru = trim((string) ($data['baru'] ?? ''));
+
+        if ($baru !== '' && $tujuan->count() - $hapus->count() >= RincianNilai::MAKS_TUJUAN) {
+            return back()->withErrors(['baru' => 'Paling banyak '.RincianNilai::MAKS_TUJUAN.' tujuan pembelajaran per mapel.'])->withInput();
         }
 
-        return redirect()->route('raport.mapel')->with('success', $this->ringkasanNilai($mapel, $nilai));
+        DB::transaction(function () use ($data, $tujuan, $hapus, $baru, $mapel, $id_kuri) {
+            foreach ($data['tujuan'] ?? [] as $id => $teks) {
+                $tp = $tujuan->get((string) $id);
+                $teks = trim((string) $teks);
+                if ($tp !== null && $teks !== '' && ! $hapus->contains((string) $id)) {
+                    $tp->update(['deskripsi' => $teks]);
+                }
+            }
+            $tujuan->only($hapus->all())->each->delete();
+            if ($baru !== '') {
+                TujuanPembelajaran::create([
+                    'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri, 'deskripsi' => $baru,
+                    'urutan' => (int) $tujuan->max('urutan') + 1,
+                ]);
+            }
+        });
+
+        $siswa = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->pluck('id_siswa');
+        $rincian->hitungUlang($mapel, $id_kuri, $siswa->diff($kunci->siswaTerkunci($id_kuri, $siswa)), Penilaian::untuk());
+
+        return redirect()->route('nilai.show', $mapel)->with('success', 'Tujuan pembelajaran disimpan.');
     }
 
     /**
@@ -90,7 +174,7 @@ class NilaiController extends Controller
         return Penilaian::untuk()->kriteriaMapel($mapel->mataPelajaran?->kriteria);
     }
     
-    public function shownilai (Request $request, KunciRapot $kunci, Mapel $mapel){
+    public function shownilai (Request $request, KunciRapot $kunci, RincianNilai $rincian, Mapel $mapel){
         $this->authorize('inputNilai', $mapel);
         $siswa2 = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->select('id_siswa')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
@@ -100,9 +184,17 @@ class NilaiController extends Controller
         $terkunci = $terkunci->map(fn ($n) => (string) $n)->all();
         $siswa = Siswa::aktif()->where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
-        $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.id_siswa', '=', 'siswa.id_siswa')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')->get();
+        $detnilai = Siswa::aktif()->leftJoin('detnilai', 'detnilai.id_siswa', '=', 'siswa.id_siswa')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $mapel->id_kelas)->where('detnilai.id_mapel', $mapel->id_mapel)->where('detnilai.id_kuri', '=', $id_kuri->id_kuri)->orderBy('siswa.nama', 'asc')
+            ->select('siswa.*', 'detnilai.nilai', 'detnilai.nilai_sas', 'detnilai.deskripsi')->get();
         $kriteria = $this->kriteria($mapel);
-        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kriteria'));
+        $penilaian = Penilaian::untuk();
+        $tujuan = $rincian->tujuan($mapel, $id_kuri->id_kuri);
+        $nilaiTp = $rincian->nilaiTp($tujuan, $detnilai->pluck('id_siswa'));
+        // Deskripsi otomatis tiap siswa (isian deskripsi yang kosong memakai ini).
+        $otomatis = $detnilai->mapWithKeys(fn ($data) => [(string) $data->id_siswa => RincianNilai::deskripsiOtomatis(
+            $tujuan->map(fn ($tp) => [$tp->deskripsi, $nilaiTp[(string) $data->id_siswa][$tp->id] ?? null])->all(), $kriteria, $penilaian,
+        )]);
+        return view('guru_new.nilai', compact('mapel', 'siswa', 'jml', 'detnilai', 'terkunci', 'kriteria', 'penilaian', 'tujuan', 'nilaiTp', 'otomatis'));
     }
 
     public function show (Request $request){

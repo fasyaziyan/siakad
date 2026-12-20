@@ -30,6 +30,13 @@
             @enderror
         </x-card>
 
+        <x-card judul="Nilai akhir" keterangan="Untuk mapel yang memakai tujuan pembelajaran (TP). Mapel tanpa TP diisi nilai akhirnya langsung oleh guru.">
+            <div class="grid gap-x-6 md:grid-cols-2">
+                <x-input label="Bobot rata-rata nilai TP (%)" name="bobot_tp" type="number" min="0" max="100" :value="old('bobot_tp', $penilaian->bobotTp())"
+                    :bantuan="'Sisanya ('.$penilaian->bobotSas().'% sekarang) untuk sumatif akhir semester. Kalau salah satunya belum diisi, nilai yang ada dipakai penuh.'" />
+            </div>
+        </x-card>
+
         <x-card judul="Kriteria per mata pelajaran" keterangan="Kosongkan untuk memakai kriteria bawaan. Rapor yang sudah dikunci tetap memakai kriteria saat dikunci.">
             @if ($mataPelajaran->isEmpty())
             <p class="text-sm text-base-content/60">Belum ada mata pelajaran aktif. Tambahkan dulu di menu <a class="link" href="{{ route('mata-pelajaran.index') }}">Mata Pelajaran</a>.</p>
