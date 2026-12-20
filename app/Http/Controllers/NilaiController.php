@@ -46,7 +46,7 @@ class NilaiController extends Controller
         }
 
         foreach ($nilai as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_kelas' => $id_kelas, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['nilai' => $value]);
+            Nilai::updateOrCreate(['nisn' => $nisn[$item], 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas, 'nilai' => $value]);
         }
         return redirect()->route('raport.mapel')->with('success', 'Data Nilai Berhasil Ditambahkan');
     }
@@ -57,7 +57,7 @@ class NilaiController extends Controller
         $siswa2 = Siswa::where('id_kelas', $mapel->id_kelas)->select('nisn')->get();
         $id_kuri = Kelas::where('id_kelas', $mapel->id_kelas)->select('id_kuri')->first();
         foreach ($siswa2 as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $value->nisn, 'id_kelas' => $mapel->id_kelas, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri->id_kuri]);
+            Nilai::firstOrCreate(['nisn' => $value->nisn, 'id_mapel' => $mapel->id_mapel, 'id_kuri' => $id_kuri->id_kuri], ['id_kelas' => $mapel->id_kelas]);
         }
         $siswa = Siswa::where('id_kelas', $mapel->id_kelas)->get();
         $jml = $siswa->count();
@@ -94,7 +94,7 @@ class NilaiController extends Controller
             $mapel3[] = $value->id_mapel;
         }
         foreach ($mapel3 as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $nisn, 'id_kelas' => $id_kelas, 'id_mapel' => $value, 'id_kuri' => $id_kuri]);
+            Nilai::firstOrCreate(['nisn' => $nisn, 'id_mapel' => $value, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
         }
         Rapot::updateOrCreate(['nisn' => $nisn, 'id_kelas' => $id_kelas, 'id_kuri' => $id_kuri]);
         $nilai = Mapel::leftJoin('detnilai', 'mapel.id_mapel', '=', 'detnilai.id_mapel')->leftjoin('rapot', 'rapot.nisn', '=', 'detnilai.nisn')->where('mapel.id_kelas', '=', $id_kelas)->where('detnilai.nisn', '=', $nisn)->where('detnilai.id_kuri', '=', $id_kuri)->where('rapot.nisn', '=', $nisn)->where('rapot.id_kuri', '=', $id_kuri)->where('rapot.id_kelas', '=', $id_kelas)->get();
@@ -136,7 +136,7 @@ class NilaiController extends Controller
             $siswa2[] = $value->nisn;
         }
         foreach ($siswa2 as $item => $value) {
-            Nilai::updateOrCreate(['nisn' => $value, 'id_kelas' => $id_kelas, 'id_mapel' => $id_mapel, 'id_kuri' => $id_kuri]);
+            Nilai::firstOrCreate(['nisn' => $value, 'id_mapel' => $id_mapel, 'id_kuri' => $id_kuri], ['id_kelas' => $id_kelas]);
         }
         $nilai = Siswa::leftJoin('detnilai', 'detnilai.nisn', '=', 'siswa.nisn')->leftjoin('mapel', 'detnilai.id_mapel', '=', 'mapel.id_mapel')->where('siswa.id_kelas' , $id_kelas)->where('detnilai.id_mapel', $id_mapel)->orderBy('siswa.nama', 'asc')->get();
         // dd($nilai);

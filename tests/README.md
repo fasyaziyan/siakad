@@ -21,7 +21,13 @@ Setiap tes mulai dari database kosong yang dibuat di `tests/Concerns/BuildsSiaka
 
 Semua password-nya `password`.
 
-Skema tidak dibuat dari migration karena `php artisan migrate` di database kosong masih gagal (lihat bagian bawah). Kalau migration sudah diperbaiki, `BuildsSiakadSchema` bisa diganti trait `RefreshDatabase` bawaan Laravel.
+Skema dibuat dari migration di `database/migrations` (trait `RefreshDatabase`), jadi setiap kali tes jalan, migration juga ikut dibuktikan bisa jalan di database kosong.
+
+Tes juga bisa dijalankan di MySQL/MariaDB, dengan database kosong khusus tes (isinya dihapus):
+
+```
+DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php artisan test
+```
 
 ## Yang dites
 
@@ -37,12 +43,14 @@ Skema tidak dibuat dari migration karena `php artisan migrate` di database koson
 | `HakAksesTest` | Tiap role hanya bisa membuka menunya sendiri (role lain 403): siswa dan guru tidak bisa membuka menu admin, guru hanya mengisi nilai mapelnya sendiri, wali kelas hanya membuka siswa kelasnya, input nilai dan catatan rapot ditolak saat jadwal tidak aktif |
 | `ModulLamaTest` | URL modul lama yang sudah dihapus (`/rapot/create`, `/coba`, `/spp`, dst.) membalas 404 |
 | `FotoDanPasswordTest` | Input `oldfoto` tidak bisa menghapus file lain, `default.png` tidak ikut terhapus, password awal akun baru acak, perintah `siakad:password-default` |
+| `MigrasiTest` | Baseline membuat semua tabel, tidak mengubah tabel yang sudah ada dan tidak menghapus apa pun saat rollback; unique index menolak nilai dan rapot ganda; migration unique berhenti kalau masih ada baris ganda |
+| `BarisGandaTest` | Perintah `siakad:baris-ganda`: menampilkan baris ganda, `--hapus` menyisakan baris yang terakhir diubah dan menyimpan salinan JSON, bisa dibatalkan |
+| `RelasiModelTest` | Relasi `hasMany` di Guru, Kelas, Kurikulum dan Siswa (dulu salah ketik `hashMany`) |
 
 ## Belum dites
 
 Modul rapot lama (`RaportController`, `/rapot`, `/rapot/create*`, `/rapot/cetak`, `/rapot/nilaikurang`), `/coba`, `/mapel/json`, `/spp`, `/staff` dan `/users` sudah dihapus karena rusak dan tidak dipakai lagi. Rapot sekarang lewat menu nilai (admin), wali kelas dan siswa.
 
 - Form tambah/edit/hapus (guru, siswa, kelas, mapel, dst.) belum dites.
-- `php artisan migrate` di database kosong gagal: migration `2021_12_08_010046_edii_table_siswa` menambah `email`/`password` ke `siswa` untuk kedua kalinya, dan dua migration `rapot` dari Des 2021 jalan sebelum `create_rapot` (2022).
+- Di database yang punya foreign key (seperti hasil migration), hapus guru yang masih mengajar mapel atau siswa yang sudah punya nilai/rapot ditolak database dan berakhir error 500. Kelas dan kurikulum yang masih dipakai kemungkinan sama.
 
-Catatan: SQLite tidak membedakan huruf besar/kecil nama tabel, jadi tes tidak menangkap `DB::table('Kelas')` di sidebar yang gagal di MySQL Linux.

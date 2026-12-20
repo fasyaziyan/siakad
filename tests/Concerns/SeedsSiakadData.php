@@ -39,7 +39,9 @@ trait SeedsSiakadData
         $now = now();
         $password = Hash::make(self::PASSWORD);
 
-        $this->admin = User::create([
+        // id tetap 1 (dipakai URL /admin/edit/1), juga di MySQL yang tidak mengulang auto-increment.
+        $this->admin = User::forceCreate([
+            'id' => 1,
             'name' => 'Admin Sekolah',
             'email' => 'admin@siakad.test',
             'password' => $password,
