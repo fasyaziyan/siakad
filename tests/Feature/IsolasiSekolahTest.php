@@ -42,6 +42,7 @@ class IsolasiSekolahTest extends TestCase
             'kelas' => self::B_KELAS,
             'id_kelas' => self::B_KELAS,
             'mapel' => self::B_MAPEL,
+            'mataPelajaran' => $this->bMataPelajaran,
             'kurikulum' => self::B_KURIKULUM,
             'id_kuri' => self::B_KURIKULUM,
             'tingkat' => self::B_TINGKAT,
@@ -229,8 +230,8 @@ class IsolasiSekolahTest extends TestCase
         ])->assertSessionHasErrors(['id_tingkat', 'id_wali', 'id_kuri']);
 
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/mapel', [
-            'nama_mapel' => 'IPA', 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
-        ])->assertSessionHasErrors(['id_guru', 'id_kelas']);
+            'id_mata_pelajaran' => $this->bMataPelajaran, 'id_guru' => self::B_GURU, 'id_kelas' => self::B_KELAS,
+        ])->assertSessionHasErrors(['id_mata_pelajaran', 'id_guru', 'id_kelas']);
 
         $this->assertSame(0, DB::table('siswa')->where('nisn', '0012399999')->count());
         $this->assertSame(self::GURU_WALI, DB::table('kelas')->where('id_kelas', self::KELAS)->value('id_wali'));
@@ -384,7 +385,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(15, $tabel);
+        $this->assertCount(16, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

@@ -5,7 +5,7 @@ Siakad dipakai banyak sekolah dalam **satu aplikasi dan satu database**. Setiap 
 ## Cara kerjanya
 
 - **Tabel `sekolah`**: identitas tiap sekolah (nama, NPSN, jenjang, naungan, kop dan penanda tangan rapor) dan alamat yang membukanya (`slug` untuk subdomain, atau `domain` sendiri).
-- **`sekolah_id` di 15 tabel**: `users`, `guru`, `siswa`, `kurikulum`, `tingkat`, `kelas`, `mapel`, `detail_kelas`, `detail_guru`, `kkm`, `rapot`, `detnilai`, `jadwal`, `riwayat_kelas`, `log_kunci_rapot`. Kolomnya wajib diisi dan foreign key ke `sekolah`.
+- **`sekolah_id` di 16 tabel**: `users`, `guru`, `siswa`, `kurikulum`, `tingkat`, `kelas`, `mapel`, `mata_pelajaran`, `detail_kelas`, `detail_guru`, `kkm`, `rapot`, `detnilai`, `jadwal`, `riwayat_kelas`, `log_kunci_rapot`. Kolomnya wajib diisi dan foreign key ke `sekolah`.
 - **Sekolah dari alamat** (`App\Http\Middleware\TentukanSekolah`, jalan sebelum login dan route model binding):
   1. subdomain `{slug}.{SIAKAD_DOMAIN}`, misalnya `mtsalfajar.siakad.id`;
   2. domain sekolah sendiri (kolom `sekolah.domain`);
