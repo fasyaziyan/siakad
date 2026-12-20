@@ -11,7 +11,7 @@ class Nilai extends Model
 
     protected $primaryKey = 'id';
     protected $table = 'detnilai';
-    protected $fillable = ['id_siswa', 'id_kelas', 'id_mapel', 'nilai', 'id_kuri'];
+    protected $fillable = ['id_siswa', 'id_kelas', 'id_mapel', 'nilai', 'id_kuri', 'nilai_sas', 'deskripsi'];
 
     public $incrementing = false;
 

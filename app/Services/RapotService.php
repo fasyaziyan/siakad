@@ -297,6 +297,7 @@ class RapotService
             ->selectRaw('detnilai.id AS id_detnilai')
             ->selectRaw('mata_pelajaran.kode AS kode_mapel')
             ->selectRaw('mata_pelajaran.kriteria AS kriteria_mapel')
+            ->selectRaw('mata_pelajaran.kelompok AS kelompok_mapel')
             ->selectRaw('rapot.kkm AS kriteria_rapot')
             // Urutan rapor dari katalog mata pelajaran; mapel tanpa katalog di belakang.
             ->orderByRaw('CASE WHEN mata_pelajaran.urutan IS NULL THEN 1 ELSE 0 END')
@@ -313,6 +314,15 @@ class RapotService
                 ? (int) ($baris->snapshot_kriteria ?? $baris->kriteria_rapot)
                 : $penilaian->kriteriaMapel($baris->kriteria_mapel);
             $baris->predikat = $penilaian->predikat($baris->nilai);
+        }
+
+        // Deskripsi capaian: yang ditulis guru (atau disalin saat dikunci), atau
+        // dibuat otomatis dari tujuan pembelajaran tertinggi dan terendah.
+        $tanpaDeskripsi = $nilai->filter(fn ($b) => $b->deskripsi === null && $b->id_mapel !== null)
+            ->mapWithKeys(fn ($b) => [(string) $b->id_mapel => $b->kriteria])->all();
+        $otomatis = $tanpaDeskripsi === [] ? [] : app(RincianNilai::class)->deskripsiSiswa($siswa->id_siswa, $idKuri, $tanpaDeskripsi, $penilaian);
+        foreach ($nilai as $baris) {
+            $baris->deskripsi_capaian = $baris->deskripsi ?? ($otomatis[(string) $baris->id_mapel] ?? null);
         }
 
         $total = $nilai->sum('nilai');

@@ -56,21 +56,15 @@ class KriteriaPenilaianTest extends TestCase
         $this->assertSame(['A' => 95, 'B' => 75, 'C' => 70], $penilaian->batasPredikat(), 'batas yang sudah disimpan tidak kembali ke bawaan');
     }
 
-    public function test_cetak_rapor_memakai_kriteria_tiap_mapel_dan_predikat(): void
+    public function test_rapor_memakai_kriteria_tiap_mapel_dan_predikat(): void
     {
         MataPelajaran::whereKey($this->mpBindo)->update(['kriteria' => 65]);
         Penilaian::simpan($this->sekolah, ['predikat' => ['A' => 95, 'B' => 79, 'C' => 69]]);
 
-        $siswa = Siswa::findOrFail(self::SISWA_1);
-        $rapot = app(RapotService::class)->kelasSekarang($siswa);
-        $html = view('rapot.cetak', $rapot->toView() + ['siswa' => $siswa, 'no' => 1])->render();
-
         // Budi: Bahasa Indonesia 70 (kriteria 65, C), Matematika 80 (kriteria 75, B).
-        $this->assertStringContainsString('KRITERIA', $html);
-        $this->assertStringNotContainsString('KKM', $html);
-        $this->assertMatchesRegularExpression('/Bahasa Indonesia.*?65.*?70.*?TUNTAS.*?C/s', $html);
-        $this->assertMatchesRegularExpression('/Matematika.*?75.*?80.*?TUNTAS.*?B/s', $html);
-        $this->assertStringNotContainsString('TIDAK TUNTAS', $html);
+        $this->actingAs($this->admin, 'user')->get('/nilai/show/'.self::SISWA_1)
+            ->assertOk()
+            ->assertSeeInOrder(['Bahasa Indonesia', '65', '70', 'C', 'Matematika', '75', '80', 'B']);
     }
 
     public function test_halaman_rapot_admin_menampilkan_kriteria_dan_predikat(): void

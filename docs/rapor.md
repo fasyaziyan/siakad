@@ -34,3 +34,27 @@ Migration: `2026_12_30_000000_kriteria_penilaian`.
 4. `php artisan up`. Login sebagai admin, buka **Pengaturan → Penilaian**, cek kriteria bawaan (harus sama dengan KKM lama), lalu isi kriteria mata pelajaran yang berbeda dan batas predikat kalau sekolah memakai batas lain.
 
 Rollback: `php artisan migrate:rollback --step=1` membuat tabel `kkm` lagi dari kriteria bawaan tiap sekolah dan menghapus kedua kolom baru. Kriteria per mata pelajaran dan batas predikat yang sudah diatur hilang.
+
+## Rincian penilaian, nilai akhir dan deskripsi capaian
+
+Bagian 2 tahap 3. Guru mapel mengisi nilai lebih rinci di halaman input nilai (`/rapot/mapel/{mapel}`), selama jadwal input nilai aktif.
+
+- **Tujuan pembelajaran (TP)**: kartu di atas tabel nilai. Guru menambah TP satu per satu (paling banyak 12 per mapel per semester, 500 huruf), mengubah teksnya, atau menghapusnya. TP milik satu mapel kelas di semester berjalan; semester baru mulai tanpa TP.
+- **Tanpa TP**, cara lama tetap: guru mengisi nilai akhir langsung, ditambah kolom deskripsi capaian.
+- **Dengan TP**, tabel berisi kolom TP1, TP2, dst., SAS (sumatif akhir semester), nilai akhir (dihitung langsung selagi mengetik) dan deskripsi. Nilai akhir = rata-rata nilai TP yang terisi × bobot TP + SAS × sisa bobot, dibulatkan. Kalau salah satunya kosong, yang ada dipakai penuh. Bobot diatur admin di **Pengaturan → Penilaian** (bawaan 50%).
+- Menambah atau menghapus TP menghitung ulang nilai akhir siswa yang sudah punya nilai TP atau SAS. Nilai akhir yang diisi langsung sebelum ada TP tidak berubah sampai guru mengisi nilai TP atau SAS siswa itu. Rapor yang sudah dikunci tidak ikut berubah.
+- **Deskripsi capaian otomatis** dari nilai TP: TP tertinggi menjadi "Menunjukkan penguasaan yang sangat baik dalam …" (di atas batas predikat A) atau "yang baik dalam …" (mencapai kriteria); TP terendah menjadi "Perlu bantuan dalam …" (di bawah kriteria) atau "Perlu peningkatan dalam …". Teks otomatis tampil sebagai petunjuk di kotak deskripsi. Guru boleh menulis deskripsi sendiri; kotak yang dikosongkan atau berisi teks yang sama dengan yang otomatis tetap otomatis (ikut berubah kalau nilai berubah).
+- Tutup semester menyalin deskripsi otomatis ke rapor yang dikunci, jadi TP yang diubah kemudian tidak mengubah rapor lama.
+- **Rapor**: tabel rapor admin, wali kelas dan siswa punya kolom Nilai Akhir dan Capaian Kompetensi. **Cetak rapor** sekarang memakai format Kurikulum Merdeka: bagian A. Intrakurikuler dengan kolom No, Mata Pelajaran, Nilai Akhir dan Capaian Kompetensi, dikelompokkan menurut kelompok mata pelajaran (Agama, Umum, Muatan lokal, Pilihan) sesuai katalog. Kolom kriteria, predikat, jumlah dan rata-rata tidak dicetak lagi (masih tampil di halaman rapor). Baris "Pendidikan Agama" yang dulu selalu mengelompokkan empat mapel pertama dihapus.
+
+Tabel baru: `tujuan_pembelajaran` (id_mapel, id_kuri, urutan, deskripsi) dan `nilai_tp` (id_tp, id_siswa, nilai). Kolom baru `detnilai.nilai_sas` dan `detnilai.deskripsi`. `detnilai.nilai` tetap nilai akhir, jadi semua halaman lain (dashboard, nilai per mapel, kunci rapor) tidak berubah.
+
+### Deploy
+
+Migration: `2026_12_31_000000_rincian_penilaian` (hanya tabel dan kolom baru yang kosong; nilai lama tetap jadi nilai akhir).
+
+1. Backup database.
+2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Cek satu rapor di **Rapot Siswa** dan cetak PDF-nya untuk melihat format baru. Beri tahu guru bahwa deskripsi capaian sekarang bisa diisi, dan TP bisa ditambahkan di halaman input nilai.
+
+Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel dan kolom baru (nilai TP, SAS dan deskripsi hilang; nilai akhir tetap).
