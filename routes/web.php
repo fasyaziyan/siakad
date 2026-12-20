@@ -6,6 +6,7 @@ use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KelasController;
+use App\Http\Controllers\KokurikulerController;
 use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MapelController;
@@ -81,6 +82,14 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('ekstrakur
     Route::post('/anggota/{ekstrakurikuler}/tambah', [EkstrakurikulerController::class, 'tambahAnggota'])->name('tambah_anggota');
 });
 
+// Admin dan guru koordinator: capaian kokurikuler tiap siswa. Guru hanya
+// kegiatan yang dia koordinasi (dicek di controller), dan hanya bisa mengubah
+// saat jadwal input nilai aktif.
+Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('kokurikuler')->name('kokurikuler.')->group(function () {
+    Route::get('/nilai/{kokurikuler}', [KokurikulerController::class, 'nilai'])->name('nilai');
+    Route::post('/nilai/{kokurikuler}', [KokurikulerController::class, 'simpanNilai'])->name('simpan_nilai');
+});
+
 // Admin (guard user).
 Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::prefix('kelas')->group(function () {
@@ -154,6 +163,16 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/update/{ekstrakurikuler}', [EkstrakurikulerController::class, 'update'])->name('update');
         Route::post('/aktif/{ekstrakurikuler}', [EkstrakurikulerController::class, 'aktif'])->name('aktif');
         Route::post('/delete/{ekstrakurikuler}', [EkstrakurikulerController::class, 'destroy'])->name('destroy');
+    });
+
+    // Kegiatan kokurikuler per semester.
+    Route::prefix('kokurikuler')->name('kokurikuler.')->group(function () {
+        Route::get('/', [KokurikulerController::class, 'index'])->name('index');
+        Route::get('/create', [KokurikulerController::class, 'create'])->name('create');
+        Route::post('/', [KokurikulerController::class, 'store'])->name('store');
+        Route::get('/edit/{kokurikuler}', [KokurikulerController::class, 'edit'])->name('edit');
+        Route::post('/update/{kokurikuler}', [KokurikulerController::class, 'update'])->name('update');
+        Route::post('/delete/{kokurikuler}', [KokurikulerController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('kurikulum')->group(function () {
@@ -235,6 +254,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:guru'])->group(function () {
     Route::get('/profileguru', [GuruController::class, 'profile'])->name('profile.gur');
     // Ekstrakurikuler yang dibina guru ini.
     Route::get('/ekskul-saya', [EkstrakurikulerController::class, 'saya'])->name('ekskul.saya');
+    // Kokurikuler yang dikoordinasi guru ini.
+    Route::get('/kokurikuler-saya', [KokurikulerController::class, 'saya'])->name('kokurikuler.saya');
     // Alamat lama ganti password guru.
     Route::redirect('/guru/change_password', '/ganti-password')->name('guru.change_password');
 

@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\AnggotaEkskul;
 use App\Models\Ekstrakurikuler;
 use App\Models\Kelas;
+use App\Models\Kokurikuler;
 use App\Models\Mapel;
 use App\Models\Nilai;
+use App\Models\NilaiKokurikuler;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Scopes\SekolahScope;
@@ -336,7 +338,7 @@ class RapotService
             ->first();
 
         return new RapotData($nilai, $total, $rataRata, $penilaian, $catatan, $this->label($siswa, $riwayat), $idKuri, $sekarang, $riwayat,
-            $this->ekskul($siswa, $idKuri));
+            $this->ekskul($siswa, $idKuri), $this->kokurikuler($siswa, $idKuri));
     }
 
     /**
@@ -362,6 +364,32 @@ class RapotService
                 'nama' => $baris->snapshot_nama ?? $baris->nama,
                 'predikat' => Ekstrakurikuler::PREDIKAT[$baris->predikat] ?? null,
                 'keterangan' => $baris->keterangan,
+            ]);
+    }
+
+    /**
+     * Kokurikuler siswa di semester itu: nama kegiatan (yang disalin saat
+     * dikunci, atau nama sekarang) dan deskripsi (tulisan koordinator atau
+     * otomatis dari capaian dimensi kegiatan).
+     *
+     * @return Collection<int, object{nama: string, deskripsi: ?string}>
+     */
+    private function kokurikuler(Siswa $siswa, ?string $idKuri): Collection
+    {
+        if ($idKuri === null) {
+            return collect();
+        }
+
+        return NilaiKokurikuler::with('kegiatan')
+            ->where('id_siswa', $siswa->id_siswa)
+            ->where('id_kuri', $idKuri)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (NilaiKokurikuler $nilai) => (object) [
+                'nama' => $nilai->snapshot_nama ?? $nilai->kegiatan?->nama,
+                'deskripsi' => $nilai->deskripsi ?? Kokurikuler::deskripsiOtomatis(
+                    array_intersect_key($nilai->capaian ?? [], array_flip($nilai->kegiatan?->dimensi ?? [])),
+                ),
             ]);
     }
 
