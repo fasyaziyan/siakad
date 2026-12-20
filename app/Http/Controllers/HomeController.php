@@ -11,6 +11,8 @@ use App\Models\Nilai;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\PersiapanSekolah;
+use App\Support\SekolahAktif;
 
 class HomeController extends Controller
 {
@@ -49,7 +51,13 @@ class HomeController extends Controller
         $date = $date->format('d-M-Y');
 
         $jadwal = Jadwal::where('status', 'Active')->get();
-        return view('dashboard', compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal'));
+
+        // Admin sekolah yang belum selesai disiapkan melihat kemajuannya.
+        $persiapan = Auth::guard('user')->check() && SekolahAktif::get()
+            ? app(PersiapanSekolah::class)->kemajuan(SekolahAktif::get())
+            : null;
+
+        return view('dashboard', compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal', 'persiapan'));
     }
 
     /**
