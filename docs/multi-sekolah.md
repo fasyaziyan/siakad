@@ -34,9 +34,30 @@ NISN dan NIP bukan kunci lagi (migration `2026_12_25_000000_id_internal_siswa_gu
 
 Admin sekolah mengatur nama, NPSN, jenjang, naungan, kop rapor dan kepala sekolah di menu **Pengaturan → Identitas Sekolah**. Isinya dipakai di menu samping, halaman login, footer, lembar absen dan cetak rapor. Rapor madrasah (naungan Kemenag) memakai jabatan **Kepala Madrasah**. NIP kepala sekolah dicetak kalau diisi.
 
+## Halaman pengelola (super admin)
+
+Pengelola siakad (pemilik produk) mengurus semua sekolah di `/pengelola`, dengan akun sendiri yang terpisah dari admin sekolah:
+
+- **Sekolah:** daftar semua sekolah dengan pemakaiannya (admin, guru, siswa aktif, kelas, nilai terisi, kapan nilai terakhir disimpan).
+- **Tambah sekolah:** nama, slug, jenjang, naungan dan admin pertama. Password admin dibuat acak dan ditampilkan sekali. Sama dengan `php artisan siakad:sekolah-baru`.
+- **Ubah sekolah:** nama, slug, domain sendiri, jenjang dan naungan. Identitas lain (NPSN, alamat, kop, kepala sekolah) tetap diisi admin sekolah di Identitas Sekolah.
+- **Hentikan dan aktifkan:** sekolah yang dihentikan membalas 403 untuk semua orang di alamatnya. Datanya tetap utuh.
+- **Buat password baru** untuk admin sekolah yang lupa password (ditampilkan sekali).
+- **Masuk sebagai admin sekolah** untuk membantu: pilih akun admin dan tulis alasannya. Pengelola dibawa ke alamat sekolah lewat tautan sekali pakai yang berlaku 5 menit (hanya hash-nya yang disimpan). Selama itu ada spanduk kuning di atas halaman sekolah; tombol **Selesai** (atau logout biasa) mencatat kapan bantuan berakhir. Sesi pengelola sendiri tidak pernah dibawa ke alamat sekolah.
+- **Log:** semua tindakan di atas, termasuk login pengelola, tercatat di tabel `log_pengelola` dan terlihat di menu Log dan halaman tiap sekolah.
+
+Akun pengelola dibuat dari terminal saja:
+
+```bash
+php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU
+php artisan siakad:pengelola --email=EMAIL_KAMU --password-baru   # kalau lupa password
+```
+
+Login pengelola dibatasi 5 kali salah per menit. Isi `SIAKAD_HOST_PENGELOLA` (misalnya `admin.siakad.id`) begitu ada lebih dari satu sekolah: `/pengelola` lalu hanya terbuka di alamat itu (alamat sekolah membalas 404), dan alamat itu tidak membuka sekolah mana pun. Slug `www`, `admin`, `pengelola`, `api` dan `mail` tidak bisa dipakai sekolah.
+
 ## Deploy ke server MTs Al Fajar (data yang sedang dipakai)
 
-Ada dua migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id` dan `2026_12_25_000000_id_internal_siswa_guru`. Yang pertama membuat sekolah pertama, **MTs Al Fajar Kandat** (slug `mtsalfajar`), dengan identitas yang selama ini ditulis di kode, lalu mengisi `sekolah_id` semua baris dengan sekolah itu. Tidak ada baris yang dihapus atau diubah selain kolom baru. Yang kedua mengganti nama kolom `nisn`/`nip` jadi ID internal dan menyalin NISN dan NIP ke kolom datanya. Keduanya dicoba di SQLite, MySQL 8.0 dan MariaDB 10.11 (CI), termasuk rollback.
+Ada tiga migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_25_000000_id_internal_siswa_guru` dan `2026_12_26_000000_create_pengelola`. Yang pertama membuat sekolah pertama, **MTs Al Fajar Kandat** (slug `mtsalfajar`), dengan identitas yang selama ini ditulis di kode, lalu mengisi `sekolah_id` semua baris dengan sekolah itu. Tidak ada baris yang dihapus atau diubah selain kolom baru. Yang kedua mengganti nama kolom `nisn`/`nip` jadi ID internal dan menyalin NISN dan NIP ke kolom datanya. Yang ketiga hanya menambah tabel baru `pengelola` dan `log_pengelola`. Semuanya dicoba di SQLite, MySQL 8.0 dan MariaDB 10.11 (CI), termasuk rollback.
 
 1. **Backup database dulu.** Ini data nilai dan rapor yang sedang dipakai.
 
@@ -50,14 +71,15 @@ Ada dua migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id` dan `2026_1
 
 2. Tutup aplikasi sementara: `php artisan down`.
 3. Ambil kode baru dan pasang paketnya: `git pull`, lalu `composer install --no-dev --optimize-autoloader`.
-4. Jalankan migration: `php artisan migrate --force`. Harus muncul `2026_12_24_000000_create_sekolah_dan_sekolah_id ... DONE` dan `2026_12_25_000000_id_internal_siswa_guru ... DONE` (yang belum pernah jalan saja).
+4. Jalankan migration: `php artisan migrate --force`. Harus muncul `... DONE` untuk `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_25_000000_id_internal_siswa_guru` dan `2026_12_26_000000_create_pengelola` (yang belum pernah jalan saja).
 5. Bersihkan cache: `php artisan optimize:clear` (atau `php artisan config:cache` dan `php artisan view:cache` kalau biasa memakai cache).
 6. Cek hasilnya: `php artisan siakad:sekolah`. Harus ada satu sekolah, MTs Al Fajar Kandat, dengan jumlah guru dan siswa aktif yang sama seperti sebelumnya.
-7. Buka lagi: `php artisan up`. Login sebagai admin, buka **Pengaturan → Identitas Sekolah** dan cek isinya, lalu cetak satu rapor dan bandingkan kopnya. Perubahan yang terlihat hanya jabatan penanda tangan: **Kepala Madrasah** (dulu Kepala Sekolah).
+7. Buat akun pengelola kamu: `php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU`, simpan passwordnya, lalu login di `/pengelola` dan cek daftar sekolahnya.
+8. Buka lagi: `php artisan up`. Login sebagai admin, buka **Pengaturan → Identitas Sekolah** dan cek isinya, lalu cetak satu rapor dan bandingkan kopnya. Perubahan yang terlihat hanya jabatan penanda tangan: **Kepala Madrasah** (dulu Kepala Sekolah).
 
 `SIAKAD_DOMAIN` dan `SIAKAD_SEKOLAH_BAWAAN` belum perlu diisi selama hanya ada satu sekolah: semua alamat membuka MTs Al Fajar.
 
-**Kalau ada masalah:** `php artisan migrate:rollback --step=2` mengembalikan nama kolom NISN/NIP dan menghapus tabel `sekolah` dan kolom `sekolah_id` tanpa menghapus data lain, lalu kembali ke kode sebelumnya. Rollback ini hanya aman **sebelum** ada sekolah kedua (data semua sekolah akan bercampur) dan sebelum ada siswa atau guru baru atau NISN/NIP yang dikoreksi; migration ID internal menolak rollback kalau sudah ada. Kalau ragu, pulihkan dari backup: `mysql -u USER -p NAMA_DATABASE < siakad-sebelum-multi-sekolah-TANGGAL.sql`.
+**Kalau ada masalah:** `php artisan migrate:rollback --step=3` (atau sebanyak migration di atas yang baru dijalankan) menghapus tabel pengelola, mengembalikan nama kolom NISN/NIP dan menghapus tabel `sekolah` dan kolom `sekolah_id` tanpa menghapus data lain, lalu kembali ke kode sebelumnya. Rollback ini hanya aman **sebelum** ada sekolah kedua (data semua sekolah akan bercampur) dan sebelum ada siswa atau guru baru atau NISN/NIP yang dikoreksi; migration ID internal menolak rollback kalau sudah ada. Kalau ragu, pulihkan dari backup: `mysql -u USER -p NAMA_DATABASE < siakad-sebelum-multi-sekolah-TANGGAL.sql`.
 
 ## Menambah sekolah kedua
 
@@ -67,10 +89,11 @@ Ada dua migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id` dan `2026_1
    ```
    SIAKAD_DOMAIN=siakad.id
    SIAKAD_SEKOLAH_BAWAAN=mtsalfajar
+   SIAKAD_HOST_PENGELOLA=admin.siakad.id
    ```
 
-   `SIAKAD_SEKOLAH_BAWAAN` menjaga alamat lama MTs Al Fajar tetap terbuka. Biarkan `SESSION_DOMAIN` kosong, supaya sesi login tiap subdomain terpisah. Lalu `php artisan config:cache`.
-3. Buat sekolahnya:
+   `SIAKAD_SEKOLAH_BAWAAN` menjaga alamat lama MTs Al Fajar tetap terbuka. `SIAKAD_HOST_PENGELOLA` memindahkan halaman pengelola ke `admin.siakad.id/pengelola`. Biarkan `SESSION_DOMAIN` kosong, supaya sesi login tiap subdomain terpisah. Lalu `php artisan config:cache`.
+3. Buat sekolahnya di `/pengelola` (**Tambah sekolah**), atau dari terminal:
 
    ```bash
    php artisan siakad:sekolah-baru --nama="SMP Negeri 1 Contoh" --slug=smpn1contoh --jenjang=smp --naungan=kemendikdasmen \
@@ -79,9 +102,8 @@ Ada dua migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id` dan `2026_1
 
    Password admin ditampilkan sekali. Sekolahnya terbuka di `smpn1contoh.siakad.id`. Admin sekolah itu lalu mengisi Identitas Sekolah, tingkat, kurikulum, guru, kelas, mapel dan siswa seperti biasa.
 
-Sekolah yang punya domain sendiri: isi kolom `domain` sekolah itu (misalnya `siakad.smpn1contoh.sch.id`) dan arahkan DNS-nya ke server.
+Sekolah yang punya domain sendiri: isi **Domain sendiri** di halaman pengelola (misalnya `siakad.smpn1contoh.sch.id`) dan arahkan DNS-nya ke server.
 
 ## Belum ada (tahap 1 berikutnya)
 
-- Halaman super admin (daftar sekolah, aktifkan atau hentikan, masuk sebagai admin sekolah). Sementara lewat `php artisan siakad:sekolah` dan `siakad:sekolah-baru`.
 - Pengaturan modul, komponen dan template rapor per sekolah.

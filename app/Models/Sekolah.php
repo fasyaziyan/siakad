@@ -58,4 +58,42 @@ class Sekolah extends Model
     {
         return self::NAUNGAN[$this->naungan] ?? (string) $this->naungan;
     }
+
+    /**
+     * Alamat yang membuka sekolah ini: domain sendiri, subdomain
+     * {slug}.{SIAKAD_DOMAIN}, atau alamat yang sedang dipakai (server satu
+     * sekolah atau sekolah bawaan). Skema (http atau https) ikut request.
+     */
+    public function host(): ?string
+    {
+        if ($this->domain) {
+            return $this->domain;
+        }
+        if ($domain = config('siakad.domain')) {
+            return $this->slug.'.'.$domain;
+        }
+
+        return null;
+    }
+
+    public function url(string $path = '/'): string
+    {
+        $path = '/'.ltrim($path, '/');
+        $host = $this->host();
+
+        if ($host === null) {
+            return url($path);
+        }
+
+        $request = request();
+        $port = in_array($request->getPort(), [80, 443, null], true) ? '' : ':'.$request->getPort();
+
+        return $request->getScheme().'://'.$host.$port.$path;
+    }
+
+    /** Admin sekolah ini, dicari tanpa saringan sekolah aktif. */
+    public function admin()
+    {
+        return $this->hasMany(\App\User::class, 'sekolah_id')->withoutGlobalScopes();
+    }
 }

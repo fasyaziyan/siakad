@@ -30,4 +30,29 @@ return [
 
     'sekolah_bawaan' => env('SIAKAD_SEKOLAH_BAWAAN'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Alamat halaman pengelola
+    |--------------------------------------------------------------------------
+    |
+    | Halaman pengelola siakad (super admin) ada di /pengelola. Kalau diisi,
+    | misalnya admin.siakad.id, /pengelola hanya bisa dibuka di alamat itu
+    | (alamat lain membalas 404) dan alamat itu tidak membuka sekolah mana pun.
+    | Kosongkan untuk server satu sekolah atau komputer pengembang.
+    |
+    */
+
+    'host_pengelola' => env('SIAKAD_HOST_PENGELOLA'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Slug yang tidak boleh dipakai sekolah
+    |--------------------------------------------------------------------------
+    |
+    | Subdomain yang disimpan untuk keperluan lain.
+    |
+    */
+
+    'slug_terlarang' => ['www', 'admin', 'pengelola', 'api', 'mail'],
+
 ];
