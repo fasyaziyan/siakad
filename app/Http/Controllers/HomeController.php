@@ -8,10 +8,12 @@ use App\Models\Mapel;
 use App\Models\Tingkat;
 use App\Models\Jadwal;
 use App\Models\Nilai;
+use App\Models\Rapot;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Services\PersiapanSekolah;
+use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 
 class HomeController extends Controller
@@ -60,40 +62,52 @@ class HomeController extends Controller
         return view('dashboard', compact('siswa', 'kelas', 'guru', 'mapel', 'list_kelas', 'siswa_kelas_count', 'data_kelas', 'date', 'jadwal', 'persiapan'));
     }
 
+    /** Alpa sebanyak ini atau lebih di semester berjalan masuk daftar perhatian. */
+    public const ALPA_PERHATIAN = 3;
+
     /**
-     * Total nilai tiap siswa di kelas (mapel kelas itu, kurikulum kelas sekarang),
-     * sebagai JSON {nama: total} dari total terbesar. Siswa tanpa nilai bernilai 0.
+     * Siswa aktif di kelas yang perlu perhatian di semester berjalan: punya
+     * nilai di bawah kriteria mata pelajarannya, atau alpa minimal
+     * ALPA_PERHATIAN hari. Menggantikan peringkat kelas (total nilai).
      *
-     * Satu query agregat (dulu satu query per siswa). Bentuk hasilnya sengaja sama
-     * dengan versi lama: siswa diurutkan nama dulu, nilai seri tetap urut nama
-     * (arsort stabil), dan dua siswa dengan nama sama tergabung jadi satu key.
+     * JSON list {nama, di_bawah, mapel, alpa}, yang paling banyak nilai di
+     * bawah kriteria dulu, lalu alpa terbanyak, lalu nama. Jumlah query tetap,
+     * berapa pun siswa dan mapelnya.
      */
-    public function peringkat (Request $request){
+    public function perhatian (Request $request){
         // Kelas sekolah lain atau tanpa id_kelas: 404, bukan error 500.
-        $id_kuri = Kelas::findOrFail($request->id_kelas)->id_kuri;
+        $kelas = Kelas::findOrFail($request->id_kelas);
+        $penilaian = Penilaian::untuk();
 
-        $total = Nilai::query()
+        $kurang = Nilai::query()
             ->join('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
-            ->whereColumn('detnilai.id_siswa', 'siswa.id_siswa')
-            ->where('mapel.id_kelas', $request->id_kelas)
-            ->where('detnilai.id_kuri', $id_kuri)
-            ->selectRaw('SUM(detnilai.nilai)');
-
-        $siswa = Siswa::aktif()->where('id_kelas', $request->id_kelas)
-            ->orderBy('nama', 'asc')
-            ->orderBy('nisn', 'asc')
-            ->select('nama')
-            ->selectSub($total, 'total_nilai')
+            ->leftJoin('mata_pelajaran', 'mata_pelajaran.id', '=', 'mapel.id_mata_pelajaran')
+            ->where('mapel.id_kelas', $kelas->id_kelas)
+            ->where('detnilai.id_kuri', $kelas->id_kuri)
+            ->whereNotNull('detnilai.nilai')
+            ->orderBy('mata_pelajaran.urutan')->orderBy('mapel.nama_mapel')
             ->toBase()
-            ->get();
+            ->get(['detnilai.id_siswa', 'detnilai.nilai', 'mapel.nama_mapel', 'mata_pelajaran.kriteria'])
+            ->filter(fn ($n) => $n->nilai < $penilaian->kriteriaMapel($n->kriteria))
+            ->groupBy(fn ($n) => (string) $n->id_siswa);
 
-        $array_gabung = [];
-        foreach ($siswa as $value) {
-            // SUM di MySQL dikembalikan sebagai string; + 0 menjadikannya angka seperti sum() collection.
-            $array_gabung[$value->nama] = $value->total_nilai === null ? 0 : $value->total_nilai + 0;
-        }
-        arsort($array_gabung);
-        return $array_gabung;
+        $alpa = Rapot::where('id_kelas', $kelas->id_kelas)->where('id_kuri', $kelas->id_kuri)
+            ->toBase()->pluck('alpa', 'id_siswa')->mapWithKeys(fn ($a, $id) => [(string) $id => (int) $a]);
+
+        return Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->orderBy('nama')->get(['id_siswa', 'nama'])
+            ->map(function (Siswa $siswa) use ($kurang, $alpa) {
+                $mapel = $kurang->get((string) $siswa->id_siswa, collect())->pluck('nama_mapel')->unique()->values();
+
+                return [
+                    'nama' => $siswa->nama,
+                    'di_bawah' => $mapel->count(),
+                    'mapel' => $mapel->implode(', '),
+                    'alpa' => $alpa->get((string) $siswa->id_siswa, 0),
+                ];
+            })
+            ->filter(fn ($baris) => $baris['di_bawah'] > 0 || $baris['alpa'] >= self::ALPA_PERHATIAN)
+            ->sortBy([['di_bawah', 'desc'], ['alpa', 'desc'], ['nama', 'asc']])
+            ->values();
     }
 
     public function index1()

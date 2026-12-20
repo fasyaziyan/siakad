@@ -19,7 +19,7 @@ class RapotServiceTest extends TestCase
         return app(RapotService::class);
     }
 
-    public function test_menghitung_nilai_total_rata_rata_dan_kkm(): void
+    public function test_menghitung_nilai_total_rata_rata_kriteria_dan_predikat(): void
     {
         $data = $this->rapot()->kelasSekarang(Siswa::findOrFail(self::SISWA_2));
 
@@ -27,9 +27,12 @@ class RapotServiceTest extends TestCase
         $this->assertSame(['Bahasa Indonesia', 'Matematika'], $data->nilai->pluck('nama_mapel')->all());
         $this->assertEquals(175, $data->total);
         $this->assertEquals(87.5, $data->rataRata);
-        $this->assertEquals(75, $data->kkm);
+        $this->assertSame(75, $data->penilaian->kriteria());
+        $this->assertSame([75, 75], $data->nilai->pluck('kriteria')->all());
+        // Bahasa Indonesia 85 (B), Matematika 90 (A).
+        $this->assertSame(['B', 'A'], $data->nilai->pluck('predikat')->all());
         $this->assertSame('Pertahankan prestasimu.', $data->nilai->first()->keterangan);
-        $this->assertSame(['nilai', 'total', 'rata_rata', 'kkm', 'catatan', 'label', 'id_kuri', 'semester_sekarang',
+        $this->assertSame(['nilai', 'total', 'rata_rata', 'penilaian', 'catatan', 'label', 'id_kuri', 'semester_sekarang',
             'rapot_terkunci', 'rapot_dibuka', 'boleh_koreksi', 'riwayat'], array_keys($data->toView()));
     }
 

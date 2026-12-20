@@ -1,6 +1,6 @@
 /*
  * Form input nilai guru (guru_new/nilai). Menandai nilai kosong, nilai di
- * bawah KKM dan nilai di luar 0-100 selagi guru mengetik, lalu memperbarui
+ * bawah kriteria dan nilai di luar 0-100 selagi guru mengetik, lalu memperbarui
  * ringkasan di atas tabel. Server tetap memvalidasi lagi saat disimpan.
  */
 export function pasangFormNilai() {
@@ -9,8 +9,8 @@ export function pasangFormNilai() {
         return;
     }
 
-    const kkm = Number(form.dataset.kkm);
-    const adaKkm = form.dataset.kkm !== '' && !Number.isNaN(kkm);
+    const kriteria = Number(form.dataset.kriteria);
+    const adaKriteria = form.dataset.kriteria !== '' && !Number.isNaN(kriteria);
     const inputs = Array.from(form.querySelectorAll('input[data-nilai]'));
     const ringkasan = form.querySelector('[data-ringkasan]');
 
@@ -23,7 +23,7 @@ export function pasangFormNilai() {
         if (!Number.isInteger(angka) || angka < 0 || angka > 100) {
             return 'salah';
         }
-        return adaKkm && angka < kkm ? 'kurang' : 'ok';
+        return adaKriteria && angka < kriteria ? 'kurang' : 'ok';
     };
 
     const tandai = (input) => {
@@ -34,7 +34,7 @@ export function pasangFormNilai() {
         const baris = input.closest('tr');
         const info = baris?.querySelector('[data-info-nilai]');
         if (info) {
-            info.textContent = k === 'kurang' ? `Di bawah KKM (${kkm})` : (k === 'salah' ? 'Isi angka bulat 0 sampai 100' : '');
+            info.textContent = k === 'kurang' ? `Di bawah kriteria (${kriteria})` : (k === 'salah' ? 'Isi angka bulat 0 sampai 100' : '');
         }
         return k;
     };

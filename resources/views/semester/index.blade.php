@@ -42,7 +42,7 @@
     </div>
 </x-card>
 <x-card judul="Tutup semester">
-    <p class="text-sm text-base-content/70">Semua rapot semester ini dikunci: nilai dan catatan wali tidak bisa diubah lagi, dan kelas, wali, nama mapel serta KKM-nya dibekukan. Setelah itu semua kelas pindah ke semester tujuan dan siswa tetap di kelasnya. Di akhir tahun ajaran, naikkan siswa lewat <a class="link link-primary" href="{{ route('semester.kenaikan') }}">Kenaikan kelas</a> setelah langkah ini.</p>
+    <p class="text-sm text-base-content/70">Semua rapot semester ini dikunci: nilai dan catatan wali tidak bisa diubah lagi, dan kelas, wali, nama mapel serta kriteria tiap mapel dibekukan. Setelah itu semua kelas pindah ke semester tujuan dan siswa tetap di kelasnya. Di akhir tahun ajaran, naikkan siswa lewat <a class="link link-primary" href="{{ route('semester.kenaikan') }}">Kenaikan kelas</a> setelah langkah ini.</p>
     @if ($tujuan->isEmpty())
     <p class="mt-3 text-error">Belum ada semester tujuan yang kosong. Buat dulu kurikulum untuk semester berikutnya di menu <a class="link" href="{{ route('kurikulum.index') }}">Kurikulum</a>.</p>
     @else
