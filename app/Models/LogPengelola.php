@@ -20,6 +20,8 @@ class LogPengelola extends Model
     public const PASSWORD_ADMIN = 'password_admin';
     public const MASUK_ADMIN = 'masuk_admin';
     public const LOGIN = 'login';
+    public const EKSPOR_DATA = 'ekspor_data';
+    public const HAPUS_DATA = 'hapus_data';
 
     public const AKSI = [
         self::BUAT_SEKOLAH => 'Membuat sekolah',
@@ -29,6 +31,8 @@ class LogPengelola extends Model
         self::PASSWORD_ADMIN => 'Membuat password admin baru',
         self::MASUK_ADMIN => 'Masuk sebagai admin sekolah',
         self::LOGIN => 'Login pengelola',
+        self::EKSPOR_DATA => 'Mengekspor data sekolah',
+        self::HAPUS_DATA => 'Menghapus semua data sekolah',
     ];
 
     /** Tautan masuk sebagai admin berlaku sebentar dan hanya sekali. */

@@ -31,7 +31,7 @@ class StoreGuruRequest extends FormRequest
             'pendidikan' => 'required',
             // Email login unik di sekolah ini (sekolah lain boleh memakai email yang sama).
             'email' => ['required', config('siakad.cek_dns_email') ? 'email:rfc,dns' : 'email:rfc', SekolahAktif::unique('guru', 'email')],
-            'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'foto' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 
