@@ -22,6 +22,10 @@ class LogPengelola extends Model
     public const LOGIN = 'login';
     public const EKSPOR_DATA = 'ekspor_data';
     public const HAPUS_DATA = 'hapus_data';
+    public const UBAH_LANGGANAN = 'ubah_langganan';
+    public const BUAT_TAGIHAN = 'buat_tagihan';
+    public const TAGIHAN_LUNAS = 'tagihan_lunas';
+    public const TAGIHAN_BATAL = 'tagihan_batal';
 
     public const AKSI = [
         self::BUAT_SEKOLAH => 'Membuat sekolah',
@@ -33,6 +37,10 @@ class LogPengelola extends Model
         self::LOGIN => 'Login pengelola',
         self::EKSPOR_DATA => 'Mengekspor data sekolah',
         self::HAPUS_DATA => 'Menghapus semua data sekolah',
+        self::UBAH_LANGGANAN => 'Mengubah langganan',
+        self::BUAT_TAGIHAN => 'Membuat tagihan',
+        self::TAGIHAN_LUNAS => 'Menandai tagihan lunas',
+        self::TAGIHAN_BATAL => 'Membatalkan tagihan',
     ];
 
     /** Tautan masuk sebagai admin berlaku sebentar dan hanya sekali. */
