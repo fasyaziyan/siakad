@@ -39,6 +39,7 @@ class MataPelajaranRequest extends FormRequest
             }],
             'kelompok' => ['required', Rule::in(array_keys(MataPelajaran::KELOMPOK))],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'kriteria' => ['nullable', 'integer', 'between:0,100'],
         ];
     }
 
@@ -48,6 +49,8 @@ class MataPelajaranRequest extends FormRequest
             'kode.regex' => 'Kode hanya boleh huruf, angka, titik dan tanda minus, tanpa spasi.',
             'kode.unique' => 'Kode ini sudah dipakai mata pelajaran lain.',
             'nama.required' => 'Nama mata pelajaran harus diisi.',
+            'kriteria.integer' => 'Kriteria harus angka bulat.',
+            'kriteria.between' => 'Kriteria harus 0 sampai 100.',
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Models\RiwayatKelas;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Services\RapotService;
+use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -26,6 +27,7 @@ class SekolahTest extends TestCase
     private const MIGRATION_PENGELOLA = '2026_12_26_000000_create_pengelola.php';
     // Membuat index unik dengan sekolah_id, jadi di-rollback lebih dulu.
     private const MIGRATION_KELENGKAPAN = '2026_12_29_000000_kelengkapan_data_siswa_guru.php';
+    private const MIGRATION_KRITERIA = '2026_12_30_000000_kriteria_penilaian.php';
 
     public function test_satu_sekolah_dibuka_dari_alamat_mana_pun(): void
     {
@@ -170,7 +172,7 @@ class SekolahTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function test_kunci_rapot_dari_artisan_memakai_kkm_sekolah_masing_masing(): void
+    public function test_kunci_rapot_dari_artisan_memakai_kriteria_sekolah_masing_masing(): void
     {
         $this->seedSekolahLain();
         DB::table('kurikulum')->insert(['sekolah_id' => $this->sekolahB->id, 'id_kuri' => 'KRK-000102', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'created_at' => now(), 'updated_at' => now()]);
@@ -208,6 +210,8 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $kriteria = require database_path('migrations/'.self::MIGRATION_KRITERIA);
+        $kriteria->down();
         (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
         $pengelola->down();
         $idInternal->down();
@@ -220,6 +224,7 @@ class SekolahTest extends TestCase
         $migration->up();
         $idInternal->up();
         $pengelola->up();
+        $kriteria->up();
 
         // Satu sekolah dengan identitas yang dulu ditulis di kode.
         $this->assertSame(1, DB::table('sekolah')->count());
@@ -228,9 +233,14 @@ class SekolahTest extends TestCase
             $this->assertSame($nilai, $sekolah->{$kolom});
         }
 
+        // KKM lama jadi kriteria bawaan sekolah itu.
+        $this->assertFalse(Schema::hasTable('kkm'));
+        $this->assertSame(75, Penilaian::untukId($sekolah->id)->kriteria());
+
         // Tidak ada baris yang hilang, dan semuanya milik sekolah itu.
+        unset($jumlah['kkm']);
         $this->assertSame($jumlah, $this->jumlahBaris());
-        foreach ($migration::TABEL as $tabel) {
+        foreach (array_diff($migration::TABEL, ['kkm']) as $tabel) {
             $this->assertSame(0, DB::table($tabel)->where('sekolah_id', '!=', $sekolah->id)->orWhereNull('sekolah_id')->count(), $tabel);
         }
         $this->assertTrue(Schema::hasIndex('guru', ['sekolah_id', 'email'], 'unique'));
@@ -252,6 +262,8 @@ class SekolahTest extends TestCase
         $pengelola = require database_path('migrations/'.self::MIGRATION_PENGELOLA);
         $idInternal = require database_path('migrations/'.self::MIGRATION_ID_INTERNAL);
         $this->kunciSamaDenganNisnNip();
+        $kriteria = require database_path('migrations/'.self::MIGRATION_KRITERIA);
+        $kriteria->down();
         (require database_path('migrations/'.self::MIGRATION_KELENGKAPAN))->down();
         $pengelola->down();
         $idInternal->down();
@@ -263,6 +275,7 @@ class SekolahTest extends TestCase
         $migration->up();
         $idInternal->up();
         $pengelola->up();
+        $kriteria->up();
 
         $this->assertSame(0, DB::table('sekolah')->count());
         $this->assertTrue(Schema::hasColumn('siswa', 'sekolah_id'));
@@ -293,7 +306,7 @@ class SekolahTest extends TestCase
     {
         $migration = require database_path('migrations/'.self::MIGRATION);
 
-        return collect($migration::TABEL)->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
+        return collect($migration::TABEL)->filter(fn ($t) => Schema::hasTable($t))->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
     }
 
     private function htmlRapor(): string

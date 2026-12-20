@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Master mata pelajaran sekolah (katalog): kode singkat, nama, kelompok dan
- * urutan di rapor. Baris mapel adalah penugasan mengajar: mata pelajaran
+ * urutan di rapor, dan kriteria ketercapaiannya (kosong: kriteria bawaan
+ * sekolah, lihat App\Support\Penilaian). Baris mapel adalah penugasan mengajar: mata pelajaran
  * ini di satu kelas, dengan gurunya.
  */
 class MataPelajaran extends Model
@@ -17,9 +18,9 @@ class MataPelajaran extends Model
 
     protected $table = 'mata_pelajaran';
 
-    protected $fillable = ['kode', 'nama', 'kelompok', 'urutan', 'aktif'];
+    protected $fillable = ['kode', 'nama', 'kelompok', 'urutan', 'kriteria', 'aktif'];
 
-    protected $casts = ['urutan' => 'integer'];
+    protected $casts = ['urutan' => 'integer', 'kriteria' => 'integer'];
 
     public const KELOMPOK = [
         'umum' => 'Umum',

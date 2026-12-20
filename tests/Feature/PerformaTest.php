@@ -16,40 +16,43 @@ use Tests\TestCase;
  */
 class PerformaTest extends TestCase
 {
-    // ---------------------------------------------------------------- peringkat
+    // ---------------------------------------------------------------- siswa perlu perhatian
 
-    public function test_peringkat_hasilnya_sama_termasuk_nilai_seri_siswa_tanpa_nilai_dan_nama_kembar(): void
+    public function test_siswa_perlu_perhatian_urut_dari_jumlah_mapel_kurang_lalu_alpa(): void
     {
-        $this->tambahSiswa('0012345680', 'Andi Wijaya', [self::MAPEL_MTK => 80, self::MAPEL_BINDO => 70]);
+        $this->tambahSiswa('0012345680', 'Andi Wijaya', [self::MAPEL_MTK => 60, self::MAPEL_BINDO => 50]);
         $this->tambahSiswa('0012345681', 'Cici Lestari', []);
-        // Nama sama dengan siswa lain: sejak dulu keduanya tergabung jadi satu key,
-        // dan yang menang adalah siswa yang muncul terakhir (nisn lebih besar).
-        $this->tambahSiswa('0012345682', 'Siti Aminah', [self::MAPEL_MTK => 60, self::MAPEL_BINDO => 40]);
-        // Nilai yang masih kosong dihitung 0.
+        $this->tambahSiswa('0012345682', 'Dedi Kurniawan', [self::MAPEL_MTK => 90]);
+        // Nilai yang masih kosong tidak dihitung kurang.
         DB::table('detnilai')->where('id_siswa', self::SISWA_1)->where('id_mapel', self::MAPEL_MTK)->update(['nilai' => null]);
+        // Alpa 3 hari masuk daftar walaupun nilainya cukup.
+        DB::table('rapot')->insert([
+            'sekolah_id' => $this->sekolahId(), 'id_siswa' => '0012345682', 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'alpa' => 3, 'created_at' => now(), 'updated_at' => now(),
+        ]);
 
         $response = $this->actingAs($this->admin, 'user')
-            ->get('/dashboard/peringkat?id_kelas='.self::KELAS)
+            ->get('/dashboard/perhatian?id_kelas='.self::KELAS)
             ->assertOk();
 
-        // Andi 150 dan Budi 70 (nilai MTK kosong), nilai seri tetap urut nama.
-        $this->assertSame(
-            ['Andi Wijaya' => 150, 'Siti Aminah' => 100, 'Budi Santoso' => 70, 'Cici Lestari' => 0],
-            $response->json(),
-        );
+        $this->assertSame([
+            ['nama' => 'Andi Wijaya', 'di_bawah' => 2, 'mapel' => 'Bahasa Indonesia, Matematika', 'alpa' => 0],
+            ['nama' => 'Budi Santoso', 'di_bawah' => 1, 'mapel' => 'Bahasa Indonesia', 'alpa' => 0],
+            ['nama' => 'Dedi Kurniawan', 'di_bawah' => 0, 'mapel' => '', 'alpa' => 3],
+        ], $response->json());
     }
 
-    public function test_peringkat_tidak_menambah_query_per_siswa(): void
+    public function test_siswa_perlu_perhatian_tidak_menambah_query_per_siswa(): void
     {
         $sedikit = $this->hitungQuery(fn () => $this->actingAs($this->admin, 'user')
-            ->get('/dashboard/peringkat?id_kelas='.self::KELAS)->assertOk());
+            ->get('/dashboard/perhatian?id_kelas='.self::KELAS)->assertOk());
 
         for ($i = 0; $i < 20; $i++) {
-            $this->tambahSiswa(sprintf('00999%05d', $i), "Siswa $i", [self::MAPEL_MTK => 70 + $i]);
+            $this->tambahSiswa(sprintf('00999%05d', $i), "Siswa $i", [self::MAPEL_MTK => 60 + $i]);
         }
 
         $banyak = $this->hitungQuery(fn () => $this->actingAs($this->admin, 'user')
-            ->get('/dashboard/peringkat?id_kelas='.self::KELAS)->assertOk());
+            ->get('/dashboard/perhatian?id_kelas='.self::KELAS)->assertOk());
 
         $this->assertSame($sedikit, $banyak);
     }

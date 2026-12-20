@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MataPelajaranRequest;
 use App\Models\MataPelajaran;
 use App\Support\KatalogMapel;
+use App\Support\Penilaian;
 use Illuminate\Http\Request;
 
 /**
@@ -20,7 +21,9 @@ class MataPelajaranController extends Controller
             'mapel as jumlah_kelas' => fn ($q) => $q->where('aktif', true),
         ])->urut()->get();
 
-        return view('mata_pelajaran.index', compact('mataPelajaran', 'status'));
+        $kriteriaBawaan = Penilaian::untuk()->kriteria();
+
+        return view('mata_pelajaran.index', compact('mataPelajaran', 'status', 'kriteriaBawaan'));
     }
 
     public function create()

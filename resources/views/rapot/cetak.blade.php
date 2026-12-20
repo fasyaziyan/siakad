@@ -105,7 +105,7 @@
             <tr style="background-color: #DDE73D;">
                 <td class="tengah tebal">NO</td>
                 <td class="tengah tebal">MATA PELAJARAN</td>
-                <td class="tengah tebal">KKM</td>
+                <td class="tengah tebal">KRITERIA</td>
                 <td class="tengah tebal">NILAI</td>
                 <td class="tengah tebal">KETERANGAN PENCAPAIAN</td>
                 <td class="tengah tebal">PREDIKAT</td>
@@ -134,44 +134,24 @@
             @foreach($nilai as $data)
             @if($loop->iteration >=1 && $loop->iteration <=4) <tr>
                 <td style="text-align: left; font-weight: bold; font-size : 12px;">{{ $data->nama_mapel}}</td>
-                <td class="tengah">{{ $kkm }}</td>
+                <td class="tengah">{{ $data->kriteria }}</td>
                 <td class="tengah">{{ $data->nilai }}</td>
-                @if ( $data->nilai < $kkm ) <td class="tengah">TIDAK TUNTAS</td>
-                    @else
-                    <td class="tengah">TUNTAS</td>
-                    @endif
-                    @if ($data->nilai >= 90 and $data->nilai <= 100) <td align="center">A</td>
-                        @elseif($data->nilai >= 75)
-                        <td align="center">B</td>
-                        @elseif($data->nilai >= 70)
-                        <td align="center">C</td>
-                        @else
-                        <td align="center">D</td>
-                        @endif
+                <td class="tengah">{{ $data->nilai < $data->kriteria ? 'TIDAK TUNTAS' : 'TUNTAS' }}</td>
+                <td align="center">{{ $data->predikat ?? 'D' }}</td>
                         </tr>
                         @else
                         <tr>
                             <td align="center" style="font-weight: bold; font-size : 12px;">{{ $no++ }}</td>
                             <td style="text-align: left; font-weight: bold; font-size : 12px;">
                                 {{ $data->nama_mapel}}</td>
-                            <td class="tengah">{{ $kkm }}</td>
+                            <td class="tengah">{{ $data->kriteria }}</td>
                             @if ($data->nilai == null)
                             <td style="background-color: red" class="tengah"></td>
                             @else
                             <td class="tengah">{{ $data->nilai }}</td>
                             @endif
-                            @if ( $data->nilai < $kkm ) <td class="tengah">TIDAK TUNTAS</td>
-                                @else
-                                <td class="tengah">TUNTAS</td>
-                                @endif
-                                @if ($data->nilai >= 90 and $data->nilai <= 100) <td align="center">A</td>
-                                    @elseif($data->nilai >= 75)
-                                    <td align="center">B</td>
-                                    @elseif($data->nilai >= 70)
-                                    <td align="center">C</td>
-                                    @else
-                                    <td align="center">D</td>
-                                    @endif
+                            <td class="tengah">{{ $data->nilai < $data->kriteria ? 'TIDAK TUNTAS' : 'TUNTAS' }}</td>
+                            <td align="center">{{ $data->predikat ?? 'D' }}</td>
                         </tr>
                         @endif
                         @endforeach

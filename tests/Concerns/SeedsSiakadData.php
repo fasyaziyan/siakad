@@ -5,6 +5,7 @@ namespace Tests\Concerns;
 use App\Models\Guru;
 use App\Models\Sekolah;
 use App\Models\Siswa;
+use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use App\User;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Hash;
  * Data contoh kecil yang dipakai semua feature test: satu sekolah (sekolah
  * aktif selama tes, dan sekolah yang dibuka request ke localhost), satu admin, dua guru
  * (salah satunya wali kelas), satu kelas dengan dua mapel, dua siswa,
- * nilai, rapot, KKM dan satu jadwal aktif.
+ * nilai, rapot, kriteria penilaian 75 dan satu jadwal aktif.
  *
  * Semua akun memakai password "password".
  */
@@ -150,13 +151,8 @@ trait SeedsSiakadData
         $this->siswa = $this->createSiswa(self::SISWA_1, self::NISN_1, 'Budi Santoso', 'budi@siakad.test', $password);
         $this->createSiswa(self::SISWA_2, self::NISN_2, 'Siti Aminah', 'siti@siakad.test', $password);
 
-        DB::table('kkm')->insert([
-            'id' => 1,
-            'set_kkm' => 75,
-            'sekolah_id' => $this->sekolah->id,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        // Kriteria bawaan sekolah 75 (dulu satu KKM untuk semua mapel).
+        Penilaian::simpan($this->sekolah, ['kriteria' => 75]);
 
         $nilai = [
             self::SISWA_1 => [self::MAPEL_MTK => 80, self::MAPEL_BINDO => 70],

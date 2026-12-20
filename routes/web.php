@@ -12,6 +12,7 @@ use App\Http\Controllers\MasukPengelolaController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
@@ -66,7 +67,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru,siswa'])->group(funct
 // Admin dan guru: dashboard yang sama, isinya dibedakan di view.
 Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard/peringkat', [HomeController::class, 'peringkat'])->name('peringkat');
+    Route::get('/dashboard/perhatian', [HomeController::class, 'perhatian'])->name('perhatian');
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 });
 
@@ -171,6 +172,10 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
     Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
 
+    // Kriteria ketercapaian (bawaan dan per mata pelajaran) dan batas predikat.
+    Route::get('/pengaturan-penilaian', [PenilaianController::class, 'edit'])->name('penilaian.edit');
+    Route::post('/pengaturan-penilaian', [PenilaianController::class, 'update'])->name('penilaian.update');
+
     Route::prefix('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');
         Route::get('/create', [AdminController::class, 'create'])->name('admin.create');
@@ -189,7 +194,6 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/kunci/{siswa}', [NilaiController::class, 'kunci_rapot'])->name('nilai.kunci');
         Route::post('/buka/{siswa}', [NilaiController::class, 'buka_rapot'])->name('nilai.buka');
         Route::post('/koreksi/{siswa}', [NilaiController::class, 'koreksi_rapot'])->name('nilai.koreksi');
-        Route::post('/setkkm', [NilaiController::class, 'setkkm'])->name('nilai.setkkm');
         Route::get('/jadwal', [NilaiController::class, 'jadwal'])->name('nilai.jadwal');
         Route::post('/jadwal', [NilaiController::class, 'store_jadwal'])->name('jadwal.store');
         Route::post('/jadwal/update/{jadwal}', [NilaiController::class, 'update_jadwal'])->name('jadwal.update');

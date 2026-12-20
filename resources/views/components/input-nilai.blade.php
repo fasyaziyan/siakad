@@ -1,13 +1,13 @@
-@props(['name', 'value' => null, 'kkm' => null, 'error' => null, 'label' => null])
+@props(['name', 'value' => null, 'kriteria' => null, 'error' => null, 'label' => null])
 {{--
     Satu kotak nilai 0-100 di form input nilai guru. Kosong diberi garis
-    merah, di bawah KKM diberi warna kuning, dan pesan error validasi server
+    merah, di bawah kriteria diberi warna kuning, dan pesan error validasi server
     tampil di bawah kotaknya. Tanda yang sama diperbarui JS selagi mengetik
     (resources/js/form-nilai.js).
 --}}
 @php
     $kosong = $value === null || $value === '';
-    $kurang = ! $kosong && $kkm !== null && is_numeric($value) && $value < $kkm;
+    $kurang = ! $kosong && $kriteria !== null && is_numeric($value) && $value < $kriteria;
 @endphp
 <input type="number" min="0" max="100" step="1" inputmode="numeric" autocomplete="off"
     name="{{ $name }}" value="{{ $value }}" data-nilai
@@ -17,4 +17,4 @@
 @if ($error)
 <p class="mt-1 text-xs text-error">{{ $error }}</p>
 @endif
-<small class="info-nilai" data-info-nilai>@if ($kurang) Di bawah KKM ({{ $kkm }}) @endif</small>
+<small class="info-nilai" data-info-nilai>@if ($kurang) Di bawah kriteria ({{ $kriteria }}) @endif</small>

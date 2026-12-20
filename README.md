@@ -24,10 +24,10 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 **Grades and report cards**
 - Teachers enter grades per subject for their classes.
-- Minimum passing score (KKM) per subject, with a list of students below KKM.
+- Mastery criteria (kriteria ketercapaian) per subject with a school default, and grade bands (A to D) set per school. See [docs/rapor.md](docs/rapor.md).
 - Homeroom teachers review each student's report card and add notes.
 - Report cards generated automatically and exported to **PDF**.
-- Class ranking on the dashboard.
+- Dashboard list of students who need attention: grades below the subject's criteria or many unexcused absences.
 
 **Students**
 - Students view their profile and report cards per semester, and can print them.

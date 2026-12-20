@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Schema;
  * sebelum fitur kunci rapot ada).
  *
  * Tanpa opsi hanya membaca dan menampilkan laporan (aman di produksi).
- * Dengan --jalankan, rapot dikunci: label riwayat dibekukan, nama mapel dan
- * NIP guru disalin ke detnilai, dan KKM sekolah sekarang disalin ke rapot.
+ * Dengan --jalankan, rapot dikunci: label riwayat dibekukan, nama mapel,
+ * NIP guru dan kriteria mapel disalin ke detnilai, dan kriteria bawaan sekolah
+ * sekarang disalin ke rapot.
  * Nilai, catatan dan data lain tidak diubah. Semester yang sedang dipakai
  * kelas dan rapot yang sengaja dibuka admin tidak ikut dikunci.
  */
@@ -52,7 +53,7 @@ class KunciRapotCommand extends Command
             ['Dibuka admin untuk koreksi, dilewati', $dibuka],
             ['Semester berjalan, tidak dikunci', $aktif->map(fn ($id) => $nama[$id] ?? $id)->implode(', ') ?: '-'],
         ]);
-        $this->line('KKM yang disalin adalah KKM sekolah sekarang, jadi untuk semester lama ini perkiraan.');
+        $this->line('Kriteria yang disalin adalah kriteria sekolah sekarang, jadi untuk semester lama ini perkiraan.');
 
         if (! $this->option('jalankan')) {
             $this->info('Ini hanya laporan, belum ada yang ditulis. Jalankan dengan --jalankan untuk mengunci.');

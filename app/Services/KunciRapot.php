@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Kelas;
-use App\Models\KKM;
 use App\Models\Kurikulum;
 use App\Models\LogKunciRapot;
 use App\Models\Mapel;
@@ -12,6 +11,7 @@ use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
 use Illuminate\Support\Collection;
+use App\Support\Penilaian;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,8 +20,8 @@ use Illuminate\Validation\ValidationException;
  * semester untuk seluruh sekolah.
  *
  * Saat dikunci: label kelas, tingkat, wali dan semester di riwayat_kelas
- * dibekukan, nama mapel dan NIP guru disalin ke detnilai.snapshot_*, dan KKM
- * sekolah disalin ke rapot.kkm. Setelah itu nilai dan catatan wali tidak bisa
+ * dibekukan, nama mapel, NIP guru dan kriteria mapel disalin ke
+ * detnilai.snapshot_*, dan kriteria bawaan sekolah disalin ke rapot.kkm. Setelah itu nilai dan catatan wali tidak bisa
  * diubah sampai admin membuka kuncinya.
  */
 class KunciRapot
@@ -98,7 +98,7 @@ class KunciRapot
 
     /**
      * Buka kunci satu rapot supaya bisa dikoreksi. Label dan salinan nama
-     * mapel tetap; KKM tetap yang lama.
+     * mapel tetap; kriteria tetap yang lama.
      */
     public function buka(RiwayatKelas $riwayat, ?string $oleh, string $alasan): void
     {
@@ -120,34 +120,40 @@ class KunciRapot
     }
 
     /**
-     * Salin nama mapel, NIP guru dan KKM ke baris rapot itu. Yang sudah
-     * tersalin tidak diubah. updated_at tidak ikut berubah.
+     * Salin nama mapel, NIP guru dan kriteria mapel ke baris nilai, dan
+     * kriteria bawaan sekolah ke baris rapot itu. Yang sudah tersalin tidak
+     * diubah. updated_at tidak ikut berubah.
      */
     public function bekukanNilai(RiwayatKelas $riwayat): void
     {
         $baris = Nilai::where('id_siswa', $riwayat->id_siswa)->where('id_kuri', $riwayat->id_kuri);
+        // Aturan penilaian sekolah siswa itu: siakad:kunci-rapot jalan tanpa sekolah aktif.
+        $penilaian = Penilaian::untukId($riwayat->sekolah_id);
 
-        $idMapel = (clone $baris)->whereNull('snapshot_nama_mapel')->whereNotNull('id_mapel')
-            ->distinct()->pluck('id_mapel');
-        foreach (Mapel::with('guru')->whereIn('id_mapel', $idMapel)->get() as $mapel) {
+        $idMapel = (clone $baris)->where(fn ($q) => $q->whereNull('snapshot_nama_mapel')->orWhereNull('snapshot_kriteria'))
+            ->whereNotNull('id_mapel')->distinct()->pluck('id_mapel');
+        foreach (Mapel::with('guru', 'mataPelajaran')->whereIn('id_mapel', $idMapel)->get() as $mapel) {
+            $mapelIni = (clone $baris)->where('id_mapel', $mapel->id_mapel);
             // NIP guru yang tercatat (bukan ID internal), untuk riwayat.
-            (clone $baris)->where('id_mapel', $mapel->id_mapel)->whereNull('snapshot_nama_mapel')
+            (clone $mapelIni)->whereNull('snapshot_nama_mapel')
                 ->toBase()
                 ->update(['snapshot_nama_mapel' => $mapel->nama_mapel, 'snapshot_nip_guru' => $mapel->guru?->nip]);
+            (clone $mapelIni)->whereNull('snapshot_kriteria')
+                ->toBase()
+                ->update(['snapshot_kriteria' => $penilaian->kriteriaMapel($mapel->mataPelajaran?->kriteria)]);
         }
 
         $kunciRapot = ['id_siswa' => $riwayat->id_siswa, 'id_kuri' => $riwayat->id_kuri, 'id_kelas' => $riwayat->id_kelas];
         $adaRapot = Rapot::where($kunciRapot)->exists();
         if (! $adaRapot && ! (clone $baris)->where('id_kelas', $riwayat->id_kelas)->exists()) {
-            // Tidak ada nilai dan catatan: tidak perlu baris rapot hanya untuk KKM.
+            // Tidak ada nilai dan catatan: tidak perlu baris rapot hanya untuk kriteria.
             return;
         }
         if (! $adaRapot) {
             Rapot::create($kunciRapot);
         }
 
-        // KKM sekolah siswa itu: siakad:kunci-rapot jalan tanpa sekolah aktif.
-        Rapot::where($kunciRapot)->whereNull('kkm')->toBase()->update(['kkm' => KKM::nilai($riwayat->sekolah_id)]);
+        Rapot::where($kunciRapot)->whereNull('kkm')->toBase()->update(['kkm' => $penilaian->kriteria()]);
     }
 
     /**
