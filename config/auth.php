@@ -60,6 +60,12 @@ return [
             'provider' => 'gurus',
         ],
 
+        // Orang tua siswa (modul ortu), login dengan nomor HP.
+        'ortu' => [
+            'driver' => 'session',
+            'provider' => 'orang_tua',
+        ],
+
         // Pengelola siakad (super admin), hanya di /pengelola.
         'pengelola' => [
             'driver' => 'session',
@@ -104,6 +110,11 @@ return [
         'pengelola' => [
             'driver' => 'eloquent',
             'model' => App\Models\Pengelola::class,
+        ],
+
+        'orang_tua' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\OrangTua::class,
         ],
     ],
 

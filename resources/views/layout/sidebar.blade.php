@@ -1,7 +1,16 @@
 @php
     // Menu per peran. 'aktif' berisi pola nama route yang menandai menu itu.
     $modul = \App\Support\ModulSekolah::untuk();
-    if (Auth::guard('siswa')->check()) {
+    if (Auth::guard('ortu')->check() && ! Auth::guard('user')->check() && ! Auth::guard('guru')->check() && ! Auth::guard('siswa')->check()) {
+        $grup = [
+            '' => [
+                ['Beranda', 'ortu.index', 'icon-[lucide--house]', ['ortu.index', 'ortu.pengumuman']],
+            ],
+        ];
+        foreach (Auth::guard('ortu')->user()->anakAktif() as $anak) {
+            $grup['Anak'][] = [$anak->nama, ['ortu.anak', $anak], 'icon-[lucide--graduation-cap]', ['ortu.anak', 'ortu.rapor']];
+        }
+    } elseif (Auth::guard('siswa')->check()) {
         $grup = [
             '' => [
                 ['Dashboard', 'dashboard2', 'icon-[lucide--layout-dashboard]', ['dashboard2']],
@@ -80,12 +89,15 @@
         if ($modul->pakai('pengumuman')) {
             $grup[''][] = ['Pengumuman', 'pengumuman.index', 'icon-[lucide--megaphone]', ['pengumuman.*']];
         }
+        if ($modul->pakai('ortu')) {
+            $grup['Data master'][] = ['Akun Orang Tua', 'orang-tua.index', 'icon-[lucide--users]', ['orang-tua.*']];
+        }
     }
 @endphp
 <aside class="drawer-side z-30">
     <label for="sidebar" aria-label="Tutup menu" class="drawer-overlay"></label>
     <div class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
-        <a href="{{ Auth::guard('siswa')->check() ? route('dashboard2') : route('dashboard') }}" class="flex h-16 shrink-0 items-center gap-3 px-5">
+        <a href="{{ Auth::guard('siswa')->check() ? route('dashboard2') : (Auth::guard('ortu')->check() && ! Auth::guard('user')->check() && ! Auth::guard('guru')->check() ? route('ortu.index') : route('dashboard')) }}" class="flex h-16 shrink-0 items-center gap-3 px-5">
             <img src="{{ asset('images/Logo.png') }}" alt="" class="h-9 w-auto">
             <div class="leading-tight">
                 <div class="font-bold tracking-tight">SIAKAD</div>
@@ -99,7 +111,7 @@
             @endif
             @foreach ($menu as [$label, $route, $ikon, $aktif])
             <li>
-                <a href="{{ route($route) }}" @class(['menu-active' => Request::routeIs(...$aktif)])>
+                <a href="{{ is_array($route) ? route(...$route) : route($route) }}" @class(['menu-active' => is_array($route) ? request()->fullUrlIs(route(...$route).'*') : Request::routeIs(...$aktif)])>
                     <span class="{{ $ikon }} size-[1.1rem]"></span>
                     {{ $label }}
                 </a>
