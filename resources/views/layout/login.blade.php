@@ -14,7 +14,7 @@
         <section class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-12 text-white lg:flex">
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/Logo.png') }}" alt="" class="h-11 w-auto rounded-xl bg-white/90 p-1">
-                <span class="text-lg font-semibold">MTs Al Fajar Kandat</span>
+                <span class="text-lg font-semibold">{{ $sekolahIni?->nama }}</span>
             </div>
             <div>
                 <h1 class="text-4xl font-bold leading-tight">Nilai dan rapot siswa,<br>rapi di satu tempat.</h1>
@@ -29,7 +29,7 @@
                 <div class="mb-8 flex flex-col items-center text-center lg:hidden">
                     <img src="{{ asset('images/Logo.png') }}" alt="" class="h-16 w-auto">
                     <div class="mt-3 text-sm font-medium">Sistem Informasi Akademik E-Rapot</div>
-                    <div class="text-sm text-base-content/60">MTs Al Fajar Kandat</div>
+                    <div class="text-sm text-base-content/60">{{ $sekolahIni?->nama }}</div>
                 </div>
 
                 <h2 class="text-2xl font-bold tracking-tight">Selamat datang</h2>

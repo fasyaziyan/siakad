@@ -44,6 +44,7 @@ class HalamanTest extends TestCase
             'nilai per mapel' => ['/nilai/mapels'],
             'detail nilai mapel' => ['/nilai/mapel/detail/'.self::MAPEL_MTK],
             'jadwal' => ['/nilai/jadwal'],
+            'identitas sekolah' => ['/pengaturan-sekolah'],
         ];
     }
 

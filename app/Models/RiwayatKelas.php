@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RiwayatKelas extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'riwayat_kelas';
 
     protected $fillable = [

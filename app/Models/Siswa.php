@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -9,7 +10,7 @@ use Illuminate\Notifications\Notifiable;
 
 class Siswa extends Authenticatable
 {
-    use Notifiable;
+    use MilikSekolah, Notifiable;
     protected $table = 'siswa';
 
     protected $primaryKey = 'nisn';

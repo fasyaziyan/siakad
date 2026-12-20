@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
+use App\Http\Middleware\TentukanSekolah;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'jadwal.aktif' => EnsureJadwalAktif::class,
             'siswa.aktif' => EnsureSiswaAktif::class,
         ]);
+
+        // Sekolah ditentukan dari alamat sebelum login dan route model binding,
+        // supaya user, guru, siswa dan semua data lain hanya dicari di sekolah itu.
+        $middleware->web(append: TentukanSekolah::class);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, TentukanSekolah::class);
 
         // Cek role, wali kelas dan jadwal sebelum route model binding, supaya
         // role lain mendapat 403 (bukan 404) dan tidak bisa menebak id yang ada.

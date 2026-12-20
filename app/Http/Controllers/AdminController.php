@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\User;
 use Illuminate\Support\Facades\Hash;
 use App\Support\DataTablesSql;
+use App\Support\SekolahAktif;
 class AdminController extends Controller
 {
     public function index(Request $request) {
@@ -30,6 +31,7 @@ class AdminController extends Controller
     }
 
     public function store(Request $request){
+        $this->cekEmail($request);
         $levels = 'admin';
 
         $admin = new User;
@@ -47,6 +49,7 @@ class AdminController extends Controller
     }
 
     public function update(Request $request, User $admin){
+        $this->cekEmail($request, $admin);
         $admin->name = $request->name;
         $admin->email = $request->email;
 
@@ -58,6 +61,20 @@ class AdminController extends Controller
 
         $admin -> update();
         return redirect()->route('admin.index')->with('edit', 'Data Berhasil Diubah');
+    }
+
+    /** Email login admin unik di sekolah ini. */
+    private function cekEmail(Request $request, ?User $admin = null): void
+    {
+        $unik = SekolahAktif::unique('users', 'email');
+        $request->validate(
+            ['email' => ['required', 'email', $admin ? $unik->ignore($admin->id) : $unik]],
+            [
+                'email.required' => 'Email harus diisi!',
+                'email.email' => 'Email harus valid!',
+                'email.unique' => 'Email ini sudah dipakai admin lain di sekolah ini.',
+            ],
+        );
     }
 
     public function destroy(User $admin){

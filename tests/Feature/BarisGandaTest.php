@@ -40,7 +40,7 @@ class BarisGandaTest extends TestCase
         Storage::fake('local');
         $baru = $this->buatNilaiGanda();
         DB::table('rapot')->insert([
-            'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'sakit' => 1, 'izin' => 0, 'alpa' => 0, 'keterangan' => 'Pertahankan prestasimu.',
             'created_at' => now()->subDay(), 'updated_at' => now()->subDay(),
         ]);
@@ -80,7 +80,7 @@ class BarisGandaTest extends TestCase
     private function buatNilaiGanda(): int
     {
         return DB::table('detnilai')->insertGetId([
-            'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'nisn' => self::NISN_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM,
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 65,
             'created_at' => now()->addMinute(), 'updated_at' => now()->addMinute(),
         ]);

@@ -30,18 +30,18 @@ class RiwayatRapotTest extends TestCase
         $now = now();
 
         DB::table('kurikulum')->insert([
-            'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('tingkat')->insert([
-            'id_tingkat' => self::TINGKAT_8, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now,
+            'sekolah_id' => $this->sekolahId(), 'id_tingkat' => self::TINGKAT_8, 'nama_tingkat' => 'VIII', 'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('kelas')->insert([
-            'id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => self::KELAS_8, 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT_8,
             'id_kuri' => self::KURIKULUM_2, 'nip' => self::NIP_GURU, 'created_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('mapel')->insert([
-            'id_mapel' => self::MAPEL_MTK_8, 'nama_mapel' => 'Matematika Lanjut', 'nip' => self::NIP_GURU,
+            'sekolah_id' => $this->sekolahId(), 'id_mapel' => self::MAPEL_MTK_8, 'nama_mapel' => 'Matematika Lanjut', 'nip' => self::NIP_GURU,
             'id_kelas' => self::KELAS_8, 'created_at' => $now, 'updated_at' => $now,
         ]);
     }

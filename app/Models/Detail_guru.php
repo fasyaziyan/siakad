@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 class Detail_guru extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'detail_guru';
     protected $primaryKey = 'nip';
     protected $fillable = ['nip', 'id_mapel'];

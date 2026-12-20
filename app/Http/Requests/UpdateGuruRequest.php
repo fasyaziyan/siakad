@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\SekolahAktif;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateGuruRequest extends FormRequest
@@ -25,7 +26,7 @@ class UpdateGuruRequest extends FormRequest
             'tanggal_lahir' => 'required',
             'agama' => 'required',
             'pendidikan' => 'required',
-            'email' => 'required|email:rfc,dns',
+            'email' => ['required', 'email:rfc,dns', SekolahAktif::unique('guru', 'email')->ignore($this->route('guru')?->getKey(), 'nip')],
             'foto' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
@@ -33,6 +34,7 @@ class UpdateGuruRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'email.unique' => 'Email ini sudah dipakai guru lain di sekolah ini.',
             'nama_guru.required' => 'Nama harus diisi!',
             'tempat_lahir.required' => 'Tempat lahir harus diisi!',
             'alamat.required' => 'Alamat harus diisi!',

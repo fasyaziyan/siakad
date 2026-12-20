@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class Kurikulum extends Model
 {
+    use MilikSekolah;
+
     protected $table = 'kurikulum';
 
     protected $primaryKey = 'id_kuri';

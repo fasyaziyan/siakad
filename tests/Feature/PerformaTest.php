@@ -86,7 +86,7 @@ class PerformaTest extends TestCase
         $this->assertSame('[85,77.5]', $response->viewData('nilai_rata'));
 
         foreach (['MPL-000003' => 'IPA', 'MPL-000004' => 'IPS', 'MPL-000005' => 'Fiqih'] as $id => $nama) {
-            DB::table('mapel')->insert(['id_mapel' => $id, 'nama_mapel' => $nama, 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('mapel')->insert(['sekolah_id' => $this->sekolahId(), 'id_mapel' => $id, 'nama_mapel' => $nama, 'nip' => self::NIP_GURU, 'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now()]);
         }
 
         $banyak = $this->hitungQuery(function () use (&$response) {
@@ -274,7 +274,7 @@ class PerformaTest extends TestCase
     {
         $now = now();
         DB::table('siswa')->insert([
-            'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Kediri',
+            'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => 'Perempuan', 'tempat_lahir' => 'Kediri',
             'tanggal_lahir' => '2013-01-01', 'nama_ayah' => '-', 'nama_ibu' => '-', 'alamat' => '-', 'telepon' => '-',
             'agama' => 'Islam', 'id_kelas' => $idKelas, 'email' => "$nisn@siakad.test", 'password' => 'x',
             'level' => 'siswa', 'foto' => 'default.png', 'created_at' => $now, 'updated_at' => $now,
@@ -282,7 +282,7 @@ class PerformaTest extends TestCase
 
         foreach ($nilai as $idMapel => $angka) {
             DB::table('detnilai')->insert([
-                'nisn' => $nisn, 'id_kelas' => $idKelas, 'id_kuri' => self::KURIKULUM, 'id_mapel' => $idMapel,
+                'sekolah_id' => $this->sekolahId(), 'nisn' => $nisn, 'id_kelas' => $idKelas, 'id_kuri' => self::KURIKULUM, 'id_mapel' => $idMapel,
                 'nilai' => $angka, 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
@@ -291,7 +291,7 @@ class PerformaTest extends TestCase
     private function tambahKelas(string $idKelas, string $nama): void
     {
         DB::table('kelas')->insert([
-            'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM,
+            'sekolah_id' => $this->sekolahId(), 'id_kelas' => $idKelas, 'nama_kelas' => $nama, 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM,
             'nip' => self::NIP_GURU, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }

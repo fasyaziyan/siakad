@@ -56,7 +56,7 @@ class ValidasiDanRouteTest extends TestCase
     {
         // Kurikulum yang belum dipakai (yang sudah punya nilai dikunci, lihat PenjagaDataTest).
         DB::table('kurikulum')->insert([
-            'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
+            'sekolah_id' => $this->sekolahId(), 'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => now(), 'updated_at' => now(),
         ]);
 

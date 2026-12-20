@@ -41,6 +41,7 @@
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
             ],
             'Pengaturan' => [
+                ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
                 ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
                 ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
             ],
@@ -54,7 +55,7 @@
             <img src="{{ asset('images/Logo.png') }}" alt="" class="h-9 w-auto">
             <div class="leading-tight">
                 <div class="font-bold tracking-tight">SIAKAD</div>
-                <div class="text-xs text-base-content/50">MTs Al Fajar Kandat</div>
+                <div class="text-xs text-base-content/50">{{ $sekolahIni?->nama }}</div>
             </div>
         </a>
         <ul class="menu w-full gap-0.5 px-3 pb-6">

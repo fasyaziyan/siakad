@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\Concerns\MilikSekolah;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,7 +10,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use MilikSekolah, HasFactory, Notifiable;
 
     protected $table = "users";
     protected $primarykey = "id";
