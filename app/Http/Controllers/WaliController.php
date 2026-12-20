@@ -36,11 +36,13 @@ class WaliController extends Controller
         return;
     }
 
-    public function detail_rapot (RapotService $rapot, Siswa $siswa){
+    public function detail_rapot (Request $request, RapotService $rapot, Siswa $siswa){
         $this->authorize('wali', $siswa);
         $rapot->siapkanBaris($siswa);
         $jadwal = Jadwal::where('status', 'Active')->get();
-        return view('wali.detail_rapot', $rapot->kelasSekarang($siswa)->toView() + compact('siswa', 'jadwal'));
+        $daftar_semester = $rapot->daftarSemester($siswa);
+        return view('wali.detail_rapot', $rapot->semester($siswa, $this->semesterDipilih($request))->toView()
+            + compact('siswa', 'jadwal', 'daftar_semester'));
     }
 
     public function set_catatan (Request $request, RapotService $rapot)
@@ -58,9 +60,9 @@ class WaliController extends Controller
         return ;
     }
 
-    public function cetak(RapotService $rapot, Siswa $siswa){
+    public function cetak(Request $request, RapotService $rapot, Siswa $siswa){
         $this->authorize('wali', $siswa);
-        return $rapot->cetak($siswa, $rapot->kelasSekarang($siswa));
+        return $rapot->cetak($siswa, $rapot->semester($siswa, $this->semesterDipilih($request)));
     }
 
     public function profil_siswa (Request $request, Siswa $siswa){
