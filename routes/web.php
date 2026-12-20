@@ -16,6 +16,7 @@ use App\Http\Controllers\ModulController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PengaturanRaporController;
 use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
@@ -111,6 +112,13 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru', 'modul:presensi'])-
     Route::post('/kelas/{kelas}', [PresensiController::class, 'simpan'])->name('simpan');
     Route::post('/kelas/{kelas}/hapus', [PresensiController::class, 'hapus'])->name('hapus');
     Route::get('/kelas/{kelas}/rekap', [PresensiController::class, 'rekap'])->name('rekap');
+});
+
+// Papan pengumuman guru dan siswa (modul pengumuman). Yang tampil hanya yang
+// ditujukan ke mereka (dicek di controller).
+Route::middleware(['auth:user,guru,siswa', 'role:guru,siswa', 'siswa.aktif', 'modul:pengumuman'])->prefix('papan-pengumuman')->name('pengumuman.')->group(function () {
+    Route::get('/', [PengumumanController::class, 'papan'])->name('papan');
+    Route::get('/{pengumuman}', [PengumumanController::class, 'baca'])->name('baca');
 });
 
 // Admin (guard user).
@@ -244,7 +252,17 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     Route::post('/penerbitan-rapor/terbitkan', [RaporKelasController::class, 'terbitkan'])->name('rapor_kelas.terbitkan');
     Route::post('/penerbitan-rapor/batalkan', [RaporKelasController::class, 'batalkan'])->name('rapor_kelas.batalkan');
 
-    // Modul tambahan yang dipakai sekolah (presensi harian).
+    // Pengumuman sekolah (modul pengumuman).
+    Route::prefix('pengumuman')->name('pengumuman.')->middleware('modul:pengumuman')->group(function () {
+        Route::get('/', [PengumumanController::class, 'index'])->name('index');
+        Route::get('/create', [PengumumanController::class, 'create'])->name('create');
+        Route::post('/', [PengumumanController::class, 'store'])->name('store');
+        Route::get('/edit/{pengumuman}', [PengumumanController::class, 'edit'])->name('edit');
+        Route::post('/update/{pengumuman}', [PengumumanController::class, 'update'])->name('update');
+        Route::post('/delete/{pengumuman}', [PengumumanController::class, 'destroy'])->name('destroy');
+    });
+
+    // Modul tambahan yang dipakai sekolah (presensi harian, pengumuman).
     Route::get('/pengaturan-modul', [ModulController::class, 'edit'])->name('modul.edit');
     Route::post('/pengaturan-modul', [ModulController::class, 'update'])->name('modul.update');
     Route::post('/presensi/piket', [PresensiController::class, 'piket'])->middleware('modul:presensi')->name('presensi.piket');
