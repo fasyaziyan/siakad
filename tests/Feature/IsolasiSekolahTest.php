@@ -73,6 +73,7 @@ class IsolasiSekolahTest extends TestCase
             'tagihanSiswa' => $this->bTagihanSiswa,
             'pembayaran' => $this->bPembayaran,
             'tabungan' => $this->bTabungan,
+            'notifikasi' => $this->bNotifikasi,
             // Impor: jenis bukan data sekolah; token pratinjau tidak dikenal.
             'jenis' => 'siswa',
             'token' => 'tokenSekolahLain',
@@ -429,7 +430,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(31, $tabel);
+        $this->assertCount(32, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void
