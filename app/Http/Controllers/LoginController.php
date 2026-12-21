@@ -67,6 +67,7 @@ class LoginController extends Controller
             RateLimiter::clear($kunci);
             $request->session()->regenerate();
             Auth::guard($guard)->login($akun);
+            \App\Support\SidikSandi::simpan($request, $guard, $akun);
 
             if ($akun instanceof OrangTua) {
                 $akun->forceFill(['terakhir_login_at' => now()])->save();
