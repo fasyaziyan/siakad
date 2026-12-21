@@ -67,10 +67,22 @@ Semua baris sekolah itu di semua tabel, baris sekolahnya sendiri, dan foto siswa
 
 Daftar tabel yang diekspor dan dihapus ada di `App\Support\TabelSekolah`. Tabel baru yang punya kolom `sekolah_id` wajib ditambahkan di sana (tesnya akan gagal kalau lupa).
 
+## Halaman kebijakan privasi
+
+`/privasi` menampilkan kebijakan privasi dari `resources/privasi.md` di alamat setiap sekolah (dengan nama sekolah itu) dan di halaman produk. Penyedia dan kontaknya diambil dari `SIAKAD_PENAGIH_NAMA`, `SIAKAD_PRODUK_EMAIL`, `SIAKAD_PENAGIH_KONTAK` dan `SIAKAD_PENAGIH_ALAMAT`, dan masa simpan cadangan dari `SIAKAD_BACKUP_HARI` dan `SIAKAD_BACKUP_LUAR_HARI`.
+
+Teksnya masih templat. Selama `SIAKAD_PRIVASI_TERBIT` belum `true`, `/privasi` membalas 404 dan tautannya tidak muncul. Langkah menerbitkan:
+
+1. Buka pratinjaunya di menu **Privasi** halaman pengelola (`/pengelola/privasi`).
+2. Minta ahli hukum memeriksanya, lalu ubah `resources/privasi.md` kalau perlu. Kata yang diawali titik dua (`:sekolah`, `:penyedia`, `:kontak`, `:tanggal`, `:hari_cadangan`, `:produk`) diganti otomatis.
+3. Isi `.env`: `SIAKAD_PRIVASI_TERBIT=true` dan `SIAKAD_PRIVASI_TANGGAL=2027-01-15` (tanggal terakhir diperbarui), lalu `php artisan config:cache`.
+
+Setelah terbit, tautan **Kebijakan privasi** muncul di bawah form login dan di kaki halaman produk.
+
 ## Yang perlu diurus di luar aplikasi
 
 - **Perjanjian pemrosesan data** antara kamu (prosesor) dan tiap sekolah (pengendali). Template: [`docs/templat/perjanjian-pemrosesan-data.md`](templat/perjanjian-pemrosesan-data.md).
-- **Kebijakan privasi** yang bisa dibaca sekolah, guru, siswa dan orang tua. Template: [`docs/templat/kebijakan-privasi.md`](templat/kebijakan-privasi.md).
+- **Kebijakan privasi** yang bisa dibaca sekolah, guru, siswa dan orang tua. Template: [`docs/templat/kebijakan-privasi.md`](templat/kebijakan-privasi.md). Versi yang tampil di aplikasi ada di `resources/privasi.md`, lihat **Halaman kebijakan privasi** di bawah.
 - **Persetujuan orang tua atau wali.** UU PDP mensyaratkan persetujuan orang tua atau wali untuk memproses data pribadi anak. Biasanya sekolah yang meminta persetujuan ini (misalnya di formulir pendaftaran). Cek bersama ahli hukum apakah formulir sekolah sudah mencakup pemakaian aplikasi pihak ketiga seperti siakad.
 - **Kalau terjadi kebocoran data,** UU PDP mewajibkan pemberitahuan tertulis kepada subjek data dan lembaga paling lambat 3 x 24 jam. Siapkan langkahnya bersama sekolah sebelum terjadi: siapa yang menghubungi siapa, dan apa yang dicatat.
 - **Keamanan server:** HTTPS untuk semua alamat, akses SSH dengan kunci (bukan password), database tidak terbuka ke internet, dan update keamanan sistem operasi rutin.
