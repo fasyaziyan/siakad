@@ -68,7 +68,7 @@
         @csrf
         <x-card judul="Guru piket" keterangan="Guru piket bisa mengisi presensi semua kelas, misalnya saat wali kelas berhalangan.">
             <x-field label="Guru">
-                <select class="select h-56 w-full" name="piket[]" multiple aria-label="Pilih guru piket">
+                <select class="textarea h-56 w-full" name="piket[]" multiple aria-label="Pilih guru piket">
                     @foreach ($guru as $g)
                     <option value="{{ $g->id_guru }}" @selected($piket->contains((string) $g->id_guru))>{{ $g->nama_guru }}</option>
                     @endforeach
