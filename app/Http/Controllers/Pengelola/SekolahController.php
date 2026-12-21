@@ -7,6 +7,7 @@ use App\Models\LogError;
 use App\Models\LogPengelola;
 use App\Models\Sekolah;
 use App\Services\Backup;
+use App\Services\BackupLuar;
 use App\Services\BuatSekolah;
 use App\Services\PemakaianSekolah;
 use App\Support\PasswordAwal;
@@ -31,6 +32,8 @@ class SekolahController extends Controller
             'sekolah' => $sekolah,
             'pemakaian' => $pemakaian->semua(),
             'backup' => Backup::terakhir(),
+            'luarAktif' => BackupLuar::aktif(),
+            'luar' => BackupLuar::terakhir(),
             'error' => LogError::baru(),
         ]);
     }

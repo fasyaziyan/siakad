@@ -69,6 +69,26 @@ return [
             'report' => false,
         ],
 
+        // Salinan backup terenkripsi di luar server (docs/operasional.md).
+        // Penyimpanan S3-compatible: AWS S3, Cloudflare R2, Backblaze B2, dll.
+        'backup_luar' => [
+            'driver' => 's3',
+            'key' => env('SIAKAD_BACKUP_S3_KEY'),
+            'secret' => env('SIAKAD_BACKUP_S3_SECRET'),
+            'region' => env('SIAKAD_BACKUP_S3_REGION', 'auto'),
+            'bucket' => env('SIAKAD_BACKUP_S3_BUCKET'),
+            'endpoint' => env('SIAKAD_BACKUP_S3_ENDPOINT'),
+            'root' => env('SIAKAD_BACKUP_S3_FOLDER', 'siakad'),
+            'use_path_style_endpoint' => (bool) env('SIAKAD_BACKUP_S3_PATH_STYLE', false),
+            'visibility' => 'private',
+            // Beberapa penyedia S3-compatible menolak checksum tambahan
+            // yang dikirim AWS SDK versi baru.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*
