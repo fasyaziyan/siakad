@@ -80,11 +80,29 @@ return [
     | Halaman pengelola siakad (super admin) ada di /pengelola. Kalau diisi,
     | misalnya admin.siakad.id, /pengelola hanya bisa dibuka di alamat itu
     | (alamat lain membalas 404) dan alamat itu tidak membuka sekolah mana pun.
-    | Kosongkan untuk server satu sekolah atau komputer pengembang.
+    | Kosongkan untuk server satu sekolah atau komputer pengembang. Selama
+    | kosong dan SIAKAD_DOMAIN diisi, /pengelola tetap ditolak di alamat
+    | sekolah (lihat AreaPengelola).
     |
     */
 
     'host_pengelola' => env('SIAKAD_HOST_PENGELOLA'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Batas percobaan login
+    |--------------------------------------------------------------------------
+    |
+    | Selain 5 percobaan salah per menit untuk tiap akun, satu alamat IP
+    | dibatasi sekian percobaan salah per 10 menit (paling sedikit 10). Lab
+    | komputer sekolah biasanya keluar lewat satu IP, jadi naikkan kalau
+    | siswa satu sekolah sering tertahan bersamaan.
+    |
+    */
+
+    'login' => [
+        'batas_ip' => (int) env('SIAKAD_LOGIN_BATAS_IP', 50),
+    ],
 
     /*
     |--------------------------------------------------------------------------

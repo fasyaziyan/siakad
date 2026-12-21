@@ -51,7 +51,7 @@ Pengelola bisa mengunduh **semua data satu sekolah** dalam satu file ZIP dari ha
 php artisan siakad:ekspor-sekolah mtsalfajar --ke=/home/USER/mtsalfajar.zip
 ```
 
-Isinya satu file CSV per tabel (UTF-8, dipisah koma), foto siswa dan guru, dan `README.txt` berisi jumlah baris per tabel. Password dan token login tidak ikut. NIK sudah didekripsi supaya bisa dibaca sekolah. Setiap ekspor dicatat di log pengelola.
+Isinya satu file CSV per tabel (UTF-8, dipisah koma), foto siswa dan guru, dan `README.txt` berisi jumlah baris per tabel. Password dan token login tidak ikut. NIK sudah didekripsi supaya bisa dibaca sekolah. Setiap ekspor dicatat di log pengelola. ZIP per sekolah di backup harian memakai format yang sama tapi NIK-nya tetap terenkripsi (lihat operasional.md).
 
 Dipakai saat sekolah meminta salinan datanya, atau saat sekolah berhenti berlangganan. File ini berisi data pribadi anak: kirim ke sekolah lewat jalur yang aman (misalnya diserahkan langsung atau lewat tautan berpassword), lalu hapus salinanmu.
 

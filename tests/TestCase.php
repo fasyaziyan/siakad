@@ -33,6 +33,29 @@ abstract class TestCase extends BaseTestCase
         $this->seedSiakadData();
     }
 
+    /** Kunci authenticator pengelola tes (base32), lihat pengelolaBaru(). */
+    protected const RAHASIA_DUA_LANGKAH = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+
+    /**
+     * Akun pengelola dengan verifikasi dua langkah sudah aktif, seperti
+     * pengelola yang sudah memakai siakad. Pengelola tanpa verifikasi dua
+     * langkah hanya bisa membuka Keamanan Akun (WajibDuaLangkah).
+     */
+    protected function pengelolaBaru(array $data = []): \App\Models\Pengelola
+    {
+        $pengelola = \App\Models\Pengelola::create($data + [
+            'nama' => 'Ziyan',
+            'email' => 'pengelola@siakad.test',
+            'password' => \Illuminate\Support\Facades\Hash::make('rahasia-pengelola'),
+        ]);
+        $pengelola->forceFill([
+            'dua_langkah_rahasia' => self::RAHASIA_DUA_LANGKAH,
+            'dua_langkah_aktif_at' => now(),
+        ])->save();
+
+        return $pengelola;
+    }
+
     protected function tearDown(): void
     {
         \Illuminate\Support\Facades\File::deleteDirectory($this->folderFoto);

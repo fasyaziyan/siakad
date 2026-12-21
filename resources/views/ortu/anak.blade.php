@@ -2,9 +2,18 @@
 @section('title', 'Siakad | '.$siswa->nama)
 @section('content')
 <x-page-header :judul="$siswa->nama" icon="icon-[lucide--graduation-cap]" :breadcrumb="['Anak', $siswa->nama]"
-    :keterangan="'Kelas '.$siswa->kelas?->tingkat?->nama_tingkat.' - '.$siswa->kelas?->nama_kelas.' · NISN '.$siswa->nisn">
+    :keterangan="$siswa->isAktif()
+        ? 'Kelas '.$siswa->kelas?->tingkat?->nama_tingkat.' - '.$siswa->kelas?->nama_kelas.' · NISN '.$siswa->nisn
+        : $siswa->namaStatus().' · NISN '.$siswa->nisn">
     <a href="{{ route('ortu.index') }}" class="btn btn-ghost"><span class="icon-[lucide--arrow-left] size-4"></span> Kembali</a>
 </x-page-header>
+
+@if ($aksesSampai)
+<div role="alert" class="alert alert-info alert-soft mb-6">
+    <span class="icon-[lucide--info] size-5"></span>
+    <span>{{ $siswa->nama }} sudah {{ strtolower($siswa->namaStatus()) }}. Rapor yang sudah terbit masih bisa dibuka dan dicetak sampai {{ $aksesSampai->translatedFormat('j F Y') }}. Simpan cetakannya sebelum tanggal itu.</span>
+</div>
+@endif
 
 @if ($jumlah)
 <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">

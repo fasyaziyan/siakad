@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Pengelola;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
@@ -77,7 +75,7 @@ class KebijakanPrivasiTest extends TestCase
 
     public function test_pengelola_melihat_pratinjau_sebelum_terbit(): void
     {
-        $pengelola = Pengelola::create(['nama' => 'Ziyan', 'email' => 'pengelola@siakad.test', 'password' => Hash::make('rahasia-pengelola')]);
+        $pengelola = $this->pengelolaBaru();
 
         $this->actingAs($this->admin, 'user')->get('/pengelola/privasi')->assertRedirect(route('pengelola.login'));
         $this->actingAs($pengelola, 'pengelola')->get('/pengelola/privasi')->assertOk()

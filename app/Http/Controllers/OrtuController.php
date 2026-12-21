@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\OrangTua;
 use App\Models\PembayaranSiswa;
-use App\Models\PenerbitanRapor;
 use App\Models\Pengumuman;
 use App\Models\Presensi;
 use App\Models\Siswa;
@@ -14,6 +13,7 @@ use App\Services\PresensiHarian;
 use App\Services\RapotData;
 use App\Services\RapotService;
 use App\Services\TabunganSiswa;
+use App\Support\AksesLulus;
 use App\Support\ModulSekolah;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,6 +22,10 @@ use Illuminate\Support\Facades\Auth;
  * presensi semester berjalan (kalau modul presensi nyala) dan pengumuman
  * untuk orang tua, dan tagihan anak (modul keuangan). Orang tua hanya bisa membuka anak yang tertaut ke
  * akunnya; anak lain membalas 404.
+ *
+ * Anak yang sudah lulus atau keluar tetap tampil selama masa akses rapor
+ * sekolah (AksesLulus), tetapi hanya rapor yang sudah terbit yang bisa
+ * dibuka dan dicetak.
  */
 class OrtuController extends Controller
 {
@@ -29,20 +33,29 @@ class OrtuController extends Controller
     {
         $ortu = $this->ortu();
         $anak = $ortu->anakAktif();
+        $anakLulus = $ortu->anak()->where('siswa.status', '!=', Siswa::AKTIF)->get()
+            ->filter(fn (Siswa $s) => AksesLulus::berlaku($s))->values();
         $modul = ModulSekolah::untuk();
         $pengumuman = $modul->pakai('pengumuman') ? Pengumuman::untukDibaca($ortu, 5) : null;
         $agenda = $modul->pakai('pengumuman') ? Pengumuman::agenda($ortu) : collect();
 
-        return view('ortu.index', compact('ortu', 'anak', 'pengumuman', 'agenda'));
+        return view('ortu.index', compact('ortu', 'anak', 'anakLulus', 'pengumuman', 'agenda'));
     }
 
     public function anak(RapotService $rapot, PresensiHarian $presensi, Siswa $siswa)
     {
-        $this->milik($siswa);
-        $terbit = PenerbitanRapor::query()->get(['id_kelas', 'id_kuri'])->map(fn ($p) => $p->id_kelas.'|'.$p->id_kuri)->flip();
-        $semester = $rapot->daftarSemester($siswa)
-            ->filter(fn ($r) => $terbit->has($r->id_kelas.'|'.$r->id_kuri))
-            ->reverse()->values();
+        $this->milik($siswa, bolehLulus: true);
+        $semester = $rapot->semesterTerbit($siswa)->reverse()->values();
+
+        // Anak lulus atau keluar: hanya rapor, sampai masa aksesnya habis.
+        if (! $siswa->isAktif()) {
+            $aksesSampai = AksesLulus::sampai($siswa);
+
+            return view('ortu.anak', compact('siswa', 'semester', 'aksesSampai') + [
+                'jumlah' => null, 'tidakHadir' => collect(), 'keuangan' => null, 'tabungan' => null,
+            ]);
+        }
+        $aksesSampai = null;
 
         $jumlah = null;
         $tidakHadir = collect();
@@ -63,7 +76,7 @@ class OrtuController extends Controller
             'bukti' => fn (TransaksiTabungan $t) => route('ortu.bukti_tabungan', [$siswa, $t]),
         ] : null;
 
-        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir', 'keuangan', 'tabungan'));
+        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir', 'keuangan', 'tabungan', 'aksesSampai'));
     }
 
     /** Kuitansi pembayaran anak ini (modul keuangan). */
@@ -77,7 +90,7 @@ class OrtuController extends Controller
 
     public function rapor(RapotService $rapot, Siswa $siswa, string $idKuri)
     {
-        $this->milik($siswa);
+        $this->milik($siswa, bolehLulus: true);
         $data = $this->rapotTerbit($rapot, $siswa, $idKuri);
 
         return view('ortu.rapor', $data->toView() + compact('siswa'));
@@ -85,7 +98,7 @@ class OrtuController extends Controller
 
     public function cetak(RapotService $rapot, Siswa $siswa, string $idKuri)
     {
-        $this->milik($siswa);
+        $this->milik($siswa, bolehLulus: true);
 
         return $rapot->cetak($siswa, $this->rapotTerbit($rapot, $siswa, $idKuri));
     }
@@ -111,10 +124,14 @@ class OrtuController extends Controller
         return Auth::guard('ortu')->user();
     }
 
-    /** Hanya anak yang tertaut ke akun ini dan masih bersekolah. */
-    private function milik(Siswa $siswa): void
+    /**
+     * Hanya anak yang tertaut ke akun ini dan masih bersekolah. Halaman rapor
+     * juga menerima anak lulus atau keluar yang masa akses rapornya belum habis.
+     */
+    private function milik(Siswa $siswa, bool $bolehLulus = false): void
     {
-        abort_unless($siswa->isAktif() && $this->ortu()->anak()->whereKey($siswa->getKey())->exists(), 404);
+        $bisa = $siswa->isAktif() || ($bolehLulus && AksesLulus::berlaku($siswa));
+        abort_unless($bisa && $this->ortu()->anak()->whereKey($siswa->getKey())->exists(), 404);
     }
 
     /** Rapor yang belum diterbitkan sekolah tidak bisa dibuka orang tua. */

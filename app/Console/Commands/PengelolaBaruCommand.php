@@ -13,13 +13,17 @@ use Illuminate\Support\Str;
  * Buat akun pengelola siakad (super admin), atau buat password baru untuk
  * akun yang sudah ada dengan --password-baru. Password dibuat acak dan
  * ditampilkan sekali di terminal. Akun pengelola hanya dibuat dari sini.
+ *
+ * --reset-dua-langkah menghapus verifikasi dua langkah akun itu (misalnya HP
+ * hilang). Saat login berikutnya pengelola diminta mengaktifkannya lagi.
  */
 class PengelolaBaruCommand extends Command
 {
     protected $signature = 'siakad:pengelola
         {--nama= : Nama pengelola}
         {--email= : Email login pengelola}
-        {--password-baru : Buat password baru untuk akun yang sudah ada}';
+        {--password-baru : Buat password baru untuk akun yang sudah ada}
+        {--reset-dua-langkah : Hapus verifikasi dua langkah akun yang sudah ada}';
 
     protected $description = 'Buat akun pengelola siakad (super admin) atau password barunya';
 
@@ -27,6 +31,21 @@ class PengelolaBaruCommand extends Command
     {
         $email = $this->option('email') ?? $this->ask('Email login pengelola');
         $pengelola = Pengelola::where('email', $email)->first();
+
+        if ($this->option('reset-dua-langkah')) {
+            if ($pengelola === null) {
+                $this->error("Belum ada pengelola dengan email {$email}.");
+
+                return self::FAILURE;
+            }
+
+            $pengelola->hapusDuaLangkah();
+            $pengelola->setRememberToken(Str::random(60));
+            $pengelola->save();
+            $this->info('Verifikasi dua langkah dihapus. Saat login berikutnya, pengelola diminta mengaktifkannya lagi dengan kunci baru.');
+
+            return self::SUCCESS;
+        }
 
         if ($this->option('password-baru')) {
             if ($pengelola === null) {
