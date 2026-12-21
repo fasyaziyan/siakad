@@ -20,6 +20,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Alamat yang tidak cocok dengan sekolah mana pun membalas 404. Sekolah yang
  * dinonaktifkan membalas 403.
  *
+ * Alamat halaman produk (SIAKAD_HOST_PRODUK, misalnya siakad.id) menampilkan
+ * halaman penjelasan siakad untuk calon sekolah dan tidak membuka sekolah
+ * mana pun.
+ *
  * Halaman pengelola (/pengelola) tidak memakai sekolah: di sana semua sekolah
  * terlihat. Alamat pengelola (SIAKAD_HOST_PENGELOLA) tidak membuka sekolah
  * mana pun dan diarahkan ke /pengelola.
@@ -32,6 +36,14 @@ class TentukanSekolah
             SekolahAktif::set(null);
 
             return $next($request);
+        }
+
+        // Halaman produk untuk calon sekolah di domain utama (SIAKAD_HOST_PRODUK).
+        if (self::hostProduk($request)) {
+            SekolahAktif::set(null);
+            abort_unless($request->is('/') && $request->isMethodSafe(), 404);
+
+            return response()->view('produk', ['produk' => config('siakad.produk')]);
         }
 
         $hostPengelola = strtolower((string) config('siakad.host_pengelola'));
@@ -51,6 +63,15 @@ class TentukanSekolah
         SekolahAktif::set($sekolah);
 
         return $next($request);
+    }
+
+    /** Alamat halaman produk: salah satu host di SIAKAD_HOST_PRODUK. */
+    public static function hostProduk(Request $request): bool
+    {
+        $host = collect(explode(',', (string) config('siakad.produk.host')))
+            ->map(fn ($h) => strtolower(trim($h)))->filter();
+
+        return $host->contains(strtolower($request->getHost()));
     }
 
     public static function areaPengelola(Request $request): bool

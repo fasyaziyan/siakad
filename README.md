@@ -14,6 +14,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 - Operations: daily backup of the database and of each school's data with retention, application errors listed on the operator page, and a version number with release notes for school admins. See [docs/operasional.md](docs/operasional.md).
 - Subscriptions with manual invoices: each school has a paid-until date, a 14-day grace period, then read-only mode (everything visible and printable, nothing editable). The operator creates invoices and marks them paid, which extends the subscription. See [docs/langganan.md](docs/langganan.md).
 - Demo school for sales presentations, filled with realistic sample data and reset every night (`php artisan siakad:demo`). See [docs/demo.md](docs/demo.md).
+- Product page for prospective schools on the main domain (`SIAKAD_HOST_PRODUK`), with screenshots from the demo school and a WhatsApp or email contact button, no prices. See [docs/halaman-produk.md](docs/halaman-produk.md).
 
 **Roles and access**
 - Separate logins and dashboards for **admin**, **teachers** and **students** (multi-guard authentication with role-based access).
