@@ -58,10 +58,13 @@ composer install
 cp .env.example .env   # then fill in DB_DATABASE, DB_USERNAME and DB_PASSWORD
 php artisan key:generate
 php artisan migrate
+php artisan siakad:sekolah-baru   # creates the first school and its admin account
 php artisan serve
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000` and log in with the admin email and the password printed by `siakad:sekolah-baru`.
+
+Deploying to a real server (PHP 8.3, nginx, cron, HTTPS, upgrading the 2022 version): see [docs/deploy.md](docs/deploy.md).
 
 ## Frontend assets
 
