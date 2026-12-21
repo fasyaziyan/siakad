@@ -16,12 +16,19 @@ use ZipArchive;
  * siswa dan guru, dan README.txt. Untuk diserahkan ke sekolah saat berhenti
  * berlangganan atau saat sekolah meminta salinan datanya (UU PDP).
  *
- * Password dan token tidak diekspor. NIK didekripsi supaya bisa dibaca.
+ * Password dan token tidak diekspor. Pada ekspor untuk sekolah NIK
+ * didekripsi supaya bisa dibaca. Backup harian (Backup) memakai format yang
+ * sama tapi NIK tetap terenkripsi dengan APP_KEY, supaya file yang tersimpan
+ * berhari-hari di server tidak berisi NIK polos.
  */
 class EksporDataSekolah
 {
-    /** Buat file ZIP di $tujuan (atau storage/app/ekspor) dan kembalikan path-nya. */
-    public function buat(Sekolah $sekolah, ?string $tujuan = null): string
+    /**
+     * Buat file ZIP di $tujuan (atau storage/app/ekspor) dan kembalikan path-nya.
+     *
+     * @param  bool  $dekripsi  false: kolom terenkripsi (NIK) ditulis apa adanya.
+     */
+    public function buat(Sekolah $sekolah, ?string $tujuan = null, bool $dekripsi = true): string
     {
         if (! class_exists(ZipArchive::class)) {
             throw new RuntimeException('Ekstensi PHP zip belum terpasang.');
@@ -41,23 +48,23 @@ class EksporDataSekolah
         $jumlah = [];
 
         try {
-            $jumlah['sekolah'] = $this->tulis($zip, $sementara, 'sekolah', DB::table('sekolah')->where('id', $sekolah->getKey()));
+            $jumlah['sekolah'] = $this->tulis($zip, $sementara, 'sekolah', DB::table('sekolah')->where('id', $sekolah->getKey()), $dekripsi);
 
             foreach (TabelSekolah::DENGAN_SEKOLAH_ID as $tabel) {
                 if (Schema::hasTable($tabel)) {
-                    $jumlah[$tabel] = $this->tulis($zip, $sementara, $tabel, DB::table($tabel)->where('sekolah_id', $sekolah->getKey()));
+                    $jumlah[$tabel] = $this->tulis($zip, $sementara, $tabel, DB::table($tabel)->where('sekolah_id', $sekolah->getKey()), $dekripsi);
                 }
             }
 
             foreach (TabelSekolah::LEWAT_INDUK as $tabel => [$kolom, $induk, $kunci]) {
                 if (Schema::hasTable($tabel)) {
                     $query = DB::table($tabel)->whereIn($kolom, DB::table($induk)->where('sekolah_id', $sekolah->getKey())->select($kunci));
-                    $jumlah[$tabel] = $this->tulis($zip, $sementara, $tabel, $query);
+                    $jumlah[$tabel] = $this->tulis($zip, $sementara, $tabel, $query, $dekripsi);
                 }
             }
 
             $foto = $this->foto($zip, $sekolah);
-            $zip->addFromString('README.txt', $this->readme($sekolah, $jumlah, $foto));
+            $zip->addFromString('README.txt', $this->readme($sekolah, $jumlah, $foto, $dekripsi));
             $zip->close();
         } finally {
             foreach ($sementara as $file) {
@@ -69,10 +76,10 @@ class EksporDataSekolah
     }
 
     /** Tulis satu tabel sebagai CSV (UTF-8 dengan BOM, supaya rapi di Excel). */
-    private function tulis(ZipArchive $zip, array &$sementara, string $tabel, $query): int
+    private function tulis(ZipArchive $zip, array &$sementara, string $tabel, $query, bool $dekripsi): int
     {
         $kolom = array_values(array_diff(Schema::getColumnListing($tabel), TabelSekolah::RAHASIA));
-        $enkripsi = TabelSekolah::TERENKRIPSI[$tabel] ?? [];
+        $enkripsi = $dekripsi ? (TabelSekolah::TERENKRIPSI[$tabel] ?? []) : [];
 
         $file = tempnam(sys_get_temp_dir(), 'ekspor');
         $sementara[] = $file;
@@ -127,7 +134,7 @@ class EksporDataSekolah
         return $jumlah;
     }
 
-    private function readme(Sekolah $sekolah, array $jumlah, int $foto): string
+    private function readme(Sekolah $sekolah, array $jumlah, int $foto, bool $dekripsi): string
     {
         $baris = [
             "Data {$sekolah->nama} dari siakad",
@@ -137,7 +144,9 @@ class EksporDataSekolah
             '- data/*.csv: satu file per tabel, UTF-8, dipisah koma. Baris pertama nama kolom.',
             '- foto/siswa dan foto/guru: foto profil.',
             '',
-            'Password dan token login tidak ikut diekspor. NIK siswa sudah didekripsi.',
+            'Password dan token login tidak ikut diekspor. '.($dekripsi
+                ? 'NIK siswa sudah didekripsi.'
+                : 'NIK siswa tetap terenkripsi (backup harian); untuk membacanya, ekspor dari halaman pengelola.'),
             'File ini berisi data pribadi siswa (anak). Simpan di tempat yang aman',
             'dan hapus salinannya kalau sudah tidak diperlukan.',
             '',
