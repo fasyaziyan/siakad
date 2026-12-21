@@ -47,6 +47,16 @@
                 </div>
                 <p class="mt-2 text-xs text-base-content/60">Format Kurikulum Merdeka hanya memuat nilai akhir dan capaian kompetensi. Centang kalau sekolah masih ingin mencetak kriteria atau predikat.</p>
             </div>
+        </x-card>
+
+        <x-card judul="Rapor setelah lulus" keterangan="Siswa yang lulus atau keluar, dan orang tuanya, masih bisa membuka dan mencetak rapor yang sudah terbit. Halaman lain tertutup untuk mereka.">
+            <div class="grid gap-x-6 md:grid-cols-2">
+                <x-select label="Bisa dibuka selama" name="akses_lulus" bantuan="Dihitung dari tanggal lulus atau keluar. Admin dan wali kelas tetap bisa mencetak rapor kapan saja.">
+                    @foreach (\App\Support\PengaturanRapor::AKSES_LULUS as $bulan => $judul)
+                    <option value="{{ $bulan }}" @selected((int) old('akses_lulus', $rapor->aksesLulus()) === $bulan)>{{ $judul }}</option>
+                    @endforeach
+                </x-select>
+            </div>
             <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
                 <button type="submit" class="btn btn-primary">Simpan</button>
             </div>

@@ -77,28 +77,26 @@ class PerformaTest extends TestCase
         $this->assertSame('[2,0,1]', $response->viewData('siswa_kelas_count'));
     }
 
-    public function test_dashboard_siswa_rata_rata_per_mapel_dan_query_tidak_bertambah_per_mapel(): void
+    public function test_dashboard_siswa_query_tidak_bertambah_per_mapel(): void
     {
         $response = null;
         $sedikit = $this->hitungQuery(function () use (&$response) {
             $response = $this->actingAs($this->siswa, 'siswa')->get('/dashboard2')->assertOk();
         });
 
-        // Matematika (80 + 90) / 2, Bahasa Indonesia (70 + 85) / 2.
-        $this->assertSame('["Matematika","Bahasa Indonesia"]', $response->viewData('mapel'));
-        $this->assertSame('[85,77.5]', $response->viewData('nilai_rata'));
+        // Dashboard siswa tidak lagi menghitung rata-rata nilai kelas
+        // semester berjalan (nilai belum tentu sudah diterbitkan).
+        $this->assertArrayNotHasKey('nilai_rata', $response->original->getData());
 
         foreach (['MPL-000003' => 'IPA', 'MPL-000004' => 'IPS', 'MPL-000005' => 'Fiqih'] as $id => $nama) {
             DB::table('mapel')->insert(['sekolah_id' => $this->sekolahId(), 'id_mapel' => $id, 'nama_mapel' => $nama, 'id_guru' => self::GURU_MAPEL, 'id_kelas' => self::KELAS, 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        $banyak = $this->hitungQuery(function () use (&$response) {
-            $response = $this->actingAs($this->siswa, 'siswa')->get('/dashboard2')->assertOk();
+        $banyak = $this->hitungQuery(function () {
+            $this->actingAs($this->siswa, 'siswa')->get('/dashboard2')->assertOk();
         });
 
         $this->assertSame($sedikit, $banyak);
-        // Mapel tanpa nilai tetap tampil dengan rata-rata 0.
-        $this->assertSame('[85,77.5,0,0,0]', $response->viewData('nilai_rata'));
     }
 
     // ---------------------------------------------------------------- DataTables
