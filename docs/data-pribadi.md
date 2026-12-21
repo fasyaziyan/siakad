@@ -101,15 +101,16 @@ Tanpa migration. **Penting:** `git pull` versi ini menghapus 35 foto lama yang d
    ```
 
 2. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan optimize:clear`.
-3. Pindahkan foto yang masih ada di `public/img` (unggahan setelah 2022), lalu foto dari salinan:
+3. Kembalikan foto dari salinan (file yang sudah ada tidak ditimpa), beri user web hak tulis, lalu pindahkan sebagai user web:
 
    ```bash
-   php artisan siakad:pindah-foto
-   php artisan siakad:pindah-foto --dari=$HOME/img-lama-YYYY-MM-DD --salin
+   cp -an ~/img-lama-YYYY-MM-DD/. public/img/
+   sudo chown -R www-data:www-data public/img storage bootstrap/cache
+   sudo -u www-data php artisan siakad:pindah-foto
    ```
 
-   Perintah ini hanya memindah foto yang masih dipakai siswa atau guru, menampilkan file yang tidak dipakai siapa pun (dibiarkan di tempatnya), dan aman dijalankan berkali-kali.
-4. Pastikan folder `storage/app/foto` bisa ditulis user web server (sama seperti folder `storage` lain), lalu `php artisan up`.
+   Perintah ini hanya memindah foto yang masih dipakai siswa atau guru, menampilkan file yang tidak dipakai siapa pun (dibiarkan di tempatnya), dan aman dijalankan berkali-kali. Jalankan sebagai user web (`www-data` di Ubuntu): kalau dijalankan sebagai root, folder `storage/app/foto` jadi milik root dan foto tidak bisa dibaca aplikasi. Kalau foto lama tidak bisa dihapus dari `public/img`, perintahnya gagal dengan daftar foto yang masih terbuka tanpa login.
+4. `php artisan up`.
 5. Buka profil satu siswa dan satu guru yang punya foto. Kalau tampil, hapus sisa file di `public/img/siswa/` dan `public/img/guru/` yang disebut "tidak dipakai", lalu hapus salinan `~/img-lama-...`.
 
 Foto ikut di backup harian lewat ZIP per sekolah (`sekolah-{slug}.zip`), tidak di dump database.
