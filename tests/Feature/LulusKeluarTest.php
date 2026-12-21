@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use App\Services\StatusSiswa;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Support\PengaturanRapor;
 use Tests\TestCase;
 
 /**
@@ -174,8 +175,11 @@ class LulusKeluarTest extends TestCase
             ->assertOk()->assertSee('Siti Aminah')->assertDontSee('Budi Santoso');
     }
 
-    public function test_siswa_lulus_tidak_bisa_login_dan_sesinya_ditutup(): void
+    public function test_siswa_lulus_tidak_bisa_login_dan_sesinya_ditutup_kalau_sekolah_tidak_memberi_akses_rapor(): void
     {
+        // Akses rapor setelah lulus dimatikan sekolah (lihat AksesRaporLulusTest).
+        PengaturanRapor::simpan($this->sekolah, ['akses_lulus' => 0]);
+
         // Sesi yang masih terbuka saat dicatat lulus.
         $siswa = Siswa::findOrFail(self::SISWA_1);
         $this->actingAs($siswa, 'siswa')->get('/siswa/rapot')->assertOk();

@@ -123,6 +123,22 @@ class RapotService
     }
 
     /**
+     * Semester yang rapor kelasnya sudah diterbitkan sekolah, urut seperti
+     * daftarSemester. Inilah yang boleh dilihat siswa dan orang tua.
+     *
+     * @return Collection<int, RiwayatKelas>
+     */
+    public function semesterTerbit(Siswa $siswa): Collection
+    {
+        $terbit = PenerbitanRapor::query()->get(['id_kelas', 'id_kuri'])
+            ->map(fn ($p) => $p->id_kelas.'|'.$p->id_kuri)->flip();
+
+        return $this->daftarSemester($siswa)
+            ->filter(fn (RiwayatKelas $r) => $terbit->has($r->id_kelas.'|'.$r->id_kuri))
+            ->values();
+    }
+
+    /**
      * Rapot siswa di semester yang sedang berjalan.
      */
     public function kelasSekarang(Siswa $siswa): RapotData
