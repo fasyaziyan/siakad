@@ -17,7 +17,7 @@ use App\Models\Sekolah;
  * - keuangan: tagihan SPP dan iuran siswa, pembayaran dengan kuitansi, dan
  *   tunggakan per kelas.
  * - tabungan: setoran dan penarikan tabungan siswa dengan bukti.
- * - notifikasi: notifikasi orang tua (rapor terbit) di halaman
+ * - notifikasi: notifikasi orang tua (rapor terbit, alpa, tagihan) di halaman
  *   orang tua dan lewat email. Hanya berlaku kalau modul ortu juga nyala.
  *
  * Semua modul bawaannya mati, supaya sekolah yang sudah berjalan tidak
@@ -40,7 +40,7 @@ final class ModulSekolah
         'ortu' => 'Orang tua login dengan nomor HP untuk melihat rapor anak yang sudah terbit, presensi dan pengumuman. Satu akun bisa untuk beberapa anak.',
         'keuangan' => 'Admin membuat jenis tagihan (SPP, daftar ulang, seragam), menerbitkannya per kelas atau per siswa, lalu mencatat pembayaran tunai atau transfer dengan kuitansi. Tunggakan tampil per kelas.',
         'tabungan' => 'Admin atau guru bendahara mencatat setoran dan penarikan tabungan siswa dengan bukti. Siswa dan orang tua melihat saldo dan riwayatnya.',
-        'notifikasi' => 'Orang tua diberi tahu saat rapor anaknya terbit. Notifikasi tampil di halaman orang tua, dan dikirim ke email orang tua yang sudah mengonfirmasi emailnya.',
+        'notifikasi' => 'Orang tua diberi tahu saat rapor anaknya terbit, anaknya alpa, dan tagihan baru terbit atau mendekati dan lewat jatuh tempo (kalau modul keuangan nyala). Notifikasi tampil di halaman orang tua, dan dikirim ke email orang tua yang sudah mengonfirmasi emailnya.',
     ];
 
     private function __construct(private readonly array $data)
