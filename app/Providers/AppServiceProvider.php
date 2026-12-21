@@ -12,6 +12,7 @@ use App\Policies\KelasPolicy;
 use App\Policies\MapelPolicy;
 use App\Policies\SiswaPolicy;
 use App\Support\SekolahAktif;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Nama bulan dan hari di semua tanggal (translatedFormat, diffForHumans)
+        // berbahasa Indonesia, apa pun APP_LOCALE untuk pesan validasi.
+        Carbon::setLocale('id');
+
         // Dipindah dari EventServiceProvider (dihapus sejak struktur Laravel 11+).
         Jadwal::observe(JadwalObserver::class);
         // Log akses data pribadi siswa (UU PDP).
