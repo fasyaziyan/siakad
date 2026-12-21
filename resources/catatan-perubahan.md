@@ -10,6 +10,11 @@
 - Admin bisa menunjuk guru sebagai bendahara di Keuangan → Jenis Tagihan. Bendahara membuka menu Keuangan tanpa akses admin lain.
 - Orang tua melihat tagihan dan sisa pembayaran anaknya di halaman anak, dan siswa di menu Tagihan. Keduanya bisa membuka kuitansi pembayaran.
 
+**Tabungan siswa (modul baru)**
+- Nyalakan di Pengaturan → Modul. Admin atau guru bendahara mencatat setoran dan penarikan dengan bukti bernomor.
+- Saldo per kelas dan per siswa. Penarikan tidak bisa melebihi saldo, dan transaksi yang salah dibatalkan dengan alasan.
+- Siswa dan orang tua melihat saldo dan riwayat tabungan, dan bisa membuka buktinya.
+
 ## Versi 1.1.0
 
 **Zona waktu sekolah**

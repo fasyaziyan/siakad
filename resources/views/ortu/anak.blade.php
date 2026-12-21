@@ -53,5 +53,9 @@
     @if ($keuangan)
     @include('keuangan._keluarga', $keuangan)
     @endif
+
+    @if ($tabungan)
+    @include('tabungan._keluarga', $tabungan)
+    @endif
 </div>
 @endsection
