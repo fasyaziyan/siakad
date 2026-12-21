@@ -1,13 +1,19 @@
 @php
     // Menu per peran. 'aktif' berisi pola nama route yang menandai menu itu.
     $modul = \App\Support\ModulSekolah::untuk();
-    // Menu keuangan untuk admin dan guru bendahara.
-    $menuKeuangan = [
-        ['Tunggakan & Siswa', 'keuangan.index', 'icon-[lucide--wallet]', ['keuangan.index', 'keuangan.kelas', 'keuangan.siswa']],
-        ['Terbitkan Tagihan', 'keuangan.terbitkan', 'icon-[lucide--file-plus-2]', ['keuangan.terbitkan']],
-        ['Penerimaan', 'keuangan.pembayaran', 'icon-[lucide--receipt]', ['keuangan.pembayaran']],
-        ['Jenis Tagihan', 'keuangan.jenis.index', 'icon-[lucide--tags]', ['keuangan.jenis.*']],
-    ];
+    // Menu keuangan dan tabungan untuk admin dan guru bendahara.
+    $menuKeuangan = [];
+    if ($modul->pakai('keuangan')) {
+        $menuKeuangan = [
+            ['Tunggakan & Siswa', 'keuangan.index', 'icon-[lucide--wallet]', ['keuangan.index', 'keuangan.kelas', 'keuangan.siswa']],
+            ['Terbitkan Tagihan', 'keuangan.terbitkan', 'icon-[lucide--file-plus-2]', ['keuangan.terbitkan']],
+            ['Penerimaan', 'keuangan.pembayaran', 'icon-[lucide--receipt]', ['keuangan.pembayaran']],
+            ['Jenis Tagihan', 'keuangan.jenis.index', 'icon-[lucide--tags]', ['keuangan.jenis.*']],
+        ];
+    }
+    if ($modul->pakai('tabungan')) {
+        $menuKeuangan[] = ['Tabungan', 'tabungan.index', 'icon-[lucide--piggy-bank]', ['tabungan.*']];
+    }
     if (Auth::guard('ortu')->check() && ! Auth::guard('user')->check() && ! Auth::guard('guru')->check() && ! Auth::guard('siswa')->check()) {
         $grup = [
             '' => [
@@ -34,6 +40,9 @@
         if ($modul->pakai('keuangan')) {
             $grup[''][] = ['Tagihan', 'keuangan.saya', 'icon-[lucide--wallet]', ['keuangan.saya']];
         }
+        if ($modul->pakai('tabungan')) {
+            $grup[''][] = ['Tabungan', 'tabungan.saya', 'icon-[lucide--piggy-bank]', ['tabungan.saya']];
+        }
     } elseif (Auth::guard('guru')->check()) {
         $idGuru = Auth::guard('guru')->user()->getKey();
         $grup = [
@@ -55,7 +64,7 @@
         if ($modul->pakai('pengumuman')) {
             $grup[''][] = ['Pengumuman', 'pengumuman.papan', 'icon-[lucide--megaphone]', ['pengumuman.papan', 'pengumuman.baca']];
         }
-        if ($modul->pakai('keuangan') && app(\App\Services\KeuanganSiswa::class)->guruBendahara(Auth::guard('guru')->user())) {
+        if ($menuKeuangan !== [] && app(\App\Services\KeuanganSiswa::class)->guruBendahara(Auth::guard('guru')->user())) {
             $grup['Keuangan'] = $menuKeuangan;
         }
         if (DB::table('kelas')->where('id_wali', $idGuru)->exists()) {
@@ -108,7 +117,7 @@
         if ($modul->pakai('ortu')) {
             $grup['Data master'][] = ['Akun Orang Tua', 'orang-tua.index', 'icon-[lucide--users]', ['orang-tua.*']];
         }
-        if ($modul->pakai('keuangan')) {
+        if ($menuKeuangan !== []) {
             $grup = array_slice($grup, 0, 3, true) + ['Keuangan' => $menuKeuangan] + array_slice($grup, 3, null, true);
         }
     }
