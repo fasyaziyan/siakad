@@ -84,7 +84,7 @@ class TabunganController extends Controller
         ]);
         $jumlah = Rupiah::baca($data['jumlah']);
         if ($jumlah === null || $jumlah < 1 || $jumlah > 100000000) {
-            throw ValidationException::withMessages(['jumlah' => 'Jumlah diisi angka rupiah, 1 sampai 100.000.000.']);
+            throw ValidationException::withMessages(['jumlah' => 'Jumlah diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
         }
         if ($data['jenis'] === Transaksi::SETOR && ! $siswa->isAktif()) {
             throw ValidationException::withMessages(['jenis' => 'Siswa yang sudah lulus atau keluar tidak bisa menabung lagi, hanya menarik saldonya.']);
