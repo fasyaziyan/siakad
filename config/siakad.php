@@ -218,6 +218,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Kebijakan privasi
+    |--------------------------------------------------------------------------
+    |
+    | Halaman /privasi dari resources/privasi.md. Teksnya templat: periksa
+    | dulu (sebaiknya dengan ahli hukum) lewat pratinjau di
+    | /pengelola/privasi, ubah resources/privasi.md kalau perlu, lalu isi
+    | SIAKAD_PRIVASI_TERBIT=true dan tanggalnya. Penyedia dan kontak diambil
+    | dari SIAKAD_PENAGIH_* dan SIAKAD_PRODUK_EMAIL.
+    |
+    */
+
+    'privasi' => [
+        'terbit' => (bool) env('SIAKAD_PRIVASI_TERBIT', false),
+        'tanggal' => env('SIAKAD_PRIVASI_TANGGAL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Penerima pembayaran
     |--------------------------------------------------------------------------
     |

@@ -73,6 +73,9 @@
                         Masuk <span class="icon-[lucide--arrow-right] size-4"></span>
                     </button>
                 </form>
+                @if (\App\Http\Controllers\PrivasiController::terbit())
+                <p class="mt-6 text-center text-sm text-base-content/60"><a href="{{ route('privasi') }}" class="link">Kebijakan privasi</a></p>
+                @endif
             </div>
         </section>
     </div>
