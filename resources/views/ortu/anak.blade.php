@@ -49,5 +49,9 @@
         @endif
     </x-card>
     @endif
+
+    @if ($keuangan)
+    @include('keuangan._keluarga', $keuangan)
+    @endif
 </div>
 @endsection

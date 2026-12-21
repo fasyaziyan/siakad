@@ -3,6 +3,7 @@
 use App\Http\Middleware\AreaPengelola;
 use App\Http\Middleware\BacaSaja;
 use App\Http\Middleware\CatatAkses;
+use App\Http\Middleware\EnsureBendahara;
 use App\Http\Middleware\EnsureJadwalAktif;
 use App\Http\Middleware\EnsureModulAktif;
 use App\Http\Middleware\EnsureRole;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'area.pengelola' => AreaPengelola::class,
             'modul' => EnsureModulAktif::class,
             'catat' => CatatAkses::class,
+            'bendahara' => EnsureBendahara::class,
         ]);
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,
@@ -44,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureJadwalAktif::class);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureWaliKelas::class);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, EnsureRole::class);
+        $middleware->appendToPriorityList(EnsureRole::class, EnsureBendahara::class);
 
         // Dulu RedirectIfAuthenticated mengarahkan user yang sudah login ke "/".
         // Halaman pengelola punya login dan berandanya sendiri.

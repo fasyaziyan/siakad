@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\JenisTagihan;
 use App\Models\LogAkses;
+use App\Models\OrangTua;
 use App\Models\PembayaranSiswa;
 use App\Models\Siswa;
 use App\Models\TagihanSiswa;
@@ -376,6 +377,98 @@ class KeuanganSiswaTest extends TestCase
         $this->admin()->post('/keuangan/siswa/'.self::SISWA_1.'/bayar', ['jumlah' => [$jan->id => '150000'], 'tanggal' => '2027-02-15', 'cara' => 'tunai'])
             ->assertSessionHasErrors('baca_saja');
         $this->assertSame(0, PembayaranSiswa::count());
+    }
+
+    /** Budi bayar SPP Januari, Siti bayar SPP Januari, lalu pembayaran Budi kedua dibatalkan. */
+    private function siapkanPembayaran(): array
+    {
+        $this->nyalakan();
+        $this->terbitkanSpp($this->spp());
+        $jan = $this->tagihan('SPP Januari 2027');
+        $feb = $this->tagihan('SPP Februari 2027');
+        $this->admin()->post('/keuangan/siswa/'.self::SISWA_1.'/bayar', ['jumlah' => [$jan->id => '150000'], 'tanggal' => '2027-02-10', 'cara' => 'tunai']);
+        $this->admin()->post('/keuangan/siswa/'.self::SISWA_1.'/bayar', ['jumlah' => [$feb->id => '20000'], 'tanggal' => '2027-02-11', 'cara' => 'tunai']);
+        $siti = $this->tagihan('SPP Januari 2027', self::SISWA_2_ID);
+        $this->admin()->post('/keuangan/siswa/'.self::SISWA_2_ID.'/bayar', ['jumlah' => [$siti->id => '150000'], 'tanggal' => '2027-02-12', 'cara' => 'tunai']);
+        [$budi, $batal, $milikSiti] = PembayaranSiswa::orderBy('id')->get()->all();
+        $this->admin()->post('/keuangan/pembayaran/'.$batal->id.'/batal', ['alasan' => 'Salah ketik']);
+        $this->app['auth']->forgetGuards();
+
+        return [$budi, $batal, $milikSiti];
+    }
+
+    public function test_guru_bendahara_membuka_keuangan_tanpa_akses_admin_lain(): void
+    {
+        $this->nyalakan();
+        $this->actingAs($this->wali, 'guru')->get('/keuangan')->assertForbidden();
+        $this->actingAs($this->wali, 'guru')->get('/dashboard')->assertOk()->assertDontSee('Terbitkan Tagihan');
+        $this->actingAs($this->wali, 'guru')->post('/keuangan/bendahara', ['bendahara' => [self::GURU_WALI]])->assertForbidden();
+        $this->app['auth']->forgetGuards();
+
+        $this->admin()->get('/keuangan/jenis')->assertOk()->assertSee('Simpan bendahara');
+        $this->admin()->post('/keuangan/bendahara', ['bendahara' => ['tidak-ada']])
+            ->assertSessionHasErrors(['bendahara.0' => 'Guru tidak dikenal atau sudah nonaktif.']);
+        $this->admin()->post('/keuangan/bendahara', ['bendahara' => [self::GURU_WALI]])
+            ->assertRedirect('/keuangan/jenis')->assertSessionHas('success', 'Bendahara disimpan.');
+        $this->app['auth']->forgetGuards();
+
+        $spp = $this->spp();
+        $this->actingAs($this->wali, 'guru')->get('/dashboard')->assertOk()->assertSee('Terbitkan Tagihan');
+        $this->actingAs($this->wali, 'guru')->get('/keuangan')->assertOk();
+        $this->actingAs($this->wali, 'guru')->get('/keuangan/jenis')->assertOk()->assertDontSee('Simpan bendahara');
+        $this->actingAs($this->wali, 'guru')->post('/keuangan/terbitkan', [
+            'jenis_tagihan_id' => $spp->id, 'nominal' => '150000', 'sasaran' => 'semua', 'bulan_mulai' => '2027-01',
+        ])->assertSessionHas('success', '2 tagihan diterbitkan untuk 2 siswa.');
+        $jan = $this->tagihan('SPP Januari 2027');
+        $this->actingAs($this->wali, 'guru')->post('/keuangan/siswa/'.self::SISWA_1.'/bayar', ['jumlah' => [$jan->id => '150000'], 'tanggal' => '2027-02-15', 'cara' => 'tunai'])
+            ->assertSessionHasNoErrors();
+        $p = PembayaranSiswa::firstOrFail();
+        $this->assertSame($this->wali->nama_guru, $p->oleh);
+        $this->assertSame($this->wali->nama_guru, $jan->fresh()->oleh);
+        $this->actingAs($this->wali, 'guru')->get('/keuangan/pembayaran/'.$p->id.'/kuitansi')->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertTrue(LogAkses::where('aksi', LogAkses::CETAK_KUITANSI)->where('peran', 'guru')->exists());
+
+        // Bendahara yang dinonaktifkan kehilangan akses; menu admin lain tetap tertutup.
+        $this->actingAs($this->wali, 'guru')->get('/siswa')->assertForbidden();
+        $this->wali->forceFill(['aktif' => false])->save();
+        $this->assertFalse(app(\App\Services\KeuanganSiswa::class)->guruBendahara($this->wali->fresh()));
+    }
+
+    public function test_siswa_melihat_tagihan_dan_kuitansinya_sendiri(): void
+    {
+        [$budi, $batal, $milikSiti] = $this->siapkanPembayaran();
+
+        $this->actingAs($this->siswa, 'siswa')->get('/dashboard2')->assertOk()->assertSee('Tagihan');
+        $this->actingAs($this->siswa, 'siswa')->get('/tagihan-saya')->assertOk()
+            ->assertSee('Sisa yang belum dibayar Rp 300.000')->assertSee('SPP Maret 2027')->assertSee($budi->nomor)
+            ->assertDontSee($batal->nomor)->assertDontSee($milikSiti->nomor);
+        $this->actingAs($this->siswa, 'siswa')->get('/tagihan-saya/kuitansi/'.$budi->id)->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->siswa, 'siswa')->get('/tagihan-saya/kuitansi/'.$batal->id)->assertNotFound();
+        $this->actingAs($this->siswa, 'siswa')->get('/tagihan-saya/kuitansi/'.$milikSiti->id)->assertNotFound();
+
+        ModulSekolah::simpan($this->sekolah, ['keuangan' => false]);
+        $this->actingAs($this->siswa, 'siswa')->get('/tagihan-saya')->assertNotFound();
+    }
+
+    public function test_orang_tua_melihat_tagihan_dan_kuitansi_anaknya(): void
+    {
+        [$budi, $batal, $milikSiti] = $this->siapkanPembayaran();
+        ModulSekolah::simpan($this->sekolah, ['ortu' => true]);
+        $ortu = new OrangTua(['nama' => 'Ibu Budi', 'telepon' => '081200000001', 'password' => bcrypt(self::PASSWORD), 'aktif' => true]);
+        $ortu->harus_ganti_password = false;
+        $ortu->save();
+        $ortu->anak()->sync([self::SISWA_1]);
+
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1)->assertOk()
+            ->assertSee('Tagihan sekolah')->assertSee('Sisa yang belum dibayar Rp 300.000')->assertSee($budi->nomor)->assertDontSee($batal->nomor);
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/kuitansi/'.$budi->id)->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/kuitansi/'.$batal->id)->assertNotFound();
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/kuitansi/'.$milikSiti->id)->assertNotFound();
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_2_ID.'/kuitansi/'.$milikSiti->id)->assertNotFound();
+
+        ModulSekolah::simpan($this->sekolah, ['keuangan' => false]);
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1)->assertOk()->assertDontSee('Tagihan sekolah');
+        $this->actingAs($ortu, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/kuitansi/'.$budi->id)->assertNotFound();
     }
 
     public function test_rupiah_terbilang(): void

@@ -5,7 +5,7 @@ seragam, buku), pembayaran tunai atau transfer dengan kuitansi PDF, dan
 tunggakan per kelas. Modul ini bawaannya mati. Admin menyalakannya di
 **Pengaturan → Modul**, lalu menu **Keuangan** muncul di sidebar admin.
 
-Pembayaran dicatat manual oleh admin. Siakad tidak menerima uang dan tidak
+Pembayaran dicatat manual oleh admin atau guru bendahara. Siakad tidak menerima uang dan tidak
 tersambung ke bank atau payment gateway.
 
 ## Alur
@@ -48,6 +48,23 @@ tersambung ke bank atau payment gateway.
    cara bayar, untuk laporan bendahara. Pembayaran yang dibatalkan tetap
    tampil tapi tidak dijumlah.
 
+## Bendahara
+
+Admin mencentang guru yang menjadi bendahara di **Keuangan → Jenis Tagihan**
+(bagian Bendahara, hanya tampil untuk admin). Guru bendahara mendapat menu
+Keuangan yang sama dengan admin, tapi tidak menu admin lain, dan tidak bisa
+memilih bendahara. Guru yang dinonaktifkan kehilangan aksesnya. Kuitansi
+mencantumkan nama guru yang mencatat. Disimpan di
+`sekolah.pengaturan['keuangan']['bendahara']`.
+
+## Orang tua dan siswa
+
+- Orang tua (modul akun orang tua) melihat tagihan dan pembayaran anaknya di
+  halaman anak, dengan sisa yang belum dibayar, dan bisa membuka kuitansinya.
+- Siswa melihat hal yang sama di menu **Tagihan**.
+- Tagihan dan pembayaran yang dibatalkan tidak ditampilkan ke mereka, dan
+  kuitansinya tidak bisa dibuka. Kuitansi siswa lain membalas 404.
+
 ## Data pribadi
 
 Membuka kartu keuangan siswa dan mencetak kuitansi dicatat di **Log Akses
@@ -67,8 +84,6 @@ Aturannya ada di `App\Services\KeuanganSiswa`.
 
 ## Belum ada
 
-- Orang tua dan siswa melihat tagihan dan kuitansinya sendiri.
-- Guru yang ditunjuk sebagai bendahara (sekarang hanya admin).
 - Tabungan siswa (setor dan tarik).
 - Pembayaran online lewat payment gateway (QRIS atau virtual account), dengan
   uang masuk ke rekening sekolah sendiri.
