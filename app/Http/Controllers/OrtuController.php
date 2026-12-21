@@ -8,10 +8,12 @@ use App\Models\PenerbitanRapor;
 use App\Models\Pengumuman;
 use App\Models\Presensi;
 use App\Models\Siswa;
+use App\Models\TabunganSiswa as TransaksiTabungan;
 use App\Services\KeuanganSiswa;
 use App\Services\PresensiHarian;
 use App\Services\RapotData;
 use App\Services\RapotService;
+use App\Services\TabunganSiswa;
 use App\Support\ModulSekolah;
 use Illuminate\Support\Facades\Auth;
 
@@ -55,7 +57,13 @@ class OrtuController extends Controller
             'kuitansi' => fn (PembayaranSiswa $p) => route('ortu.kuitansi', [$siswa, $p]),
         ] : null;
 
-        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir', 'keuangan'));
+        $tabungan = ModulSekolah::nyala('tabungan') ? [
+            'saldo' => app(TabunganSiswa::class)->saldo($siswa),
+            'riwayat' => app(TabunganSiswa::class)->riwayat($siswa, 20),
+            'bukti' => fn (TransaksiTabungan $t) => route('ortu.bukti_tabungan', [$siswa, $t]),
+        ] : null;
+
+        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir', 'keuangan', 'tabungan'));
     }
 
     /** Kuitansi pembayaran anak ini (modul keuangan). */
@@ -87,6 +95,15 @@ class OrtuController extends Controller
         abort_unless(Pengumuman::untuk($this->ortu())->tampil()->whereKey($pengumuman->getKey())->exists(), 404);
 
         return view('ortu.pengumuman', compact('pengumuman'));
+    }
+
+    /** Bukti tabungan anak ini (modul tabungan). */
+    public function buktiTabungan(TabunganSiswa $layanan, Siswa $siswa, TransaksiTabungan $tabungan)
+    {
+        $this->milik($siswa);
+        abort_unless($tabungan->id_siswa === $siswa->getKey() && ! $tabungan->batal(), 404);
+
+        return $layanan->bukti($tabungan);
     }
 
     private function ortu(): OrangTua

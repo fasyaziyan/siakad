@@ -72,6 +72,7 @@ class IsolasiSekolahTest extends TestCase
             'jenisTagihan' => $this->bJenisTagihan,
             'tagihanSiswa' => $this->bTagihanSiswa,
             'pembayaran' => $this->bPembayaran,
+            'tabungan' => $this->bTabungan,
             // Impor: jenis bukan data sekolah; token pratinjau tidak dikenal.
             'jenis' => 'siswa',
             'token' => 'tokenSekolahLain',
@@ -154,7 +155,7 @@ class IsolasiSekolahTest extends TestCase
                 // Siswa perlu perhatian tanpa ?id_kelas= membalas 404.
                 $this->assertContains($response->getStatusCode(), $route->getName() === 'perhatian' ? [404] : [200, 302], $route->uri());
                 $isi = (string) $response->getContent();
-                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', 'Presensi Sekolah Lain', 'Pengumuman Sekolah Lain', 'Ortu Sekolah Lain', 'SPP Sekolah Lain', 'KW-2027-00001', self::B_KELAS] as $teks) {
+                foreach ([self::B_NAMA_SISWA, self::B_NAMA_GURU, 'Fisika Sekolah Lain', 'Jadwal Sekolah Lain', 'Admin Sekolah Lain', 'SMP Negeri 1 Contoh', 'Pramuka Sekolah Lain', 'Kokurikuler Sekolah Lain', 'Presensi Sekolah Lain', 'Pengumuman Sekolah Lain', 'Ortu Sekolah Lain', 'SPP Sekolah Lain', 'KW-2027-00001', 'TB-2027-00077', self::B_KELAS] as $teks) {
                     $this->assertStringNotContainsString($teks, $isi, $route->uri());
                 }
             }
@@ -428,7 +429,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(30, $tabel);
+        $this->assertCount(31, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

@@ -58,6 +58,8 @@ trait SeedsSekolahLain
 
     protected int $bPembayaran;
 
+    protected int $bTabungan;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -144,6 +146,9 @@ trait SeedsSekolahLain
         ]);
         $this->bPembayaran = DB::table('pembayaran_siswa')->insertGetId($b + [
             'nomor' => 'KW-2027-00001', 'id_siswa' => self::B_SISWA, 'tanggal' => '2027-01-05', 'cara' => 'tunai', 'total' => 50000, 'oleh' => 'Admin Sekolah Lain',
+        ]);
+        $this->bTabungan = DB::table('tabungan_siswa')->insertGetId($b + [
+            'nomor' => 'TB-2027-00077', 'id_siswa' => self::B_SISWA, 'tanggal' => '2027-01-05', 'jenis' => 'setor', 'jumlah' => 12000, 'oleh' => 'Admin Sekolah Lain',
         ]);
         DB::table('pembayaran_rincian')->insert($b + ['pembayaran_id' => $this->bPembayaran, 'tagihan_siswa_id' => $this->bTagihanSiswa, 'jumlah' => 50000]);
         $this->bTagihan = DB::table('tagihan')->insertGetId([

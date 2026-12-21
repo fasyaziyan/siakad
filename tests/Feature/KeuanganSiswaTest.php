@@ -408,7 +408,7 @@ class KeuanganSiswaTest extends TestCase
         $this->admin()->get('/keuangan/jenis')->assertOk()->assertSee('Simpan bendahara');
         $this->admin()->post('/keuangan/bendahara', ['bendahara' => ['tidak-ada']])
             ->assertSessionHasErrors(['bendahara.0' => 'Guru tidak dikenal atau sudah nonaktif.']);
-        $this->admin()->post('/keuangan/bendahara', ['bendahara' => [self::GURU_WALI]])
+        $this->admin()->from('/keuangan/jenis')->post('/keuangan/bendahara', ['bendahara' => [self::GURU_WALI]])
             ->assertRedirect('/keuangan/jenis')->assertSessionHas('success', 'Bendahara disimpan.');
         $this->app['auth']->forgetGuards();
 

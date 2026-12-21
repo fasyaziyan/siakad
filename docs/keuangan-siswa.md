@@ -65,6 +65,27 @@ mencantumkan nama guru yang mencatat. Disimpan di
 - Tagihan dan pembayaran yang dibatalkan tidak ditampilkan ke mereka, dan
   kuitansinya tidak bisa dibuka. Kuitansi siswa lain membalas 404.
 
+## Tabungan siswa
+
+Modul **Tabungan siswa** dinyalakan terpisah di **Pengaturan → Modul**, dan
+bisa dipakai tanpa modul keuangan. Menu **Tabungan** muncul di grup Keuangan
+untuk admin dan guru bendahara. Kalau modul keuangan mati, admin memilih
+bendahara di halaman Tabungan.
+
+- Halaman Tabungan: saldo semua siswa, setoran dan penarikan bulan ini, dan
+  saldo per kelas. Buka kelas untuk saldo tiap siswa.
+- Halaman tabungan satu siswa: catat setoran atau penarikan (tanggal tidak
+  boleh setelah hari ini), riwayat, dan bukti PDF bernomor
+  `TB-2027-00001` (urut per sekolah per tahun) dengan saldo setelahnya.
+- Penarikan tidak boleh lebih dari saldo. Siswa yang sudah lulus atau keluar
+  hanya bisa menarik saldonya.
+- Transaksi yang salah dibatalkan dengan alasan, tidak dihapus. Setoran yang
+  sudah terpakai untuk penarikan baru bisa dibatalkan setelah penarikannya
+  dibatalkan.
+- Siswa melihat saldo dan riwayatnya di menu **Tabungan**, orang tua di
+  halaman anak. Yang dibatalkan tidak ditampilkan ke mereka.
+- Tabel `tabungan_siswa`, aturan di `App\Services\TabunganSiswa`.
+
 ## Data pribadi
 
 Membuka kartu keuangan siswa dan mencetak kuitansi dicatat di **Log Akses
@@ -84,7 +105,7 @@ Aturannya ada di `App\Services\KeuanganSiswa`.
 
 ## Belum ada
 
-- Tabungan siswa (setor dan tarik).
+- Membayar tagihan langsung dari saldo tabungan.
 - Pembayaran online lewat payment gateway (QRIS atau virtual account), dengan
   uang masuk ke rekening sekolah sendiri.
 - Pengingat tagihan ke orang tua.
