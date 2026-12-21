@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Guru;
 use App\Models\OrangTua;
 use App\Models\Siswa;
+use App\Support\AksesLulus;
 use App\Support\ModulSekolah;
 use App\Support\NomorHp;
 use App\Support\SekolahAktif;
@@ -20,10 +21,12 @@ use Illuminate\Support\Facades\RateLimiter;
  * - dengan email: admin, lalu siswa, lalu guru (seperti dulu);
  * - tanpa @: NISN siswa atau NIP guru, karena banyak siswa tidak punya email.
  *
- * Siswa lulus atau keluar dan guru nonaktif tidak bisa login. Percobaan
- * yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP, dan
- * SIAKAD_LOGIN_BATAS_IP kali (bawaan 50) per 10 menit untuk tiap alamat IP,
- * supaya password tidak bisa ditebak ke banyak NISN dari satu komputer.
+ * Guru nonaktif tidak bisa login. Siswa lulus atau keluar hanya bisa login
+ * selama masa akses rapor sekolah, dan hanya untuk membuka rapornya
+ * (AksesLulus, EnsureSiswaAktif). Percobaan yang salah dibatasi 5 kali per
+ * menit untuk tiap akun dan alamat IP, dan SIAKAD_LOGIN_BATAS_IP kali
+ * (bawaan 50) per 10 menit untuk tiap alamat IP, supaya password tidak bisa
+ * ditebak ke banyak NISN dari satu komputer.
  */
 class LoginController extends Controller
 {
@@ -67,6 +70,9 @@ class LoginController extends Controller
 
             if ($akun instanceof OrangTua) {
                 $akun->forceFill(['terakhir_login_at' => now()])->save();
+            }
+            if ($akun instanceof Siswa && ! $akun->isAktif()) {
+                return redirect()->route('siswa.index_rapot');
             }
 
             return redirect(self::beranda($guard));
@@ -126,7 +132,7 @@ class LoginController extends Controller
 
     private function alasanNonaktif(Authenticatable $akun): ?string
     {
-        if ($akun instanceof Siswa && ! $akun->isAktif()) {
+        if ($akun instanceof Siswa && ! $akun->isAktif() && ! AksesLulus::berlaku($akun)) {
             return 'Akun siswa ini sudah tidak aktif karena lulus atau keluar. Untuk rapot, hubungi wali kelas atau admin sekolah.';
         }
         if ($akun instanceof Guru && ! $akun->aktif) {

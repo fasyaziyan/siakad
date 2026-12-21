@@ -23,6 +23,13 @@
         foreach (Auth::guard('ortu')->user()->anakAktif() as $anak) {
             $grup['Anak'][] = [$anak->nama, ['ortu.anak', $anak], 'icon-[lucide--graduation-cap]', ['ortu.anak', 'ortu.rapor']];
         }
+    } elseif (Auth::guard('siswa')->check() && ! Auth::guard('siswa')->user()->isAktif()) {
+        // Siswa lulus atau keluar: hanya rapor (EnsureSiswaAktif).
+        $grup = [
+            '' => [
+                ['Rapot', 'siswa.index_rapot', 'icon-[lucide--book-open-check]', ['siswa.index_rapot', 'siswa.rapot_detail']],
+            ],
+        ];
     } elseif (Auth::guard('siswa')->check()) {
         $grup = [
             '' => [

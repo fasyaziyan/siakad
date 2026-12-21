@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\AksesLulus;
 use App\Support\FotoProfil;
 
 use App\Http\Requests\UpdateSiswaRequest;
@@ -196,11 +197,7 @@ class SiswaController extends Controller
         if ($request->ajax()) {
             // Semua semester siswa dari riwayat kelas, dengan label semester itu.
             // Hanya semester yang rapor kelasnya sudah diterbitkan sekolah.
-            $terbit = PenerbitanRapor::query()->get(['id_kelas', 'id_kuri'])
-                ->map(fn ($p) => $p->id_kelas.'|'.$p->id_kuri)->flip();
-            $data = $rapot->daftarSemester(Auth::guard('siswa')->user())
-                ->filter(fn ($riwayat) => $terbit->has($riwayat->id_kelas.'|'.$riwayat->id_kuri))
-                ->values()
+            $data = $rapot->semesterTerbit(Auth::guard('siswa')->user())
                 ->map(fn ($riwayat) => [
                     'id_kuri' => $riwayat->id_kuri,
                     'kurikulum' => ['tahun_ajaran' => $riwayat->tahunAjaran(), 'semester' => $riwayat->namaSemester()],
@@ -210,7 +207,10 @@ class SiswaController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        return view('siswa.rapot');
+        // Siswa lulus atau keluar: sampai kapan rapornya masih bisa dibuka.
+        $aksesSampai = AksesLulus::sampai(Auth::guard('siswa')->user());
+
+        return view('siswa.rapot', compact('aksesSampai'));
     }
 
     public function rapot_detail (RapotService $rapot, $id_kuri){

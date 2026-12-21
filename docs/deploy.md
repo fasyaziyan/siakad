@@ -43,6 +43,7 @@ APP_DEBUG=false
 APP_URL=https://siakad.id
 LOG_LEVEL=warning
 SESSION_SECURE_COOKIE=true
+APP_LOCALE=id
 
 DB_DATABASE=siakad
 DB_USERNAME=siakad
@@ -53,6 +54,7 @@ SIAKAD_HOST_PENGELOLA=admin.siakad.id
 ```
 
 - `APP_DEBUG=false` wajib: dengan `true`, halaman error menampilkan isi `.env`, termasuk password database.
+- `APP_LOCALE=id` membuat pesan validasi bawaan tampil dalam bahasa Indonesia (berkas `resources/lang/id`). `.env` lama yang masih berisi `APP_LOCALE=en` perlu diganti.
 - `SESSION_SECURE_COOKIE=true` hanya kalau situs dibuka lewat HTTPS. Biarkan `SESSION_DOMAIN` kosong supaya sesi tiap subdomain sekolah terpisah.
 - `SIAKAD_DOMAIN`, `SIAKAD_SEKOLAH_BAWAAN` dan `SIAKAD_HOST_PENGELOLA`: lihat multi-sekolah.md. Selama hanya ada satu sekolah, semuanya boleh kosong.
 - `SIAKAD_ZONA_WAKTU`, `SIAKAD_BACKUP_*`: lihat operasional.md. `SIAKAD_FOTO_FOLDER`: lihat data-pribadi.md.
