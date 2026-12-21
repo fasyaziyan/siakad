@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CatatanPerubahanController;
 use App\Http\Controllers\EkstrakurikulerController;
+use App\Http\Controllers\FotoController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImporController;
@@ -77,6 +78,13 @@ Route::post('/postlogin',[LoginController::class, 'postlogin'])->name('postlogin
 Route::middleware(['auth:user,guru,siswa,ortu', 'role:user,guru,siswa,ortu'])->group(function () {
     Route::get('/ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::post('/ganti-password', [PasswordController::class, 'update'])->name('password.update');
+});
+
+// Foto profil siswa dan guru (disimpan di luar public). Siapa yang boleh
+// melihat dicek di FotoController.
+Route::middleware(['auth:user,guru,siswa,ortu', 'role:user,guru,siswa,ortu'])->prefix('foto')->name('foto.')->group(function () {
+    Route::get('/siswa/{siswa}', [FotoController::class, 'siswa'])->name('siswa');
+    Route::get('/guru/{guru}', [FotoController::class, 'guru'])->name('guru');
 });
 
 // Admin dan guru: dashboard yang sama, isinya dibedakan di view.

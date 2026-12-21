@@ -57,13 +57,13 @@ class HapusDataSekolah
         return $jumlah;
     }
 
-    /** @return list<string> */
+    /** @return list<array{0: string, 1: string}> */
     private function daftarFoto(int $id): array
     {
         $foto = [];
         foreach (['siswa', 'guru'] as $tabel) {
             foreach (DB::table($tabel)->where('sekolah_id', $id)->whereNotNull('foto')->pluck('foto') as $file) {
-                $foto[] = 'img/'.$tabel.'/'.basename((string) $file);
+                $foto[] = [$tabel, basename((string) $file)];
             }
         }
 
@@ -92,15 +92,13 @@ class HapusDataSekolah
         return $jumlah;
     }
 
-    /** @param list<string> $foto */
+    /** @param list<array{0: string, 1: string}> $foto */
     private function hapusFoto(array $foto): void
     {
-        foreach ($foto as $path) {
-            [, $tabel, $file] = explode('/', $path);
+        foreach ($foto as [$tabel, $file]) {
             // Nama file lama (time().ext) bisa sama dengan foto sekolah lain.
-            $dipakaiLain = DB::table($tabel)->where('foto', $file)->exists();
-            if ($file !== 'default.png' && ! $dipakaiLain && is_file(public_path($path))) {
-                @unlink(public_path($path));
+            if (! DB::table($tabel)->where('foto', $file)->exists()) {
+                \App\Support\FotoProfil::hapus($tabel, $file);
             }
         }
     }

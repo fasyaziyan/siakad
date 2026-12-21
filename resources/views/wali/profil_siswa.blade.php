@@ -5,7 +5,7 @@
     <a href="{{ route('wali.index_rapot') }}" class="btn btn-ghost"><span class="icon-[lucide--arrow-left] size-4"></span> Kembali</a>
 </x-page-header>
 <x-profil :nama="$siswa->nama" :keterangan="'NISN ' . $siswa->nisn"
-    :foto="$siswa->foto && basename($siswa->foto) !== 'default.png' ? asset('img/siswa/' . $siswa->foto) : null"
+    :foto="\App\Support\FotoProfil::url($siswa)"
     :data="[
         'NISN' => $siswa->nisn,
         'NIS' => $siswa->nis,

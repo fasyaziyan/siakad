@@ -17,6 +17,21 @@ Siakad menyimpan data pribadi siswa, yaitu data anak. UU No. 27 Tahun 2022 tenta
 
 **Penting:** `APP_KEY` di `.env` dipakai untuk membuka NIK. Kalau `APP_KEY` hilang atau diganti, NIK yang tersimpan tidak bisa dibaca lagi. Simpan salinan `.env` di tempat yang aman, terpisah dari backup database.
 
+## Foto siswa dan guru
+
+Foto disimpan di `storage/app/foto/siswa/` dan `storage/app/foto/guru/` (atau `SIAKAD_FOTO_FOLDER`), di luar folder `public`. Foto hanya bisa dibuka lewat `/foto/siswa/{id}` dan `/foto/guru/{id}` oleh akun sekolah yang sama yang boleh melihat orangnya:
+
+| Foto | Yang boleh membuka |
+| --- | --- |
+| Siswa | Admin sekolah, wali kelasnya, siswa itu sendiri, orang tua yang tertaut |
+| Guru | Admin sekolah, guru itu sendiri |
+
+Browser boleh menyimpan foto itu sehari, proxy dan CDN tidak (`Cache-Control: private`).
+
+Dulu foto disimpan di `public/img/siswa/` dan `public/img/guru/`, yang bisa dibuka siapa pun yang tahu alamatnya, dan 35 foto lama ikut ter-commit di repo. Kedua folder itu sekarang di `.gitignore` dan sudah dikeluarkan dari git. Foto yang masih ada di sana tetap tampil sampai dipindah dengan `php artisan siakad:pindah-foto` (lihat **Deploy foto** di bawah).
+
+**Riwayat git:** mengeluarkan foto dari git tidak menghapusnya dari commit lama. Siapa pun yang meng-clone repo publik ini masih bisa mengambil foto itu dari riwayatnya, sampai riwayat repo ditulis ulang (misalnya `git filter-repo --path public/img/siswa --path public/img/guru --invert-paths` lalu force-push) atau repo dijadikan privat. Keduanya keputusan pemilik repo.
+
 ## Log akses data
 
 Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, membuka atau mencetak rapor, membuka leger kelas, atau mengunduh daftar password awal**, aplikasi mencatat siapa, kapan, dari alamat IP mana dan data siswa atau kelas mana (tabel `log_akses`). Isi datanya tidak dicatat: untuk perubahan hanya nama kolomnya, misalnya "Kolom: alamat, nik".
@@ -74,3 +89,27 @@ Satu migration baru, `2027_01_07_000000_create_log_akses`, yang hanya menambah t
 Perubahan lain yang terlihat: foto siswa dan guru baru disimpan dengan nama acak (foto lama tidak diubah), dan foto SVG tidak diterima lagi.
 
 Kalau ada masalah: `php artisan migrate:rollback --step=1` menghapus tabel `log_akses` saja, lalu kembali ke kode sebelumnya.
+
+## Deploy foto
+
+Tanpa migration. **Penting:** `git pull` versi ini menghapus 35 foto lama yang dulu ter-commit dari `public/img/` di server, karena file itu sekarang tidak lagi ada di git. Salin dulu folder itu sebelum pull.
+
+1. Backup database seperti biasa, lalu salin foto lama ke luar folder aplikasi:
+
+   ```bash
+   cp -a public/img ~/img-lama-$(date +%F)
+   ```
+
+2. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan optimize:clear`.
+3. Pindahkan foto yang masih ada di `public/img` (unggahan setelah 2022), lalu foto dari salinan:
+
+   ```bash
+   php artisan siakad:pindah-foto
+   php artisan siakad:pindah-foto --dari=$HOME/img-lama-YYYY-MM-DD --salin
+   ```
+
+   Perintah ini hanya memindah foto yang masih dipakai siswa atau guru, menampilkan file yang tidak dipakai siapa pun (dibiarkan di tempatnya), dan aman dijalankan berkali-kali.
+4. Pastikan folder `storage/app/foto` bisa ditulis user web server (sama seperti folder `storage` lain), lalu `php artisan up`.
+5. Buka profil satu siswa dan satu guru yang punya foto. Kalau tampil, hapus sisa file di `public/img/siswa/` dan `public/img/guru/` yang disebut "tidak dipakai", lalu hapus salinan `~/img-lama-...`.
+
+Foto ikut di backup harian lewat ZIP per sekolah (`sekolah-{slug}.zip`), tidak di dump database.
