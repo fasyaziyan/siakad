@@ -3,7 +3,7 @@
 @section('content')
 <x-page-header judul="Profil Siswa" icon="icon-[lucide--user-round]" />
 <x-profil :nama="$siswa->nama" :keterangan="'NISN ' . $siswa->nisn"
-    :foto="$siswa->foto && basename($siswa->foto) !== 'default.png' ? asset('img/siswa/' . $siswa->foto) : null"
+    :foto="\App\Support\FotoProfil::url($siswa)"
     :data="[
         'NISN' => $siswa->nisn,
         'NIS' => $siswa->nis,

@@ -12,3 +12,8 @@ npm-debug.log
 yarn-error.log
 /.phpunit.cache
 /storage/pail
+
+# Foto siswa dan guru tidak pernah masuk git (data pribadi). Foto sekarang
+# disimpan di storage/app/foto, lihat App\Support\FotoProfil.
+/public/img/siswa/
+/public/img/guru/

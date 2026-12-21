@@ -32,6 +32,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Foto profil siswa dan guru
+    |--------------------------------------------------------------------------
+    |
+    | Folder foto di luar public (bawaan storage/app/foto), dibuka hanya lewat
+    | route foto.siswa dan foto.guru yang mengecek login. Lihat
+    | App\Support\FotoProfil dan `php artisan siakad:pindah-foto`.
+    |
+    */
+
+    'foto' => [
+        'folder' => env('SIAKAD_FOTO_FOLDER'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sekolah bawaan
     |--------------------------------------------------------------------------
     |
