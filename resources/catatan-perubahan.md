@@ -7,6 +7,8 @@
 - Catat pembayaran tunai atau transfer, beberapa tagihan sekaligus atau dicicil, lalu cetak kuitansi PDF dengan nomor urut.
 - Potongan atau beasiswa per tagihan. Tagihan dan pembayaran yang salah dibatalkan dengan alasan, tidak dihapus.
 - Tunggakan per kelas dan per siswa, termasuk siswa yang sudah lulus atau keluar, dan laporan penerimaan per tanggal.
+- Admin bisa menunjuk guru sebagai bendahara di Keuangan → Jenis Tagihan. Bendahara membuka menu Keuangan tanpa akses admin lain.
+- Orang tua melihat tagihan dan sisa pembayaran anaknya di halaman anak, dan siswa di menu Tagihan. Keduanya bisa membuka kuitansi pembayaran.
 
 ## Versi 1.1.0
 

@@ -12,7 +12,6 @@ use App\Services\KeuanganSiswa;
 use App\Support\Rupiah;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -181,14 +180,39 @@ class KeuanganController extends Controller
 
     public function kuitansi(PembayaranSiswa $pembayaran)
     {
-        $pembayaran->load('rincian.tagihan', 'siswa.kelas.tingkat');
         LogAkses::catat(LogAkses::CETAK_KUITANSI, $pembayaran->siswa, $pembayaran->nomor);
-        $pdf = Pdf::loadView('keuangan.kuitansi', [
-            'p' => $pembayaran,
-            'sekolah' => SekolahAktif::get(),
-        ])->setPaper('a5', 'landscape');
 
-        return $pdf->stream($this->pdfFilename('Kuitansi '.$pembayaran->nomor.' '.$pembayaran->siswa?->nama.'.pdf'));
+        return $this->keuangan->kuitansi($pembayaran);
+    }
+
+    /** Tagihan dan pembayaran siswa yang login. */
+    public function saya()
+    {
+        $siswa = Auth::guard('siswa')->user();
+
+        return view('keuangan.saya', $this->keuangan->untukKeluarga($siswa) + [
+            'siswa' => $siswa,
+            'kuitansi' => fn (PembayaranSiswa $p) => route('keuangan.kuitansi_saya', $p),
+        ]);
+    }
+
+    public function kuitansiSaya(PembayaranSiswa $pembayaran)
+    {
+        abort_unless($pembayaran->id_siswa === Auth::guard('siswa')->id() && ! $pembayaran->batal(), 404);
+
+        return $this->keuangan->kuitansi($pembayaran);
+    }
+
+    /** Guru yang boleh membuka keuangan selain admin (hanya admin yang mengatur). */
+    public function bendahara(Request $request)
+    {
+        $data = $request->validate([
+            'bendahara' => 'array',
+            'bendahara.*' => SekolahAktif::existsAktif('guru', 'id_guru'),
+        ], ['bendahara.*.exists' => 'Guru tidak dikenal atau sudah nonaktif.']);
+        $this->keuangan->simpanBendahara(SekolahAktif::get(), $data['bendahara'] ?? []);
+
+        return redirect()->route('keuangan.jenis.index')->with('success', 'Bendahara disimpan.');
     }
 
     /** Laporan penerimaan: pembayaran di antara dua tanggal, dengan jumlah per cara bayar. */
@@ -311,6 +335,6 @@ class KeuanganController extends Controller
 
     private function oleh(): ?string
     {
-        return Auth::guard('user')->user()?->name;
+        return Auth::guard('user')->user()?->name ?? Auth::guard('guru')->user()?->nama_guru;
     }
 }
