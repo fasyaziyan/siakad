@@ -265,6 +265,7 @@ return [
     | Dikirim oleh perintah terjadwal siakad:kirim-notifikasi tiap menit,
     | tanpa queue worker (docs/notifikasi-ortu.md).
     |
+    | jam_pengingat: jam pengingat tagihan harian di zona waktu sekolah.
     | tunda_menit: jeda sebelum notifikasi rapor dan alpa tampil, supaya
     | penerbitan yang dibatalkan atau alpa yang salah klik bisa ditarik.
     | email_per_menit: batas email per menit untuk semua sekolah (batas
@@ -277,6 +278,8 @@ return [
         'tunda_menit' => (int) env('SIAKAD_NOTIFIKASI_TUNDA_MENIT', 15),
         'email_per_menit' => (int) env('SIAKAD_NOTIFIKASI_EMAIL_PER_MENIT', 20),
         'simpan_hari' => (int) env('SIAKAD_NOTIFIKASI_SIMPAN_HARI', 180),
+        // Jam pengingat tagihan harian, menurut zona waktu tiap sekolah.
+        'jam_pengingat' => (int) env('SIAKAD_NOTIFIKASI_JAM', 7),
     ],
 
 ];

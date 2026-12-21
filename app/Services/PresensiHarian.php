@@ -203,6 +203,9 @@ class PresensiHarian
             $this->rekapKeRapot($kelas, $diubah);
         });
 
+        // Orang tua siswa yang alpa diberi tahu (modul notifikasi).
+        app(NotifikasiOrtu::class)->presensiDisimpan($kelas, $tanggal, array_intersect_key($status, array_flip($diubah)));
+
         return ['disimpan' => $disimpan, 'dilewati' => $dilewati];
     }
 
@@ -216,7 +219,9 @@ class PresensiHarian
             $baris = $this->daftar($kelas, $tanggal)
                 ->filter(fn ($b) => $b->presensi !== null && ! $b->terkunci && ! $b->semesterLain);
             Presensi::whereKey($baris->map(fn ($b) => $b->presensi->getKey())->all())->delete();
-            $this->rekapKeRapot($kelas, $baris->map(fn ($b) => (string) $b->siswa->id_siswa)->all());
+            $idSiswa = $baris->map(fn ($b) => (string) $b->siswa->id_siswa)->all();
+            $this->rekapKeRapot($kelas, $idSiswa);
+            app(NotifikasiOrtu::class)->presensiDihapus($kelas, $tanggal, $idSiswa);
 
             return $baris->count();
         });
