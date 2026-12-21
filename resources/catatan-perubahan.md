@@ -1,3 +1,21 @@
+## Versi 1.3.0
+
+**Bahasa**
+- Pesan kesalahan form yang dulu masih berbahasa Inggris, misalnya "The nama may not be greater than 255 characters", sekarang berbahasa Indonesia.
+
+**Rapor setelah lulus**
+- Siswa yang lulus atau keluar, dan orang tuanya, masih bisa membuka dan mencetak rapor yang sudah terbit. Lamanya diatur di Pengaturan → Rapor: tidak bisa, 6 bulan, 1 tahun (bawaan), 2 tahun atau 3 tahun sejak tanggal lulus atau keluar.
+- Selama itu siswa hanya bisa membuka rapornya, dan orang tua melihat anaknya di bagian "Sudah lulus atau keluar" di beranda. Halaman lain tetap tertutup.
+
+**Dashboard siswa**
+- Grafik rata-rata nilai kelas semester berjalan diganti rapor terakhir yang sudah terbit, supaya nilai tidak terlihat sebelum rapor dibagikan.
+
+**Keamanan login**
+- Percobaan login yang salah sekarang juga dibatasi per alamat IP, supaya password tidak bisa ditebak ke banyak akun dari satu komputer.
+
+**Data pribadi**
+- NIK siswa di backup harian per sekolah tetap terenkripsi. Ekspor data untuk sekolah dari halaman pengelola masih menampilkan NIK yang bisa dibaca.
+
 ## Versi 1.2.0
 
 **Keuangan siswa (modul baru)**
