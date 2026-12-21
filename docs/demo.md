@@ -6,9 +6,9 @@ Untuk presentasi ke calon sekolah: satu sekolah contoh, **SMP Contoh Siakad**, d
 
 - Identitas sekolah lengkap (SMP, Kemendikdasmen), tingkat VII sampai IX, katalog mata pelajaran bawaan, kriteria 75.
 - 9 guru, 3 kelas (VII A, VIII A, IX A) dengan wali kelas dan 8 mapel per kelas.
-- 30 siswa dengan nama acak (bukan data orang sungguhan), nilai rapor semester berjalan dan catatan wali.
+- 30 siswa dengan nama acak (bukan data orang sungguhan), tiga tujuan pembelajaran per mapel dengan nilai per tujuan dan sumatif akhir semester, nilai akhir dan deskripsi yang terhitung otomatis, dan catatan wali.
 - Presensi 10 hari sekolah terakhir, 2 pengumuman, dan akun orang tua untuk semua siswa.
-- Semua modul menyala dan jadwal input nilai aktif, jadi guru bisa mencoba mengisi nilai. Rapor belum diterbitkan, supaya kamu bisa menunjukkan langkah Terbitkan di Penerbitan Rapor.
+- Semua modul menyala dan jadwal input nilai aktif, jadi guru bisa mencoba mengisi nilai. Rapor VII A sudah diterbitkan, jadi siswa dan orang tua kelas itu bisa membukanya; VIII A dan IX A belum, supaya kamu bisa menunjukkan langkah Terbitkan di Penerbitan Rapor.
 - Langganan tanpa batas.
 
 ## Membuat
