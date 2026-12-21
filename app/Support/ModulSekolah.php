@@ -24,12 +24,14 @@ final class ModulSekolah
         'presensi' => 'Presensi harian',
         'pengumuman' => 'Pengumuman dan agenda',
         'ortu' => 'Akun orang tua',
+        'keuangan' => 'Keuangan siswa',
     ];
 
     public const KETERANGAN = [
         'presensi' => 'Wali kelas, guru piket atau admin mengisi hadir, sakit, izin dan alpa setiap hari. Angka ketidakhadiran di rapor dihitung dari presensi, tidak diketik lagi oleh wali.',
         'pengumuman' => 'Admin menulis pengumuman untuk guru, siswa atau orang tua, untuk semua kelas atau satu kelas. Pengumuman dengan tanggal kegiatan juga tampil sebagai agenda.',
         'ortu' => 'Orang tua login dengan nomor HP untuk melihat rapor anak yang sudah terbit, presensi dan pengumuman. Satu akun bisa untuk beberapa anak.',
+        'keuangan' => 'Admin membuat jenis tagihan (SPP, daftar ulang, seragam), menerbitkannya per kelas atau per siswa, lalu mencatat pembayaran tunai atau transfer dengan kuitansi. Tunggakan tampil per kelas.',
     ];
 
     private function __construct(private readonly array $data)

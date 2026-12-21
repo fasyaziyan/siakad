@@ -1,0 +1,75 @@
+# Keuangan siswa
+
+Modul **Keuangan siswa** mencatat tagihan sekolah ke siswa (SPP, daftar ulang,
+seragam, buku), pembayaran tunai atau transfer dengan kuitansi PDF, dan
+tunggakan per kelas. Modul ini bawaannya mati. Admin menyalakannya di
+**Pengaturan → Modul**, lalu menu **Keuangan** muncul di sidebar admin.
+
+Pembayaran dicatat manual oleh admin. Siakad tidak menerima uang dan tidak
+tersambung ke bank atau payment gateway.
+
+## Alur
+
+1. **Jenis Tagihan**: buat jenis yang dipungut sekolah. Periode *bulanan*
+   untuk SPP (diterbitkan per bulan), *sekali* untuk daftar ulang, seragam,
+   buku. Nominal bawaan bisa diubah saat menerbitkan. Jenis yang tidak
+   dipakai lagi dinonaktifkan, tidak dihapus.
+2. **Terbitkan Tagihan**: pilih jenis, nominal, dan untuk siapa (semua siswa
+   aktif, beberapa kelas, atau siswa tertentu).
+   - Bulanan: pilih bulan mulai dan sampai (paling banyak 12 bulan) dan
+     tanggal jatuh tempo tiap bulan. Nama tagihan dibuat otomatis, misalnya
+     "SPP Januari 2027". Tanggal 31 di bulan pendek jadi hari terakhir bulan itu.
+   - Sekali: nama tagihan (kosong berarti nama jenisnya) dan tanggal jatuh tempo.
+   - Siswa yang sudah punya tagihan jenis itu untuk bulan yang sama (atau nama
+     yang sama untuk jenis sekali) dilewati, jadi menerbitkan ulang aman.
+   - Hanya siswa aktif. Siswa lulus atau keluar tidak mendapat tagihan baru.
+3. **Tunggakan & Siswa**: ringkasan per kelas (ditagih, dibayar, sisa, sisa
+   yang lewat jatuh tempo, jumlah siswa yang masih punya sisa). Buka kelas
+   untuk melihat tiap siswa, atau cari siswa dengan nama, NISN atau NIS.
+   Siswa lulus atau keluar yang masih punya sisa tagihan tampil di satu baris
+   sendiri dan tetap bisa dicari dan dibayar.
+4. **Kartu keuangan siswa**: semua tagihan siswa itu dan riwayat
+   pembayarannya.
+   - **Catat pembayaran**: isi jumlah per tagihan. Boleh beberapa tagihan
+     sekaligus dan boleh sebagian (cicilan), tapi tidak lebih dari sisanya.
+     Tanggal bayar tidak boleh setelah hari ini (zona waktu sekolah).
+   - Setiap pembayaran mendapat nomor kuitansi urut per sekolah per tahun
+     tanggal bayar: `KW-2027-00001`. Kuitansi PDF (A5) berisi rincian,
+     total, terbilang, cara bayar dan nama admin yang mencatat.
+   - **Potongan**: beasiswa atau keringanan per tagihan, dengan keterangan.
+     Potongan tidak boleh membuat yang harus dibayar kurang dari yang sudah
+     dibayar.
+   - **Batalkan tagihan**: hanya tagihan yang belum ada pembayarannya, dengan
+     alasan. Tagihan batal tidak dihitung dan boleh diterbitkan ulang.
+   - **Batalkan pembayaran**: untuk pembayaran yang salah dicatat, dengan
+     alasan. Pembayaran tidak pernah dihapus; nomor kuitansinya tidak dipakai
+     lagi, kuitansinya bertanda DIBATALKAN, dan sisa tagihannya kembali.
+5. **Penerimaan**: semua pembayaran di antara dua tanggal dengan jumlah per
+   cara bayar, untuk laporan bendahara. Pembayaran yang dibatalkan tetap
+   tampil tapi tidak dijumlah.
+
+## Data pribadi
+
+Membuka kartu keuangan siswa dan mencetak kuitansi dicatat di **Log Akses
+Data**. Tabel keuangan ikut ekspor dan hapus data sekolah
+(`App\Support\TabelSekolah`).
+
+## Tabel
+
+| Tabel | Isi |
+| --- | --- |
+| `jenis_tagihan` | Jenis tagihan sekolah, periode dan nominal bawaan |
+| `tagihan_siswa` | Satu tagihan untuk satu siswa: nominal, potongan, `dibayar` (jumlah pembayaran yang tidak dibatalkan), jatuh tempo, kelas saat terbit |
+| `pembayaran_siswa` | Satu pembayaran dengan nomor kuitansi; dibatalkan, tidak dihapus |
+| `pembayaran_rincian` | Bagian satu pembayaran untuk satu tagihan |
+
+Aturannya ada di `App\Services\KeuanganSiswa`.
+
+## Belum ada
+
+- Orang tua dan siswa melihat tagihan dan kuitansinya sendiri.
+- Guru yang ditunjuk sebagai bendahara (sekarang hanya admin).
+- Tabungan siswa (setor dan tarik).
+- Pembayaran online lewat payment gateway (QRIS atau virtual account), dengan
+  uang masuk ke rekening sekolah sendiri.
+- Pengingat tagihan ke orang tua.
