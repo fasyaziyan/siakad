@@ -24,8 +24,10 @@ window.Swal = Swal;
 import { pasangFlash, pasangHapus } from './siakad';
 import { pasangFormNilai } from './form-nilai';
 import { pasangLayout } from './layout';
+import { pasangPushOrtu } from './push-ortu';
 
 pasangLayout();
 pasangFlash();
 pasangHapus();
 pasangFormNilai();
+pasangPushOrtu();

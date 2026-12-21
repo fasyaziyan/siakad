@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Mail\KonfirmasiEmailOrtuMail;
 use App\Models\Notifikasi;
 use App\Models\OrangTua;
+use App\Models\PushOrtu;
 use App\Services\NotifikasiOrtu;
+use App\Support\PengirimPush;
 use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,8 +34,11 @@ class NotifikasiOrtuController extends Controller
         $notifikasi = $this->layanan->kotak($ortu, 50);
         $jenis = NotifikasiOrtu::JENIS;
         $emailTersedia = (bool) config('siakad.notifikasi.email');
+        $pushTersedia = PengirimPush::aktif();
+        $kunciPush = $pushTersedia ? config('siakad.notifikasi.push.publik') : null;
+        $jumlahHp = $pushTersedia ? PushOrtu::where('id_orang_tua', $ortu->id)->count() : 0;
 
-        return view('ortu.notifikasi', compact('ortu', 'notifikasi', 'jenis', 'emailTersedia'));
+        return view('ortu.notifikasi', compact('ortu', 'notifikasi', 'jenis', 'emailTersedia', 'pushTersedia', 'kunciPush', 'jumlahHp'));
     }
 
     /** Buka tautan notifikasi dan tandai sudah dibaca. */
@@ -105,6 +110,75 @@ class NotifikasiOrtuController extends Controller
                 ? ['success', 'Email konfirmasi dikirim ulang ke '.$ortu->email.'.']
                 : ['error', 'Email konfirmasi gagal dikirim. Coba lagi nanti.'])
         );
+    }
+
+    /**
+     * HP atau browser ini menyalakan notifikasi (web push). Langganan yang
+     * sama dari akun lain (HP dipakai bergantian) dipindah ke akun ini.
+     */
+    public function simpanPush(Request $request)
+    {
+        abort_unless(PengirimPush::aktif(), 404);
+        $data = $request->validate([
+            'endpoint' => 'required|string|url:https|max:2000',
+            'keys.p256dh' => 'required|string|max:255',
+            'keys.auth' => 'required|string|max:255',
+        ]);
+        $ortu = $this->ortu();
+
+        $langganan = PushOrtu::withoutGlobalScopes()->firstOrNew(['endpoint_hash' => PushOrtu::hash($data['endpoint'])]);
+        $langganan->forceFill([
+            'sekolah_id' => $ortu->sekolah_id,
+            'id_orang_tua' => $ortu->id,
+            'endpoint' => $data['endpoint'],
+            'p256dh' => $data['keys']['p256dh'],
+            'auth' => $data['keys']['auth'],
+            'perangkat' => mb_substr((string) $request->userAgent(), 0, 150),
+        ])->save();
+
+        return response()->json(['pesan' => 'Notifikasi di HP ini sudah nyala.', 'jumlah' => PushOrtu::where('id_orang_tua', $ortu->id)->count()]);
+    }
+
+    /** HP atau browser ini mematikan notifikasi. */
+    public function hapusPush(Request $request)
+    {
+        $data = $request->validate(['endpoint' => 'required|string|max:2000']);
+        PushOrtu::where('id_orang_tua', $this->ortu()->id)->where('endpoint_hash', PushOrtu::hash($data['endpoint']))->delete();
+
+        return response()->json(['pesan' => 'Notifikasi di HP ini dimatikan.', 'jumlah' => PushOrtu::where('id_orang_tua', $this->ortu()->id)->count()]);
+    }
+
+    /** Matikan notifikasi di semua HP akun ini (misalnya HP hilang). */
+    public function hapusSemuaPush()
+    {
+        PushOrtu::where('id_orang_tua', $this->ortu()->id)->delete();
+
+        return redirect()->route('ortu.notifikasi.index')->with('success', 'Notifikasi dimatikan di semua HP.');
+    }
+
+    /**
+     * Manifest aplikasi web untuk halaman orang tua, supaya bisa ditambahkan
+     * ke layar utama HP (wajib di iPhone untuk notifikasi). Tanpa login,
+     * karena browser mengambilnya tanpa cookie; isinya hanya nama sekolah.
+     */
+    public function manifest()
+    {
+        $sekolah = SekolahAktif::get();
+
+        return response()->json([
+            'name' => 'Siakad '.$sekolah?->nama,
+            'short_name' => 'Siakad',
+            'start_url' => '/ortu',
+            'scope' => '/',
+            'display' => 'standalone',
+            'background_color' => '#ffffff',
+            'theme_color' => '#2563eb',
+            'lang' => 'id',
+            'icons' => [
+                ['src' => asset('images/ikon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => asset('images/ikon-512.png'), 'sizes' => '512x512', 'type' => 'image/png'],
+            ],
+        ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     /**

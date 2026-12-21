@@ -7,6 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title')</title>
     <link rel="shortcut icon" href="{{ asset('images/favicon.ico') }}" />
+    @if (Auth::guard('ortu')->check() && \App\Support\PengirimPush::aktif() && app(\App\Services\NotifikasiOrtu::class)->aktif())
+    {{-- Halaman orang tua bisa ditambahkan ke layar utama HP untuk notifikasi (docs/notifikasi-ortu.md). --}}
+    <link rel="manifest" href="{{ route('ortu.manifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/ikon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2563eb">
+    @endif
 
     {{-- Tailwind CSS 4 + daisyUI 5 dan library JS, dibundel Vite (npm run build). --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
