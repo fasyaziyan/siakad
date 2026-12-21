@@ -1,3 +1,13 @@
+## Versi 1.4.0
+
+**Notifikasi orang tua (modul baru)**
+- Nyalakan di Pengaturan → Modul. Butuh modul Akun orang tua.
+- Orang tua diberi tahu saat rapor anaknya terbit, 15 menit setelah diterbitkan. Kalau penerbitan dibatalkan dalam waktu itu, notifikasinya tidak sampai.
+- Kalau modul presensi nyala, orang tua diberi tahu saat anaknya dicatat alpa. Alpa yang dikoreksi atau dihapus dalam 15 menit tidak dikabarkan.
+- Kalau modul keuangan nyala, orang tua mendapat pengingat pukul 07.00 untuk tagihan yang baru terbit, jatuh tempo 3 hari lagi atau hari ini, dan yang lewat jatuh tempo.
+- Notifikasi tampil di lonceng dan menu Notifikasi halaman orang tua. Orang tua bisa menyalakannya di HP (di iPhone setelah siakad ditambahkan ke Layar Utama) dan menerimanya lewat email yang dikonfirmasi sendiri, kalau penyedia siakad sudah mengaktifkannya.
+- Orang tua memilih sendiri jenis notifikasi yang ingin diterima.
+
 ## Versi 1.3.0
 
 **Bahasa**
