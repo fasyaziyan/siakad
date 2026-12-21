@@ -123,6 +123,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Halaman produk
+    |--------------------------------------------------------------------------
+    |
+    | Halaman penjelasan siakad untuk calon sekolah, di alamat `host` (boleh
+    | beberapa, dipisah koma, misalnya "siakad.id,www.siakad.id"). Alamat itu
+    | tidak membuka sekolah mana pun. Kosongkan kalau belum dipakai.
+    | whatsapp: nomor untuk tombol Hubungi (misalnya 6281234567890).
+    |
+    */
+
+    'produk' => [
+        'host' => env('SIAKAD_HOST_PRODUK'),
+        'nama' => env('SIAKAD_PRODUK_NAMA', 'Siakad'),
+        'whatsapp' => preg_replace('/\D/', '', (string) env('SIAKAD_PRODUK_WHATSAPP', '')),
+        'email' => env('SIAKAD_PRODUK_EMAIL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sekolah demo
     |--------------------------------------------------------------------------
     |

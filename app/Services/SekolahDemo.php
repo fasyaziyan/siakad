@@ -10,12 +10,14 @@ use App\Models\MataPelajaran;
 use App\Models\Nilai;
 use App\Models\OrangTua;
 use App\Models\Pengumuman;
+use App\Models\PenerbitanRapor;
 use App\Models\Presensi;
 use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\Tingkat;
+use App\Models\TujuanPembelajaran;
 use App\Support\ModulSekolah;
 use App\Support\Penilaian;
 use App\Support\SekolahAktif;
@@ -39,6 +41,20 @@ use RuntimeException;
 class SekolahDemo
 {
     public const SISWA_PER_KELAS = 10;
+
+    /** Tujuan pembelajaran contoh per kode mata pelajaran. */
+    private const TUJUAN = [
+        'PABP' => ['Menjelaskan makna beriman kepada kitab-kitab Allah', 'Membaca ayat pilihan dengan tajwid yang benar', 'Menerapkan sikap jujur dan amanah dalam kehidupan sehari-hari'],
+        'PP' => ['Menjelaskan nilai-nilai Pancasila dalam kehidupan bermasyarakat', 'Mengidentifikasi hak dan kewajiban warga negara', 'Menunjukkan sikap menghargai keberagaman di sekolah'],
+        'BIND' => ['Menemukan gagasan utama dalam teks deskripsi', 'Menulis teks deskripsi dengan struktur yang tepat', 'Menyampaikan pendapat secara lisan dengan santun'],
+        'MTK' => ['Melakukan operasi hitung bilangan bulat dan pecahan', 'Menyelesaikan persamaan linear satu variabel', 'Menyajikan dan menafsirkan data dalam diagram'],
+        'IPA' => ['Mengklasifikasikan makhluk hidup berdasarkan cirinya', 'Menjelaskan perubahan wujud zat', 'Melakukan pengukuran dengan alat dan satuan yang tepat'],
+        'IPS' => ['Menjelaskan kondisi geografis Indonesia', 'Mengidentifikasi interaksi sosial di lingkungan sekitar', 'Menjelaskan kegiatan ekonomi masyarakat'],
+        'BING' => ['Memahami teks pendek tentang kegiatan sehari-hari', 'Menulis kalimat sederhana tentang diri sendiri', 'Berkomunikasi lisan untuk perkenalan dan salam'],
+        'PJOK' => ['Mempraktikkan teknik dasar permainan bola besar', 'Melakukan latihan kebugaran jasmani secara teratur', 'Menjelaskan pola hidup bersih dan sehat'],
+    ];
+
+    private const TUJUAN_UMUM = ['Memahami konsep pokok materi semester ini', 'Menerapkan materi pada soal dan tugas', 'Menyajikan hasil belajar dengan runtut'];
 
     public function __construct(private readonly HapusDataSekolah $hapus)
     {
@@ -192,12 +208,29 @@ class SekolahDemo
             }
         }
 
-        // Nilai rapor dan catatan wali semester berjalan.
-        foreach (Siswa::with('kelas')->get() as $s) {
-            $idMapel = Mapel::where('id_kelas', $s->id_kelas)->pluck('id_mapel');
-            Nilai::siapkanBaris([$s->id_siswa], $idMapel, $kurikulum->id_kuri, $s->id_kelas);
-            Nilai::where('id_siswa', $s->id_siswa)->where('id_kuri', $kurikulum->id_kuri)->get()
-                ->each(fn ($baris) => $baris->forceFill(['nilai' => $faker->numberBetween(68, 96)])->save());
+        // Nilai rapor semester berjalan: tiga tujuan pembelajaran per mapel,
+        // nilai per tujuan dan sumatif akhir semester; nilai akhir dan
+        // deskripsi dihitung seperti saat guru mengisi.
+        $penilaian = Penilaian::untuk($sekolah);
+        $rincian = app(RincianNilai::class);
+        foreach (Mapel::with('mataPelajaran')->get() as $mapel) {
+            $siswaKelas = Siswa::where('id_kelas', $mapel->id_kelas)->pluck('id_siswa');
+            Nilai::siapkanBaris($siswaKelas, [$mapel->id_mapel], $kurikulum->id_kuri, $mapel->id_kelas);
+            foreach (self::TUJUAN[$mapel->mataPelajaran?->kode] ?? self::TUJUAN_UMUM as $i => $deskripsi) {
+                TujuanPembelajaran::create(['id_mapel' => $mapel->id_mapel, 'id_kuri' => $kurikulum->id_kuri, 'urutan' => $i + 1, 'deskripsi' => $deskripsi]);
+            }
+            $tujuan = $rincian->tujuan($mapel, $kurikulum->id_kuri);
+            $kriteria = $penilaian->kriteriaMapel($mapel->mataPelajaran?->kriteria);
+            foreach ($siswaKelas as $idSiswa) {
+                $dasar = $faker->numberBetween(68, 92);
+                $nilaiTp = $tujuan->mapWithKeys(fn ($tp) => [$tp->id => min(100, max(55, $dasar + $faker->numberBetween(-8, 8)))])->all();
+                $rincian->simpanSiswa($mapel, $kurikulum->id_kuri, (string) $idSiswa, $tujuan, $nilaiTp,
+                    min(100, max(55, $dasar + $faker->numberBetween(-6, 6))), null, $penilaian, $kriteria);
+            }
+        }
+
+        // Catatan wali semester berjalan.
+        foreach (Siswa::get() as $s) {
             Rapot::firstOrCreate(['id_siswa' => $s->id_siswa, 'id_kelas' => $s->id_kelas, 'id_kuri' => $kurikulum->id_kuri])
                 ->forceFill(['keterangan' => $faker->randomElement([
                     'Pertahankan semangat belajarmu.',
@@ -250,6 +283,10 @@ class SekolahDemo
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        // Rapor VII A sudah diterbitkan, supaya siswa dan orang tua kelas itu
+        // bisa membukanya; VIII A dan IX A untuk mencoba langkah terbitkan.
+        PenerbitanRapor::create(['id_kelas' => $kelas[0]->id_kelas, 'id_kuri' => $kurikulum->id_kuri, 'tanggal' => $hariIni->toDateString(), 'oleh' => 'Admin Demo']);
 
         app(AkunOrangTua::class)->buatDariSiswa();
         OrangTua::query()->update(['password' => $hash, 'harus_ganti_password' => false]);
