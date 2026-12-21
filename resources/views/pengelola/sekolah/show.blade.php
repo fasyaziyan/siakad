@@ -148,8 +148,8 @@
                 <div class="sm:col-span-2 font-medium">Buat tagihan</div>
                 <x-input label="Keterangan" name="keterangan" :value="old('keterangan')" placeholder="Langganan siakad 1 tahun" penuh />
                 <x-input label="Jumlah (rupiah)" name="nominal" type="number" min="0" :value="old('nominal')" />
-                <x-input label="Jatuh tempo" name="jatuh_tempo" type="date" :value="old('jatuh_tempo', today()->addDays(14)->toDateString())" />
-                <x-input label="Awal periode" name="periode_mulai" type="date" :value="old('periode_mulai', ($sekolah->langganan_sampai ?? today()->subDay())->copy()->addDay()->toDateString())" />
+                <x-input label="Jatuh tempo" name="jatuh_tempo" type="date" :value="old('jatuh_tempo', \App\Support\WaktuSekolah::hariIni()->addDays(14)->toDateString())" />
+                <x-input label="Awal periode" name="periode_mulai" type="date" :value="old('periode_mulai', ($sekolah->langganan_sampai ?? \App\Support\WaktuSekolah::hariIni()->subDay())->copy()->addDay()->toDateString())" />
                 <x-input label="Akhir periode" name="periode_sampai" type="date" :value="old('periode_sampai')" />
                 <div class="sm:col-span-2 flex justify-end">
                     <button type="submit" class="btn btn-primary btn-sm">Buat tagihan</button>

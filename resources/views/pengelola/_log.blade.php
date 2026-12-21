@@ -15,7 +15,7 @@
         <tbody>
             @forelse ($log as $baris)
             <tr>
-                <td class="whitespace-nowrap text-sm">{{ $baris->created_at?->format('d-m-Y H:i') }}</td>
+                <td class="whitespace-nowrap text-sm">{{ \App\Support\WaktuSekolah::tampil($baris->created_at)?->format('d-m-Y H:i') }}</td>
                 <td class="text-sm">{{ $baris->pengelola?->nama ?? 'Akun dihapus' }}</td>
                 @if ($denganSekolah ?? false)
                 <td class="text-sm">{{ $baris->sekolah?->nama ?? '' }}</td>
@@ -36,7 +36,7 @@
                         @if ($baris->mulai_at === null)
                         Tautan tidak dipakai
                         @else
-                        Masuk {{ $baris->mulai_at->format('H:i') }}, {{ $baris->selesai_at ? 'selesai '.$baris->selesai_at->format('d-m-Y H:i') : 'belum ditutup dengan Selesai' }}
+                        Masuk {{ \App\Support\WaktuSekolah::tampil($baris->mulai_at)->format('H:i') }}, {{ $baris->selesai_at ? 'selesai '.\App\Support\WaktuSekolah::tampil($baris->selesai_at)->format('d-m-Y H:i') : 'belum ditutup dengan Selesai' }}
                         @endif
                     </div>
                     @endif

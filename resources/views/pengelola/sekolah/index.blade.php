@@ -44,8 +44,8 @@
     <x-stat label="Sekolah aktif" :nilai="$sekolah->where('aktif', true)->count().' dari '.$sekolah->count()" icon="icon-[lucide--school]" />
     <x-stat label="Siswa aktif" :nilai="$pemakaian->sum('siswa')" icon="icon-[lucide--users]" warna="bg-info/10 text-info" />
     <x-stat label="Guru" :nilai="$pemakaian->sum('guru')" icon="icon-[lucide--contact-round]" warna="bg-success/10 text-success" />
-    <x-stat label="Backup terakhir" :nilai="$backup ? $backup['tanggal']->translatedFormat('j M H:i') : 'Belum ada'" icon="icon-[lucide--database-backup]" warna="bg-warning/10 text-warning" />
-    <x-stat label="Salinan luar" :nilai="! $luarAktif ? 'Belum diatur' : ($luar && $luar['berhasil'] ? $luar['tanggal']->translatedFormat('j M H:i') : ($luar ? 'Gagal' : 'Belum ada'))" icon="icon-[lucide--cloud-upload]" :warna="$luarAktif && $luar && $luar['berhasil'] ? 'bg-success/10 text-success' : 'bg-base-200 text-base-content/60'" />
+    <x-stat label="Backup terakhir" :nilai="$backup ? \App\Support\WaktuSekolah::tampil($backup['tanggal'])->translatedFormat('j M H:i') : 'Belum ada'" icon="icon-[lucide--database-backup]" warna="bg-warning/10 text-warning" />
+    <x-stat label="Salinan luar" :nilai="! $luarAktif ? 'Belum diatur' : ($luar && $luar['berhasil'] ? \App\Support\WaktuSekolah::tampil($luar['tanggal'])->translatedFormat('j M H:i') : ($luar ? 'Gagal' : 'Belum ada'))" icon="icon-[lucide--cloud-upload]" :warna="$luarAktif && $luar && $luar['berhasil'] ? 'bg-success/10 text-success' : 'bg-base-200 text-base-content/60'" />
     <a href="{{ route('pengelola.error') }}">
         <x-stat label="Error 24 jam" :nilai="$error" icon="icon-[lucide--bug]" :warna="$error ? 'bg-error/10 text-error' : 'bg-base-200 text-base-content/60'" />
     </a>

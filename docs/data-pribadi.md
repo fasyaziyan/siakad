@@ -24,7 +24,7 @@ Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, 
 - Admin sekolah membacanya di **Pengaturan → Log Akses Data**, dan dari tombol **Riwayat akses data** di halaman ubah siswa (log untuk satu siswa).
 - Bantuan dari pengelola siakad (masuk sebagai admin) ditandai "dibantu pengelola siakad".
 - Siswa yang membuka datanya sendiri tidak dicatat. Perubahan dari perintah artisan juga tidak.
-- Log yang lebih tua dari `SIAKAD_LOG_AKSES_HARI` hari (bawaan 365) dihapus tiap malam pukul 01.30 oleh `php artisan model:prune`, yang dijalankan scheduler. Pastikan cron scheduler sudah jalan di server (`* * * * * cd /path/siakad && php artisan schedule:run >> /dev/null 2>&1`).
+- Log yang lebih tua dari `SIAKAD_LOG_AKSES_HARI` hari (bawaan 365) dihapus tiap malam pukul 01.30 WIB oleh `php artisan model:prune`, yang dijalankan scheduler. Pastikan cron scheduler sudah jalan di server (`* * * * * cd /path/siakad && php artisan schedule:run >> /dev/null 2>&1`).
 
 Halaman yang mencatat akses diberi middleware `catat:aksi,parameter` di `routes/web.php`. Halaman baru yang membuka data pribadi siswa sebaiknya diberi middleware ini juga.
 

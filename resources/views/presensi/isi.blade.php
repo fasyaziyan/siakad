@@ -17,9 +17,9 @@
     <a href="{{ route('presensi.isi', [$kelas, 'tanggal' => $tanggal->subDay()->toDateString()]) }}" class="btn btn-ghost btn-sm btn-square" aria-label="Hari sebelumnya">
         <span class="icon-[lucide--chevron-left] size-4"></span>
     </a>
-    <input type="date" name="tanggal" class="input input-sm w-44" value="{{ $tanggal->toDateString() }}" max="{{ today()->toDateString() }}"
+    <input type="date" name="tanggal" class="input input-sm w-44" value="{{ $tanggal->toDateString() }}" max="{{ \App\Support\WaktuSekolah::hariIni()->toDateString() }}"
         aria-label="Tanggal" onchange="this.form.submit()">
-    @if ($tanggal->lessThan(today()))
+    @if ($tanggal->lessThan(\App\Support\WaktuSekolah::hariIni()))
     <a href="{{ route('presensi.isi', [$kelas, 'tanggal' => $tanggal->addDay()->toDateString()]) }}" class="btn btn-ghost btn-sm btn-square" aria-label="Hari berikutnya">
         <span class="icon-[lucide--chevron-right] size-4"></span>
     </a>

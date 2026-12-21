@@ -37,6 +37,7 @@ final class Langganan
         public readonly string $status,
         public readonly ?Carbon $sampai,
         public readonly ?Carbon $tenggangSampai,
+        private readonly ?Sekolah $sekolah = null,
     ) {
     }
 
@@ -56,10 +57,10 @@ final class Langganan
         $sampai = $sekolah?->langganan_sampai ? Carbon::parse($sekolah->langganan_sampai)->startOfDay() : null;
 
         if ($sampai === null) {
-            return new self(self::TANPA_BATAS, null, null);
+            return new self(self::TANPA_BATAS, null, null, $sekolah);
         }
 
-        $hariIni = today();
+        $hariIni = WaktuSekolah::hariIni($sekolah);
         $tenggang = $sampai->copy()->addDays(self::tenggangHari());
 
         $status = match (true) {
@@ -69,7 +70,7 @@ final class Langganan
             default => self::BACA_SAJA,
         };
 
-        return new self($status, $sampai, $tenggang);
+        return new self($status, $sampai, $tenggang, $sekolah);
     }
 
     public function bacaSaja(): bool
@@ -96,6 +97,8 @@ final class Langganan
     /** Hari tersisa sampai hari terakhir langganan (0 di hari terakhir). */
     public function sisaHari(): ?int
     {
-        return $this->sampai && today()->lte($this->sampai) ? (int) today()->diffInDays($this->sampai) : null;
+        $hariIni = WaktuSekolah::hariIni($this->sekolah);
+
+        return $this->sampai && $hariIni->lte($this->sampai) ? (int) $hariIni->diffInDays($this->sampai) : null;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\WaktuSekolah;
+
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Nilai;
@@ -126,7 +128,7 @@ class SemesterController extends Controller
                 .implode(', ', $ditolak).'. Tutup semester dulu, atau pakai Pindah kelas atau Lulus/Keluar untuk satu siswa.']);
         }
 
-        $tanggal = $request->input('tanggal_lulus') ?: now('Asia/Jakarta')->toDateString();
+        $tanggal = $request->input('tanggal_lulus') ?: WaktuSekolah::hariIni()->toDateString();
         $oleh = Auth::guard('user')->user()?->name;
         $jumlahLulus = 0;
         DB::transaction(function () use ($pindah, $status, $tanggal, $oleh, &$jumlahLulus) {

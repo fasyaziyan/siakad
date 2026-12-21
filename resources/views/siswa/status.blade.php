@@ -29,7 +29,7 @@
             <option value="lulus" @selected(old('status') === 'lulus')>Lulus</option>
             <option value="keluar" @selected(old('status') === 'keluar')>Keluar (pindah sekolah atau berhenti)</option>
         </x-select>
-        <x-input label="Tanggal" name="tanggal_keluar" type="date" :value="old('tanggal_keluar', now('Asia/Jakarta')->format('Y-m-d'))" />
+        <x-input label="Tanggal" name="tanggal_keluar" type="date" :value="old('tanggal_keluar', \App\Support\WaktuSekolah::hariIni()->format('Y-m-d'))" />
         <x-input label="Keterangan" name="keterangan_keluar" maxlength="255" :value="old('keterangan_keluar')"
             bantuan="Wajib untuk keluar, misalnya sekolah tujuan atau alasannya." />
         <div class="mt-6 flex justify-end gap-2 border-t border-base-300 pt-6">
