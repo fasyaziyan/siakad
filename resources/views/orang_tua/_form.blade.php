@@ -7,7 +7,7 @@
     <x-input label="Nomor HP" name="telepon" :value="old('telepon', $orangTua?->telepon)" placeholder="081234567890" inputmode="tel"
         bantuan="Dipakai untuk login. Satu nomor hanya untuk satu akun." />
     <x-field label="Anak" name="anak" class="md:col-span-2">
-        <select @class(['select h-56 w-full', 'select-error' => $errors->has('anak') || $errors->has('anak.*')]) name="anak[]" multiple aria-label="Pilih anak">
+        <select @class(['textarea h-56 w-full', 'textarea-error' => $errors->has('anak') || $errors->has('anak.*')]) name="anak[]" multiple aria-label="Pilih anak">
             @foreach ($siswa as $s)
             <option value="{{ $s->id_siswa }}" @selected(in_array((string) $s->id_siswa, $anakLama, true))>{{ $s->nama }} · {{ $s->kelas?->tingkat?->nama_tingkat }}-{{ $s->kelas?->nama_kelas }} · NISN {{ $s->nisn }}</option>
             @endforeach
