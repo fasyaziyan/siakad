@@ -39,7 +39,7 @@ Prosesor Data hanya memproses data untuk: menyimpan dan menampilkan data akademi
 
 1. Memproses data hanya berdasarkan perintah Pengendali Data sebagaimana diatur dalam perjanjian ini.
 2. Menjaga kerahasiaan data dan memastikan setiap orang yang diberi akses oleh Prosesor Data terikat kewajiban kerahasiaan.
-3. Menerapkan langkah keamanan yang wajar, sekurang-kurangnya: koneksi terenkripsi (HTTPS), password tersimpan dalam bentuk hash, NIK tersimpan terenkripsi, pemisahan data antar sekolah, log akses data peserta didik yang dapat dibaca Pengendali Data, dan cadangan data berkala.
+3. Menerapkan langkah keamanan yang wajar, sekurang-kurangnya: koneksi terenkripsi (HTTPS), password tersimpan dalam bentuk hash, NIK tersimpan terenkripsi, pemisahan data antar sekolah, log akses data peserta didik yang dapat dibaca Pengendali Data, dan cadangan data berkala yang salinannya dienkripsi sebelum disimpan di luar server di [nama penyedia penyimpanan, lokasi pusat datanya].
 4. Hanya masuk ke akun admin Pengendali Data atas permintaan Pengendali Data untuk keperluan bantuan teknis; setiap akses tersebut dicatat beserta alasannya.
 5. Tidak menyerahkan data kepada pihak ketiga, kecuali penyedia infrastruktur yang disebut dalam Lampiran ([penyedia server/hosting, lokasi server]) atau atas kewajiban hukum.
 6. Membantu Pengendali Data memenuhi permintaan subjek data dan kewajiban UU PDP lainnya.

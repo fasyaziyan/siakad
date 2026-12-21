@@ -13,14 +13,16 @@ use Throwable;
  * per sekolah aktif (format ekspor data sekolah). Folder yang lebih tua dari
  * SIAKAD_BACKUP_HARI hari dihapus.
  *
- * Backup ini ada di server yang sama. Salin ke tempat lain (lihat
- * docs/operasional.md) supaya tetap ada kalau servernya rusak.
+ * Kalau penyimpanan luar diatur (SIAKAD_BACKUP_S3_BUCKET), folder hari ini
+ * juga dienkripsi dan disalin ke sana lewat BackupLuar, supaya backup tetap
+ * ada kalau servernya rusak. Lihat docs/operasional.md.
  */
 class Backup
 {
     public function __construct(
         private readonly BackupDatabase $database,
         private readonly EksporDataSekolah $ekspor,
+        private readonly BackupLuar $luar,
     ) {
     }
 
@@ -37,7 +39,7 @@ class Backup
     /**
      * @return array{folder: string, file: list<string>, gagal: list<string>}
      */
-    public function jalankan(bool $database = true, bool $sekolah = true): array
+    public function jalankan(bool $database = true, bool $sekolah = true, bool $luar = true): array
     {
         $folder = self::folder().'/'.now()->format('Y-m-d');
         File::ensureDirectoryExists($folder, 0700);
@@ -62,6 +64,15 @@ class Backup
                     report($e);
                     $gagal[] = $s->slug.': '.$e->getMessage();
                 }
+            }
+        }
+
+        if ($luar && BackupLuar::aktif() && $file !== []) {
+            try {
+                $this->luar->unggah($folder);
+            } catch (Throwable $e) {
+                report($e);
+                $gagal[] = 'salinan luar: '.$e->getMessage();
             }
         }
 

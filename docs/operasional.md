@@ -41,7 +41,64 @@ ls -lh storage/app/backup/$(date +%F)/
 
 ### Salinan di luar server
 
-Backup di folder ini ada di server yang sama dengan database. Kalau servernya rusak atau hilang, backupnya ikut hilang. Salin folder backup ke tempat lain setiap hari, misalnya dengan `rclone` ke penyimpanan cloud, atau `rsync` ke server lain. Pilihan tempat dan biayanya belum diputuskan; tempat itu menyimpan data pribadi anak, jadi pilih yang bisa dienkripsi dan sebutkan di perjanjian pemrosesan data.
+Backup di folder ini ada di server yang sama dengan database. Supaya tetap ada kalau servernya rusak, `siakad:backup` juga mengenkripsi setiap file hari itu dan mengunggahnya ke penyimpanan S3 di luar server. Bisa memakai penyedia apa pun yang S3-compatible, misalnya AWS S3, Cloudflare R2 atau Backblaze B2. Akun dan bucket-nya kamu buat sendiri di penyedia itu.
+
+Isinya dienkripsi di server sebelum diunggah (libsodium, XChaCha20-Poly1305), jadi penyedia penyimpanan tidak bisa membaca data siswa. Tetap sebutkan penyedia itu di perjanjian pemrosesan data sebagai tempat penyimpanan backup.
+
+**Mengatur:**
+
+1. Buat bucket **privat** di penyedia pilihan, lalu buat access key yang hanya boleh menulis, membaca, mendaftar dan menghapus di bucket itu.
+2. Buat kunci enkripsi:
+
+   ```bash
+   php artisan siakad:backup-kunci
+   ```
+
+   Salin baris `SIAKAD_BACKUP_KUNCI=...` ke `.env`. **Simpan juga kunci ini di luar server**, misalnya di password manager. Kalau server hilang, backup di penyimpanan luar hanya bisa dibuka dengan kunci ini.
+3. Isi `.env`:
+
+   ```
+   SIAKAD_BACKUP_S3_BUCKET=nama-bucket
+   SIAKAD_BACKUP_S3_KEY=...
+   SIAKAD_BACKUP_S3_SECRET=...
+   SIAKAD_BACKUP_S3_REGION=auto
+   SIAKAD_BACKUP_S3_ENDPOINT=https://...
+   SIAKAD_BACKUP_S3_FOLDER=siakad
+   SIAKAD_BACKUP_LUAR_HARI=30
+   ```
+
+   `ENDPOINT` dan `REGION` diambil dari halaman bucket di penyedia. Untuk AWS S3 sendiri `ENDPOINT` dikosongkan dan `REGION` diisi region bucket-nya. Kalau penyedia meminta alamat gaya path, isi `SIAKAD_BACKUP_S3_PATH_STYLE=true`.
+4. `php artisan config:cache`, lalu uji:
+
+   ```bash
+   php artisan siakad:backup-luar --uji
+   php artisan siakad:backup
+   ```
+
+   Yang pertama menulis, membaca dan menghapus satu file kecil. Yang kedua membuat backup dan mengunggahnya.
+
+Di penyimpanan, setiap hari menjadi satu folder `siakad/YYYY-MM-DD/` berisi `database.sql.gz.enc` dan `sekolah-{slug}.zip.enc`. Folder yang lebih tua dari `SIAKAD_BACKUP_LUAR_HARI` hari (bawaan 30) dihapus setiap kali backup jalan. Kalau penyedia punya aturan hapus otomatis (lifecycle), boleh dipakai juga, asal tidak lebih pendek dari angka itu.
+
+Kalau unggahan gagal (kunci belum diisi, access key salah, bucket penuh), backup di server tetap dibuat, perintahnya keluar dengan status gagal, errornya masuk menu **Error**, dan halaman pengelola menampilkan peringatan merah. Tanpa kunci, tidak ada file yang diunggah sama sekali, supaya data tidak pernah keluar server tanpa enkripsi.
+
+Untuk mengunggah ulang folder yang sudah ada, misalnya setelah memperbaiki pengaturan:
+
+```bash
+php artisan siakad:backup-luar                     # folder terbaru
+php artisan siakad:backup-luar --tanggal=2027-01-10
+```
+
+**Membuka backup dari penyimpanan luar:** unduh file `.enc`-nya, lalu di server siakad mana pun (butuh PHP dengan ekstensi sodium, yang bawaan sejak PHP 7.2):
+
+```bash
+php artisan siakad:backup-buka database.sql.gz.enc
+# atau dengan kunci yang disimpan di password manager:
+php artisan siakad:backup-buka database.sql.gz.enc --kunci="base64:..."
+```
+
+Hasilnya `database.sql.gz`, lalu pulihkan seperti di bawah. File yang diubah, terpotong atau dibuka dengan kunci lain ditolak.
+
+Kalau kunci diganti, backup lama di penyimpanan luar tetap hanya bisa dibuka dengan kunci lama. Simpan kunci lama sampai masa simpannya lewat.
 
 ### Memulihkan
 
@@ -53,7 +110,7 @@ gunzip -c storage/app/backup/2027-01-10/database.sql.gz | mysql -u USER -p NAMA_
 php artisan up
 ```
 
-`.env` (terutama `APP_KEY`, untuk membuka NIK) tidak ikut backup ini. Simpan salinannya sendiri di tempat aman.
+`.env` (terutama `APP_KEY`, untuk membuka NIK, dan `SIAKAD_BACKUP_KUNCI`) tidak ikut backup ini. Simpan salinannya sendiri di tempat aman di luar server.
 
 Satu sekolah saja tidak bisa dipulihkan otomatis dari dump bersama. Ambil baris yang diperlukan dari `sekolah-{slug}.zip` (CSV), atau pulihkan dump ke database sementara lalu salin baris sekolah itu.
 
@@ -90,3 +147,14 @@ Satu migration baru, `2027_01_08_000000_create_log_error`, yang hanya menambah t
 4. Buka `/pengelola`: kartu Backup terakhir harus terisi.
 
 Rollback: `php artisan migrate:rollback --step=1` menghapus tabel `log_error` saja.
+
+## Deploy salinan di luar server
+
+Tanpa migration. Menambah paket `league/flysystem-aws-s3-v3`.
+
+1. `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan optimize:clear`.
+2. Atur penyimpanan dan kunci seperti di **Salinan di luar server** di atas, lalu `php artisan config:cache`.
+3. `php artisan siakad:backup-luar --uji`, lalu `php artisan siakad:backup`.
+4. Buka `/pengelola`: kartu Salinan luar harus berisi tanggal hari ini, tanpa peringatan.
+
+Kalau penyimpanan luar belum diatur, semuanya jalan seperti sebelumnya dan halaman pengelola menampilkan pengingat biru.
