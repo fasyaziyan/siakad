@@ -93,7 +93,7 @@ class TabunganSiswaTest extends TestCase
                 'jenis' => 'Pilih setor atau tarik.',
                 'tanggal' => 'Tanggal tidak boleh setelah hari ini.',
             ]);
-        $this->catat('setor', '0')->assertSessionHasErrors(['jumlah' => 'Jumlah diisi angka rupiah, 1 sampai 100.000.000.']);
+        $this->catat('setor', '0')->assertSessionHasErrors(['jumlah' => 'Jumlah diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
         $this->catat('setor', '20000');
 
         Siswa::whereKey(self::SISWA_1)->update(['status' => Siswa::LULUS]);
@@ -161,5 +161,14 @@ class TabunganSiswaTest extends TestCase
         $this->sekolah->forceFill(['langganan_sampai' => '2027-01-01'])->save();
         $this->catat('setor', '50000')->assertSessionHasErrors('baca_saja');
         $this->assertSame(0, TabunganSiswa::count());
+    }
+
+    /** Setoran "50.000,00" dulu tercatat 5.000.000. */
+    public function test_jumlah_dengan_sen(): void
+    {
+        $this->nyalakan();
+        $this->catat('setor', '50.000,00')->assertSessionHasNoErrors();
+        $this->assertSame(50000, app(\App\Services\TabunganSiswa::class)->saldo(Siswa::findOrFail(self::SISWA_1)));
+        $this->catat('setor', '50.000,50')->assertSessionHasErrors(['jumlah' => 'Jumlah diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
     }
 }
