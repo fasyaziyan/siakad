@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Alamat halaman produk (SIAKAD_HOST_PRODUK, misalnya siakad.id) menampilkan
  * halaman penjelasan siakad untuk calon sekolah dan tidak membuka sekolah
- * mana pun.
+ * mana pun. /privasi juga terbuka di sana.
  *
  * Halaman pengelola (/pengelola) tidak memakai sekolah: di sana semua sekolah
  * terlihat. Alamat pengelola (SIAKAD_HOST_PENGELOLA) tidak membuka sekolah
@@ -41,6 +41,10 @@ class TentukanSekolah
         // Halaman produk untuk calon sekolah di domain utama (SIAKAD_HOST_PRODUK).
         if (self::hostProduk($request)) {
             SekolahAktif::set(null);
+            // Kebijakan privasi juga terbuka di halaman produk.
+            if ($request->is('privasi') && $request->isMethodSafe()) {
+                return $next($request);
+            }
             abort_unless($request->is('/') && $request->isMethodSafe(), 404);
 
             return response()->view('produk', ['produk' => config('siakad.produk')]);

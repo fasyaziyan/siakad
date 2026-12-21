@@ -149,6 +149,9 @@
 
     <footer class="mx-auto max-w-6xl px-4 py-8 text-sm text-base-content/50 sm:px-8">
         &copy; {{ now()->year }} {{ config('siakad.penagih.nama') ?: $nama }}
+        @if (\App\Http\Controllers\PrivasiController::terbit())
+        · <a href="{{ url('/privasi') }}" class="link">Kebijakan privasi</a>
+        @endif
     </footer>
 </body>
 
