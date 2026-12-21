@@ -8,6 +8,12 @@ tunggakan per kelas. Modul ini bawaannya mati. Admin menyalakannya di
 Pembayaran dicatat manual oleh admin atau guru bendahara. Siakad tidak menerima uang dan tidak
 tersambung ke bank atau payment gateway.
 
+Semua jumlah dalam rupiah bulat. Isian boleh `150000`, `150.000`, `Rp 150.000`
+atau dengan sen nol `150.000,00`. Isian dengan sen selain nol (`150.000,50`)
+atau titik ribuan yang salah tempat (`1.50.000`) ditolak dan diminta diisi
+ulang, supaya tidak terbaca sebagai angka lain. Aturan yang sama dipakai di
+tabungan siswa.
+
 ## Alur
 
 1. **Jenis Tagihan**: buat jenis yang dipungut sekolah. Periode *bulanan*

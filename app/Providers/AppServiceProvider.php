@@ -2,11 +2,9 @@
 
 namespace App\Providers;
 
-use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\Siswa;
-use App\Observers\JadwalObserver;
 use App\Observers\SiswaObserver;
 use App\Policies\KelasPolicy;
 use App\Policies\MapelPolicy;
@@ -38,7 +36,6 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('id');
 
         // Dipindah dari EventServiceProvider (dihapus sejak struktur Laravel 11+).
-        Jadwal::observe(JadwalObserver::class);
         // Log akses data pribadi siswa (UU PDP).
         Siswa::observe(SiswaObserver::class);
 
