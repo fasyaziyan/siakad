@@ -73,6 +73,7 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `PengaturanRaporTest` | Bawaan sama dengan rapor sebelumnya (semua komponen, A4, tanpa kriteria dan predikat), admin mengubah komponen, kolom, kertas dan tempat, hanya admin, komponen yang dimatikan hilang dari halaman dan cetak rapor dengan huruf bagian bergeser, menyimpan catatan tidak menghapus isian komponen yang dimatikan, pengaturan milik sekolahnya sendiri |
 | `RaporKelasTest` | Siswa hanya membuka rapor yang sudah diterbitkan (daftar, halaman, cetak), admin menerbitkan dengan tanggal dan membatalkan, tanggal rapor di atas tanda tangan, kelengkapan per siswa mengikuti komponen rapor, wali hanya kelas yang dia walikan, cetak satu kelas dalam satu PDF, leger Excel, migrasi menerbitkan rapor yang sudah ada |
 | `AsetViteTest` | Manifest Vite di `public/build` berisi semua entry dan filenya ada, semua halaman tiap role dan halaman login memuat aset Vite (bukan CDN atau salinan lama di `public/`), semua `<script>` di view bertipe `module` |
+| `RupiahTest` (Unit) | Isian rupiah di form keuangan dan tabungan: titik ribuan, "Rp", sen nol (`150.000,00`) dibaca 150000; sen selain nol, titik ribuan salah tempat, minus dan huruf ditolak |
 
 ## Belum dites
 
