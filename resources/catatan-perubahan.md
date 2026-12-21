@@ -5,6 +5,9 @@
 - Presensi pagi tersimpan di tanggal hari itu. Sebelumnya, presensi yang diisi sebelum jam 07.00 WIB ditolak untuk hari itu dan formnya terbuka di tanggal kemarin.
 - Tanggal pengumuman, jadwal input nilai, masa langganan, waktu di Log Akses Data dan tanggal di bagian atas halaman mengikuti zona waktu sekolah.
 
+**Foto siswa dan guru**
+- Foto hanya bisa dibuka oleh akun sekolah yang boleh melihat orangnya: admin, wali kelas, siswa itu sendiri dan orang tuanya. Sebelumnya foto bisa dibuka siapa pun yang tahu alamat filenya.
+
 ## Versi 1.0.0
 
 Rilis pertama siakad untuk banyak sekolah.

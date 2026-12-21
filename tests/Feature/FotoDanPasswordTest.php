@@ -52,7 +52,9 @@ class FotoDanPasswordTest extends TestCase
 
         $fotoBaru = Siswa::findOrFail(self::SISWA_1)->foto;
         $this->assertNotSame('lama.jpg', $fotoBaru);
-        $this->assertFileExists($this->publicDir.'/img/siswa/'.$fotoBaru);
+        // Foto baru disimpan di luar public.
+        $this->assertFileExists($this->folderFoto.'/siswa/'.$fotoBaru);
+        $this->assertFileDoesNotExist($this->publicDir.'/img/siswa/'.$fotoBaru);
     }
 
     public function test_foto_disimpan_dengan_nama_acak_dan_ekstensi_dari_isi_file(): void
@@ -67,7 +69,7 @@ class FotoDanPasswordTest extends TestCase
 
         $foto = Siswa::findOrFail(self::SISWA_1)->foto;
         $this->assertMatchesRegularExpression('/^[0-9a-z]{26}\.jpg$/', $foto);
-        $this->assertFileExists($this->publicDir.'/img/siswa/'.$foto);
+        $this->assertFileExists($this->folderFoto.'/siswa/'.$foto);
     }
 
     public function test_hapus_siswa_tidak_menghapus_default_png(): void
