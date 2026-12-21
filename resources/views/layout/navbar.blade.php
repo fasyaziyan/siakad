@@ -4,6 +4,11 @@
         : (Auth::guard('guru')->check() ? $pengguna->nama_guru : $pengguna?->nama);
     $peran = Auth::guard('user')->check() ? 'Administrator'
         : (Auth::guard('guru')->check() ? 'Guru' : (Auth::guard('siswa')->check() ? 'Siswa' : 'Orang tua'));
+    // Lonceng notifikasi untuk orang tua (modul notifikasi).
+    $notifBelum = null;
+    if ($peran === 'Orang tua' && app(\App\Services\NotifikasiOrtu::class)->aktif()) {
+        $notifBelum = app(\App\Services\NotifikasiOrtu::class)->belumDibaca($pengguna);
+    }
     $inisial = collect(preg_split('/\s+/', trim((string) $namaPengguna)))->filter()->take(2)
         ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))->implode('');
 @endphp
@@ -19,7 +24,15 @@
         {{ \App\Support\WaktuSekolah::sekarang()->locale('id')->translatedFormat('l, d F Y') }}
     </div>
 
-    <div class="ml-auto dropdown dropdown-end">
+    @if ($notifBelum !== null)
+    <a href="{{ route('ortu.notifikasi.index') }}" class="btn btn-ghost btn-square btn-sm ml-auto relative" aria-label="Notifikasi{{ $notifBelum > 0 ? ', '.$notifBelum.' belum dibaca' : '' }}">
+        <span class="icon-[lucide--bell] size-5"></span>
+        @if ($notifBelum > 0)
+        <span class="badge badge-primary badge-xs absolute -right-1 -top-1">{{ $notifBelum > 9 ? '9+' : $notifBelum }}</span>
+        @endif
+    </a>
+    @endif
+    <div @class(['dropdown dropdown-end', 'ml-auto' => $notifBelum === null])>
         <div tabindex="0" role="button" class="btn btn-ghost h-auto gap-3 px-2 py-1 font-normal">
             <div class="avatar avatar-placeholder">
                 <div class="w-9 rounded-full bg-primary text-primary-content">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\NotifikasiOrtu;
 use App\Support\ModulSekolah;
 use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
@@ -12,8 +13,11 @@ class ModulController extends Controller
     public function edit()
     {
         $modul = ModulSekolah::untuk();
+        $ringkasanNotifikasi = $modul->pakai('notifikasi') && $modul->pakai('ortu')
+            ? app(NotifikasiOrtu::class)->ringkasan(SekolahAktif::get())
+            : null;
 
-        return view('modul.edit', compact('modul'));
+        return view('modul.edit', compact('modul', 'ringkasanNotifikasi'));
     }
 
     public function update(Request $request)

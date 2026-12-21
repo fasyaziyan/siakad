@@ -11,6 +11,7 @@ Sekolah tempat siswa belajar adalah **pengendali data**: sekolah menentukan data
 - Data siswa: identitas, NISN, NIK (tersimpan terenkripsi), alamat, foto, nama dan nomor telepon orang tua atau wali.
 - Data akademik: nilai, rapor, presensi, ekstrakurikuler, kokurikuler dan catatan wali kelas.
 - Data keuangan siswa, kalau sekolah memakainya: tagihan, pembayaran dan tabungan.
+- Email orang tua atau wali yang diisi dan dikonfirmasi sendiri, kalau sekolah memakai notifikasi orang tua, beserta notifikasi yang dikirim kepadanya (disimpan 180 hari).
 - Data guru dan tenaga kependidikan: identitas, NIP, NUPTK dan kontak.
 - Data akun dan pemakaian: nama pengguna, waktu login, dan catatan siapa membuka atau mengubah data siswa.
 

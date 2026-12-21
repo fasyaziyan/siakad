@@ -252,4 +252,31 @@ return [
         'rekening' => str_replace('\\n', "\n", (string) env('SIAKAD_PENAGIH_REKENING', '')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Notifikasi orang tua
+    |--------------------------------------------------------------------------
+    |
+    | Modul notifikasi (Pengaturan > Modul) memberi tahu orang tua saat rapor
+    | terbit, anaknya alpa, dan tagihan mendekati atau lewat jatuh tempo.
+    | Notifikasi selalu tampil di halaman orang tua. Email baru dikirim kalau
+    | email=true dan MAIL_* sudah diisi (SMTP sekolah atau penyedia email
+    | pilihan sekolah), ke orang tua yang sudah mengonfirmasi emailnya.
+    | Dikirim oleh perintah terjadwal siakad:kirim-notifikasi tiap menit,
+    | tanpa queue worker (docs/notifikasi-ortu.md).
+    |
+    | tunda_menit: jeda sebelum notifikasi rapor dan alpa tampil, supaya
+    | penerbitan yang dibatalkan atau alpa yang salah klik bisa ditarik.
+    | email_per_menit: batas email per menit untuk semua sekolah (batas
+    | harian SMTP biasanya beberapa ratus).
+    |
+    */
+
+    'notifikasi' => [
+        'email' => (bool) env('SIAKAD_NOTIFIKASI_EMAIL', false),
+        'tunda_menit' => (int) env('SIAKAD_NOTIFIKASI_TUNDA_MENIT', 15),
+        'email_per_menit' => (int) env('SIAKAD_NOTIFIKASI_EMAIL_PER_MENIT', 20),
+        'simpan_hari' => (int) env('SIAKAD_NOTIFIKASI_SIMPAN_HARI', 180),
+    ],
+
 ];
