@@ -229,7 +229,7 @@ class EkstrakurikulerController extends Controller
     /** Admin kapan saja; guru pembina hanya saat jadwal input nilai aktif. */
     private function bolehUbah(): bool
     {
-        return Auth::guard('user')->check() || Jadwal::where('status', 'Active')->exists();
+        return Auth::guard('user')->check() || Jadwal::adaYangBuka();
     }
 
     /** Anggota yang semesternya sama dengan semester kelas siswa aktif itu sekarang. */
