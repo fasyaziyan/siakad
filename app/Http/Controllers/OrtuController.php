@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrangTua;
+use App\Models\PembayaranSiswa;
 use App\Models\PenerbitanRapor;
 use App\Models\Pengumuman;
 use App\Models\Presensi;
 use App\Models\Siswa;
+use App\Services\KeuanganSiswa;
 use App\Services\PresensiHarian;
 use App\Services\RapotData;
 use App\Services\RapotService;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 /**
  * Halaman orang tua (modul ortu): anak-anaknya, rapor yang sudah terbit,
  * presensi semester berjalan (kalau modul presensi nyala) dan pengumuman
- * untuk orang tua. Orang tua hanya bisa membuka anak yang tertaut ke
+ * untuk orang tua, dan tagihan anak (modul keuangan). Orang tua hanya bisa membuka anak yang tertaut ke
  * akunnya; anak lain membalas 404.
  */
 class OrtuController extends Controller
@@ -49,8 +51,20 @@ class OrtuController extends Controller
                 ->where('status', '!=', Presensi::HADIR)->orderByDesc('tanggal')->limit(20)->get();
         }
         $siswa->loadMissing('kelas.tingkat');
+        $keuangan = ModulSekolah::nyala('keuangan') ? app(KeuanganSiswa::class)->untukKeluarga($siswa) + [
+            'kuitansi' => fn (PembayaranSiswa $p) => route('ortu.kuitansi', [$siswa, $p]),
+        ] : null;
 
-        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir'));
+        return view('ortu.anak', compact('siswa', 'semester', 'jumlah', 'tidakHadir', 'keuangan'));
+    }
+
+    /** Kuitansi pembayaran anak ini (modul keuangan). */
+    public function kuitansi(KeuanganSiswa $keuangan, Siswa $siswa, PembayaranSiswa $pembayaran)
+    {
+        $this->milik($siswa);
+        abort_unless($pembayaran->id_siswa === $siswa->getKey() && ! $pembayaran->batal(), 404);
+
+        return $keuangan->kuitansi($pembayaran);
     }
 
     public function rapor(RapotService $rapot, Siswa $siswa, string $idKuri)
