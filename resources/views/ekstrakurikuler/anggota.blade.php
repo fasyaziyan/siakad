@@ -93,7 +93,7 @@
                 @endforeach
             </x-select>
             <x-field label="Siswa">
-                <select class="select h-48 w-full" name="siswa[]" multiple aria-label="Pilih siswa">
+                <select class="textarea h-48 w-full" name="siswa[]" multiple aria-label="Pilih siswa">
                     @foreach ($calon as $s)
                     <option value="{{ $s->id_siswa }}">{{ $s->kelas?->tingkat?->nama_tingkat }}-{{ $s->kelas?->nama_kelas }} · {{ $s->nama }}</option>
                     @endforeach

@@ -40,7 +40,7 @@
 </div>
 @endif
 
-<div class="mb-6 grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
+<div class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
     <x-stat label="Sekolah aktif" :nilai="$sekolah->where('aktif', true)->count().' dari '.$sekolah->count()" icon="icon-[lucide--school]" />
     <x-stat label="Siswa aktif" :nilai="$pemakaian->sum('siswa')" icon="icon-[lucide--users]" warna="bg-info/10 text-info" />
     <x-stat label="Guru" :nilai="$pemakaian->sum('guru')" icon="icon-[lucide--contact-round]" warna="bg-success/10 text-success" />
