@@ -27,6 +27,39 @@ class HapusDataSekolah
         }
 
         $id = $sekolah->getKey();
+        $foto = $this->daftarFoto($id);
+
+        $jumlah = DB::transaction(function () use ($id) {
+            $jumlah = $this->hapusBaris($id);
+            DB::table('sekolah')->where('id', $id)->delete();
+
+            return $jumlah;
+        });
+
+        $this->hapusFoto($foto);
+
+        return $jumlah;
+    }
+
+    /**
+     * Kosongkan semua data sekolah tapi biarkan baris sekolahnya (dan
+     * pengaturannya). Dipakai untuk mereset sekolah demo.
+     *
+     * @return array<string, int>
+     */
+    public function kosongkan(Sekolah $sekolah): array
+    {
+        $id = $sekolah->getKey();
+        $foto = $this->daftarFoto($id);
+        $jumlah = DB::transaction(fn () => $this->hapusBaris($id));
+        $this->hapusFoto($foto);
+
+        return $jumlah;
+    }
+
+    /** @return list<string> */
+    private function daftarFoto(int $id): array
+    {
         $foto = [];
         foreach (['siswa', 'guru'] as $tabel) {
             foreach (DB::table($tabel)->where('sekolah_id', $id)->whereNotNull('foto')->pluck('foto') as $file) {
@@ -34,28 +67,34 @@ class HapusDataSekolah
             }
         }
 
-        $jumlah = DB::transaction(function () use ($id) {
-            $jumlah = [];
+        return $foto;
+    }
 
-            foreach (TabelSekolah::LEWAT_INDUK as $tabel => [$kolom, $induk, $kunci]) {
-                if (Schema::hasTable($tabel)) {
-                    $jumlah[$tabel] = DB::table($tabel)
-                        ->whereIn($kolom, DB::table($induk)->where('sekolah_id', $id)->select($kunci))
-                        ->delete();
-                }
+    /** @return array<string, int> */
+    private function hapusBaris(int $id): array
+    {
+        $jumlah = [];
+
+        foreach (TabelSekolah::LEWAT_INDUK as $tabel => [$kolom, $induk, $kunci]) {
+            if (Schema::hasTable($tabel)) {
+                $jumlah[$tabel] = DB::table($tabel)
+                    ->whereIn($kolom, DB::table($induk)->where('sekolah_id', $id)->select($kunci))
+                    ->delete();
             }
+        }
 
-            foreach (TabelSekolah::DENGAN_SEKOLAH_ID as $tabel) {
-                if (Schema::hasTable($tabel)) {
-                    $jumlah[$tabel] = DB::table($tabel)->where('sekolah_id', $id)->delete();
-                }
+        foreach (TabelSekolah::DENGAN_SEKOLAH_ID as $tabel) {
+            if (Schema::hasTable($tabel)) {
+                $jumlah[$tabel] = DB::table($tabel)->where('sekolah_id', $id)->delete();
             }
+        }
 
-            DB::table('sekolah')->where('id', $id)->delete();
+        return $jumlah;
+    }
 
-            return $jumlah;
-        });
-
+    /** @param list<string> $foto */
+    private function hapusFoto(array $foto): void
+    {
         foreach ($foto as $path) {
             [, $tabel, $file] = explode('/', $path);
             // Nama file lama (time().ext) bisa sama dengan foto sekolah lain.
@@ -64,7 +103,5 @@ class HapusDataSekolah
                 @unlink(public_path($path));
             }
         }
-
-        return $jumlah;
     }
 }

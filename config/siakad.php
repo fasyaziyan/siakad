@@ -121,6 +121,23 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sekolah demo
+    |--------------------------------------------------------------------------
+    |
+    | `php artisan siakad:demo` membuat sekolah demo dengan data contoh di
+    | {slug}.SIAKAD_DOMAIN. Kalau `aktif`, sekolah demo direset tiap malam
+    | pukul 03.00 dengan password yang sama (`password`) untuk semua akun.
+    |
+    */
+
+    'demo' => [
+        'aktif' => (bool) env('SIAKAD_DEMO', false),
+        'slug' => env('SIAKAD_DEMO_SLUG', 'demo'),
+        'password' => env('SIAKAD_DEMO_PASSWORD'),
+    ],
+
     'langganan' => [
         'tenggang_hari' => (int) env('SIAKAD_LANGGANAN_TENGGANG', 14),
         'peringatan_hari' => (int) env('SIAKAD_LANGGANAN_PERINGATAN', 30),

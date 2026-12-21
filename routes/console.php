@@ -20,3 +20,6 @@ Schedule::command('siakad:backup')->dailyAt('02:00')->withoutOverlapping();
 
 // Hapus catatan error yang lebih tua dari 90 hari.
 Schedule::command('model:prune', ['--model' => [\App\Models\LogError::class]])->dailyAt('01:40');
+
+// Reset sekolah demo tiap malam (docs/demo.md), hanya kalau SIAKAD_DEMO=true.
+Schedule::command('siakad:demo')->dailyAt('03:00')->when(fn () => (bool) config('siakad.demo.aktif'))->withoutOverlapping();
