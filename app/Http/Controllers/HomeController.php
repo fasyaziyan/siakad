@@ -53,7 +53,10 @@ class HomeController extends Controller
             Kelas::aktif()->withCount(['siswa' => fn ($query) => $query->aktif()])->orderBy('id_kelas', 'asc')->pluck('siswa_count')->all()
         );
 
-        $data_kelas = Kelas::aktif()->with('tingkat')->get();
+        // Guru hanya memilih kelas yang dia walikan atau ajar (siswa perlu perhatian).
+        $data_kelas = Kelas::aktif()->with('tingkat')
+            ->when(Auth::guard('guru')->user(), fn ($q, $guru) => $q->whereIn('id_kelas', $this->kelasGuru($guru)->keys()))
+            ->get();
 
         $date = WaktuSekolah::sekarang();
         $date = $date->format('d-M-Y');
@@ -93,11 +96,21 @@ class HomeController extends Controller
         $kelas = Kelas::findOrFail($request->id_kelas);
         $penilaian = Penilaian::untuk();
 
+        // Guru: wali kelas melihat semua mapel kelasnya; guru pengajar hanya
+        // mapel yang dia ajar di kelas itu; guru lain 403.
+        $mapelGuru = null;
+        if ($guru = Auth::guard('guru')->user()) {
+            $akses = $this->kelasGuru($guru)->get($kelas->id_kelas);
+            abort_if($akses === null, 403, 'Kamu hanya bisa melihat kelas yang kamu walikan atau ajar.');
+            $mapelGuru = $akses === 'wali' ? null : $akses;
+        }
+
         $kurang = Nilai::query()
             ->join('mapel', 'mapel.id_mapel', '=', 'detnilai.id_mapel')
             ->leftJoin('mata_pelajaran', 'mata_pelajaran.id', '=', 'mapel.id_mata_pelajaran')
             ->where('mapel.id_kelas', $kelas->id_kelas)
             ->where('detnilai.id_kuri', $kelas->id_kuri)
+            ->when($mapelGuru !== null, fn ($q) => $q->whereIn('mapel.id_mapel', $mapelGuru))
             ->whereNotNull('detnilai.nilai')
             ->orderBy('mata_pelajaran.urutan')->orderBy('mapel.nama_mapel')
             ->toBase()
@@ -122,6 +135,25 @@ class HomeController extends Controller
             ->filter(fn ($baris) => $baris['di_bawah'] > 0 || $baris['alpa'] >= self::ALPA_PERHATIAN)
             ->sortBy([['di_bawah', 'desc'], ['alpa', 'desc'], ['nama', 'asc']])
             ->values();
+    }
+
+    /**
+     * Kelas aktif yang boleh dilihat guru di daftar siswa perlu perhatian:
+     * id_kelas => 'wali' (semua mapel) atau daftar id_mapel yang dia ajar.
+     *
+     * @return \Illuminate\Support\Collection<string, 'wali'|list<string>>
+     */
+    private function kelasGuru(Guru $guru)
+    {
+        $wali = Kelas::aktif()->where('id_wali', $guru->getKey())->pluck('id_kelas')
+            ->mapWithKeys(fn ($id) => [(string) $id => 'wali']);
+        $ajar = Mapel::aktif()->where('id_guru', $guru->getKey())
+            ->whereIn('id_kelas', Kelas::aktif()->select('id_kelas'))
+            ->get(['id_mapel', 'id_kelas'])
+            ->groupBy(fn (Mapel $m) => (string) $m->id_kelas)
+            ->map(fn ($mapel) => $mapel->pluck('id_mapel')->map(fn ($id) => (string) $id)->all());
+
+        return $wali->union($ajar);
     }
 
     public function index1()
