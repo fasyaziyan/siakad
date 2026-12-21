@@ -114,6 +114,11 @@ class SekolahDemo
 
     private function isi(Sekolah $sekolah, string $password): array
     {
+        // Generator Faker memanggil seed() tanpa angka (mt_srand acak) saat
+        // dihancurkan. Generator dari pengisian sebelumnya di proses yang sama
+        // bisa baru dibuang oleh garbage collector di tengah pengisian ini dan
+        // mengacak nama yang dihasilkan. Buang dulu sebelum memberi seed.
+        gc_collect_cycles();
         $faker = Faker::create('id_ID');
         $faker->seed(2027);
         $hash = Hash::make($password);
