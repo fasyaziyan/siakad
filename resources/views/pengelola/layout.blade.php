@@ -23,6 +23,7 @@
                 <a href="{{ route('pengelola.index') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.index', 'pengelola.sekolah.*')])>Sekolah</a>
                 <a href="{{ route('pengelola.tagihan') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.tagihan')])>Tagihan</a>
                 <a href="{{ route('pengelola.log') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.log')])>Log</a>
+                <a href="{{ route('pengelola.privasi') }}" class="btn btn-ghost btn-sm">Privasi</a>
                 <a href="{{ route('pengelola.error') }}" @class(['btn btn-ghost btn-sm', 'btn-active' => request()->routeIs('pengelola.error')])>
                     Error
                     @if ($jumlahError = \App\Models\LogError::baru())
@@ -45,6 +46,7 @@
         <a href="{{ route('pengelola.index') }}" class="btn btn-ghost btn-sm">Sekolah</a>
         <a href="{{ route('pengelola.tagihan') }}" class="btn btn-ghost btn-sm">Tagihan</a>
         <a href="{{ route('pengelola.log') }}" class="btn btn-ghost btn-sm">Log</a>
+        <a href="{{ route('pengelola.privasi') }}" class="btn btn-ghost btn-sm">Privasi</a>
         <a href="{{ route('pengelola.error') }}" class="btn btn-ghost btn-sm">Error</a>
     </nav>
     <main class="mx-auto max-w-6xl p-4 sm:p-8">

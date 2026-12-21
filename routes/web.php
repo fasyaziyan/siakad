@@ -68,6 +68,8 @@ Route::get('/login', function () {
     return view('layout.login');
 })->name('login');
 Route::post('/postlogin',[LoginController::class, 'postlogin'])->name('postlogin');
+// Kebijakan privasi, untuk tamu juga. 404 sampai SIAKAD_PRIVASI_TERBIT=true.
+Route::get('/privasi', \App\Http\Controllers\PrivasiController::class)->name('privasi');
 
 /*
 | Hak akses per role. Setiap grup memakai `auth:user,guru,siswa` (tamu
@@ -465,6 +467,7 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
         Route::get('/', [PengelolaSekolahController::class, 'index'])->name('index');
         Route::get('/log', [PengelolaSekolahController::class, 'log'])->name('log');
         Route::get('/error', [ErrorController::class, 'index'])->name('error');
+        Route::get('/privasi', [\App\Http\Controllers\PrivasiController::class, 'pratinjau'])->name('privasi');
         Route::get('/tagihan', [TagihanController::class, 'index'])->name('tagihan');
         Route::get('/tagihan/{tagihan}/cetak', [TagihanController::class, 'cetak'])->whereNumber('tagihan')->name('tagihan.cetak');
         Route::post('/tagihan/{tagihan}/lunas', [TagihanController::class, 'lunas'])->whereNumber('tagihan')->name('tagihan.lunas');
