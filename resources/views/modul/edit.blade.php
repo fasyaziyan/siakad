@@ -19,6 +19,18 @@
                     @if ($kunci === 'presensi')
                     <span class="mt-1 block text-sm text-warning">Sebaiknya dinyalakan di awal semester. Begitu presensi satu kelas mulai diisi, angka sakit, izin dan alpa yang sudah diketik wali di semester ini diganti hitungan presensi.</span>
                     @endif
+                    @if ($kunci === 'notifikasi')
+                    <span class="mt-1 block text-sm text-base-content/60">Butuh modul Akun orang tua.
+                        @if (config('siakad.notifikasi.email'))
+                        Email aktif di server ini. Orang tua mengisi dan mengonfirmasi emailnya sendiri di halaman Notifikasi.
+                        @else
+                        Email belum diaktifkan di server ini, jadi notifikasi hanya tampil di halaman orang tua.
+                        @endif
+                    </span>
+                    @if ($modul->pakai('notifikasi') && isset($ringkasanNotifikasi))
+                    <span class="mt-1 block text-sm text-base-content/60">{{ $ringkasanNotifikasi['email'] }} dari {{ $ringkasanNotifikasi['ortu'] }} orang tua aktif sudah mengonfirmasi email.@if ($ringkasanNotifikasi['gagal'] > 0) <span class="text-warning">{{ $ringkasanNotifikasi['gagal'] }} email gagal terkirim dalam 7 hari terakhir.</span>@endif</span>
+                    @endif
+                    @endif
                 </span>
             </label>
             @endforeach

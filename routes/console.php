@@ -19,6 +19,12 @@ $zona = config('siakad.zona_waktu', 'Asia/Jakarta');
 // (config siakad.log_akses_hari).
 Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->dailyAt('01:30')->timezone($zona);
 
+// Email notifikasi orang tua yang menunggu (docs/notifikasi-ortu.md).
+Schedule::command('siakad:kirim-notifikasi')->everyMinute()->withoutOverlapping(10);
+
+// Hapus notifikasi orang tua yang lebih tua dari SIAKAD_NOTIFIKASI_SIMPAN_HARI.
+Schedule::command('model:prune', ['--model' => [\App\Models\Notifikasi::class]])->dailyAt('01:50')->timezone($zona);
+
 // Backup harian database dan data tiap sekolah (docs/operasional.md).
 Schedule::command('siakad:backup')->dailyAt('02:00')->timezone($zona)->withoutOverlapping();
 

@@ -22,6 +22,7 @@ use App\Http\Controllers\ModulController;
 use App\Http\Controllers\NilaiController;
 use App\Http\Controllers\OrangTuaController;
 use App\Http\Controllers\OrtuController;
+use App\Http\Controllers\NotifikasiOrtuController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PengumumanController;
@@ -155,7 +156,20 @@ Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->nam
     Route::get('/anak/{siswa}/kuitansi/{pembayaran}', [OrtuController::class, 'kuitansi'])->whereNumber('pembayaran')->middleware('modul:keuangan')->name('kuitansi');
     // Bukti tabungan anak (modul tabungan).
     Route::get('/anak/{siswa}/tabungan/{tabungan}', [OrtuController::class, 'buktiTabungan'])->whereNumber('tabungan')->middleware('modul:tabungan')->name('bukti_tabungan');
+    // Notifikasi orang tua (modul notifikasi).
+    Route::prefix('notifikasi')->name('notifikasi.')->middleware('modul:notifikasi')->group(function () {
+        Route::get('/', [NotifikasiOrtuController::class, 'index'])->name('index');
+        Route::get('/{notifikasi}/buka', [NotifikasiOrtuController::class, 'buka'])->whereNumber('notifikasi')->name('buka');
+        Route::post('/baca-semua', [NotifikasiOrtuController::class, 'bacaSemua'])->name('baca_semua');
+        Route::post('/pengaturan', [NotifikasiOrtuController::class, 'simpan'])->name('simpan');
+        Route::post('/kirim-ulang', [NotifikasiOrtuController::class, 'kirimUlang'])->middleware('throttle:3,10')->name('kirim_ulang');
+    });
 });
+
+// Tautan konfirmasi email notifikasi orang tua: tanpa login, cukup tanda
+// tangan tautan (dibuka dari aplikasi email, sering di browser lain).
+Route::get('/ortu/notifikasi/konfirmasi/{orangTua}/{hash}', [NotifikasiOrtuController::class, 'konfirmasi'])
+    ->middleware(['signed', 'throttle:10,1', 'modul:ortu', 'modul:notifikasi'])->whereNumber('orangTua')->name('ortu.notifikasi.konfirmasi');
 
 // Keuangan siswa (modul keuangan): tagihan, pembayaran, kuitansi, tunggakan.
 // Admin dan guru yang ditunjuk admin sebagai bendahara (EnsureBendahara).
