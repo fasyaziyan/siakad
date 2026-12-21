@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureSiswaAktif;
 use App\Http\Middleware\EnsureWaliKelas;
 use App\Http\Middleware\TentukanSekolah;
+use App\Http\Middleware\WajibDuaLangkah;
 use App\Http\Middleware\WajibGantiPassword;
 use App\Models\LogError;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'modul' => EnsureModulAktif::class,
             'catat' => CatatAkses::class,
             'bendahara' => EnsureBendahara::class,
+            'pengelola.dua_langkah' => WajibDuaLangkah::class,
         ]);
 
         // Sekolah ditentukan dari alamat sebelum login dan route model binding,

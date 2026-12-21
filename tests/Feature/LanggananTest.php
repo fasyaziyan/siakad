@@ -29,11 +29,7 @@ class LanggananTest extends TestCase
 
         $this->seedSekolahLain();
         config(['siakad.host_pengelola' => 'admin.siakad.test']);
-        $this->pengelola = Pengelola::create([
-            'nama' => 'Ziyan',
-            'email' => 'pengelola@siakad.test',
-            'password' => Hash::make('rahasia-pengelola'),
-        ]);
+        $this->pengelola = $this->pengelolaBaru();
     }
 
     private function sampai(?string $tanggal): void

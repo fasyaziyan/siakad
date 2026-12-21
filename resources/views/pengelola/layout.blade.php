@@ -32,7 +32,10 @@
             </nav>
         </div>
         <div class="flex items-center gap-3">
-            <span class="hidden text-sm text-base-content/60 sm:inline">{{ auth('pengelola')->user()?->nama }}</span>
+            <a href="{{ route('pengelola.keamanan') }}" class="btn btn-ghost btn-sm" title="Keamanan Akun">
+                <span class="icon-[lucide--shield-check] size-4"></span>
+                <span class="hidden sm:inline">{{ auth('pengelola')->user()?->nama }}</span>
+            </a>
             <form action="{{ route('pengelola.logout') }}" method="post">
                 @csrf
                 <button type="submit" class="btn btn-ghost btn-sm">
