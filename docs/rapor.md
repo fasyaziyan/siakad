@@ -112,11 +112,23 @@ Bagian 5a tahap 3. Tiap sekolah mengatur bentuk rapornya sendiri di **Pengaturan
 - **Kolom tambahan**: kriteria dan predikat di tabel intrakurikuler cetak rapor. Bawaannya mati, sesuai format Kurikulum Merdeka.
 - **Ukuran kertas**: A4 (bawaan) atau F4/Folio (215 x 330 mm).
 - **Tempat tanda tangan**: misalnya "Kediri", ditulis di atas tanda tangan kepala sekolah diikuti tanggal rapor.
+- **Rapor setelah lulus**: berapa lama siswa yang lulus atau keluar, dan orang tuanya, masih bisa membuka dan mencetak rapor yang sudah terbit. Pilihannya tidak bisa, 6 bulan, 1 tahun (bawaan), 2 tahun atau 3 tahun, dihitung dari tanggal lulus atau keluar. Lihat **Rapor setelah lulus atau keluar** di bawah.
 - Kop, kepala sekolah dan NIP-nya tetap dari **Identitas Sekolah**.
 
 Sekolah yang belum mengatur apa pun mendapat rapor seperti sebelumnya: semua komponen nyala, A4, tanpa kolom kriteria dan predikat. Bedanya hanya ketidakhadiran dan catatan wali kelas sekarang bagian berhuruf (D dan E) di bawah ekstrakurikuler.
 
 ### Deploy
+
+Tanpa migrasi.
+
+## Rapor setelah lulus atau keluar
+
+Rapor akhir justru paling dibutuhkan setelah siswa lulus atau pindah, misalnya untuk mendaftar ke sekolah berikutnya. Selama masa akses di Pengaturan Rapor (`App\Support\AksesLulus`):
+
+- **Siswa** lulus atau keluar masih bisa login. Setelah login dia langsung masuk ke daftar rapor, dan hanya bisa membuka dan mencetak rapor yang sudah terbit. Halaman lain (dashboard, profil, presensi, tagihan, tabungan, pengumuman) diarahkan ke daftar rapor, dan menunya hanya Rapot.
+- **Orang tua** melihat anak itu di bagian "Sudah lulus atau keluar" di berandanya, dengan tanggal akhir akses. Halaman anaknya hanya berisi rapor; presensi, tagihan, kuitansi dan tabungan tertutup.
+- Setelah masa akses habis, atau kalau sekolah memilih "Tidak bisa dibuka lagi", siswa tidak bisa login dan sesinya ditutup, dan anak itu hilang dari halaman orang tua. Admin dan wali kelas terakhirnya tetap bisa mencetak rapor kapan saja.
+- Siswa lulus atau keluar tanpa tanggal (data sebelum status siswa dicatat) tidak mendapat akses ini.
 
 Tanpa migrasi.
 

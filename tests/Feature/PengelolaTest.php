@@ -10,6 +10,7 @@ use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\Concerns\SeedsSekolahLain;
+use App\Support\Totp;
 use Tests\TestCase;
 
 /**
@@ -33,11 +34,7 @@ class PengelolaTest extends TestCase
         $this->seedSekolahLain();
         config(['siakad.host_pengelola' => 'admin.siakad.test']);
 
-        $this->pengelola = Pengelola::create([
-            'nama' => 'Ziyan',
-            'email' => 'pengelola@siakad.test',
-            'password' => Hash::make('rahasia-pengelola'),
-        ]);
+        $this->pengelola = $this->pengelolaBaru();
     }
 
     private function sebagaiPengelola(): static
@@ -81,7 +78,11 @@ class PengelolaTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest('pengelola');
 
+        // Password benar belum cukup: diminta kode authenticator dulu.
         $this->post(self::PENGELOLA.'/pengelola/login', ['email' => 'pengelola@siakad.test', 'password' => 'rahasia-pengelola'])
+            ->assertRedirect(route('pengelola.login.kode'));
+        $this->assertGuest('pengelola');
+        $this->post(self::PENGELOLA.'/pengelola/login/kode', ['kode' => Totp::kode(self::RAHASIA_DUA_LANGKAH, Totp::langkah())])
             ->assertRedirect(route('pengelola.index'));
         $this->assertAuthenticatedAs($this->pengelola, 'pengelola');
         $this->assertSame(1, LogPengelola::where('aksi', LogPengelola::LOGIN)->where('pengelola_id', $this->pengelola->id)->count());

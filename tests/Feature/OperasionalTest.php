@@ -6,6 +6,7 @@ use App\Models\LogError;
 use App\Models\Pengelola;
 use App\Services\BackupDatabase;
 use App\Support\SekolahAktif;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -32,11 +33,7 @@ class OperasionalTest extends TestCase
 
         $this->seedSekolahLain();
         config(['siakad.host_pengelola' => 'admin.siakad.test']);
-        $this->pengelola = Pengelola::create([
-            'nama' => 'Ziyan',
-            'email' => 'pengelola@siakad.test',
-            'password' => Hash::make('rahasia-pengelola'),
-        ]);
+        $this->pengelola = $this->pengelolaBaru();
 
         $this->folderBackup = sys_get_temp_dir().'/siakad-backup-'.uniqid();
         config(['siakad.backup.folder' => $this->folderBackup, 'siakad.backup.hari' => 3]);
@@ -125,6 +122,8 @@ class OperasionalTest extends TestCase
         File::ensureDirectoryExists($this->folderBackup.'/catatan');
         SekolahAktif::set(null);
 
+        DB::table('siswa')->where('id_siswa', self::SISWA_1)->update(['nik' => Crypt::encryptString('3506012345678901')]);
+
         $this->artisan('siakad:backup')->assertSuccessful();
 
         $hariIni = $this->folderBackup.'/'.now()->format('Y-m-d');
@@ -134,8 +133,16 @@ class OperasionalTest extends TestCase
 
         $zip = new ZipArchive();
         $this->assertTrue($zip->open($hariIni.'/sekolah-mtsalfajar.zip'));
-        $this->assertStringContainsString($this->siswa->nama, $zip->getFromName('data/siswa.csv'));
+        $csv = $zip->getFromName('data/siswa.csv');
+        $this->assertStringContainsString($this->siswa->nama, $csv);
+        // NIK tetap terenkripsi di backup harian, tidak polos seperti ekspor untuk sekolah.
+        $this->assertStringNotContainsString('3506012345678901', $csv);
+        $this->assertStringContainsString('NIK siswa tetap terenkripsi', $zip->getFromName('README.txt'));
         $zip->close();
+        $nik = collect(array_map(fn ($b) => str_getcsv($b, ',', '"', ''), array_slice(explode("\n", trim(substr($csv, 3))), 1)));
+        $kolom = str_getcsv(strtok(substr($csv, 3), "\n"), ',', '"', '');
+        $terenkripsi = $nik->map(fn ($b) => $b[array_search('nik', $kolom, true)] ?? null)->filter()->first();
+        $this->assertSame('3506012345678901', Crypt::decryptString($terenkripsi));
 
         $this->assertDirectoryDoesNotExist($this->folderBackup.'/'.now()->subDays(10)->format('Y-m-d'));
         $this->assertDirectoryExists($this->folderBackup.'/'.now()->subDays(2)->format('Y-m-d'));

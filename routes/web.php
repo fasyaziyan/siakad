@@ -30,6 +30,7 @@ use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\PersiapanController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\Pengelola\DataSekolahController;
+use App\Http\Controllers\Pengelola\DuaLangkahController;
 use App\Http\Controllers\Pengelola\ErrorController;
 use App\Http\Controllers\Pengelola\LoginController as PengelolaLoginController;
 use App\Http\Controllers\Pengelola\MasukSekolahController;
@@ -460,10 +461,16 @@ Route::prefix('pengelola')->name('pengelola.')->middleware('area.pengelola')->gr
     Route::middleware('guest:pengelola')->group(function () {
         Route::get('/login', [PengelolaLoginController::class, 'form'])->name('login');
         Route::post('/login', [PengelolaLoginController::class, 'login'])->name('login.post');
+        // Langkah kedua: kode dari aplikasi authenticator.
+        Route::get('/login/kode', [DuaLangkahController::class, 'kode'])->name('login.kode');
+        Route::post('/login/kode', [DuaLangkahController::class, 'cekKode'])->name('login.kode.post');
     });
 
-    Route::middleware('auth:pengelola')->group(function () {
+    // Pengelola tanpa verifikasi dua langkah hanya bisa membuka Keamanan Akun.
+    Route::middleware(['auth:pengelola', 'pengelola.dua_langkah'])->group(function () {
         Route::post('/logout', [PengelolaLoginController::class, 'logout'])->name('logout');
+        Route::get('/keamanan', [DuaLangkahController::class, 'atur'])->name('keamanan');
+        Route::post('/keamanan/dua-langkah', [DuaLangkahController::class, 'aktifkan'])->name('keamanan.aktifkan');
         Route::get('/', [PengelolaSekolahController::class, 'index'])->name('index');
         Route::get('/log', [PengelolaSekolahController::class, 'log'])->name('log');
         Route::get('/error', [ErrorController::class, 'index'])->name('error');

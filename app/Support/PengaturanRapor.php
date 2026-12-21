@@ -14,6 +14,8 @@ use App\Models\Sekolah;
  *   predikat). Bawaannya mati, sesuai format Kurikulum Merdeka.
  * - kertas: ukuran kertas cetak rapor, A4 atau F4.
  * - tempat: kota atau tempat di atas tanda tangan rapor, misalnya "Kediri".
+ * - akses_lulus: berapa bulan setelah lulus atau keluar siswa dan orang
+ *   tuanya masih bisa membuka rapor yang sudah terbit (lihat AksesLulus).
  *
  * Kop, kepala sekolah dan NIP-nya diatur di Identitas Sekolah. Sekolah yang
  * belum mengatur rapor memakai BAWAAN, yang sama dengan rapor sebelumnya.
@@ -39,11 +41,21 @@ final class PengaturanRapor
         'f4' => 'F4/Folio (215 x 330 mm)',
     ];
 
+    /** Pilihan lama akses rapor setelah lulus atau keluar, dalam bulan. */
+    public const AKSES_LULUS = [
+        0 => 'Tidak bisa dibuka lagi',
+        6 => '6 bulan',
+        12 => '1 tahun',
+        24 => '2 tahun',
+        36 => '3 tahun',
+    ];
+
     public const BAWAAN = [
         'komponen' => ['kokurikuler' => true, 'ekskul' => true, 'presensi' => true, 'catatan_wali' => true, 'ttd_ortu' => true],
         'kolom' => ['kriteria' => false, 'predikat' => false],
         'kertas' => 'a4',
         'tempat' => null,
+        'akses_lulus' => 12,
     ];
 
     private function __construct(private readonly array $data)
@@ -72,6 +84,8 @@ final class PengaturanRapor
             'kolom' => $saring('kolom'),
             'kertas' => array_key_exists($data['kertas'] ?? null, self::KERTAS) ? $data['kertas'] : self::BAWAAN['kertas'],
             'tempat' => $tempat === '' ? null : $tempat,
+            'akses_lulus' => array_key_exists((int) ($data['akses_lulus'] ?? -1), self::AKSES_LULUS)
+                ? (int) $data['akses_lulus'] : self::BAWAAN['akses_lulus'],
         ]);
     }
 
@@ -104,6 +118,12 @@ final class PengaturanRapor
     public function tempat(): ?string
     {
         return $this->data['tempat'];
+    }
+
+    /** Bulan siswa lulus atau keluar masih bisa membuka rapornya; 0 = tidak bisa. */
+    public function aksesLulus(): int
+    {
+        return $this->data['akses_lulus'];
     }
 
     /**
