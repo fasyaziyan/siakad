@@ -90,12 +90,18 @@ return [
     | folder per hari, dan menghapus folder yang lebih tua dari `hari`.
     | mysqldump: path program mysqldump kalau tidak ada di PATH.
     |
+    | Salinan di luar server: kalau disk `backup_luar` (config/filesystems.php,
+    | SIAKAD_BACKUP_S3_*) diisi, folder hari ini dienkripsi dengan `kunci`
+    | lalu diunggah ke sana, dan disimpan `luar_hari` hari.
+    |
     */
 
     'backup' => [
         'folder' => env('SIAKAD_BACKUP_FOLDER'),
         'hari' => (int) env('SIAKAD_BACKUP_HARI', 14),
         'mysqldump' => env('SIAKAD_MYSQLDUMP', 'mysqldump'),
+        'kunci' => env('SIAKAD_BACKUP_KUNCI'),
+        'luar_hari' => (int) env('SIAKAD_BACKUP_LUAR_HARI', 30),
     ],
 
     /*
