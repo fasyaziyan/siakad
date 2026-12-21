@@ -118,7 +118,7 @@ class KeuanganController extends Controller
             }
             $angka = Rupiah::baca($isian);
             if ($angka === null) {
-                $salah["jumlah.$id"] = "Jumlah \"$isian\" bukan angka rupiah.";
+                $salah["jumlah.$id"] = "Jumlah \"$isian\" bukan angka rupiah bulat. Tulis seperti 150.000, tanpa sen.";
             } elseif ($angka > 0) {
                 $jumlah[$id] = $angka;
             }
@@ -144,7 +144,7 @@ class KeuanganController extends Controller
 
         $potongan = ($data['potongan'] ?? '') === '' ? 0 : Rupiah::baca($data['potongan']);
         if ($potongan === null) {
-            throw ValidationException::withMessages(['potongan' => 'Potongan bukan angka rupiah.']);
+            throw ValidationException::withMessages(['potongan' => 'Potongan bukan angka rupiah bulat. Tulis seperti 25.000, tanpa sen.']);
         }
         $this->keuangan->ubahPotongan($tagihan, $potongan, $data['keterangan_potongan'] ?? null);
 
@@ -290,7 +290,7 @@ class KeuanganController extends Controller
         $jenis = JenisTagihan::findOrFail($data['jenis_tagihan_id']);
         $nominal = Rupiah::baca($data['nominal']);
         if ($nominal === null || $nominal < 1 || $nominal > 100000000) {
-            throw ValidationException::withMessages(['nominal' => 'Nominal diisi angka rupiah, 1 sampai 100.000.000.']);
+            throw ValidationException::withMessages(['nominal' => 'Nominal diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
         }
 
         $bulan = [];
