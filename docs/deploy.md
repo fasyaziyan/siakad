@@ -57,6 +57,7 @@ SIAKAD_HOST_PENGELOLA=admin.siakad.id
 - `SIAKAD_DOMAIN`, `SIAKAD_SEKOLAH_BAWAAN` dan `SIAKAD_HOST_PENGELOLA`: lihat multi-sekolah.md. Selama hanya ada satu sekolah, semuanya boleh kosong.
 - `SIAKAD_ZONA_WAKTU`, `SIAKAD_BACKUP_*`: lihat operasional.md. `SIAKAD_FOTO_FOLDER`: lihat data-pribadi.md.
 - `SIAKAD_PROXY_TEPERCAYA`: lihat **Di belakang proxy** di bawah.
+- `SIAKAD_LOGIN_BATAS_IP` (bawaan 50): percobaan login salah per alamat IP per 10 menit, untuk semua akun sekolah. Satu lab komputer biasanya keluar lewat satu IP, jadi naikkan kalau siswa satu sekolah sering tertahan bersamaan.
 
 **`APP_KEY` jangan pernah diganti** di server yang sudah berisi data: NIK dan data pribadi lain dienkripsi dengan kunci ini, dan tidak bisa dibuka lagi kalau kuncinya hilang. Simpan salinan `.env` di luar server (password manager), bersama kunci backup.
 

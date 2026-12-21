@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\RateLimiter;
  * - tanpa @: NISN siswa atau NIP guru, karena banyak siswa tidak punya email.
  *
  * Siswa lulus atau keluar dan guru nonaktif tidak bisa login. Percobaan
- * yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP.
+ * yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP, dan
+ * SIAKAD_LOGIN_BATAS_IP kali (bawaan 50) per 10 menit untuk tiap alamat IP,
+ * supaya password tidak bisa ditebak ke banyak NISN dari satu komputer.
  */
 class LoginController extends Controller
 {
@@ -37,9 +39,12 @@ class LoginController extends Controller
         }
 
         $kunci = 'login:'.SekolahAktif::id().'|'.mb_strtolower($login).'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
-            return redirect('/')->withInput(['login' => $login])
-                ->with('error', 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($kunci).' detik.');
+        $kunciIp = 'login-ip:'.$request->ip();
+        foreach ([[$kunci, self::MAKS_PERCOBAAN], [$kunciIp, self::maksPerIp()]] as [$k, $maks]) {
+            if (RateLimiter::tooManyAttempts($k, $maks)) {
+                return redirect('/')->withInput(['login' => $login])
+                    ->with('error', 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($k).' detik.');
+            }
         }
 
         $nonaktif = null;
@@ -68,6 +73,7 @@ class LoginController extends Controller
         }
 
         RateLimiter::hit($kunci, 60);
+        RateLimiter::hit($kunciIp, 600);
 
         if ($nonaktif !== null) {
             return redirect('/')->with('nonaktif', $nonaktif);
@@ -76,6 +82,15 @@ class LoginController extends Controller
         return redirect('/')->withInput(['login' => $login])->with('error', ModulSekolah::nyala('ortu')
             ? 'Email, NISN, NIP atau nomor HP, atau password salah.'
             : 'Email, NISN atau NIP, atau password salah.');
+    }
+
+    /**
+     * Batas percobaan salah per alamat IP dalam 10 menit. Satu lab komputer
+     * sekolah biasanya keluar lewat satu IP, jadi jangan terlalu kecil.
+     */
+    public static function maksPerIp(): int
+    {
+        return max(10, (int) config('siakad.login.batas_ip', 50));
     }
 
     /** Halaman pertama setelah login. */

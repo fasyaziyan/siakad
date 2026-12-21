@@ -32,11 +32,7 @@ class OperasionalTest extends TestCase
 
         $this->seedSekolahLain();
         config(['siakad.host_pengelola' => 'admin.siakad.test']);
-        $this->pengelola = Pengelola::create([
-            'nama' => 'Ziyan',
-            'email' => 'pengelola@siakad.test',
-            'password' => Hash::make('rahasia-pengelola'),
-        ]);
+        $this->pengelola = $this->pengelolaBaru();
 
         $this->folderBackup = sys_get_temp_dir().'/siakad-backup-'.uniqid();
         config(['siakad.backup.folder' => $this->folderBackup, 'siakad.backup.hari' => 3]);
