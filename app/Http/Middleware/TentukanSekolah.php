@@ -54,6 +54,11 @@ class TentukanSekolah
         $sekolah = self::dariHost($request->getHost());
 
         if ($sekolah === null) {
+            // Instal baru: belum ada sekolah sama sekali. Beri tahu langkahnya,
+            // bukan halaman 404 kosong.
+            if (! Sekolah::query()->exists()) {
+                return response()->view('belum-ada-sekolah', [], 404);
+            }
             abort(404, 'Sekolah untuk alamat ini tidak ditemukan.');
         }
         if (! $sekolah->aktif) {
