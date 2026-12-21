@@ -109,17 +109,16 @@ class EksporDataSekolah
         }
     }
 
-    /** Foto siswa dan guru sekolah ini yang ada di public/img. */
+    /** Foto siswa dan guru sekolah ini (FotoProfil). */
     private function foto(ZipArchive $zip, Sekolah $sekolah): int
     {
         $jumlah = 0;
         foreach (['siswa', 'guru'] as $tabel) {
             $nama = DB::table($tabel)->where('sekolah_id', $sekolah->getKey())->whereNotNull('foto')->pluck('foto');
             foreach ($nama as $file) {
-                $file = basename((string) $file);
-                $path = public_path('img/'.$tabel.'/'.$file);
-                if ($file !== '' && $file !== 'default.png' && is_file($path)) {
-                    $zip->addFile($path, 'foto/'.$tabel.'/'.$file);
+                $path = \App\Support\FotoProfil::path($tabel, $file);
+                if ($path !== null) {
+                    $zip->addFile($path, 'foto/'.$tabel.'/'.basename($path));
                     $jumlah++;
                 }
             }

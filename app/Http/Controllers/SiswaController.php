@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\FotoProfil;
+
 use App\Http\Requests\UpdateSiswaRequest;
 use App\Http\Requests\StoreSiswaRequest;
 use Illuminate\Http\Request;
@@ -102,11 +104,7 @@ class SiswaController extends Controller
         $siswa->harus_ganti_password = true;
 
         if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $extension = $file->extension();
-            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
-            $file->move(public_path('img/siswa'), $filename);
-            $siswa->foto = $filename;
+            $siswa->foto = FotoProfil::simpan($request->file('foto'), 'siswa');
         } else {
             $siswa->foto = 'default.png';
         }
@@ -139,12 +137,8 @@ class SiswaController extends Controller
 
         if ($request->hasFile('foto')) {
             // Foto lama diambil dari database, bukan dari input oldfoto.
-            $this->hapusFoto('img/siswa', $siswa->getOriginal('foto'));
-            $file = $request->file('foto');
-            $extension = $file->extension();
-            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
-            $file->move(public_path('img/siswa'), $filename);
-            $siswa->foto = $filename;
+            FotoProfil::hapus('siswa', $siswa->getOriginal('foto'));
+            $siswa->foto = FotoProfil::simpan($request->file('foto'), 'siswa');
         }
         // Tanpa foto baru, foto lama tetap (dulu diganti default.png).
 
@@ -188,7 +182,7 @@ class SiswaController extends Controller
     }
 
     public function destroy(Siswa $siswa){
-        $this->hapusFoto('img/siswa', $siswa->foto);
+        FotoProfil::hapus('siswa', $siswa->foto);
         $siswa->delete();
         return redirect()->back();
     }

@@ -3,7 +3,7 @@
 @section('content')
 <x-page-header judul="Profil Guru" icon="icon-[lucide--user-round]" />
 <x-profil :nama="$guru->nama_guru" :keterangan="$guru->nip ? 'NIP '.$guru->nip : ($guru->nuptk ? 'NUPTK '.$guru->nuptk : $guru->email)"
-    :foto="$guru->foto ? asset('img/guru/' . $guru->foto) : null"
+    :foto="\App\Support\FotoProfil::url($guru)"
     :data="[
         'NIP' => $guru->nip,
         'NUPTK' => $guru->nuptk,

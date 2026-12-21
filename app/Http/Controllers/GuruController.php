@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\FotoProfil;
+
 use App\Http\Requests\UpdateGuruRequest;
 use App\Http\Requests\StoreGuruRequest;
 use App\Models\Guru;
@@ -62,11 +64,7 @@ class GuruController extends Controller
         $guru->harus_ganti_password = true;
 
         if ($request->file('foto')) {
-            $file = $request->file('foto');
-            $extension = $file->extension();
-            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
-            $file->move(public_path('img/guru'), $filename);
-            $guru->foto = $filename;
+            $guru->foto = FotoProfil::simpan($request->file('foto'), 'guru');
         }
         // dd($data);
         $guru->save();
@@ -99,12 +97,8 @@ class GuruController extends Controller
         //update foto
         if ($request->file('foto')) {
             // Foto lama diambil dari database, bukan dari input oldfoto.
-            $this->hapusFoto('img/guru', $guru->getOriginal('foto'));
-            $file = $request->file('foto');
-            $extension = $file->extension();
-            $filename = \Illuminate\Support\Str::lower((string) \Illuminate\Support\Str::ulid()) . '.' . $extension;
-            $file->move(public_path('img/guru'), $filename);
-            $guru->foto = $filename;
+            FotoProfil::hapus('guru', $guru->getOriginal('foto'));
+            $guru->foto = FotoProfil::simpan($request->file('foto'), 'guru');
         }
         $guru -> update();
 
@@ -130,7 +124,7 @@ class GuruController extends Controller
     }
 
     public function destroy(Guru $guru){
-        $this->hapusFoto('img/guru', $guru->foto);
+        FotoProfil::hapus('guru', $guru->foto);
         $guru->delete();
         return redirect()->back();
     }

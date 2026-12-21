@@ -29,7 +29,7 @@
         <div class="flex items-center gap-4">
             <div class="avatar">
                 <div class="size-20 rounded-2xl bg-base-200">
-                    <img class="preview-image" @if ($guru?->foto) src="{{ asset('img/guru/' . $guru->foto) }}" alt="{{ $guru->nama_guru }}" @else alt="" @endif>
+                    <img class="preview-image" @if ($guru && \App\Support\FotoProfil::url($guru)) src="{{ \App\Support\FotoProfil::url($guru) }}" alt="{{ $guru->nama_guru }}" @else alt="" @endif>
                 </div>
             </div>
             <input type="file" name="foto" accept="image/*" @class(['file-input w-full max-w-md', 'file-input-error' => $errors->has('foto')])>

@@ -15,6 +15,8 @@ abstract class TestCase extends BaseTestCase
      * migration di database/migrations (RefreshDatabase), lalu setiap tes
      * diisi data contoh yang sama.
      */
+    protected string $folderFoto;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -24,6 +26,17 @@ abstract class TestCase extends BaseTestCase
         // dites terpisah di Feature/AsetViteTest.
         $this->withoutVite();
 
+        // Folder foto sementara, supaya tes tidak menulis ke storage/app/foto.
+        $this->folderFoto = sys_get_temp_dir().'/siakad-foto-'.uniqid();
+        config(['siakad.foto.folder' => $this->folderFoto]);
+
         $this->seedSiakadData();
+    }
+
+    protected function tearDown(): void
+    {
+        \Illuminate\Support\Facades\File::deleteDirectory($this->folderFoto);
+
+        parent::tearDown();
     }
 }
