@@ -95,6 +95,14 @@
         if ($modul->pakai('ortu')) {
             $grup['Data master'][] = ['Akun Orang Tua', 'orang-tua.index', 'icon-[lucide--users]', ['orang-tua.*']];
         }
+        if ($modul->pakai('keuangan')) {
+            $grup = array_slice($grup, 0, 3, true) + ['Keuangan' => [
+                ['Tunggakan & Siswa', 'keuangan.index', 'icon-[lucide--wallet]', ['keuangan.index', 'keuangan.kelas', 'keuangan.siswa']],
+                ['Terbitkan Tagihan', 'keuangan.terbitkan', 'icon-[lucide--file-plus-2]', ['keuangan.terbitkan']],
+                ['Penerimaan', 'keuangan.pembayaran', 'icon-[lucide--receipt]', ['keuangan.pembayaran']],
+                ['Jenis Tagihan', 'keuangan.jenis.index', 'icon-[lucide--tags]', ['keuangan.jenis.*']],
+            ]] + array_slice($grup, 3, null, true);
+        }
     }
 @endphp
 <aside class="drawer-side z-30">

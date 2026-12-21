@@ -135,7 +135,7 @@ jobs:
           php .github/scripts/cek-migrasi-sekolah.php isi
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
-          php artisan migrate:rollback --step=19 --force --no-interaction
+          php artisan migrate:rollback --step=20 --force --no-interaction
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
 
