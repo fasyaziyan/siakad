@@ -87,7 +87,7 @@ class KeuanganSiswaTest extends TestCase
         $this->admin()->post('/keuangan/jenis', ['nama' => 'Seragam', 'periode' => 'tahunan', 'nominal' => ''])
             ->assertSessionHasErrors(['periode' => 'Periode tagihan tidak dikenal.']);
         $this->admin()->post('/keuangan/jenis', ['nama' => 'Seragam', 'periode' => 'sekali', 'nominal' => 'abc'])
-            ->assertSessionHasErrors(['nominal' => 'Nominal diisi angka rupiah, paling banyak 100.000.000.']);
+            ->assertSessionHasErrors(['nominal' => 'Nominal diisi angka rupiah bulat tanpa sen, paling banyak 100.000.000.']);
 
         $this->admin()->get('/keuangan/jenis')->assertOk()->assertSee('SPP')->assertSee('Rp 150.000');
         $this->admin()->get('/keuangan/jenis/edit/'.$spp->id)->assertOk()->assertSee('Nominal bawaan');
@@ -165,7 +165,7 @@ class KeuanganSiswaTest extends TestCase
                 'kelas' => 'Pilih minimal satu kelas.',
             ]);
         $this->admin()->post('/keuangan/terbitkan', ['jenis_tagihan_id' => $spp->id, 'nominal' => '0', 'sasaran' => 'semua', 'bulan_mulai' => '2027-01'])
-            ->assertSessionHasErrors(['nominal' => 'Nominal diisi angka rupiah, 1 sampai 100.000.000.']);
+            ->assertSessionHasErrors(['nominal' => 'Nominal diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
         $this->admin()->post('/keuangan/terbitkan', ['jenis_tagihan_id' => $spp->id, 'nominal' => '1000', 'sasaran' => 'semua', 'bulan_mulai' => '2027-05', 'bulan_sampai' => '2027-01'])
             ->assertSessionHasErrors(['bulan_sampai' => 'Bulan sampai tidak boleh sebelum bulan mulai.']);
         $this->admin()->post('/keuangan/terbitkan', ['jenis_tagihan_id' => $spp->id, 'nominal' => '1000', 'sasaran' => 'semua', 'bulan_mulai' => '2027-01', 'bulan_sampai' => '2028-01'])
@@ -222,7 +222,7 @@ class KeuanganSiswaTest extends TestCase
         $this->admin()->post($url, ['jumlah' => [$milikSiti->id => '1000'], 'tanggal' => '2027-02-15', 'cara' => 'tunai'])
             ->assertSessionHasErrors(['jumlah.'.$milikSiti->id => 'Tagihan tidak dikenal atau sudah dibatalkan.']);
         $this->admin()->post($url, ['jumlah' => [$jan->id => 'seratus'], 'tanggal' => '2027-02-15', 'cara' => 'tunai'])
-            ->assertSessionHasErrors(['jumlah.'.$jan->id => 'Jumlah "seratus" bukan angka rupiah.']);
+            ->assertSessionHasErrors(['jumlah.'.$jan->id => 'Jumlah "seratus" bukan angka rupiah bulat. Tulis seperti 150.000, tanpa sen.']);
         $this->admin()->post($url, ['jumlah' => [$jan->id => ''], 'tanggal' => '2027-02-15', 'cara' => 'tunai'])
             ->assertSessionHasErrors(['jumlah' => 'Isi jumlah yang dibayar untuk minimal satu tagihan.']);
         $this->admin()->post($url, ['jumlah' => [$jan->id => '1000'], 'tanggal' => '2027-02-16', 'cara' => 'cek'])
@@ -478,5 +478,31 @@ class KeuanganSiswaTest extends TestCase
         $this->assertSame('nol rupiah', Rupiah::terbilang(0));
         $this->assertSame(150000, Rupiah::baca('Rp 150.000'));
         $this->assertNull(Rupiah::baca('12a'));
+    }
+
+    /** Dulu "150.000,00" terbaca 15.000.000 karena koma sen ikut jadi angka. */
+    public function test_nominal_dengan_sen_nol_tidak_jadi_seratus_kali_lipat(): void
+    {
+        $this->nyalakan();
+        $spp = $this->spp();
+        $this->admin()->post('/keuangan/terbitkan', [
+            'jenis_tagihan_id' => $spp->id, 'nominal' => 'Rp 150.000,00', 'sasaran' => 'kelas', 'kelas' => [self::KELAS],
+            'bulan_mulai' => '2027-01',
+        ])->assertRedirect('/keuangan')->assertSessionHasNoErrors();
+        $jan = $this->tagihan('SPP Januari 2027');
+        $this->assertSame(150000, $jan->nominal);
+
+        $this->admin()->post('/keuangan/terbitkan', [
+            'jenis_tagihan_id' => $spp->id, 'nominal' => '150.000,50', 'sasaran' => 'kelas', 'kelas' => [self::KELAS],
+            'bulan_mulai' => '2027-02',
+        ])->assertSessionHasErrors(['nominal' => 'Nominal diisi angka rupiah bulat tanpa sen, 1 sampai 100.000.000.']);
+
+        $this->admin()->post('/keuangan/tagihan/'.$jan->id.'/potongan', ['potongan' => '25.000,00'])->assertSessionHasNoErrors();
+        $this->assertSame(25000, $jan->fresh()->potongan);
+
+        $this->admin()->post('/keuangan/siswa/'.self::SISWA_1.'/bayar', [
+            'jumlah' => [$jan->id => '50.000,00'], 'tanggal' => '2027-02-15', 'cara' => 'tunai',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(50000, $jan->fresh()->dibayar);
     }
 }

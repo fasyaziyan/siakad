@@ -125,17 +125,23 @@ jobs:
       # kehilangan baris, dan bisa di-rollback.
       - name: Migrasi data lama ke sekolah pertama
         run: |
-          php artisan migrate:fresh --force --no-interaction \
-            --path=database/migrations/0001_01_01_000000_create_siakad_baseline.php \
-            --path=database/migrations/2026_12_20_000000_add_unique_index_detnilai_rapot.php \
-            --path=database/migrations/2026_12_20_100000_add_index_siswa_id_kelas.php \
-            --path=database/migrations/2026_12_21_000000_create_riwayat_kelas_table.php \
-            --path=database/migrations/2026_12_22_000000_add_kunci_rapot.php \
-            --path=database/migrations/2026_12_23_000000_add_status_siswa.php
+          lama=(
+            database/migrations/0001_01_01_000000_create_siakad_baseline.php
+            database/migrations/2026_12_20_000000_add_unique_index_detnilai_rapot.php
+            database/migrations/2026_12_20_100000_add_index_siswa_id_kelas.php
+            database/migrations/2026_12_21_000000_create_riwayat_kelas_table.php
+            database/migrations/2026_12_22_000000_add_kunci_rapot.php
+            database/migrations/2026_12_23_000000_add_status_siswa.php
+          )
+          php artisan migrate:fresh --force --no-interaction $(printf -- '--path=%s ' "${lama[@]}")
           php .github/scripts/cek-migrasi-sekolah.php isi
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
-          php artisan migrate:rollback --step=24 --force --no-interaction
+          # Rollback semua migration setelah skema lama. Jumlahnya dihitung
+          # dari folder, jadi tidak perlu diubah tiap ada migration baru.
+          baru=$(( $(ls database/migrations/*.php | wc -l) - ${#lama[@]} ))
+          echo "Rollback $baru migration"
+          php artisan migrate:rollback --step=$baru --force --no-interaction
           php artisan migrate --force --no-interaction
           php .github/scripts/cek-migrasi-sekolah.php cek
 

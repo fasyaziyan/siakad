@@ -4,7 +4,7 @@ namespace App\Support;
 
 /**
  * Uang dalam rupiah bulat (tanpa sen): format tampilan, baca isian
- * ("150.000", "Rp 150.000" atau "150000") dan terbilang untuk kuitansi.
+ * ("150.000", "Rp 150.000", "150000" atau "150.000,00") dan terbilang untuk kuitansi.
  */
 final class Rupiah
 {
@@ -13,15 +13,35 @@ final class Rupiah
         return 'Rp '.number_format($nominal, 0, ',', '.');
     }
 
-    /** Isian rupiah jadi angka. Titik, koma, spasi dan "Rp" diabaikan. Null kalau bukan angka. */
+    /**
+     * Isian rupiah jadi angka bulat. Diterima: "150000", "150.000",
+     * "Rp 150.000", "150,000" dan sen nol di belakang ("150.000,00",
+     * "150000.00"). Null kalau bukan angka, kalau ada sen selain nol
+     * ("150.000,50") atau kalau titik ribuannya salah tempat ("1.50.000"),
+     * supaya isian seperti itu ditanyakan ulang, bukan dibaca 100 kali lipat.
+     */
     public static function baca(mixed $isian): ?int
     {
         if (is_int($isian)) {
             return $isian;
         }
-        $bersih = preg_replace('/[\s.,]|rp/i', '', (string) $isian);
+        $teks = preg_replace('/\s+|rp\.?/i', '', (string) $isian);
 
-        return $bersih !== '' && ctype_digit($bersih) && strlen($bersih) <= 10 ? (int) $bersih : null;
+        // Sen di belakang (satu atau dua angka setelah koma atau titik terakhir).
+        if (preg_match('/^(.+)[.,](\d{1,2})$/', $teks, $m)) {
+            if ((int) $m[2] !== 0) {
+                return null;
+            }
+            $teks = $m[1];
+        }
+
+        // Angka polos, atau dikelompokkan per tiga angka dengan titik atau koma.
+        if (! preg_match('/^(\d+|\d{1,3}([.,]\d{3})+)$/', $teks)) {
+            return null;
+        }
+        $bersih = str_replace(['.', ','], '', $teks);
+
+        return strlen($bersih) <= 10 ? (int) $bersih : null;
     }
 
     /** 1250000 -> "satu juta dua ratus lima puluh ribu rupiah". */
