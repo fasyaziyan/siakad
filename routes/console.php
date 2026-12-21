@@ -22,6 +22,10 @@ Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->
 // Email notifikasi orang tua yang menunggu (docs/notifikasi-ortu.md).
 Schedule::command('siakad:kirim-notifikasi')->everyMinute()->withoutOverlapping(10);
 
+// Pengingat tagihan orang tua: tiap jam, tiap sekolah diproses pada jam
+// SIAKAD_NOTIFIKASI_JAM di zona waktunya sendiri.
+Schedule::command('siakad:pengingat-tagihan')->hourly()->withoutOverlapping();
+
 // Hapus notifikasi orang tua yang lebih tua dari SIAKAD_NOTIFIKASI_SIMPAN_HARI.
 Schedule::command('model:prune', ['--model' => [\App\Models\Notifikasi::class]])->dailyAt('01:50')->timezone($zona);
 

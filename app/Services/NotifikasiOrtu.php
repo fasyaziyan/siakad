@@ -7,11 +7,16 @@ use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Notifikasi;
 use App\Models\OrangTua;
+use App\Models\Presensi;
+use App\Models\TagihanSiswa;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Support\AksesLulus;
 use App\Support\ModulSekolah;
+use App\Support\Rupiah;
 use App\Support\SekolahAktif;
+use App\Support\WaktuSekolah;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Support\Collection;
@@ -22,7 +27,7 @@ use Throwable;
 /**
  * Notifikasi untuk orang tua (modul notifikasi, butuh modul ortu).
  *
- * Kejadian di sekolah (misalnya rapor terbit) membuat satu baris
+ * Kejadian di sekolah (rapor terbit, alpa, tagihan) membuat satu baris
  * notifikasi per akun orang tua anak itu, dengan kunci supaya kejadian yang
  * sama tidak tercatat dua kali. Baris itu tampil di halaman orang tua, dan
  * kalau orang tua memakai email, siakad:kirim-notifikasi mengirimkannya
@@ -33,7 +38,15 @@ class NotifikasiOrtu
 {
     public const JENIS = [
         'rapor' => 'Rapor terbit',
+        'alpa' => 'Anak alpa (tidak hadir tanpa keterangan)',
+        'tagihan' => 'Tagihan baru dan jatuh tempo',
     ];
+
+    /** Pengingat tunggakan dikirim sekian hari setelah jatuh tempo. */
+    public const HARI_LEWAT = [1, 7, 14, 30];
+
+    /** Pengingat dikirim sekian hari sebelum jatuh tempo. */
+    public const HARI_SEBELUM = 3;
 
     /** Modul notifikasi dan modul akun orang tua sama-sama nyala. */
     public function aktif(?Sekolah $sekolah = null): bool
@@ -158,6 +171,129 @@ class NotifikasiOrtu
             ->map(fn (Siswa $s) => self::kunciRapor($idKuri, (string) $s->getKey()))->all();
 
         return $this->tarik($sekolah, $kunci);
+    }
+
+    public static function kunciAlpa(string $idSiswa, CarbonInterface $tanggal): string
+    {
+        return 'alpa:'.$idSiswa.':'.$tanggal->toDateString();
+    }
+
+    /**
+     * Presensi satu kelas satu tanggal disimpan. Siswa yang alpa: orang
+     * tuanya diberi tahu setelah jeda. Siswa yang diubah dari alpa ke status
+     * lain dalam jeda itu: notifikasinya ditarik. Presensi lebih lama dari
+     * kemarin (diisi belakangan) tidak dikabarkan.
+     *
+     * @param  array<string, string>  $status  id_siswa => H, S, I atau A (yang disimpan saja)
+     */
+    public function presensiDisimpan(Kelas $kelas, CarbonInterface $tanggal, array $status): int
+    {
+        $sekolah = $kelas->sekolah ?? SekolahAktif::get();
+        if ($sekolah === null || $status === []) {
+            return 0;
+        }
+
+        $bukanAlpa = array_keys(array_filter($status, fn ($s) => $s !== Presensi::ALPA));
+        $this->tarik($sekolah, array_map(fn ($id) => self::kunciAlpa((string) $id, $tanggal), $bukanAlpa));
+
+        $alpa = array_keys(array_filter($status, fn ($s) => $s === Presensi::ALPA));
+        if ($alpa === [] || ! $this->aktif($sekolah) || $tanggal->toDateString() < WaktuSekolah::hariIni($sekolah)->subDay()->toDateString()) {
+            return 0;
+        }
+
+        $hari = CarbonImmutable::parse($tanggal->toDateString())->locale('id')->translatedFormat('l, j F Y');
+
+        return SekolahAktif::pakai($sekolah, fn () => $this->kirim($sekolah, Siswa::whereIn('id_siswa', $alpa)->aktif()->get(), 'alpa', fn (Siswa $s) => [
+            'kunci' => self::kunciAlpa((string) $s->getKey(), $tanggal),
+            'judul' => $s->nama.' tercatat alpa',
+            'isi' => $s->nama.' tercatat tidak hadir tanpa keterangan (alpa) pada '.$hari.'. Kalau ini keliru atau anak sedang sakit atau izin, hubungi wali kelasnya.',
+            'tautan' => route('ortu.anak', $s, false),
+        ], $this->setelahJeda()));
+    }
+
+    /** Presensi satu tanggal dihapus: tarik notifikasi alpa yang belum tampil. */
+    public function presensiDihapus(Kelas $kelas, CarbonInterface $tanggal, array $idSiswa): int
+    {
+        $sekolah = $kelas->sekolah ?? SekolahAktif::get();
+        if ($sekolah === null) {
+            return 0;
+        }
+
+        return $this->tarik($sekolah, array_map(fn ($id) => self::kunciAlpa((string) $id, $tanggal), $idSiswa));
+    }
+
+    /**
+     * Pengingat tagihan harian satu sekolah (modul keuangan). Satu
+     * notifikasi per siswa per hari, berisi tagihan yang:
+     * - baru terbit sejak kemarin dan sudah berlaku (bulannya sudah tiba),
+     * - bulannya mulai hari ini (tanggal 1, tagihan bulanan yang diterbitkan
+     *   jauh hari),
+     * - jatuh tempo 3 hari lagi atau hari ini,
+     * - lewat jatuh tempo 1, 7, 14 atau 30 hari.
+     * Tagihan lunas, dibatalkan, atau tanpa sisa tidak diingatkan.
+     */
+    public function pengingatTagihan(Sekolah $sekolah, ?CarbonImmutable $hariIni = null): int
+    {
+        if (! $this->aktif($sekolah) || ! ModulSekolah::nyala('keuangan', $sekolah)) {
+            return 0;
+        }
+        $hariIni ??= WaktuSekolah::hariIni($sekolah);
+        $tanggal = $hariIni->toDateString();
+        $awalBulan = $hariIni->startOfMonth()->toDateString();
+        $kemarin = WaktuSekolah::sekarang($sekolah)->subDay()->utc();
+
+        return SekolahAktif::pakai($sekolah, function () use ($sekolah, $hariIni, $tanggal, $awalBulan, $kemarin) {
+            $jatuhTempo = array_merge(
+                [$hariIni->addDays(self::HARI_SEBELUM)->toDateString(), $tanggal],
+                array_map(fn ($h) => $hariIni->subDays($h)->toDateString(), self::HARI_LEWAT),
+            );
+
+            $tagihan = TagihanSiswa::terbuka()
+                ->whereHas('siswa', fn ($q) => $q->aktif())
+                // DATE(): SQLite menyimpan kolom date dari Eloquent dengan jamnya.
+                ->where(function ($q) use ($jatuhTempo, $kemarin, $awalBulan, $hariIni) {
+                    $q->whereRaw('DATE(tagihan_siswa.jatuh_tempo) IN ('.implode(',', array_fill(0, count($jatuhTempo), '?')).')', $jatuhTempo)
+                        ->orWhere(fn ($q) => $q->where('tagihan_siswa.created_at', '>=', $kemarin)
+                            ->where(fn ($q) => $q->whereNull('tagihan_siswa.bulan')->orWhereRaw('DATE(tagihan_siswa.bulan) <= ?', [$awalBulan])))
+                        ->when($hariIni->day === 1, fn ($q) => $q->orWhereRaw('DATE(tagihan_siswa.bulan) = ?', [$awalBulan]));
+                })
+                ->with('siswa')->urut()->get()
+                ->groupBy('id_siswa');
+
+            $siswa = $tagihan->map(fn ($t) => $t->first()->siswa)->filter()->values();
+
+            return $this->kirim($sekolah, $siswa, 'tagihan', function (Siswa $s) use ($tagihan, $hariIni, $tanggal) {
+                $daftar = $tagihan->get((string) $s->getKey(), collect());
+                if ($daftar->isEmpty()) {
+                    return null;
+                }
+                $baris = $daftar->take(3)->map(fn (TagihanSiswa $t) => $t->nama.' '.Rupiah::format($t->sisa()).$this->keteranganTempo($t, $hariIni))->implode('; ');
+                $lainnya = $daftar->count() > 3 ? ', dan '.($daftar->count() - 3).' tagihan lain' : '';
+                $lewat = $daftar->contains(fn (TagihanSiswa $t) => $t->jatuh_tempo !== null && $t->jatuh_tempo->lt($hariIni));
+
+                return [
+                    'kunci' => 'tagihan:'.$s->getKey().':'.$tanggal,
+                    'judul' => ($lewat ? 'Tagihan '.$s->nama.' lewat jatuh tempo' : 'Tagihan '.$s->nama),
+                    'isi' => $baris.$lainnya.'. Total yang belum dibayar: '.Rupiah::format($daftar->sum(fn (TagihanSiswa $t) => $t->sisa())).'.',
+                    'tautan' => route('ortu.anak', $s, false),
+                ];
+            });
+        });
+    }
+
+    private function keteranganTempo(TagihanSiswa $t, CarbonImmutable $hariIni): string
+    {
+        if ($t->jatuh_tempo === null) {
+            return '';
+        }
+        $tempo = CarbonImmutable::parse($t->jatuh_tempo->toDateString());
+        $tanggal = $tempo->locale('id')->translatedFormat('j F Y');
+
+        return match (true) {
+            $tempo->equalTo($hariIni) => ', jatuh tempo hari ini',
+            $tempo->lt($hariIni) => ', lewat jatuh tempo sejak '.$tanggal,
+            default => ', jatuh tempo '.$tanggal,
+        };
     }
 
     /** Jumlah notifikasi yang belum dibaca orang tua ini. */
