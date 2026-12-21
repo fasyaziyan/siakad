@@ -20,6 +20,9 @@
                 ['Beranda', 'ortu.index', 'icon-[lucide--house]', ['ortu.index', 'ortu.pengumuman']],
             ],
         ];
+        if ($modul->pakai('notifikasi')) {
+            $grup[''][] = ['Notifikasi', 'ortu.notifikasi.index', 'icon-[lucide--bell]', ['ortu.notifikasi.*']];
+        }
         foreach (Auth::guard('ortu')->user()->anakAktif() as $anak) {
             $grup['Anak'][] = [$anak->nama, ['ortu.anak', $anak], 'icon-[lucide--graduation-cap]', ['ortu.anak', 'ortu.rapor']];
         }

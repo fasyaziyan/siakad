@@ -12,6 +12,7 @@ final class TabelSekolah
 {
     /** Tabel dengan kolom sekolah_id, urut aman untuk dihapus. */
     public const DENGAN_SEKOLAH_ID = [
+        'notifikasi',
         'tabungan_siswa',
         'pembayaran_rincian',
         'pembayaran_siswa',

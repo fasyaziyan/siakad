@@ -11,6 +11,7 @@ Siakad menyimpan data pribadi siswa, yaitu data anak. UU No. 27 Tahun 2022 tenta
 | Identitas siswa: nama, NISN, NIS, tempat dan tanggal lahir, jenis kelamin, agama, alamat, telepon, nama ayah dan ibu, foto | Admin sekolah (form atau impor Excel) | |
 | NIK siswa | Admin sekolah | **Disimpan terenkripsi** dengan `APP_KEY`. Tidak tampil di daftar dan tidak ikut di JSON. |
 | Nomor HP orang tua, akun orang tua | Admin sekolah | Dipakai untuk login orang tua (modul ortu) |
+| Email orang tua dan notifikasinya | Orang tua sendiri (dikonfirmasi lewat tautan) | Dipakai untuk notifikasi (modul notifikasi). Notifikasi dihapus setelah 180 hari, lihat `docs/notifikasi-ortu.md` |
 | Nilai, rapor, presensi, ekstrakurikuler, kokurikuler, catatan wali | Guru dan wali kelas | |
 | Identitas guru: nama, NIP, NUPTK, email, telepon, alamat, foto | Admin sekolah | |
 | Password | Pemilik akun | Disimpan sebagai hash (bcrypt), tidak bisa dibaca siapa pun |

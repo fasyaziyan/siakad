@@ -25,6 +25,8 @@ class OrangTua extends Authenticatable
         'aktif' => 'boolean',
         'harus_ganti_password' => 'boolean',
         'terakhir_login_at' => 'datetime',
+        'email_terkonfirmasi_pada' => 'datetime',
+        'notifikasi' => 'array',
     ];
 
     /** Anak yang tertaut, urut nama. */
@@ -38,6 +40,31 @@ class OrangTua extends Authenticatable
     public function anakAktif()
     {
         return $this->anak()->where('siswa.status', Siswa::AKTIF)->with('kelas.tingkat')->get();
+    }
+
+    /** Kotak notifikasi akun ini (modul notifikasi). */
+    public function kotakNotifikasi()
+    {
+        return $this->hasMany(Notifikasi::class, 'id_orang_tua');
+    }
+
+    /** Orang tua ingin menerima notifikasi jenis ini (bawaannya ya). */
+    public function mau(string $jenis): bool
+    {
+        return (bool) ($this->notifikasi['jenis'][$jenis] ?? true);
+    }
+
+    /**
+     * Notifikasi juga dikirim ke email: email sekolah disediakan
+     * (SIAKAD_NOTIFIKASI_EMAIL), email sudah dikonfirmasi dan orang tua tidak
+     * mematikannya.
+     */
+    public function pakaiEmail(): bool
+    {
+        return (bool) config('siakad.notifikasi.email')
+            && $this->email !== null && $this->email !== ''
+            && $this->email_terkonfirmasi_pada !== null
+            && (bool) ($this->notifikasi['email'] ?? true);
     }
 
     public function teleponTampil(): string

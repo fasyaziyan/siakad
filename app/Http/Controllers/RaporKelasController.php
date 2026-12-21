@@ -6,6 +6,7 @@ use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\PenerbitanRapor;
 use App\Models\RiwayatKelas;
+use App\Services\NotifikasiOrtu;
 use App\Services\RaporKelas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,10 +61,15 @@ class RaporKelasController extends Controller
         $kelas = Kelas::findOrFail($data['id_kelas']);
         Kurikulum::findOrFail($data['id_kuri']);
 
-        PenerbitanRapor::updateOrCreate(
+        $penerbitan = PenerbitanRapor::updateOrCreate(
             ['id_kelas' => $kelas->id_kelas, 'id_kuri' => $data['id_kuri']],
             ['tanggal' => $data['tanggal'], 'oleh' => Auth::guard('user')->user()?->name],
         );
+        // Orang tua diberi tahu (modul notifikasi), setelah jeda supaya
+        // penerbitan yang langsung dibatalkan tidak sampai ke mereka.
+        if ($penerbitan->wasRecentlyCreated) {
+            app(NotifikasiOrtu::class)->raporTerbit($kelas, $data['id_kuri']);
+        }
 
         return redirect()->route('rapor_kelas.index', ['kuri' => $data['id_kuri']])
             ->with('success', 'Rapor kelas '.$kelas->nama_kelas.' diterbitkan. Siswa sekarang bisa membukanya.');
@@ -74,6 +80,7 @@ class RaporKelasController extends Controller
         $data = $request->validate(['id_kelas' => 'required|string', 'id_kuri' => 'required|string']);
         $kelas = Kelas::findOrFail($data['id_kelas']);
         PenerbitanRapor::where('id_kelas', $kelas->id_kelas)->where('id_kuri', $data['id_kuri'])->delete();
+        app(NotifikasiOrtu::class)->raporDibatalkan($kelas, $data['id_kuri']);
 
         return redirect()->route('rapor_kelas.index', ['kuri' => $data['id_kuri']])
             ->with('success', 'Penerbitan rapor kelas '.$kelas->nama_kelas.' dibatalkan. Siswa tidak bisa membukanya lagi.');
