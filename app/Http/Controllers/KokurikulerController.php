@@ -227,6 +227,6 @@ class KokurikulerController extends Controller
 
     private function bolehUbah(): bool
     {
-        return Auth::guard('user')->check() || Jadwal::where('status', 'Active')->exists();
+        return Auth::guard('user')->check() || Jadwal::adaYangBuka();
     }
 }

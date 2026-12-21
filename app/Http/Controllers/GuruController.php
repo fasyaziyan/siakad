@@ -149,7 +149,7 @@ class GuruController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $jadwal = Jadwal::where('status', 'Active')->get();
+        $jadwal = Jadwal::buka()->get();
         // dd($cek);
         return view('guru_new.raport', compact('jadwal'));
     }

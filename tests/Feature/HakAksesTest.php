@@ -371,7 +371,8 @@ class HakAksesTest extends TestCase
 
     public function test_jadwal_yang_belum_aktif_juga_menutup_input_nilai(): void
     {
-        DB::table('jadwal')->update(['status' => 'Inactive']);
+        // Belum aktif dan tanggal mulainya belum tiba (lihat JadwalInputNilaiTest).
+        DB::table('jadwal')->update(['status' => 'Inactive', 'tanggal_mulai' => now()->addDay()]);
 
         $this->actingAs($this->guru, 'guru')
             ->post('/rapot/mapel/create', $this->formNilai(self::MAPEL_BINDO, [self::SISWA_1 => 5]))

@@ -14,7 +14,7 @@ Jam di tabel ini menurut `SIAKAD_ZONA_WAKTU` (bawaan `Asia/Jakarta`, WIB), bukan
 
 | Waktu | Perintah |
 | --- | --- |
-| Tiap menit | `update:status` (jadwal input nilai) |
+| Tiap menit | `update:status` (memperbarui status jadwal input nilai di halaman jadwal; buka-tutup input nilai sendiri dihitung dari tanggal, jadi tetap benar walau cron terlambat) |
 | 01.30 | `model:prune` log akses data (lihat data-pribadi.md) |
 | 01.40 | `model:prune` catatan error lebih dari 90 hari |
 | 02.00 | `siakad:backup` |
