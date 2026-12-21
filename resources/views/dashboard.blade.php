@@ -55,10 +55,10 @@
             <canvas id="myChart"></canvas>
         </div>
     </x-card>
-    <x-card judul="Siswa Perlu Perhatian" keterangan="Nilai di bawah kriteria atau alpa {{ \App\Http\Controllers\HomeController::ALPA_PERHATIAN }} hari lebih, semester berjalan" class="xl:col-span-2">
+    <x-card judul="Siswa Perlu Perhatian" keterangan="Nilai di bawah kriteria atau alpa {{ \App\Http\Controllers\HomeController::ALPA_PERHATIAN }} hari lebih, semester berjalan{{ Auth::guard('guru')->check() ? '. Kelas yang kamu walikan (semua mapel) atau ajar (mapelmu saja)' : '' }}" class="xl:col-span-2">
         <x-slot:aksi>
             <select class="select select-sm w-40" name="id_kelas" aria-label="Pilih kelas">
-                <option selected disabled>Pilih Kelas</option>
+                <option selected disabled>{{ $data_kelas->isEmpty() && Auth::guard('guru')->check() ? 'Belum ada kelasmu' : 'Pilih Kelas' }}</option>
                 @foreach ($data_kelas as $data)
                 <option value="{{ $data->id_kelas }}" {{ old('id_kelas') == $data->id_kelas ? 'selected' : ''}}>
                     {{ $data->tingkat->nama_tingkat }} - {{ $data->nama_kelas }}</option>
