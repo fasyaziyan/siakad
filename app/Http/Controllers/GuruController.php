@@ -9,7 +9,6 @@ use App\Http\Requests\StoreGuruRequest;
 use App\Models\Guru;
 use App\Models\Mapel;
 use App\Models\Kelas;
-use App\Models\Detail_guru;
 use App\Models\Jadwal;
 use App\Models\Siswa;
 use App\Models\Nilai;
@@ -44,7 +43,6 @@ class GuruController extends Controller
     }
 
     public function store(StoreGuruRequest $request){
-        $data = $request->all();
         $pass = PasswordAwal::buat();
         $bypass = Hash::make($pass);
 
@@ -66,22 +64,16 @@ class GuruController extends Controller
         if ($request->file('foto')) {
             $guru->foto = FotoProfil::simpan($request->file('foto'), 'guru');
         }
-        // dd($data);
         $guru->save();
 
         return redirect()->route('guru.index')
             ->with('simpan', 'Data Berhasil Ditambah')
             ->with('password_awal', ['email' => $guru->email, 'password' => $pass]);
     }
-    public function edit(Request $request, Guru $guru){
-        $mapel = Mapel::get();
-        $kelas = Kelas::get();
-        $detguru = Detail_guru::where('id_guru', $guru->id_guru)->get();
-        return view('guru.edit', compact('guru', 'kelas', 'mapel', 'detguru'));
+    public function edit(Guru $guru){
+        return view('guru.edit', compact('guru'));
     }
     public function update(UpdateGuruRequest $request, Guru $guru){
-        $data = $request->all();
-
         $guru->nip = $request->nip ?: null;
         $guru->nuptk = $request->nuptk ?: null;
         $guru->nama_guru = $request->nama_guru;
