@@ -8,11 +8,13 @@ use App\Models\Kurikulum;
 use App\Models\Notifikasi;
 use App\Models\OrangTua;
 use App\Models\Presensi;
+use App\Models\PushOrtu;
 use App\Models\TagihanSiswa;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Support\AksesLulus;
 use App\Support\ModulSekolah;
+use App\Support\PengirimPush;
 use App\Support\Rupiah;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
@@ -79,6 +81,9 @@ class NotifikasiOrtu
 
             $tautan = DB::table('orang_tua_siswa')->whereIn('id_siswa', $siswa->keys()->all())->get(['id_orang_tua', 'id_siswa']);
             $ortu = OrangTua::whereIn('id', $tautan->pluck('id_orang_tua')->unique()->all())->where('aktif', true)->get()->keyBy('id');
+            $punyaPush = PengirimPush::aktif()
+                ? PushOrtu::whereIn('id_orang_tua', $ortu->keys()->all())->distinct()->pluck('id_orang_tua')->flip()
+                : collect();
 
             $baru = 0;
             foreach ($tautan as $t) {
@@ -103,6 +108,7 @@ class NotifikasiOrtu
                         'tautan' => $data['tautan'] ?? null,
                         'tampil_pada' => $tampil ?? now(),
                         'email_status' => $akun->pakaiEmail() ? Notifikasi::MENUNGGU : null,
+                        'push_status' => $punyaPush->has($akun->id) ? Notifikasi::MENUNGGU : null,
                     ],
                 );
                 $baru += $notifikasi->wasRecentlyCreated ? 1 : 0;
@@ -346,12 +352,80 @@ class NotifikasiOrtu
         return $hasil;
     }
 
+    /**
+     * Kirim notifikasi HP (web push) yang menunggu, paling banyak $batas
+     * notifikasi. HP yang langganannya sudah tidak berlaku dihapus.
+     *
+     * @return array{terkirim: int, gagal: int, dilewati: int}
+     */
+    public function kirimPush(int $batas): array
+    {
+        $hasil = ['terkirim' => 0, 'gagal' => 0, 'dilewati' => 0];
+        if ($batas < 1 || ! PengirimPush::aktif()) {
+            return $hasil;
+        }
+        $pengirim = app(PengirimPush::class);
+
+        $antrean = Notifikasi::withoutGlobalScopes()->with(['orangTua' => fn ($q) => $q->withoutGlobalScopes(), 'sekolah'])
+            ->where('push_status', Notifikasi::MENUNGGU)->where('tampil_pada', '<=', now())
+            ->orderBy('tampil_pada')->orderBy('id')->limit($batas)->get();
+
+        foreach ($antrean as $n) {
+            $ortu = $n->orangTua;
+            $langganan = $ortu === null ? collect() : PushOrtu::withoutGlobalScopes()->where('id_orang_tua', $ortu->id)->get();
+            if ($ortu === null || ! $ortu->aktif || $langganan->isEmpty() || $n->sekolah === null || ! $this->aktif($n->sekolah)) {
+                $n->forceFill(['push_status' => null])->save();
+                $hasil['dilewati']++;
+
+                continue;
+            }
+
+            $payload = SekolahAktif::pakai($n->sekolah, fn () => json_encode([
+                'judul' => $n->judul,
+                'isi' => $n->isi,
+                'tautan' => $n->sekolah->url('/ortu/notifikasi/'.$n->id.'/buka'),
+                'tag' => $n->kunci,
+                'sekolah' => $n->sekolah->nama,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+            try {
+                $laporan = $pengirim->kirim($langganan, $payload);
+            } catch (Throwable $e) {
+                report($e);
+                $laporan = $langganan->mapWithKeys(fn (PushOrtu $l) => [$l->id => PengirimPush::GAGAL])->all();
+            }
+
+            $kadaluarsa = array_keys(array_filter($laporan, fn ($h) => $h === PengirimPush::KADALUARSA));
+            PushOrtu::withoutGlobalScopes()->whereKey($kadaluarsa)->delete();
+            $terkirim = array_keys(array_filter($laporan, fn ($h) => $h === PengirimPush::TERKIRIM));
+            PushOrtu::withoutGlobalScopes()->whereKey($terkirim)->update(['terakhir_dipakai_at' => now()]);
+
+            $coba = $n->push_coba + 1;
+            if ($terkirim !== []) {
+                $n->forceFill(['push_status' => Notifikasi::TERKIRIM, 'push_pada' => now(), 'push_coba' => $coba])->save();
+                $hasil['terkirim']++;
+            } elseif (count($kadaluarsa) === $langganan->count()) {
+                $n->forceFill(['push_status' => null, 'push_coba' => $coba])->save();
+                $hasil['dilewati']++;
+            } else {
+                $n->forceFill([
+                    'push_coba' => $coba,
+                    'push_status' => $coba >= Notifikasi::BATAS_COBA ? Notifikasi::GAGAL : Notifikasi::MENUNGGU,
+                ])->save();
+                $hasil['gagal']++;
+            }
+        }
+
+        return $hasil;
+    }
+
     /** Ringkasan untuk halaman modul admin. */
     public function ringkasan(Sekolah $sekolah): array
     {
         return SekolahAktif::pakai($sekolah, fn () => [
             'ortu' => OrangTua::where('aktif', true)->count(),
             'email' => OrangTua::where('aktif', true)->whereNotNull('email_terkonfirmasi_pada')->count(),
+            'hp' => PushOrtu::distinct()->count('id_orang_tua'),
             'gagal' => Notifikasi::where('email_status', Notifikasi::GAGAL)->where('tampil_pada', '>=', now()->subDays(7))->count(),
         ]);
     }
