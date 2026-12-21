@@ -118,6 +118,8 @@ class NotifikasiAlpaTagihanTest extends TestCase
         // Tagihan lama yang tidak jatuh pada hari pengingat: tidak disebut.
         $this->tagihan(['nama' => 'SPP Desember 2026', 'bulan' => '2026-12-01', 'jatuh_tempo' => '2027-01-10'])
             ->forceFill(['created_at' => now()->subMonth()])->save();
+        // Tagihan bulan depan yang diterbitkan jauh hari: belum berlaku, tidak ikut total.
+        $this->tagihan(['nama' => 'SPP April 2027', 'bulan' => '2027-04-01', 'jatuh_tempo' => '2027-04-10']);
         TagihanSiswa::query()->update(['created_at' => now()->subWeek()]);
 
         $this->jalankanPengingat();
@@ -129,7 +131,9 @@ class NotifikasiAlpaTagihanTest extends TestCase
         $this->assertStringContainsString('SPP Februari 2027 Rp 150.000, jatuh tempo 18 Februari 2027', $n[0]->isi);
         $this->assertStringNotContainsString('Seragam', $n[0]->isi);
         $this->assertStringNotContainsString('Desember', $n[0]->isi);
-        $this->assertStringContainsString('Total yang belum dibayar: Rp 300.000', $n[0]->isi);
+        $this->assertStringNotContainsString('April', $n[0]->isi);
+        // Total semua yang sudah berlaku dan belum lunas, termasuk Desember yang tidak disebut.
+        $this->assertStringContainsString('Total yang belum dibayar: Rp 450.000', $n[0]->isi);
 
         // Dijalankan lagi di hari yang sama: tidak ganda.
         $this->jalankanPengingat();
