@@ -35,6 +35,7 @@ class SekolahController extends Controller
             'email' => 'nullable|email|max:255',
             'kepala_sekolah' => 'nullable|string|max:255',
             'nip_kepala_sekolah' => 'nullable|string|max:30',
+            'zona_waktu' => ['sometimes', 'required', Rule::in(array_keys(Sekolah::ZONA_WAKTU))],
         ], [
             'nama.required' => 'Nama sekolah harus diisi!',
             'npsn.digits' => 'NPSN terdiri dari 8 angka.',
@@ -43,6 +44,8 @@ class SekolahController extends Controller
             'naungan.required' => 'Pilih naungan sekolah!',
             'naungan.in' => 'Pilih naungan sekolah!',
             'email.email' => 'Email harus valid!',
+            'zona_waktu.required' => 'Pilih zona waktu sekolah!',
+            'zona_waktu.in' => 'Pilih zona waktu sekolah!',
         ]);
 
         SekolahAktif::get()->update($data);

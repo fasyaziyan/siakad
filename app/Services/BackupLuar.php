@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\WaktuSekolah;
+
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -88,7 +90,7 @@ class BackupLuar
     public function bersihkan(): int
     {
         $disk = Storage::disk(self::DISK);
-        $batas = now()->startOfDay()->subDays(self::hari());
+        $batas = WaktuSekolah::hariIni()->subDays(self::hari());
         $dihapus = 0;
 
         foreach ($disk->directories() as $dir) {

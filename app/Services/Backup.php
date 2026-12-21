@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\WaktuSekolah;
+
 use App\Models\Sekolah;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -41,7 +43,7 @@ class Backup
      */
     public function jalankan(bool $database = true, bool $sekolah = true, bool $luar = true): array
     {
-        $folder = self::folder().'/'.now()->format('Y-m-d');
+        $folder = self::folder().'/'.WaktuSekolah::hariIni()->format('Y-m-d');
         File::ensureDirectoryExists($folder, 0700);
 
         $file = [];
@@ -84,7 +86,7 @@ class Backup
     /** Hapus folder backup harian yang sudah lewat masa simpannya. */
     public function bersihkan(): int
     {
-        $batas = now()->startOfDay()->subDays(self::hari());
+        $batas = WaktuSekolah::hariIni()->subDays(self::hari());
         $dihapus = 0;
 
         foreach (File::directories(self::folder()) as $dir) {

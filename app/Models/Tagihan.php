@@ -65,6 +65,6 @@ class Tagihan extends Model
 
     public function terlambat(): bool
     {
-        return $this->status === self::BELUM && $this->jatuh_tempo !== null && $this->jatuh_tempo->lt(today());
+        return $this->status === self::BELUM && $this->jatuh_tempo !== null && $this->jatuh_tempo->lt(\App\Support\WaktuSekolah::hariIni());
     }
 }

@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Support\WaktuSekolah;
 use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\Guru;
@@ -52,7 +54,7 @@ class HomeController extends Controller
 
         $data_kelas = Kelas::aktif()->with('tingkat')->get();
 
-        $date = Carbon::now('Asia/Jakarta');
+        $date = WaktuSekolah::sekarang();
         $date = $date->format('d-M-Y');
 
         $jadwal = Jadwal::where('status', 'Active')->get();
@@ -127,7 +129,7 @@ class HomeController extends Controller
     }
 
     public function index_siswa(){
-        $date = Carbon::now('Asia/Jakarta');
+        $date = WaktuSekolah::sekarang();
         $date = $date->format('d-M-Y');
 
         //List Nama Mapel

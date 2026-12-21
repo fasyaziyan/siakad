@@ -63,7 +63,7 @@
                         <div>{{ $a->nama }} <span class="text-base-content/50">{{ $a->kelas?->tingkat?->nama_tingkat }}-{{ $a->kelas?->nama_kelas }}{{ $a->isAktif() ? '' : ' · '.$a->namaStatus() }}</span></div>
                         @endforeach
                     </td>
-                    <td class="text-sm">{{ $o->terakhir_login_at?->format('d-m-Y H:i') ?? ($o->harus_ganti_password ? 'Belum pernah' : '-') }}</td>
+                    <td class="text-sm">{{ \App\Support\WaktuSekolah::tampil($o->terakhir_login_at)?->format('d-m-Y H:i') ?? ($o->harus_ganti_password ? 'Belum pernah' : '-') }}</td>
                     <td class="text-right">
                         <a href="{{ route('orang-tua.edit', $o) }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--pencil] size-4"></span> Ubah</a>
                     </td>

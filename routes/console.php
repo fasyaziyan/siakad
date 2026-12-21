@@ -11,15 +11,19 @@ Artisan::command('inspire', function () {
 // Dipindah dari app/Console/Kernel.php (dihapus sejak struktur Laravel 11+).
 Schedule::command('update:status')->everyMinute();
 
+// Jam di bawah ini menurut zona waktu bawaan (SIAKAD_ZONA_WAKTU, WIB), bukan
+// UTC server, supaya backup dan reset demo jalan malam hari di Indonesia.
+$zona = config('siakad.zona_waktu', 'Asia/Jakarta');
+
 // Hapus log akses data pribadi yang sudah lewat masa simpannya
 // (config siakad.log_akses_hari).
-Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->dailyAt('01:30');
+Schedule::command('model:prune', ['--model' => [\App\Models\LogAkses::class]])->dailyAt('01:30')->timezone($zona);
 
 // Backup harian database dan data tiap sekolah (docs/operasional.md).
-Schedule::command('siakad:backup')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('siakad:backup')->dailyAt('02:00')->timezone($zona)->withoutOverlapping();
 
 // Hapus catatan error yang lebih tua dari 90 hari.
-Schedule::command('model:prune', ['--model' => [\App\Models\LogError::class]])->dailyAt('01:40');
+Schedule::command('model:prune', ['--model' => [\App\Models\LogError::class]])->dailyAt('01:40')->timezone($zona);
 
 // Reset sekolah demo tiap malam (docs/demo.md), hanya kalau SIAKAD_DEMO=true.
-Schedule::command('siakad:demo')->dailyAt('03:00')->when(fn () => (bool) config('siakad.demo.aktif'))->withoutOverlapping();
+Schedule::command('siakad:demo')->dailyAt('03:00')->timezone($zona)->when(fn () => (bool) config('siakad.demo.aktif'))->withoutOverlapping();

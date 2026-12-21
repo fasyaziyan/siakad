@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Jadwal;
+use App\Support\WaktuSekolah;
 use Illuminate\Support\Carbon;
 
 class UpdateStatus extends Command
@@ -41,7 +42,7 @@ class UpdateStatus extends Command
     {
         $jadwal_inactive = Jadwal::where('status', 'Inactive')->get();
         foreach ($jadwal_inactive as $key => $value) {
-            $current = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
+            $current = WaktuSekolah::sekarang($value->sekolah)->format('Y-m-d H:i:s');
             if ($current >= $value->tanggal_mulai && $current <= $value->tanggal_selesai) {
                 $jadwal = Jadwal::find($value->id);
                 $jadwal->status = 'Active';
@@ -51,7 +52,7 @@ class UpdateStatus extends Command
 
         $jadwal_active = Jadwal::where('status', 'Active')->get();
         foreach ($jadwal_active as $key => $value) {
-            $current = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
+            $current = WaktuSekolah::sekarang($value->sekolah)->format('Y-m-d H:i:s');
             if ($current >= $value->tanggal_selesai) {
                 $jadwal = Jadwal::find($value->id);
                 $jadwal->status = 'Disabled';

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\WaktuSekolah;
+
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\Presensi;
@@ -108,7 +110,7 @@ class PresensiHarian
      */
     public function cekTanggal(Kelas $kelas, CarbonInterface $tanggal): ?string
     {
-        if ($tanggal->startOfDay()->greaterThan(today())) {
+        if ($tanggal->startOfDay()->greaterThan(WaktuSekolah::hariIni())) {
             return 'Presensi belum bisa diisi untuk tanggal yang belum lewat.';
         }
         $awal = $this->awalSemester($kelas);
