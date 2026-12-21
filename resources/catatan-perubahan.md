@@ -1,3 +1,13 @@
+## Versi 1.2.0
+
+**Keuangan siswa (modul baru)**
+- Nyalakan di Pengaturan → Modul. Menu Keuangan muncul di sidebar admin.
+- Jenis tagihan sekolah: SPP bulanan, daftar ulang, seragam dan lainnya, dengan nominal bawaan.
+- Terbitkan tagihan untuk semua siswa, beberapa kelas atau siswa tertentu. SPP bisa diterbitkan untuk beberapa bulan sekaligus. Siswa yang sudah punya tagihan yang sama dilewati.
+- Catat pembayaran tunai atau transfer, beberapa tagihan sekaligus atau dicicil, lalu cetak kuitansi PDF dengan nomor urut.
+- Potongan atau beasiswa per tagihan. Tagihan dan pembayaran yang salah dibatalkan dengan alasan, tidak dihapus.
+- Tunggakan per kelas dan per siswa, termasuk siswa yang sudah lulus atau keluar, dan laporan penerimaan per tanggal.
+
 ## Versi 1.1.0
 
 **Zona waktu sekolah**

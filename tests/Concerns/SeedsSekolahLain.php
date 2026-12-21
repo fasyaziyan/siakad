@@ -52,6 +52,12 @@ trait SeedsSekolahLain
 
     protected int $bTagihan;
 
+    protected int $bJenisTagihan;
+
+    protected int $bTagihanSiswa;
+
+    protected int $bPembayaran;
+
     protected function seedSekolahLain(): void
     {
         config(['siakad.domain' => self::DOMAIN]);
@@ -131,6 +137,15 @@ trait SeedsSekolahLain
             'sekolah_id' => $this->sekolahB->id, 'peran' => 'user', 'pelaku_id' => '2', 'pelaku_nama' => 'Admin Sekolah Lain',
             'aksi' => 'lihat_siswa', 'subjek_tipe' => 'siswa', 'subjek_id' => self::B_SISWA, 'ip' => '127.0.0.1', 'created_at' => $now,
         ]);
+        $this->bJenisTagihan = DB::table('jenis_tagihan')->insertGetId($b + ['nama' => 'SPP Sekolah Lain', 'periode' => 'bulanan', 'nominal' => 99000, 'aktif' => true]);
+        $this->bTagihanSiswa = DB::table('tagihan_siswa')->insertGetId($b + [
+            'id_siswa' => self::B_SISWA, 'jenis_tagihan_id' => $this->bJenisTagihan, 'id_kelas' => self::B_KELAS,
+            'nama' => 'SPP Sekolah Lain Januari 2027', 'bulan' => '2027-01-01', 'nominal' => 99000, 'dibayar' => 50000, 'jatuh_tempo' => '2027-01-10',
+        ]);
+        $this->bPembayaran = DB::table('pembayaran_siswa')->insertGetId($b + [
+            'nomor' => 'KW-2027-00001', 'id_siswa' => self::B_SISWA, 'tanggal' => '2027-01-05', 'cara' => 'tunai', 'total' => 50000, 'oleh' => 'Admin Sekolah Lain',
+        ]);
+        DB::table('pembayaran_rincian')->insert($b + ['pembayaran_id' => $this->bPembayaran, 'tagihan_siswa_id' => $this->bTagihanSiswa, 'jumlah' => 50000]);
         $this->bTagihan = DB::table('tagihan')->insertGetId([
             'nomor' => 'INV-2026-9999', 'sekolah_id' => $this->sekolahB->id, 'nama_sekolah' => 'SMP Negeri 1 Contoh',
             'keterangan' => 'Tagihan Sekolah Lain', 'nominal' => 999000, 'status' => 'belum', 'created_at' => $now, 'updated_at' => $now,
