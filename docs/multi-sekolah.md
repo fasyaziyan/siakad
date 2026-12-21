@@ -62,9 +62,12 @@ Akun pengelola dibuat dari terminal saja:
 ```bash
 php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU
 php artisan siakad:pengelola --email=EMAIL_KAMU --password-baru   # kalau lupa password
+php artisan siakad:pengelola --email=EMAIL_KAMU --reset-dua-langkah   # kalau HP authenticator hilang
 ```
 
-Login pengelola dibatasi 5 kali salah per menit. Isi `SIAKAD_HOST_PENGELOLA` (misalnya `admin.siakad.id`) begitu ada lebih dari satu sekolah: `/pengelola` lalu hanya terbuka di alamat itu (alamat sekolah membalas 404), dan alamat itu tidak membuka sekolah mana pun. Slug `www`, `admin`, `pengelola`, `api` dan `mail` tidak bisa dipakai sekolah.
+**Verifikasi dua langkah wajib** untuk pengelola, karena satu akun ini bisa membuka data semua sekolah. Saat login pertama (atau pertama kali setelah fitur ini ada), pengelola hanya bisa membuka **Keamanan Akun** (`/pengelola/keamanan`): masukkan kunci penyiapan yang tampil ke aplikasi authenticator (Google Authenticator, Microsoft Authenticator, Aegis), lalu ketik kode 6 angkanya. Setelah itu setiap login meminta kode dari aplikasi setelah password, dalam 5 menit. Kode yang sudah dipakai tidak bisa dipakai lagi. Kunci rahasianya disimpan terenkripsi dengan `APP_KEY`. Verifikasi dua langkah tidak bisa dimatikan dari aplikasi; kalau HP hilang, hapus dengan perintah di atas dari server, lalu aktifkan lagi dengan kunci baru.
+
+Login pengelola dibatasi 5 kali salah per menit untuk tiap email, 20 kali salah per 10 menit untuk tiap alamat IP, dan 5 kode salah per menit. Isi `SIAKAD_HOST_PENGELOLA` (misalnya `admin.siakad.id`) begitu ada lebih dari satu sekolah: `/pengelola` lalu hanya terbuka di alamat itu (alamat sekolah membalas 404), dan alamat itu tidak membuka sekolah mana pun. Selama `SIAKAD_HOST_PENGELOLA` kosong tapi `SIAKAD_DOMAIN` diisi, `/pengelola` tetap ditolak di subdomain sekolah dan domain sendiri sekolah, dan hanya terbuka di alamat lain (misalnya alamat IP server). Slug `www`, `admin`, `pengelola`, `api` dan `mail` tidak bisa dipakai sekolah.
 
 ## Deploy ke server MTs Al Fajar (data yang sedang dipakai)
 
