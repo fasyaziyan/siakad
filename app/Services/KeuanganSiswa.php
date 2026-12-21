@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Guru;
 use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\PembayaranSiswa;
@@ -36,6 +37,58 @@ use Illuminate\Validation\ValidationException;
 class KeuanganSiswa
 {
     public const MAKS_BULAN = 12;
+
+    /** Guru bendahara sekolah itu (id_guru), dari sekolah.pengaturan['keuangan']['bendahara']. */
+    public function bendahara(?Sekolah $sekolah = null): Collection
+    {
+        $sekolah ??= SekolahAktif::get();
+
+        return collect($sekolah?->pengaturan['keuangan']['bendahara'] ?? [])->map(fn ($id) => (string) $id)->values();
+    }
+
+    /** @param  iterable<string>  $idGuru */
+    public function simpanBendahara(Sekolah $sekolah, iterable $idGuru): void
+    {
+        $pengaturan = $sekolah->pengaturan ?? [];
+        $pengaturan['keuangan']['bendahara'] = collect($idGuru)->map(fn ($id) => (string) $id)->unique()->values()->all();
+        $sekolah->forceFill(['pengaturan' => $pengaturan])->save();
+    }
+
+    /** Guru aktif ini ditunjuk sebagai bendahara. */
+    public function guruBendahara(Guru $guru): bool
+    {
+        return $guru->aktif && $this->bendahara()->contains((string) $guru->getKey());
+    }
+
+    /**
+     * Tagihan dan pembayaran yang dilihat siswa itu sendiri atau orang
+     * tuanya: tanpa yang dibatalkan.
+     *
+     * @return array{tagihan: Collection, pembayaran: Collection, sisa: int}
+     */
+    public function untukKeluarga(Siswa $siswa): array
+    {
+        $tagihan = TagihanSiswa::berlaku()->where('id_siswa', $siswa->getKey())->urut()->get();
+
+        return [
+            'tagihan' => $tagihan->sortBy(fn (TagihanSiswa $t) => $t->sisa() > 0 ? 0 : 1, SORT_REGULAR)->values(),
+            'pembayaran' => PembayaranSiswa::berlaku()->where('id_siswa', $siswa->getKey())->with('rincian.tagihan')
+                ->orderByDesc('tanggal')->orderByDesc('id')->get(),
+            'sisa' => $tagihan->sum(fn (TagihanSiswa $t) => $t->sisa()),
+        ];
+    }
+
+    /** Kuitansi PDF satu pembayaran. */
+    public function kuitansi(PembayaranSiswa $pembayaran)
+    {
+        $pembayaran->load('rincian.tagihan', 'siswa.kelas.tingkat');
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('keuangan.kuitansi', [
+            'p' => $pembayaran,
+            'sekolah' => SekolahAktif::get(),
+        ])->setPaper('a5', 'landscape')
+            ->stream(\App\Support\NamaFilePdf::aman('Kuitansi '.$pembayaran->nomor.' '.$pembayaran->siswa?->nama.'.pdf'));
+    }
 
     /**
      * @param  Collection<int, Siswa>  $siswa

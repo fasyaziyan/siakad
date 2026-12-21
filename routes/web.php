@@ -147,6 +147,30 @@ Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->nam
     Route::get('/anak/{siswa}/rapor/{id_kuri}', [OrtuController::class, 'rapor'])->middleware('catat:lihat_rapor,siswa')->name('rapor');
     Route::get('/anak/{siswa}/rapor/{id_kuri}/cetak', [OrtuController::class, 'cetak'])->middleware('catat:cetak_rapor,siswa')->name('cetak');
     Route::get('/pengumuman/{pengumuman}', [OrtuController::class, 'pengumuman'])->name('pengumuman');
+    // Kuitansi anak (modul keuangan).
+    Route::get('/anak/{siswa}/kuitansi/{pembayaran}', [OrtuController::class, 'kuitansi'])->whereNumber('pembayaran')->middleware('modul:keuangan')->name('kuitansi');
+});
+
+// Keuangan siswa (modul keuangan): tagihan, pembayaran, kuitansi, tunggakan.
+// Admin dan guru yang ditunjuk admin sebagai bendahara (EnsureBendahara).
+Route::prefix('keuangan')->name('keuangan.')->middleware(['auth:user,guru,siswa', 'role:user,guru', 'modul:keuangan', 'bendahara'])->group(function () {
+    Route::get('/', [KeuanganController::class, 'index'])->name('index');
+    Route::get('/kelas/{kelas}', [KeuanganController::class, 'kelas'])->name('kelas');
+    Route::get('/siswa/{siswa}', [KeuanganController::class, 'siswa'])->middleware('catat:lihat_keuangan,siswa')->name('siswa');
+    Route::post('/siswa/{siswa}/bayar', [KeuanganController::class, 'bayar'])->name('bayar');
+    Route::post('/tagihan/{tagihanSiswa}/potongan', [KeuanganController::class, 'potongan'])->whereNumber('tagihanSiswa')->name('potongan');
+    Route::post('/tagihan/{tagihanSiswa}/batal', [KeuanganController::class, 'batalTagihan'])->whereNumber('tagihanSiswa')->name('batal_tagihan');
+    Route::get('/pembayaran', [KeuanganController::class, 'pembayaran'])->name('pembayaran');
+    Route::get('/pembayaran/{pembayaran}/kuitansi', [KeuanganController::class, 'kuitansi'])->whereNumber('pembayaran')->name('kuitansi');
+    Route::post('/pembayaran/{pembayaran}/batal', [KeuanganController::class, 'batalPembayaran'])->whereNumber('pembayaran')->name('batal_pembayaran');
+    Route::get('/terbitkan', [KeuanganController::class, 'formTerbitkan'])->name('terbitkan');
+    Route::post('/terbitkan', [KeuanganController::class, 'terbitkan'])->name('terbitkan.simpan');
+    Route::get('/jenis', [JenisTagihanController::class, 'index'])->name('jenis.index');
+    Route::get('/jenis/create', [JenisTagihanController::class, 'create'])->name('jenis.create');
+    Route::post('/jenis', [JenisTagihanController::class, 'store'])->name('jenis.store');
+    Route::get('/jenis/edit/{jenisTagihan}', [JenisTagihanController::class, 'edit'])->whereNumber('jenisTagihan')->name('jenis.edit');
+    Route::post('/jenis/update/{jenisTagihan}', [JenisTagihanController::class, 'update'])->whereNumber('jenisTagihan')->name('jenis.update');
+    Route::post('/jenis/aktif/{jenisTagihan}', [JenisTagihanController::class, 'aktif'])->whereNumber('jenisTagihan')->name('jenis.aktif');
 });
 
 // Admin (guard user).
@@ -314,26 +338,8 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/delete/{pengumuman}', [PengumumanController::class, 'destroy'])->name('destroy');
     });
 
-    // Keuangan siswa (modul keuangan): tagihan, pembayaran, kuitansi, tunggakan.
-    Route::prefix('keuangan')->name('keuangan.')->middleware('modul:keuangan')->group(function () {
-        Route::get('/', [KeuanganController::class, 'index'])->name('index');
-        Route::get('/kelas/{kelas}', [KeuanganController::class, 'kelas'])->name('kelas');
-        Route::get('/siswa/{siswa}', [KeuanganController::class, 'siswa'])->middleware('catat:lihat_keuangan,siswa')->name('siswa');
-        Route::post('/siswa/{siswa}/bayar', [KeuanganController::class, 'bayar'])->name('bayar');
-        Route::post('/tagihan/{tagihanSiswa}/potongan', [KeuanganController::class, 'potongan'])->whereNumber('tagihanSiswa')->name('potongan');
-        Route::post('/tagihan/{tagihanSiswa}/batal', [KeuanganController::class, 'batalTagihan'])->whereNumber('tagihanSiswa')->name('batal_tagihan');
-        Route::get('/pembayaran', [KeuanganController::class, 'pembayaran'])->name('pembayaran');
-        Route::get('/pembayaran/{pembayaran}/kuitansi', [KeuanganController::class, 'kuitansi'])->whereNumber('pembayaran')->name('kuitansi');
-        Route::post('/pembayaran/{pembayaran}/batal', [KeuanganController::class, 'batalPembayaran'])->whereNumber('pembayaran')->name('batal_pembayaran');
-        Route::get('/terbitkan', [KeuanganController::class, 'formTerbitkan'])->name('terbitkan');
-        Route::post('/terbitkan', [KeuanganController::class, 'terbitkan'])->name('terbitkan.simpan');
-        Route::get('/jenis', [JenisTagihanController::class, 'index'])->name('jenis.index');
-        Route::get('/jenis/create', [JenisTagihanController::class, 'create'])->name('jenis.create');
-        Route::post('/jenis', [JenisTagihanController::class, 'store'])->name('jenis.store');
-        Route::get('/jenis/edit/{jenisTagihan}', [JenisTagihanController::class, 'edit'])->whereNumber('jenisTagihan')->name('jenis.edit');
-        Route::post('/jenis/update/{jenisTagihan}', [JenisTagihanController::class, 'update'])->whereNumber('jenisTagihan')->name('jenis.update');
-        Route::post('/jenis/aktif/{jenisTagihan}', [JenisTagihanController::class, 'aktif'])->whereNumber('jenisTagihan')->name('jenis.aktif');
-    });
+    // Guru yang ditunjuk sebagai bendahara keuangan siswa.
+    Route::post('/keuangan/bendahara', [KeuanganController::class, 'bendahara'])->middleware('modul:keuangan')->name('keuangan.bendahara');
 
     // Modul tambahan yang dipakai sekolah (presensi harian, pengumuman, akun orang tua, keuangan).
     Route::get('/pengaturan-modul', [ModulController::class, 'edit'])->name('modul.edit');
@@ -422,6 +428,9 @@ Route::middleware(['auth:user,guru,siswa', 'role:siswa', 'siswa.aktif'])->group(
         Route::get('/rapot_cetak/{id_kuri}', [SiswaController::class, 'rapot_cetak'])->name('siswa.rapot_cetak');
     });
     Route::get('/presensi-saya', [PresensiController::class, 'siswa'])->middleware('modul:presensi')->name('presensi.siswa');
+    // Tagihan dan kuitansi siswa sendiri (modul keuangan).
+    Route::get('/tagihan-saya', [KeuanganController::class, 'saya'])->middleware('modul:keuangan')->name('keuangan.saya');
+    Route::get('/tagihan-saya/kuitansi/{pembayaran}', [KeuanganController::class, 'kuitansiSaya'])->whereNumber('pembayaran')->middleware('modul:keuangan')->name('keuangan.kuitansi_saya');
 });
 
 /*

@@ -19,8 +19,11 @@ class JenisTagihanController extends Controller
     public function index()
     {
         $jenis = JenisTagihan::withCount(['tagihan' => fn ($q) => $q->berlaku()])->orderByDesc('aktif')->orderBy('nama')->get();
+        // Hanya admin yang memilih bendahara.
+        $guru = \Illuminate\Support\Facades\Auth::guard('user')->check() ? \App\Models\Guru::aktif()->orderBy('nama_guru')->get(['id_guru', 'nama_guru']) : null;
+        $bendahara = app(\App\Services\KeuanganSiswa::class)->bendahara();
 
-        return view('keuangan.jenis.index', compact('jenis'));
+        return view('keuangan.jenis.index', compact('jenis', 'guru', 'bendahara'));
     }
 
     public function create()
