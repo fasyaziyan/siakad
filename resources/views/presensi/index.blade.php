@@ -10,7 +10,7 @@
     <x-card :judul="'Kelas, '.\App\Models\PenerbitanRapor::tanggalIndonesia($tanggal)" :padding="false" class="xl:col-span-2">
         <x-slot:aksi>
             <form method="get" action="{{ route('presensi.index') }}">
-                <input type="date" name="tanggal" class="input input-sm" value="{{ $tanggal->toDateString() }}" max="{{ today()->toDateString() }}"
+                <input type="date" name="tanggal" class="input input-sm" value="{{ $tanggal->toDateString() }}" max="{{ \App\Support\WaktuSekolah::hariIni()->toDateString() }}"
                     aria-label="Tanggal" onchange="this.form.submit()">
             </form>
         </x-slot:aksi>

@@ -13,7 +13,7 @@
     @if ($rapot_terkunci)
     <div class="flex items-start gap-3">
         <span class="icon-[lucide--lock] mt-0.5 size-5 text-warning"></span>
-        <p>Rapot ini dikunci {{ $riwayat->dikunci_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}@if ($riwayat->dikunci_oleh) oleh {{ $riwayat->dikunci_oleh }}@endif. Nilai dan catatan tidak bisa diubah.</p>
+        <p>Rapot ini dikunci {{ $riwayat->dikunci_at?->timezone(\App\Support\WaktuSekolah::zona())->format('d-m-Y H:i') }}@if ($riwayat->dikunci_oleh) oleh {{ $riwayat->dikunci_oleh }}@endif. Nilai dan catatan tidak bisa diubah.</p>
     </div>
     <form action="{{ route('nilai.buka', ['siswa' => $siswa->id_siswa, 'kuri' => $id_kuri]) }}" method="post" class="mt-3 join w-full">
         @csrf
@@ -42,7 +42,7 @@
     @if ($log_kunci->isNotEmpty())
     <ul class="mt-4 space-y-1 border-t border-base-300 pt-3 text-sm text-base-content/60">
         @foreach ($log_kunci as $log)
-        <li>{{ $log->created_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i') }}: {{ $log->aksi === 'buka' ? 'dibuka' : 'dikunci' }}@if ($log->oleh) oleh {{ $log->oleh }}@endif @if ($log->alasan)({{ $log->alasan }})@endif</li>
+        <li>{{ $log->created_at?->timezone(\App\Support\WaktuSekolah::zona())->format('d-m-Y H:i') }}: {{ $log->aksi === 'buka' ? 'dibuka' : 'dikunci' }}@if ($log->oleh) oleh {{ $log->oleh }}@endif @if ($log->alasan)({{ $log->alasan }})@endif</li>
         @endforeach
     </ul>
     @endif

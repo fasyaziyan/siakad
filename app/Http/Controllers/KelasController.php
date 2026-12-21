@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\WaktuSekolah;
+
 use App\Http\Requests\UpdateKelasRequest;
 use App\Http\Requests\StoreKelasRequest;
 use App\Models\Kelas;
@@ -124,7 +126,7 @@ class KelasController extends Controller
     }
 
     public function absen(Kelas $kelas){
-        $bulan = Carbon::now('Asia/Jakarta')->format('F');
+        $bulan = WaktuSekolah::sekarang()->format('F');
         $siswa = Siswa::aktif()->where('id_kelas', $kelas->id_kelas)->orderBy('nama', 'asc')->get();
         $pdf = PDF::loadView('admin_new.absen', compact('siswa', 'kelas', 'bulan'));
         $pdf->setPaper('A4', 'landscape');

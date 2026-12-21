@@ -36,7 +36,7 @@
         </div>
         <div class="kanan">
             <div class="kecil">Tanggal</div>
-            <div>{{ $tagihan->created_at?->format('d-m-Y') }}</div>
+            <div>{{ \App\Support\WaktuSekolah::tampil($tagihan->created_at)?->format('d-m-Y') }}</div>
             @if ($tagihan->jatuh_tempo)
             <div class="kecil" style="margin-top: 8px">Jatuh tempo</div>
             <div>{{ $tagihan->jatuh_tempo->format('d-m-Y') }}</div>

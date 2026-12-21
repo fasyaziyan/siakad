@@ -19,7 +19,7 @@ class Sekolah extends Model
     protected $fillable = [
         'slug', 'domain', 'nama', 'npsn', 'jenjang', 'naungan', 'instansi_induk', 'yayasan',
         'alamat', 'telepon', 'email', 'kepala_sekolah', 'nip_kepala_sekolah', 'aktif',
-        'langganan_sampai', 'paket',
+        'langganan_sampai', 'paket', 'zona_waktu',
     ];
 
     protected $casts = [
@@ -33,6 +33,13 @@ class Sekolah extends Model
         'smp' => 'SMP/MTs',
         'sma' => 'SMA/MA',
         'smk' => 'SMK/MAK',
+    ];
+
+    /** Zona waktu yang bisa dipilih sekolah. */
+    public const ZONA_WAKTU = [
+        'Asia/Jakarta' => 'WIB (Asia/Jakarta)',
+        'Asia/Makassar' => 'WITA (Asia/Makassar)',
+        'Asia/Jayapura' => 'WIT (Asia/Jayapura)',
     ];
 
     public const NAUNGAN = [

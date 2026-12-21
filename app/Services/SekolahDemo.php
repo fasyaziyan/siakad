@@ -117,7 +117,7 @@ class SekolahDemo
         $faker = Faker::create('id_ID');
         $faker->seed(2027);
         $hash = Hash::make($password);
-        $hariIni = today();
+        $hariIni = \App\Support\WaktuSekolah::hariIni($sekolah)->toMutable();
 
         // Semester berjalan: Juli sampai Desember Ganjil, Januari sampai Juni Genap.
         $tahun = $hariIni->month >= 7 ? $hariIni->year : $hariIni->year - 1;

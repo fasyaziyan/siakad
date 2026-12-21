@@ -63,7 +63,7 @@
             <tbody>
                 @foreach ($log as $baris)
                 <tr>
-                    <td class="whitespace-nowrap text-sm">{{ $baris->created_at?->format('d-m-Y H:i') }}</td>
+                    <td class="whitespace-nowrap text-sm">{{ \App\Support\WaktuSekolah::tampil($baris->created_at)?->format('d-m-Y H:i') }}</td>
                     <td class="text-sm">
                         {{ $baris->pelaku_nama }}
                         <div class="text-xs text-base-content/50">

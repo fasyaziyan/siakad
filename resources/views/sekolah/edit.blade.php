@@ -23,6 +23,11 @@
                     <option value="{{ $kode }}" @selected(old('naungan', $sekolah->naungan) === $kode)>{{ $nama }}</option>
                     @endforeach
                 </x-select>
+                <x-select label="Zona Waktu" name="zona_waktu" bantuan="Menentukan tanggal hari ini untuk presensi, pengumuman dan jadwal input nilai.">
+                    @foreach (\App\Models\Sekolah::ZONA_WAKTU as $kode => $nama)
+                    <option value="{{ $kode }}" @selected(old('zona_waktu', $sekolah->zona_waktu ?: 'Asia/Jakarta') === $kode)>{{ $nama }}</option>
+                    @endforeach
+                </x-select>
             </div>
         </x-card>
 

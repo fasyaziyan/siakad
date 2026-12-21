@@ -10,16 +10,19 @@ Backup, jadwal input nilai dan pembersihan log berjalan dari scheduler Laravel. 
 
 Cek jadwalnya dengan `php artisan schedule:list`:
 
+Jam di tabel ini menurut `SIAKAD_ZONA_WAKTU` (bawaan `Asia/Jakarta`, WIB), bukan jam UTC server.
+
 | Waktu | Perintah |
 | --- | --- |
 | Tiap menit | `update:status` (jadwal input nilai) |
 | 01.30 | `model:prune` log akses data (lihat data-pribadi.md) |
 | 01.40 | `model:prune` catatan error lebih dari 90 hari |
 | 02.00 | `siakad:backup` |
+| 03.00 | `siakad:demo`, hanya kalau `SIAKAD_DEMO=true` (lihat demo.md) |
 
 ## Backup harian
 
-`php artisan siakad:backup` membuat satu folder per hari di `storage/app/backup/YYYY-MM-DD/` (atau `SIAKAD_BACKUP_FOLDER`):
+`php artisan siakad:backup` membuat satu folder per hari di `storage/app/backup/YYYY-MM-DD/` (tanggal WIB) (atau `SIAKAD_BACKUP_FOLDER`):
 
 - `database.sql.gz`: salinan **seluruh database** dengan `mysqldump --single-transaction` (semua sekolah). Ini yang dipakai untuk memulihkan server.
 - `sekolah-{slug}.zip`: data tiap sekolah aktif dalam format ekspor data sekolah (CSV per tabel dan foto, lihat data-pribadi.md). Untuk mencari data satu sekolah atau menyerahkannya ke sekolah tanpa membuka seluruh dump.
@@ -158,3 +161,20 @@ Tanpa migration. Menambah paket `league/flysystem-aws-s3-v3`.
 4. Buka `/pengelola`: kartu Salinan luar harus berisi tanggal hari ini, tanpa peringatan.
 
 Kalau penyimpanan luar belum diatur, semuanya jalan seperti sebelumnya dan halaman pengelola menampilkan pengingat biru.
+
+## Zona waktu
+
+Aplikasi dan database tetap memakai UTC (`config/app.php`), jadi waktu yang tersimpan tidak berubah. Tanggal "hari ini" dan waktu yang ditampilkan memakai zona waktu sekolah yang dibuka, diatur admin sekolah di **Pengaturan → Identitas Sekolah** (WIB, WITA atau WIT). Halaman pengelola, nama folder backup dan jadwal scheduler memakai `SIAKAD_ZONA_WAKTU` (bawaan `Asia/Jakarta`).
+
+Di kode, pakai `App\Support\WaktuSekolah` (`hariIni()`, `sekarang()`, `tampil()`), bukan `today()` atau `now('Asia/Jakarta')`, untuk semua tanggal yang dilihat sekolah.
+
+**Deploy:** satu migration, `2027_01_10_000000_zona_waktu_sekolah`, yang menambah kolom `sekolah.zona_waktu` dengan isi `Asia/Jakarta` untuk semua sekolah.
+
+1. Backup database seperti biasa.
+2. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
+3. Cek `php artisan schedule:list`: backup tampil jam 02.00 Asia/Jakarta.
+4. Sekolah di luar WIB: minta admin sekolahnya memilih WITA atau WIT di Identitas Sekolah.
+
+Mulai versi ini backup jalan jam 02.00 WIB (dulu 02.00 UTC, yaitu 09.00 WIB di jam sekolah).
+
+Rollback: `php artisan migrate:rollback --step=1` menghapus kolom `zona_waktu`.

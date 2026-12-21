@@ -41,7 +41,7 @@
                 </div>
             </x-field>
             <x-field label="Tanggal lulus" bantuan="Hanya dipakai untuk siswa yang dipilih Lulus.">
-                <input type="date" class="input w-52" name="tanggal_lulus" value="{{ old('tanggal_lulus', now('Asia/Jakarta')->format('Y-m-d')) }}">
+                <input type="date" class="input w-52" name="tanggal_lulus" value="{{ old('tanggal_lulus', \App\Support\WaktuSekolah::hariIni()->format('Y-m-d')) }}">
             </x-field>
         </div>
         <div class="overflow-x-auto rounded-box border border-base-300">

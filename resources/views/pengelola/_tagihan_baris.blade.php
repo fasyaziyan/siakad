@@ -33,7 +33,7 @@
                 <form action="{{ route('pengelola.tagihan.lunas', $t) }}" method="post" class="dropdown-content z-10 mt-1 grid w-72 gap-2 rounded-box border border-base-300 bg-base-100 p-4 shadow">
                     @csrf
                     <label class="text-sm">Tanggal bayar
-                        <input type="date" name="dibayar_pada" value="{{ today()->toDateString() }}" max="{{ today()->toDateString() }}" class="input input-sm w-full" required>
+                        <input type="date" name="dibayar_pada" value="{{ \App\Support\WaktuSekolah::hariIni()->toDateString() }}" max="{{ \App\Support\WaktuSekolah::hariIni()->toDateString() }}" class="input input-sm w-full" required>
                     </label>
                     <label class="text-sm">Cara bayar
                         <input type="text" name="cara_bayar" class="input input-sm w-full" placeholder="Transfer BCA, QRIS, tunai" required>

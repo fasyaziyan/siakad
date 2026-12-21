@@ -27,7 +27,7 @@
         <option value="{{ $k->id_kelas }}" @selected((string) old('id_kelas', $pengumuman?->id_kelas) === (string) $k->id_kelas)>{{ $k->tingkat?->nama_tingkat }} - {{ $k->nama_kelas }}</option>
         @endforeach
     </x-select>
-    <x-input type="date" label="Tampil mulai" name="tampil_mulai" :value="old('tampil_mulai', $pengumuman?->tampil_mulai?->toDateString() ?? today()->toDateString())" />
+    <x-input type="date" label="Tampil mulai" name="tampil_mulai" :value="old('tampil_mulai', $pengumuman?->tampil_mulai?->toDateString() ?? \App\Support\WaktuSekolah::hariIni()->toDateString())" />
     <x-input type="date" label="Tampil sampai" name="tampil_sampai" :value="old('tampil_sampai', $pengumuman?->tampil_sampai?->toDateString())"
         bantuan="Kosongkan kalau pengumuman terus tampil." />
     <x-input type="date" label="Tanggal kegiatan" name="tanggal_kegiatan" :value="old('tanggal_kegiatan', $pengumuman?->tanggal_kegiatan?->toDateString())"
