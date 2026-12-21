@@ -268,7 +268,19 @@ class NotifikasiOrtu
 
             $siswa = $tagihan->map(fn ($t) => $t->first()->siswa)->filter()->values();
 
-            return $this->kirim($sekolah, $siswa, 'tagihan', function (Siswa $s) use ($tagihan, $hariIni, $tanggal) {
+            // Total untuk isi pengingat: semua tagihan yang sudah berlaku dan
+            // belum lunas (bulannya sudah tiba atau tagihan sekali), ditambah
+            // yang diingatkan hari ini. Dulu hanya yang diingatkan hari ini,
+            // jadi tunggakan lama tidak ikut terhitung.
+            $berjalan = TagihanSiswa::terbuka()
+                ->whereIn('id_siswa', $tagihan->keys()->all())
+                ->where(fn ($q) => $q->whereNull('bulan')->orWhereRaw('DATE(bulan) <= ?', [$awalBulan]))
+                ->get()
+                ->groupBy('id_siswa');
+            $total = $tagihan->map(fn ($daftar, $id) => $daftar->concat($berjalan->get($id, collect()))
+                ->unique('id')->sum(fn (TagihanSiswa $t) => $t->sisa()));
+
+            return $this->kirim($sekolah, $siswa, 'tagihan', function (Siswa $s) use ($tagihan, $total, $hariIni, $tanggal) {
                 $daftar = $tagihan->get((string) $s->getKey(), collect());
                 if ($daftar->isEmpty()) {
                     return null;
@@ -280,7 +292,7 @@ class NotifikasiOrtu
                 return [
                     'kunci' => 'tagihan:'.$s->getKey().':'.$tanggal,
                     'judul' => ($lewat ? 'Tagihan '.$s->nama.' lewat jatuh tempo' : 'Tagihan '.$s->nama),
-                    'isi' => $baris.$lainnya.'. Total yang belum dibayar: '.Rupiah::format($daftar->sum(fn (TagihanSiswa $t) => $t->sisa())).'.',
+                    'isi' => $baris.$lainnya.'. Total yang belum dibayar: '.Rupiah::format((int) $total->get((string) $s->getKey(), 0)).'.',
                     'tautan' => route('ortu.anak', $s, false),
                 ];
             });

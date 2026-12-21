@@ -10,7 +10,7 @@ Orang tua diberi tahu kejadian penting tentang anaknya. Notifikasi selalu tampil
 | --- | --- | --- |
 | Rapor terbit | Admin menerbitkan rapor satu kelas (Penerbitan Rapor) | Rapor anak semester itu sudah bisa dibuka, dengan tautan ke rapornya |
 | Alpa | Presensi harian anak disimpan dengan status A (modul presensi) | Anak tercatat tidak hadir tanpa keterangan pada hari itu, dan saran menghubungi wali kelas kalau keliru |
-| Tagihan | Tiap hari pukul 07.00 waktu sekolah (modul keuangan) | Satu notifikasi per anak berisi tagihan yang baru terbit, mulai berlaku bulan ini, jatuh tempo 3 hari lagi atau hari ini, atau lewat jatuh tempo 1, 7, 14 atau 30 hari, dengan sisa dan totalnya |
+| Tagihan | Tiap hari pukul 07.00 waktu sekolah (modul keuangan) | Satu notifikasi per anak berisi tagihan yang baru terbit, mulai berlaku bulan ini, jatuh tempo 3 hari lagi atau hari ini, atau lewat jatuh tempo 1, 7, 14 atau 30 hari, dengan sisanya. Totalnya mencakup semua tagihan anak itu yang sudah berlaku (bulannya sudah tiba) dan belum lunas, termasuk tunggakan lama yang hari itu tidak disebut |
 
 Notifikasi rapor baru tampil dan dikirim **15 menit** setelah diterbitkan (`SIAKAD_NOTIFIKASI_TUNDA_MENIT`). Kalau penerbitan dibatalkan dalam jeda itu, notifikasinya ditarik dan orang tua tidak pernah melihatnya. Menerbitkan ulang kelas yang sama (misalnya mengganti tanggal rapor) tidak mengirim notifikasi kedua.
 
