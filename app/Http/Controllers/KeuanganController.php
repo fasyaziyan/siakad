@@ -206,13 +206,14 @@ class KeuanganController extends Controller
     /** Guru yang boleh membuka keuangan selain admin (hanya admin yang mengatur). */
     public function bendahara(Request $request)
     {
+        abort_unless(\App\Support\ModulSekolah::nyala('keuangan') || \App\Support\ModulSekolah::nyala('tabungan'), 404);
         $data = $request->validate([
             'bendahara' => 'array',
             'bendahara.*' => SekolahAktif::existsAktif('guru', 'id_guru'),
         ], ['bendahara.*.exists' => 'Guru tidak dikenal atau sudah nonaktif.']);
         $this->keuangan->simpanBendahara(SekolahAktif::get(), $data['bendahara'] ?? []);
 
-        return redirect()->route('keuangan.jenis.index')->with('success', 'Bendahara disimpan.');
+        return back()->with('success', 'Bendahara disimpan.');
     }
 
     /** Laporan penerimaan: pembayaran di antara dua tanggal, dengan jumlah per cara bayar. */
