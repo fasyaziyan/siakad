@@ -2,6 +2,12 @@
 @section('title', 'Siakad | Rapot')
 @section('content')
 <x-page-header judul="Daftar Rapot" icon="icon-[lucide--book-open-check]" keterangan="Rapot setiap semester yang sudah diterbitkan sekolah. Rapot semester berjalan muncul setelah dibagikan." />
+@if ($aksesSampai)
+<div role="alert" class="alert alert-info alert-soft mb-6">
+    <span class="icon-[lucide--info] size-5"></span>
+    <span>Akun kamu sudah tidak aktif karena {{ strtolower(Auth::guard('siswa')->user()->namaStatus()) }}. Rapot yang sudah terbit masih bisa dibuka dan dicetak sampai {{ $aksesSampai->translatedFormat('j F Y') }}. Simpan cetakannya sebelum tanggal itu.</span>
+</div>
+@endif
 <x-card>
     <table class="table" id="table">
         <thead>
