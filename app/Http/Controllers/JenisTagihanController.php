@@ -82,7 +82,7 @@ class JenisTagihanController extends Controller
 
         $nominal = ($data['nominal'] ?? '') === '' ? 0 : Rupiah::baca($data['nominal']);
         if ($nominal === null || $nominal > 100000000) {
-            throw ValidationException::withMessages(['nominal' => 'Nominal diisi angka rupiah, paling banyak 100.000.000.']);
+            throw ValidationException::withMessages(['nominal' => 'Nominal diisi angka rupiah bulat tanpa sen, paling banyak 100.000.000.']);
         }
 
         return ['nama' => trim($data['nama']), 'periode' => $data['periode'], 'nominal' => $nominal];
