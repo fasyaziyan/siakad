@@ -69,7 +69,7 @@
                                 @csrf
                                 <input type="hidden" name="id_kelas" value="{{ $k->id_kelas }}">
                                 <input type="hidden" name="id_kuri" value="{{ $idKuri }}">
-                                <input type="date" name="tanggal" class="input input-sm w-40" value="{{ now()->toDateString() }}" aria-label="Tanggal rapor {{ $k->nama_kelas }}" required>
+                                <input type="date" name="tanggal" class="input input-sm w-40" value="{{ \App\Support\WaktuSekolah::hariIni()->toDateString() }}" aria-label="Tanggal rapor {{ $k->nama_kelas }}" required>
                                 <button class="btn btn-primary btn-sm">Terbitkan</button>
                             </form>
                             @endif

@@ -17,6 +17,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Zona waktu bawaan
+    |--------------------------------------------------------------------------
+    |
+    | Aplikasi dan database tetap memakai UTC. Tanggal "hari ini" dan waktu
+    | yang ditampilkan memakai zona waktu sekolah yang dibuka (Pengaturan >
+    | Identitas Sekolah). Zona ini dipakai kalau tidak ada sekolah yang
+    | dibuka (halaman pengelola, perintah terjadwal seperti backup) dan
+    | untuk sekolah baru.
+    |
+    */
+
+    'zona_waktu' => env('SIAKAD_ZONA_WAKTU', 'Asia/Jakarta'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Sekolah bawaan
     |--------------------------------------------------------------------------
     |
@@ -114,7 +129,7 @@ return [
     |
     */
 
-    'versi' => '1.0.0',
+    'versi' => '1.1.0',
 
     /*
     |--------------------------------------------------------------------------

@@ -7,6 +7,7 @@ use App\Models\Kelas;
 use App\Models\Presensi;
 use App\Services\PresensiHarian;
 use App\Support\SekolahAktif;
+use App\Support\WaktuSekolah;
 use App\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -92,7 +93,7 @@ class PresensiController extends Controller
         $this->bolehIsi($kelas);
         $bulan = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('bulan'))
             ? CarbonImmutable::createFromFormat('!Y-m', $request->query('bulan'))
-            : CarbonImmutable::today()->startOfMonth();
+            : WaktuSekolah::hariIni()->startOfMonth();
         $rekap = $this->presensi->rekapBulan($kelas, $bulan);
         $kelas->loadMissing('tingkat');
 
@@ -147,6 +148,6 @@ class PresensiController extends Controller
         $isi = (string) $request->query('tanggal', '');
         $tanggal = preg_match('/^\d{4}-\d{2}-\d{2}$/', $isi) ? CarbonImmutable::createFromFormat('!Y-m-d', $isi) : false;
 
-        return $tanggal && $tanggal->format('Y-m-d') === $isi ? $tanggal : CarbonImmutable::today();
+        return $tanggal && $tanggal->format('Y-m-d') === $isi ? $tanggal : WaktuSekolah::hariIni();
     }
 }

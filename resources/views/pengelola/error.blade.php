@@ -37,9 +37,9 @@
                 @foreach ($error as $e)
                 <tr>
                     <td class="whitespace-nowrap text-sm">
-                        {{ $e->terakhir_at?->format('d-m-Y H:i') }}
+                        {{ \App\Support\WaktuSekolah::tampil($e->terakhir_at)?->format('d-m-Y H:i') }}
                         @if ($e->jumlah > 1 && $e->pertama_at)
-                        <div class="text-xs text-base-content/50">sejak {{ $e->pertama_at->format('H:i') }}</div>
+                        <div class="text-xs text-base-content/50">sejak {{ \App\Support\WaktuSekolah::tampil($e->pertama_at)->format('H:i') }}</div>
                         @endif
                     </td>
                     <td class="text-sm">{{ $e->sekolah?->nama ?? '-' }}</td>

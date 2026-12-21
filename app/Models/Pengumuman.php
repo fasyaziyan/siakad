@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\WaktuSekolah;
+
 use App\Models\Concerns\MilikSekolah;
 use App\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,7 +50,7 @@ class Pengumuman extends Model
     /** Sedang tampil hari ini. */
     public function scopeTampil(Builder $query): Builder
     {
-        $hariIni = today()->toDateString();
+        $hariIni = WaktuSekolah::hariIni()->toDateString();
 
         return $query->whereDate('tampil_mulai', '<=', $hariIni)
             ->where(fn ($q) => $q->whereNull('tampil_sampai')->orWhereDate('tampil_sampai', '>=', $hariIni));
@@ -87,7 +89,7 @@ class Pengumuman extends Model
     public static function agenda(mixed $akun, int $batas = 5)
     {
         return static::untuk($akun)->tampil()->whereNotNull('tanggal_kegiatan')
-            ->whereDate('tanggal_kegiatan', '>=', today()->toDateString())
+            ->whereDate('tanggal_kegiatan', '>=', WaktuSekolah::hariIni()->toDateString())
             ->orderBy('tanggal_kegiatan')->limit($batas)->get();
     }
 
@@ -101,7 +103,7 @@ class Pengumuman extends Model
 
     public function sedangTampil(): bool
     {
-        $hariIni = today();
+        $hariIni = WaktuSekolah::hariIni();
 
         return $this->tampil_mulai->lessThanOrEqualTo($hariIni)
             && ($this->tampil_sampai === null || $this->tampil_sampai->greaterThanOrEqualTo($hariIni));

@@ -30,7 +30,7 @@ SIAKAD_DEMO=true
 SIAKAD_DEMO_PASSWORD=password-demo-yang-kamu-bagikan
 ```
 
-lalu `php artisan config:cache`. Scheduler menjalankan `siakad:demo` tiap pukul 03.00: semua data sekolah demo dihapus lalu diisi ulang dengan data contoh yang sama, dengan password tetap. Nama siswa dan guru sama setiap reset.
+lalu `php artisan config:cache`. Scheduler menjalankan `siakad:demo` tiap pukul 03.00 WIB (`SIAKAD_ZONA_WAKTU`): semua data sekolah demo dihapus lalu diisi ulang dengan data contoh yang sama, dengan password tetap. Nama siswa dan guru sama setiap reset.
 
 Perintah ini hanya mau menghapus sekolah yang ditandai sebagai sekolah demo (dibuat oleh perintah ini sendiri). Kalau slug `demo` sudah dipakai sekolah sungguhan, perintahnya berhenti tanpa menghapus apa pun; pakai `SIAKAD_DEMO_SLUG` lain.
 

@@ -16,7 +16,7 @@
     </button>
     <div class="hidden items-center gap-2 text-sm text-base-content/60 sm:flex">
         <span class="icon-[lucide--calendar] size-4"></span>
-        {{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}
+        {{ \App\Support\WaktuSekolah::sekarang()->locale('id')->translatedFormat('l, d F Y') }}
     </div>
 
     <div class="ml-auto dropdown dropdown-end">
