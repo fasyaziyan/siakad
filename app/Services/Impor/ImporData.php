@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Comment\TextRun;
-use OpenSpout\Common\Entity\Row;
+use App\Support\BarisExcel;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
@@ -96,8 +96,8 @@ class ImporData
         $sheet->setName(self::JENIS[$jenis]);
         $sheet->setColumnWidthForRange(22, 1, count($kolom));
 
-        $writer->addRow(Row::fromValuesWithStyle(array_map(fn ($k) => $k[0], array_values($kolom)), $judul));
-        $kosong = Row::fromValuesWithStyle(array_fill(0, count($kolom), ''), $teks);
+        $writer->addRow(BarisExcel::dari(array_map(fn ($k) => $k[0], array_values($kolom)), $judul));
+        $kosong = BarisExcel::dari(array_fill(0, count($kolom), ''), $teks);
         for ($i = 0; $i < 300; $i++) {
             $writer->addRow($kosong);
         }
@@ -107,11 +107,11 @@ class ImporData
         $petunjuk->setColumnWidth(24, 1);
         $petunjuk->setColumnWidth(12, 2);
         $petunjuk->setColumnWidth(70, 3);
-        $writer->addRow(Row::fromValuesWithStyle(['Kolom', 'Wajib', 'Isi'], new Style(fontBold: true)));
+        $writer->addRow(BarisExcel::dari(['Kolom', 'Wajib', 'Isi'], new Style(fontBold: true)));
         foreach ($kolom as [$nama, $wajib, $contoh]) {
-            $writer->addRow(Row::fromValues([$nama, $wajib ? 'Ya' : 'Tidak', $contoh]));
+            $writer->addRow(BarisExcel::dari([$nama, $wajib ? 'Ya' : 'Tidak', $contoh]));
         }
-        $writer->addRow(Row::fromValues([]));
+        $writer->addRow(BarisExcel::dari([]));
         foreach ([
             'Isi data mulai baris 2 di sheet '.self::JENIS[$jenis].'. Jangan ubah judul kolom di baris 1.',
             'Satu baris untuk satu '.strtolower(self::JENIS[$jenis]).'. Baris yang kosong dilewati.',
@@ -119,7 +119,7 @@ class ImporData
             'Sebelum disimpan, siakad menampilkan pratinjau dan kesalahan per baris. Hanya baris tanpa kesalahan yang disimpan.',
             'Password akun dibuat acak dan bisa diunduh setelah impor. Akun wajib mengganti password saat login pertama.',
         ] as $baris) {
-            $writer->addRow(Row::fromValues([$baris]));
+            $writer->addRow(BarisExcel::dari([$baris]));
         }
         $writer->close();
     }
@@ -207,11 +207,11 @@ class ImporData
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setColumnWidthForRange(28, 1, 4);
         $judul = $jenis === 'siswa' ? ['Nama', 'Kelas', 'Login (NISN)', 'Password awal'] : ['Nama', 'Login (email)', 'Password awal'];
-        $writer->addRow(Row::fromValuesWithStyle($judul, new Style(fontBold: true)));
+        $writer->addRow(BarisExcel::dari($judul, new Style(fontBold: true)));
         $teks = new Style(format: '@');
         foreach ($akun as $a) {
             $isi = $jenis === 'siswa' ? [$a['nama'], $a['kelas'] ?? '', $a['login'], $a['password']] : [$a['nama'], $a['login'], $a['password']];
-            $writer->addRow(Row::fromValuesWithStyle($isi, $teks));
+            $writer->addRow(BarisExcel::dari($isi, $teks));
         }
         $writer->close();
     }

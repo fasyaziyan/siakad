@@ -15,7 +15,7 @@ use App\Support\NamaFilePdf;
 use App\Support\PengaturanRapor;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
-use OpenSpout\Common\Entity\Row;
+use App\Support\BarisExcel;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\Response;
@@ -155,13 +155,13 @@ class RaporKelas
         $sheet->setColumnWidth(14, 2);
         $sheet->setColumnWidth(30, 3);
 
-        $writer->addRow(Row::fromValuesWithStyle(['LEGER NILAI'], $tebal));
-        $writer->addRow(Row::fromValues(['Kelas', ($kelas->tingkat?->nama_tingkat).' - '.$kelas->nama_kelas]));
-        $writer->addRow(Row::fromValues(['Semester', trim($kurikulum?->tahun_ajaran.' '.$kurikulum?->semester)]));
-        $writer->addRow(Row::fromValues([]));
+        $writer->addRow(BarisExcel::dari(['LEGER NILAI'], $tebal));
+        $writer->addRow(BarisExcel::dari(['Kelas', ($kelas->tingkat?->nama_tingkat).' - '.$kelas->nama_kelas]));
+        $writer->addRow(BarisExcel::dari(['Semester', trim($kurikulum?->tahun_ajaran.' '.$kurikulum?->semester)]));
+        $writer->addRow(BarisExcel::dari([]));
 
         $kepala = array_merge(['No', 'NISN', 'Nama'], $mapel, ['Jumlah', 'Rata-rata'], $presensi ? ['Sakit', 'Izin', 'Tanpa Keterangan'] : []);
-        $writer->addRow(Row::fromValuesWithStyle($kepala, $judul));
+        $writer->addRow(BarisExcel::dari($kepala, $judul));
 
         foreach ($data as $i => [$s, $rapot]) {
             $nilaiMapel = $rapot->nilai->mapWithKeys(fn ($b) => [$b->nama_mapel => $b->nilai]);
@@ -178,7 +178,7 @@ class RaporKelas
                 $baris[] = (int) ($rapot->catatan?->izin ?? 0);
                 $baris[] = (int) ($rapot->catatan?->alpa ?? 0);
             }
-            $writer->addRow(Row::fromValues($baris));
+            $writer->addRow(BarisExcel::dari($baris));
         }
 
         $writer->close();
