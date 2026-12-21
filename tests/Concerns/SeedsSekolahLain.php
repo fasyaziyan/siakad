@@ -156,6 +156,10 @@ trait SeedsSekolahLain
             'id_orang_tua' => $this->bOrangTua, 'id_siswa' => self::B_SISWA, 'jenis' => 'rapor', 'kunci' => 'rapor:sekolah-lain',
             'judul' => 'Rapor Sekolah Lain sudah terbit', 'isi' => 'Notifikasi Sekolah Lain', 'tautan' => '/ortu', 'tampil_pada' => $now->copy()->subHour(),
         ]);
+        DB::table('push_ortu')->insert($b + [
+            'id_orang_tua' => $this->bOrangTua, 'endpoint' => 'https://push.example.com/sekolah-lain', 'endpoint_hash' => hash('sha256', 'https://push.example.com/sekolah-lain'),
+            'p256dh' => 'kunci-sekolah-lain', 'auth' => 'auth-sekolah-lain',
+        ]);
         DB::table('pembayaran_rincian')->insert($b + ['pembayaran_id' => $this->bPembayaran, 'tagihan_siswa_id' => $this->bTagihanSiswa, 'jumlah' => 50000]);
         $this->bTagihan = DB::table('tagihan')->insertGetId([
             'nomor' => 'INV-2026-9999', 'sekolah_id' => $this->sekolahB->id, 'nama_sekolah' => 'SMP Negeri 1 Contoh',

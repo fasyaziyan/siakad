@@ -430,7 +430,7 @@ class IsolasiSekolahTest extends TestCase
             ->sort()->values()->all();
 
         $this->assertSame($tabel, $model);
-        $this->assertCount(32, $tabel);
+        $this->assertCount(33, $tabel);
     }
 
     public function test_tanpa_sekolah_aktif_query_membaca_semua_sekolah(): void

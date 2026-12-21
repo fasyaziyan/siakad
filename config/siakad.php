@@ -268,6 +268,10 @@ return [
     | jam_pengingat: jam pengingat tagihan harian di zona waktu sekolah.
     | tunda_menit: jeda sebelum notifikasi rapor dan alpa tampil, supaya
     | penerbitan yang dibatalkan atau alpa yang salah klik bisa ditarik.
+    | push: notifikasi HP lewat web push (gratis, lewat layanan push bawaan
+    | browser), nyala kalau kunci VAPID diisi. Orang tua menyalakannya di
+    | halaman Notifikasi; di iPhone siakad harus ditambahkan ke Layar Utama
+    | dulu.
     | email_per_menit: batas email per menit untuk semua sekolah (batas
     | harian SMTP biasanya beberapa ratus).
     |
@@ -280,6 +284,14 @@ return [
         'simpan_hari' => (int) env('SIAKAD_NOTIFIKASI_SIMPAN_HARI', 180),
         // Jam pengingat tagihan harian, menurut zona waktu tiap sekolah.
         'jam_pengingat' => (int) env('SIAKAD_NOTIFIKASI_JAM', 7),
+        // Notifikasi HP (web push). Kunci VAPID dibuat dengan
+        // php artisan siakad:push-kunci; kosong berarti notifikasi HP mati.
+        'push' => [
+            'publik' => env('SIAKAD_PUSH_PUBLIK'),
+            'rahasia' => env('SIAKAD_PUSH_RAHASIA'),
+            'kontak' => env('SIAKAD_PUSH_KONTAK', env('SIAKAD_PRODUK_EMAIL') ? 'mailto:'.env('SIAKAD_PRODUK_EMAIL') : env('APP_URL')),
+            'per_menit' => (int) env('SIAKAD_PUSH_PER_MENIT', 200),
+        ],
     ],
 
 ];
