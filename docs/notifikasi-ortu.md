@@ -9,10 +9,16 @@ Orang tua diberi tahu kejadian penting tentang anaknya. Notifikasi selalu tampil
 | Jenis | Kapan | Isi |
 | --- | --- | --- |
 | Rapor terbit | Admin menerbitkan rapor satu kelas (Penerbitan Rapor) | Rapor anak semester itu sudah bisa dibuka, dengan tautan ke rapornya |
+| Alpa | Presensi harian anak disimpan dengan status A (modul presensi) | Anak tercatat tidak hadir tanpa keterangan pada hari itu, dan saran menghubungi wali kelas kalau keliru |
+| Tagihan | Tiap hari pukul 07.00 waktu sekolah (modul keuangan) | Satu notifikasi per anak berisi tagihan yang baru terbit, mulai berlaku bulan ini, jatuh tempo 3 hari lagi atau hari ini, atau lewat jatuh tempo 1, 7, 14 atau 30 hari, dengan sisa dan totalnya |
 
 Notifikasi rapor baru tampil dan dikirim **15 menit** setelah diterbitkan (`SIAKAD_NOTIFIKASI_TUNDA_MENIT`). Kalau penerbitan dibatalkan dalam jeda itu, notifikasinya ditarik dan orang tua tidak pernah melihatnya. Menerbitkan ulang kelas yang sama (misalnya mengganti tanggal rapor) tidak mengirim notifikasi kedua.
 
-Anak yang sudah lulus atau keluar tetap diberi tahu selama masa akses rapornya (lihat `docs/rapor.md`). Akun orang tua yang nonaktif tidak menerima notifikasi.
+Notifikasi alpa juga memakai jeda yang sama. Kalau guru mengubah alpa menjadi hadir, sakit atau izin, atau menghapus presensi hari itu, dalam jeda itu, notifikasinya ditarik. Setelah tampil, notifikasi tidak ditarik lagi; orang tua bisa melihat presensi terbaru di halaman anak. Presensi yang diisi belakangan untuk tanggal sebelum kemarin tidak dikabarkan, supaya orang tua tidak menerima kabar alpa minggu lalu.
+
+Pengingat tagihan dibuat oleh `php artisan siakad:pengingat-tagihan`, terjadwal tiap jam. Tiap sekolah diproses sekali sehari pada jam `SIAKAD_NOTIFIKASI_JAM` (bawaan 7) menurut zona waktu sekolah itu, jadi sekolah WITA dan WIT juga menerimanya pukul 07.00 waktu setempat. Tagihan lunas atau dibatalkan tidak diingatkan, dan tagihan tanpa jatuh tempo hanya diberitahukan saat terbit atau saat bulannya tiba. SPP yang diterbitkan untuk beberapa bulan sekaligus diberitahukan per bulan, pada tanggal 1. Untuk menjalankan sekarang (misalnya mencoba): `php artisan siakad:pengingat-tagihan --sekarang --sekolah=slug`. Menjalankan ulang di hari yang sama tidak mengirim dua kali.
+
+Untuk rapor, anak yang sudah lulus atau keluar tetap diberi tahu selama masa akses rapornya (lihat `docs/rapor.md`). Akun orang tua yang nonaktif tidak menerima notifikasi.
 
 ## Halaman orang tua
 
@@ -44,7 +50,7 @@ MAIL_FROM_NAME="Siakad"
 
 Email dikirim oleh `php artisan siakad:kirim-notifikasi`, terjadwal **tiap menit** lewat scheduler yang sudah ada (`schedule:run` di cron, lihat `docs/deploy.md`). Tidak perlu queue worker. Setiap menit paling banyak `SIAKAD_NOTIFIKASI_EMAIL_PER_MENIT` email untuk semua sekolah. Email yang gagal dicoba lagi menit berikutnya, sampai 3 kali, lalu ditandai gagal (tercatat juga di menu Error pengelola). Jumlah yang gagal dalam 7 hari terakhir tampil di Pengaturan → Modul.
 
-Isi email: judul, satu kalimat kabar, tombol ke halaman siakad, dan tautan ke pengaturan notifikasi. Nilai rapor tidak pernah ditulis di email.
+Isi email: judul, kabarnya (untuk tagihan: nama tagihan, sisa dan jatuh tempo), tombol ke halaman siakad, dan tautan ke pengaturan notifikasi. Nilai rapor tidak pernah ditulis di email.
 
 ## Data
 
@@ -58,7 +64,7 @@ Migration: `2027_01_14_000000_create_notifikasi_ortu` (tabel baru dan tiga kolom
 
 1. Backup database.
 2. `php artisan down`, `git pull`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
-3. Pastikan cron scheduler sudah jalan (`* * * * * php artisan schedule:run`).
+3. Pastikan cron scheduler sudah jalan (`* * * * * php artisan schedule:run`). Email dikirim tiap menit dan pengingat tagihan dicek tiap jam lewat scheduler itu.
 4. Kalau mau email: isi `MAIL_*` dan `SIAKAD_NOTIFIKASI_EMAIL=true` di `.env`, lalu `php artisan config:cache`. Coba dulu dengan satu akun orang tua milik sendiri.
 5. Nyalakan **Notifikasi orang tua** di Pengaturan → Modul sekolah yang mau memakainya.
 
