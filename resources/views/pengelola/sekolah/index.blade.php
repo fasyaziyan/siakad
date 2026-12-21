@@ -19,11 +19,33 @@
 </div>
 @endif
 
-<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+@if (! $luarAktif)
+<div role="alert" class="alert alert-info alert-soft mb-6">
+    <span class="icon-[lucide--cloud-off] size-5"></span>
+    <span>Backup hanya ada di server ini. Atur penyimpanan luar (SIAKAD_BACKUP_S3_*) supaya backup tetap ada kalau servernya rusak. Lihat docs/operasional.md.</span>
+</div>
+@elseif ($luar === null || ! $luar['berhasil'] || $luar['tanggal']->lt(now()->subHours(36)))
+<div role="alert" class="alert alert-error alert-soft mb-6">
+    <span class="icon-[lucide--cloud-alert] size-5"></span>
+    <span>
+        @if ($luar === null)
+        Belum ada salinan backup di penyimpanan luar.
+        @elseif (! $luar['berhasil'])
+        Salinan ke penyimpanan luar gagal {{ $luar['tanggal']->diffForHumans() }}: {{ $luar['pesan'] }}
+        @else
+        Salinan terakhir ke penyimpanan luar {{ $luar['tanggal']->diffForHumans() }}.
+        @endif
+        Cek dengan <span class="font-mono">php artisan siakad:backup-luar --uji</span>.
+    </span>
+</div>
+@endif
+
+<div class="mb-6 grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
     <x-stat label="Sekolah aktif" :nilai="$sekolah->where('aktif', true)->count().' dari '.$sekolah->count()" icon="icon-[lucide--school]" />
     <x-stat label="Siswa aktif" :nilai="$pemakaian->sum('siswa')" icon="icon-[lucide--users]" warna="bg-info/10 text-info" />
     <x-stat label="Guru" :nilai="$pemakaian->sum('guru')" icon="icon-[lucide--contact-round]" warna="bg-success/10 text-success" />
     <x-stat label="Backup terakhir" :nilai="$backup ? $backup['tanggal']->translatedFormat('j M H:i') : 'Belum ada'" icon="icon-[lucide--database-backup]" warna="bg-warning/10 text-warning" />
+    <x-stat label="Salinan luar" :nilai="! $luarAktif ? 'Belum diatur' : ($luar && $luar['berhasil'] ? $luar['tanggal']->translatedFormat('j M H:i') : ($luar ? 'Gagal' : 'Belum ada'))" icon="icon-[lucide--cloud-upload]" :warna="$luarAktif && $luar && $luar['berhasil'] ? 'bg-success/10 text-success' : 'bg-base-200 text-base-content/60'" />
     <a href="{{ route('pengelola.error') }}">
         <x-stat label="Error 24 jam" :nilai="$error" icon="icon-[lucide--bug]" :warna="$error ? 'bg-error/10 text-error' : 'bg-base-200 text-base-content/60'" />
     </a>
