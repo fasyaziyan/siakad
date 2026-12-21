@@ -183,6 +183,32 @@ class FotoPrivatTest extends TestCase
         File::deleteDirectory($salinan);
     }
 
+    public function test_pindah_gagal_kalau_foto_lama_tidak_bisa_dihapus(): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $this->markTestSkipped('root bisa menghapus file di folder read-only.');
+        }
+
+        file_put_contents($this->publicDir.'/img/siswa/1658029882.jpg', 'foto lama budi');
+        DB::table('siswa')->where('id_siswa', self::SISWA_1)->update(['foto' => '1658029882.jpg']);
+        // Seperti folder public/img milik root saat perintah dijalankan sebagai www-data.
+        chmod($this->publicDir.'/img/siswa', 0555);
+
+        try {
+            $this->artisan('siakad:pindah-foto')->assertFailed()
+                ->expectsOutputToContain('masih bisa dibuka tanpa login');
+        } finally {
+            chmod($this->publicDir.'/img/siswa', 0755);
+        }
+
+        $this->assertSame('foto lama budi', file_get_contents($this->folderFoto.'/siswa/1658029882.jpg'));
+        $this->assertFileExists($this->publicDir.'/img/siswa/1658029882.jpg');
+
+        // Setelah hak tulisnya dibetulkan, jalankan lagi: file lama terhapus.
+        $this->artisan('siakad:pindah-foto')->assertSuccessful();
+        $this->assertFileDoesNotExist($this->publicDir.'/img/siswa/1658029882.jpg');
+    }
+
     public function test_ganti_dan_hapus_foto_menghapus_file_lama(): void
     {
         $lama = $this->fotoBaru('guru', self::GURU_MAPEL, 'foto lama');

@@ -27,6 +27,7 @@ class PindahFotoCommand extends Command
     {
         $dari = rtrim((string) ($this->option('dari') ?: public_path('img')), '/');
         $hasil = [];
+        $gagal = false;
 
         foreach (FotoProfil::JENIS as $jenis) {
             $sumber = $dari.'/'.$jenis;
@@ -37,6 +38,7 @@ class PindahFotoCommand extends Command
             $pindah = 0;
             $sudahAda = 0;
             $tidakDipakai = [];
+            $gagalHapus = [];
 
             if (is_dir($sumber)) {
                 File::ensureDirectoryExists($tujuan, 0750);
@@ -58,8 +60,10 @@ class PindahFotoCommand extends Command
                         $pindah++;
                     }
 
-                    if (! $this->option('salin')) {
-                        File::delete($file->getPathname());
+                    // File::delete tidak melempar error kalau gagal (misalnya folder
+                    // lama milik root dan perintah dijalankan sebagai www-data).
+                    if (! $this->option('salin') && ! File::delete($file->getPathname())) {
+                        $gagalHapus[] = $nama;
                     }
                 }
             }
@@ -73,10 +77,20 @@ class PindahFotoCommand extends Command
             if ($hilang->isNotEmpty()) {
                 $this->warn("Foto {$jenis} yang tercatat di database tapi filenya tidak ada: ".$hilang->implode(', '));
             }
+            if ($gagalHapus !== []) {
+                $gagal = true;
+                $this->error("Foto {$jenis} sudah disalin tapi tidak bisa dihapus dari {$sumber}, jadi masih bisa dibuka tanpa login: ".implode(', ', $gagalHapus));
+            }
         }
 
         $this->table(['Jenis', 'Dipindah', 'Sudah ada', 'Tidak dipakai', 'File tidak ada'], $hasil);
         $this->info('Folder foto: '.FotoProfil::folder());
+
+        if ($gagal) {
+            $this->error("Beri user yang menjalankan perintah ini hak tulis ke {$dari} (misalnya sudo chown -R www-data:www-data {$dari}), lalu jalankan lagi.");
+
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }

@@ -2,13 +2,13 @@
 
 ## Scheduler
 
-Backup, jadwal input nilai dan pembersihan log berjalan dari scheduler Laravel. Di server harus ada satu baris cron (`crontab -e` sebagai user yang menjalankan aplikasi):
+Backup, jadwal input nilai dan pembersihan log berjalan dari scheduler Laravel. Di server harus ada satu baris cron di crontab user web server (`sudo crontab -u www-data -e` di Ubuntu), supaya backup dan log yang ditulis scheduler tidak dimiliki root (lihat deploy.md):
 
 ```
 * * * * * cd /path/ke/siakad && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Cek jadwalnya dengan `php artisan schedule:list`:
+Cek jadwalnya dengan `php artisan schedule:list --timezone=Asia/Jakarta`. Tanpa `--timezone`, kolom waktunya ditampilkan dalam UTC (backup tampil 19.00).
 
 Jam di tabel ini menurut `SIAKAD_ZONA_WAKTU` (bawaan `Asia/Jakarta`, WIB), bukan jam UTC server.
 
@@ -172,7 +172,7 @@ Di kode, pakai `App\Support\WaktuSekolah` (`hariIni()`, `sekarang()`, `tampil()`
 
 1. Backup database seperti biasa.
 2. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize:clear`, `php artisan up`.
-3. Cek `php artisan schedule:list`: backup tampil jam 02.00 Asia/Jakarta.
+3. Cek `php artisan schedule:list --timezone=Asia/Jakarta`: backup tampil jam 02.00.
 4. Sekolah di luar WIB: minta admin sekolahnya memilih WITA atau WIT di Identitas Sekolah.
 
 Mulai versi ini backup jalan jam 02.00 WIB (dulu 02.00 UTC, yaitu 09.00 WIB di jam sekolah).
