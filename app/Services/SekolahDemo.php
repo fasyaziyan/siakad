@@ -1,0 +1,275 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Guru;
+use App\Models\Kelas;
+use App\Models\Kurikulum;
+use App\Models\Mapel;
+use App\Models\MataPelajaran;
+use App\Models\Nilai;
+use App\Models\OrangTua;
+use App\Models\Pengumuman;
+use App\Models\Presensi;
+use App\Models\Rapot;
+use App\Models\RiwayatKelas;
+use App\Models\Sekolah;
+use App\Models\Siswa;
+use App\Models\Tingkat;
+use App\Support\ModulSekolah;
+use App\Support\Penilaian;
+use App\Support\SekolahAktif;
+use App\User;
+use Faker\Factory as Faker;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * Sekolah demo untuk presentasi ke calon sekolah: SMP Contoh dengan tiga
+ * kelas, sembilan guru, tiga puluh siswa (nama acak), nilai, presensi dua
+ * minggu, pengumuman dan akun orang tua, semua modul menyala.
+ *
+ * Akun demo tidak ditampilkan di mana pun; pengelola membagikannya sendiri.
+ * Sekolah demo ditandai pengaturan['demo'] = true, dan hanya sekolah dengan
+ * tanda itu yang boleh direset.
+ */
+class SekolahDemo
+{
+    public const SISWA_PER_KELAS = 10;
+
+    public function __construct(private readonly HapusDataSekolah $hapus)
+    {
+    }
+
+    public static function slug(): string
+    {
+        return strtolower((string) config('siakad.demo.slug', 'demo'));
+    }
+
+    /**
+     * Buat sekolah demo, atau kosongkan lalu isi ulang kalau sudah ada.
+     *
+     * @return array{sekolah: Sekolah, akun: list<array{peran: string, login: string, password: string, nama: string}>}
+     */
+    public function siapkan(string $password): array
+    {
+        $sekolah = Sekolah::where('slug', self::slug())->first();
+
+        if ($sekolah && ! ($sekolah->pengaturan['demo'] ?? false)) {
+            throw new RuntimeException('Sekolah dengan slug '.self::slug().' bukan sekolah demo. Datanya tidak akan dihapus. Pakai SIAKAD_DEMO_SLUG lain.');
+        }
+
+        if ($sekolah) {
+            $this->hapus->kosongkan($sekolah);
+            $sekolah->forceFill(['pengaturan' => ['demo' => true], 'aktif' => true, 'langganan_sampai' => null])->save();
+        } else {
+            $sekolah = new Sekolah([
+                'slug' => self::slug(),
+                'nama' => 'SMP Contoh Siakad',
+                'jenjang' => 'smp',
+                'naungan' => 'kemendikdasmen',
+                'aktif' => true,
+            ]);
+            $sekolah->pengaturan = ['demo' => true];
+            $sekolah->save();
+        }
+
+        $sekolah->fill([
+            'nama' => 'SMP Contoh Siakad',
+            'jenjang' => 'smp',
+            'naungan' => 'kemendikdasmen',
+            'yayasan' => null,
+            'email' => null,
+            'npsn' => '00000000',
+            'instansi_induk' => 'PEMERINTAH KABUPATEN CONTOH',
+            'alamat' => 'Jl. Pendidikan No. 1, Kota Contoh',
+            'telepon' => '(0354) 000000',
+            'kepala_sekolah' => 'Dra. Sri Wahyuni, M.Pd',
+            'nip_kepala_sekolah' => '196801011993032001',
+        ])->save();
+
+        $akun = DB::transaction(fn () => SekolahAktif::pakai($sekolah, fn () => $this->isi($sekolah, $password)));
+
+        return ['sekolah' => $sekolah->fresh(), 'akun' => $akun];
+    }
+
+    private function isi(Sekolah $sekolah, string $password): array
+    {
+        $faker = Faker::create('id_ID');
+        $faker->seed(2027);
+        $hash = Hash::make($password);
+        $hariIni = today();
+
+        // Semester berjalan: Juli sampai Desember Ganjil, Januari sampai Juni Genap.
+        $tahun = $hariIni->month >= 7 ? $hariIni->year : $hariIni->year - 1;
+        $kurikulum = new Kurikulum(['tahun_ajaran' => $tahun.'/'.($tahun + 1), 'semester' => $hariIni->month >= 7 ? 'Ganjil' : 'Genap']);
+        $kurikulum->id_kuri = (string) Str::ulid();
+        $kurikulum->save();
+
+        $persiapan = app(PersiapanSekolah::class);
+        $persiapan->buatTingkat($sekolah);
+        $persiapan->isiKatalog($sekolah);
+        Penilaian::simpan($sekolah, ['kriteria' => 75]);
+        ModulSekolah::simpan($sekolah, array_fill_keys(array_keys(ModulSekolah::MODUL), true));
+
+        $admin = new User;
+        $admin->name = 'Admin Demo';
+        $admin->email = 'admin@'.self::slug().'.siakad';
+        $admin->password = $hash;
+        $admin->harus_ganti_password = false;
+        $admin->save();
+
+        $guru = collect(range(1, 9))->map(function (int $i) use ($faker, $hash) {
+            $jk = $i % 2 ? 'Perempuan' : 'Laki-laki';
+            $g = new Guru([
+                'nip' => '1980'.str_pad((string) $i, 2, '0', STR_PAD_LEFT).'0'.'1200'.'5011'.str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+                'nama_guru' => $this->nama($faker, $jk).', S.Pd',
+                'jenis_kelamin' => $jk,
+                'tempat_lahir' => $faker->city(),
+                'tanggal_lahir' => $faker->dateTimeBetween('-55 years', '-28 years')->format('Y-m-d'),
+                'alamat' => $faker->streetAddress(),
+                'telepon' => '0812'.str_pad((string) (1000000 + $i), 8, '0', STR_PAD_LEFT),
+                'agama' => 'Islam',
+                'pendidikan' => 'S1',
+                'email' => 'guru'.$i.'@'.self::slug().'.siakad',
+                'password' => $hash,
+            ]);
+            $g->harus_ganti_password = false;
+            $g->save();
+
+            return $g;
+        });
+
+        $katalog = MataPelajaran::aktif()->orderBy('urutan')->take(8)->get();
+        $kelas = collect();
+        foreach (Tingkat::orderBy('nama_tingkat')->get()->sortBy(fn ($t) => match ($t->nama_tingkat) { 'VII' => 1, 'VIII' => 2, default => 3 })->values() as $i => $tingkat) {
+            $k = new Kelas(['nama_kelas' => 'A', 'id_tingkat' => $tingkat->id_tingkat, 'id_kuri' => $kurikulum->id_kuri, 'id_wali' => $guru[$i]->id_guru]);
+            $k->id_kelas = (string) Str::ulid();
+            $k->save();
+            $kelas->push($k);
+
+            foreach ($katalog as $j => $mp) {
+                Mapel::create([
+                    'nama_mapel' => $mp->nama,
+                    'id_mata_pelajaran' => $mp->id,
+                    'id_guru' => $guru[($i + $j) % $guru->count()]->id_guru,
+                    'id_kelas' => $k->id_kelas,
+                ]);
+            }
+        }
+
+        $nomor = 0;
+        $siswaPertama = null;
+        foreach ($kelas as $i => $k) {
+            for ($n = 1; $n <= self::SISWA_PER_KELAS; $n++) {
+                $nomor++;
+                $jk = $n % 2 ? 'Laki-laki' : 'Perempuan';
+                $nama = $this->nama($faker, $jk);
+                                $s = new Siswa([
+                    'nisn' => '00'.(7 + $i).str_pad((string) $nomor, 7, '0', STR_PAD_LEFT),
+                    'nis' => (string) (2400 + $nomor),
+                    'nama' => $nama,
+                    'jenis_kelamin' => $jk,
+                    'tempat_lahir' => $faker->city(),
+                    'tanggal_lahir' => Carbon::create($hariIni->year - 13 - $i, ($nomor % 12) + 1, ($nomor % 27) + 1)->toDateString(),
+                    'alamat' => $faker->streetAddress(),
+                    'telepon' => '-',
+                    'agama' => 'Islam',
+                    'nama_ayah' => $this->nama($faker, 'Laki-laki'),
+                    'nama_ibu' => $this->nama($faker, 'Perempuan'),
+                    'telepon_ortu' => '0813'.str_pad((string) (2000000 + $nomor), 8, '0', STR_PAD_LEFT),
+                    'id_kelas' => $k->id_kelas,
+                    'password' => $hash,
+                    'foto' => 'default.png',
+                ]);
+                $s->harus_ganti_password = false;
+                $s->save();
+                $siswaPertama ??= $s;
+                RiwayatKelas::catatSekarang($s);
+            }
+        }
+
+        // Nilai rapor dan catatan wali semester berjalan.
+        foreach (Siswa::with('kelas')->get() as $s) {
+            $idMapel = Mapel::where('id_kelas', $s->id_kelas)->pluck('id_mapel');
+            Nilai::siapkanBaris([$s->id_siswa], $idMapel, $kurikulum->id_kuri, $s->id_kelas);
+            Nilai::where('id_siswa', $s->id_siswa)->where('id_kuri', $kurikulum->id_kuri)->get()
+                ->each(fn ($baris) => $baris->forceFill(['nilai' => $faker->numberBetween(68, 96)])->save());
+            Rapot::firstOrCreate(['id_siswa' => $s->id_siswa, 'id_kelas' => $s->id_kelas, 'id_kuri' => $kurikulum->id_kuri])
+                ->forceFill(['keterangan' => $faker->randomElement([
+                    'Pertahankan semangat belajarmu.',
+                    'Tingkatkan lagi ketelitian dalam mengerjakan tugas.',
+                    'Aktif di kelas, terus kembangkan kemampuanmu.',
+                ])])->save();
+        }
+
+        // Presensi sepuluh hari sekolah terakhir.
+        $tanggal = collect();
+        for ($d = $hariIni->copy(); $tanggal->count() < 10; $d->subDay()) {
+            if (! $d->isWeekend()) {
+                $tanggal->push($d->copy());
+            }
+        }
+        foreach (Siswa::get() as $s) {
+            foreach ($tanggal as $t) {
+                $acak = $faker->numberBetween(1, 100);
+                Presensi::create([
+                    'id_siswa' => $s->id_siswa, 'id_kelas' => $s->id_kelas, 'id_kuri' => $kurikulum->id_kuri,
+                    'tanggal' => $t->toDateString(),
+                    'status' => $acak > 97 ? Presensi::ALPA : ($acak > 94 ? Presensi::SAKIT : ($acak > 91 ? Presensi::IZIN : Presensi::HADIR)),
+                    'oleh' => 'Wali kelas',
+                ]);
+            }
+        }
+
+        Pengumuman::create([
+            'judul' => 'Pembagian rapor semester',
+            'isi' => "Rapor dibagikan di kelas masing-masing.\nOrang tua atau wali diharapkan hadir.",
+            'untuk_guru' => true, 'untuk_siswa' => true, 'untuk_ortu' => true,
+            'tampil_mulai' => $hariIni->toDateString(), 'tanggal_kegiatan' => $hariIni->copy()->addDays(14)->toDateString(),
+            'penting' => true, 'oleh' => 'Admin Demo',
+        ]);
+        Pengumuman::create([
+            'judul' => 'Rapat guru',
+            'isi' => 'Rapat persiapan penilaian akhir semester di ruang guru.',
+            'untuk_guru' => true, 'untuk_siswa' => false, 'untuk_ortu' => false,
+            'tampil_mulai' => $hariIni->toDateString(), 'tanggal_kegiatan' => $hariIni->copy()->addDays(3)->toDateString(),
+            'penting' => false, 'oleh' => 'Admin Demo',
+        ]);
+
+        DB::table('jadwal')->insert([
+            'sekolah_id' => $sekolah->id,
+            'judul' => 'Pengisian nilai (demo)',
+            'keterangan' => 'Guru bisa mencoba mengisi nilai.',
+            'tanggal_mulai' => now()->subDay(),
+            'tanggal_selesai' => now()->addYear(),
+            'status' => 'Active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        app(AkunOrangTua::class)->buatDariSiswa();
+        OrangTua::query()->update(['password' => $hash, 'harus_ganti_password' => false]);
+
+        $wali = $guru[0];
+        $ortu = OrangTua::whereHas('anak', fn ($q) => $q->where('siswa.id_siswa', $siswaPertama->id_siswa))->first();
+
+        return [
+            ['peran' => 'Admin', 'login' => $admin->email, 'password' => $password, 'nama' => $admin->name],
+            ['peran' => 'Guru dan wali kelas VII A', 'login' => $wali->email, 'password' => $password, 'nama' => $wali->nama_guru],
+            ['peran' => 'Siswa (NISN)', 'login' => $siswaPertama->nisn, 'password' => $password, 'nama' => $siswaPertama->nama],
+            ['peran' => 'Orang tua (nomor HP)', 'login' => $ortu?->telepon ?? '-', 'password' => $password, 'nama' => $ortu?->nama ?? '-'],
+        ];
+    }
+
+    /** Nama tanpa gelar (Faker id_ID kadang menambah gelar seperti S.H.). */
+    private function nama(\Faker\Generator $faker, string $jk): string
+    {
+        $gender = $jk === 'Perempuan' ? 'female' : 'male';
+
+        return $faker->firstName($gender).' '.$faker->lastName($gender);
+    }
+}
