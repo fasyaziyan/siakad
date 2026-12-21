@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Services\PersiapanSekolah;
 use App\Services\PresensiHarian;
+use App\Services\RapotService;
 use App\Support\ModulSekolah;
 use App\Support\Penilaian;
 use App\Support\SekolahAktif;
@@ -128,40 +129,18 @@ class HomeController extends Controller
         return view('layout.login');
     }
 
-    public function index_siswa(){
-        $date = WaktuSekolah::sekarang();
-        $date = $date->format('d-M-Y');
+    /**
+     * Dashboard siswa: rapor terbit terakhir, kehadiran semester ini,
+     * pengumuman dan agenda. Nilai semester berjalan tidak ditampilkan
+     * sebelum rapornya diterbitkan sekolah.
+     */
+    public function index_siswa(RapotService $rapot){
+        $akun = Auth::guard('siswa')->user();
+        $id_kuri = Kelas::where('id_kelas', $akun->id_kelas)->value('id_kuri');
 
-        //List Nama Mapel
-        $id_kelas = Auth::guard('siswa')->user()->id_kelas;
-        $list_mapel = Mapel::where('id_kelas', $id_kelas)->get();
-        $mapel = [];
-        foreach ($list_mapel as $item => $value) {
-            $mapel[] = $value->nama_mapel;
-        }
-        $mapel = json_encode($mapel);
-
-        $id_kuri = Kelas::where('id_kelas', $id_kelas)->value('id_kuri');
-
-        // Total nilai per mapel kelas ini dalam satu query (dulu satu query per mapel).
-        $total_mapel = Nilai::where('id_kuri', $id_kuri)
-            ->where('id_kelas', $id_kelas)
-            ->whereIn('id_mapel', $list_mapel->pluck('id_mapel'))
-            ->groupBy('id_mapel')
-            ->selectRaw('id_mapel, SUM(nilai) as total')
-            ->toBase()
-            ->pluck('total', 'id_mapel');
-
-        $jumlah_siswa = Siswa::aktif()->where('id_kelas', $id_kelas)->count();
-        $nilai_rata = [];
-        foreach ($list_mapel as $value) {
-            $total = $total_mapel[$value->id_mapel] ?? null;
-            $nilai_rata[] = ($total === null ? 0 : $total + 0) / $jumlah_siswa;
-        }
-        $nilai_rata = json_encode($nilai_rata);
+        $raporTerakhir = $rapot->semesterTerbit($akun)->last();
 
         // Modul sekolah: kehadiran semester ini, pengumuman dan agenda.
-        $akun = Auth::guard('siswa')->user();
         $modul = ModulSekolah::untuk();
         $presensi = $modul->pakai('presensi') && $id_kuri !== null
             ? app(PresensiHarian::class)->jumlah($id_kuri, [$akun->id_siswa])[(string) $akun->id_siswa]
@@ -169,6 +148,6 @@ class HomeController extends Controller
         $pengumuman = $modul->pakai('pengumuman') ? Pengumuman::untukDibaca($akun, 5) : null;
         $agenda = $modul->pakai('pengumuman') ? Pengumuman::agenda($akun) : collect();
 
-        return view('dashboard2', compact('date', 'mapel', 'nilai_rata', 'presensi', 'pengumuman', 'agenda'));
+        return view('dashboard2', compact('raporTerakhir', 'presensi', 'pengumuman', 'agenda'));
     }
 }
