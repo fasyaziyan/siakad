@@ -141,7 +141,7 @@ class NotifikasiOrtuTest extends TestCase
         $ibu = $this->ortu();
 
         // Server tanpa email: isian email ditolak.
-        $this->actingAs($ibu, 'ortu')->get('/ortu/notifikasi')->assertSee('Sekolah belum menyediakan notifikasi lewat email');
+        $this->actingAs($ibu, 'ortu')->get('/ortu/notifikasi')->assertSee('Sekolah belum menyediakan notifikasi lewat HP atau email');
         $this->post('/ortu/notifikasi/pengaturan', ['jenis' => ['rapor' => 1], 'email' => 'ibu@example.com'])->assertSessionHasErrors('email');
 
         config(['siakad.notifikasi.email' => true]);
@@ -252,7 +252,7 @@ class NotifikasiOrtuTest extends TestCase
     {
         $this->nyalakan();
         $this->actingAs($this->admin, 'user')->get('/pengaturan-modul')->assertOk()
-            ->assertSee('Notifikasi orang tua')->assertSee('Email belum diaktifkan di server ini');
+            ->assertSee('Notifikasi orang tua')->assertSee('Email belum diaktifkan di server ini')->assertSee('Notifikasi HP belum diaktifkan');
 
         auth()->guard('user')->logout();
         $ibu = $this->ortu();

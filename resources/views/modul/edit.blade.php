@@ -21,14 +21,19 @@
                     @endif
                     @if ($kunci === 'notifikasi')
                     <span class="mt-1 block text-sm text-base-content/60">Butuh modul Akun orang tua.
+                        @if (\App\Support\PengirimPush::aktif())
+                        Notifikasi HP aktif: orang tua menyalakannya sendiri di halaman Notifikasi.
+                        @else
+                        Notifikasi HP belum diaktifkan di server ini.
+                        @endif
                         @if (config('siakad.notifikasi.email'))
                         Email aktif di server ini. Orang tua mengisi dan mengonfirmasi emailnya sendiri di halaman Notifikasi.
                         @else
-                        Email belum diaktifkan di server ini, jadi notifikasi hanya tampil di halaman orang tua.
+                        Email belum diaktifkan di server ini.
                         @endif
                     </span>
                     @if ($modul->pakai('notifikasi') && isset($ringkasanNotifikasi))
-                    <span class="mt-1 block text-sm text-base-content/60">{{ $ringkasanNotifikasi['email'] }} dari {{ $ringkasanNotifikasi['ortu'] }} orang tua aktif sudah mengonfirmasi email.@if ($ringkasanNotifikasi['gagal'] > 0) <span class="text-warning">{{ $ringkasanNotifikasi['gagal'] }} email gagal terkirim dalam 7 hari terakhir.</span>@endif</span>
+                    <span class="mt-1 block text-sm text-base-content/60">Dari {{ $ringkasanNotifikasi['ortu'] }} orang tua aktif, {{ $ringkasanNotifikasi['hp'] }} menyalakan notifikasi HP dan {{ $ringkasanNotifikasi['email'] }} sudah mengonfirmasi email.@if ($ringkasanNotifikasi['gagal'] > 0) <span class="text-warning">{{ $ringkasanNotifikasi['gagal'] }} email gagal terkirim dalam 7 hari terakhir.</span>@endif</span>
                     @endif
                     @endif
                 </span>

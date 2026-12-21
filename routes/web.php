@@ -163,8 +163,15 @@ Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->nam
         Route::post('/baca-semua', [NotifikasiOrtuController::class, 'bacaSemua'])->name('baca_semua');
         Route::post('/pengaturan', [NotifikasiOrtuController::class, 'simpan'])->name('simpan');
         Route::post('/kirim-ulang', [NotifikasiOrtuController::class, 'kirimUlang'])->middleware('throttle:3,10')->name('kirim_ulang');
+        Route::post('/push', [NotifikasiOrtuController::class, 'simpanPush'])->middleware('throttle:20,1')->name('push.simpan');
+        Route::post('/push/hapus', [NotifikasiOrtuController::class, 'hapusPush'])->name('push.hapus');
+        Route::post('/push/hapus-semua', [NotifikasiOrtuController::class, 'hapusSemuaPush'])->name('push.hapus_semua');
     });
 });
+
+// Manifest aplikasi web halaman orang tua (tanpa login, isinya hanya nama sekolah).
+Route::get('/ortu/manifest.webmanifest', [NotifikasiOrtuController::class, 'manifest'])
+    ->middleware(['modul:ortu', 'modul:notifikasi'])->name('ortu.manifest');
 
 // Tautan konfirmasi email notifikasi orang tua: tanpa login, cukup tanda
 // tangan tautan (dibuka dari aplikasi email, sering di browser lain).

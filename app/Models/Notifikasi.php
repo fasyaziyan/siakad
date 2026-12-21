@@ -27,7 +27,7 @@ class Notifikasi extends Model
     public const BATAS_COBA = 3;
 
     protected $fillable = [
-        'sekolah_id', 'id_orang_tua', 'id_siswa', 'jenis', 'kunci', 'judul', 'isi', 'tautan', 'tampil_pada', 'email_status',
+        'sekolah_id', 'id_orang_tua', 'id_siswa', 'jenis', 'kunci', 'judul', 'isi', 'tautan', 'tampil_pada', 'email_status', 'push_status',
     ];
 
     protected $casts = [
@@ -35,6 +35,8 @@ class Notifikasi extends Model
         'dibaca_pada' => 'datetime',
         'email_pada' => 'datetime',
         'email_coba' => 'integer',
+        'push_pada' => 'datetime',
+        'push_coba' => 'integer',
     ];
 
     public function orangTua()

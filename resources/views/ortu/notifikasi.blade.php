@@ -65,6 +65,28 @@
                     @endforeach
                 </div>
 
+                @if ($pushTersedia)
+                <div class="border-t border-base-300 pt-4" data-push-ortu data-kunci="{{ $kunciPush }}"
+                    data-simpan="{{ route('ortu.notifikasi.push.simpan') }}" data-hapus="{{ route('ortu.notifikasi.push.hapus') }}">
+                    <p class="mb-1 text-sm font-medium">Notifikasi di HP</p>
+                    <p class="mb-3 text-sm text-base-content/60" data-push-pesan>Memeriksa HP ini...</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" data-push-nyala hidden>
+                            <span class="icon-[lucide--bell-ring] size-4"></span> Nyalakan di HP ini
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-push-mati hidden>
+                            <span class="icon-[lucide--bell-off] size-4"></span> Matikan di HP ini
+                        </button>
+                    </div>
+                    <p class="mt-2 text-xs text-base-content/50">Di iPhone, tambahkan siakad ke Layar Utama dulu (tombol Bagikan, lalu Tambah ke Layar Utama), lalu buka dari ikon itu.</p>
+                    @if ($jumlahHp > 0)
+                    <p class="mt-2 text-xs text-base-content/50">Nyala di {{ $jumlahHp }} HP atau browser.
+                        <button type="submit" form="push-hapus-semua" class="link">Matikan di semua HP</button>
+                    </p>
+                    @endif
+                </div>
+                @endif
+
                 @if ($emailTersedia)
                 <div class="border-t border-base-300 pt-4">
                     <x-input label="Email (boleh kosong)" name="email" type="email" :value="old('email', $ortu->email)" placeholder="nama@gmail.com" inputmode="email"
@@ -85,8 +107,8 @@
                         Kirim juga ke email
                     </label>
                 </div>
-                @else
-                <p class="border-t border-base-300 pt-4 text-sm text-base-content/60">Notifikasi tampil di halaman ini. Sekolah belum menyediakan notifikasi lewat email.</p>
+                @elseif (! $pushTersedia)
+                <p class="border-t border-base-300 pt-4 text-sm text-base-content/60">Notifikasi tampil di halaman ini. Sekolah belum menyediakan notifikasi lewat HP atau email.</p>
                 @endif
             </div>
             <div class="mt-6 flex justify-end border-t border-base-300 pt-6">
@@ -94,6 +116,9 @@
             </div>
         </x-card>
     </form>
+    @if ($jumlahHp > 0)
+    <form id="push-hapus-semua" action="{{ route('ortu.notifikasi.push.hapus_semua') }}" method="post" class="hidden">@csrf</form>
+    @endif
     @if ($emailTersedia && $ortu->email && $ortu->email_terkonfirmasi_pada === null)
     <form id="kirim-ulang" action="{{ route('ortu.notifikasi.kirim_ulang') }}" method="post" class="hidden">@csrf</form>
     @endif
