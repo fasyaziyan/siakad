@@ -25,7 +25,7 @@ Jam di tabel ini menurut `SIAKAD_ZONA_WAKTU` (bawaan `Asia/Jakarta`, WIB), bukan
 `php artisan siakad:backup` membuat satu folder per hari di `storage/app/backup/YYYY-MM-DD/` (tanggal WIB) (atau `SIAKAD_BACKUP_FOLDER`):
 
 - `database.sql.gz`: salinan **seluruh database** dengan `mysqldump --single-transaction` (semua sekolah). Ini yang dipakai untuk memulihkan server.
-- `sekolah-{slug}.zip`: data tiap sekolah aktif dalam format ekspor data sekolah (CSV per tabel dan foto, lihat data-pribadi.md). Untuk mencari data satu sekolah atau menyerahkannya ke sekolah tanpa membuka seluruh dump.
+- `sekolah-{slug}.zip`: data tiap sekolah aktif dalam format ekspor data sekolah (CSV per tabel dan foto, lihat data-pribadi.md). Untuk mencari data satu sekolah tanpa membuka seluruh dump. NIK di sini tetap terenkripsi seperti di database, karena file ini disimpan berhari-hari di server. Untuk menyerahkan data ke sekolah dengan NIK yang bisa dibaca, pakai ekspor dari halaman pengelola atau `php artisan siakad:ekspor-sekolah`.
 
 Folder yang lebih tua dari `SIAKAD_BACKUP_HARI` hari (bawaan 14) dihapus setiap kali backup jalan. Kalau backup gagal (misalnya mysqldump tidak ada atau password salah), perintahnya keluar dengan status gagal dan errornya muncul di menu **Error** halaman pengelola. Halaman pengelola juga memberi peringatan kalau backup terakhir lebih dari 36 jam lalu.
 

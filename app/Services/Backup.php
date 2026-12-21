@@ -12,7 +12,8 @@ use Throwable;
 /**
  * Backup harian: satu folder per hari di storage/app/backup (atau
  * SIAKAD_BACKUP_FOLDER) berisi salinan seluruh database dan satu ZIP data
- * per sekolah aktif (format ekspor data sekolah). Folder yang lebih tua dari
+ * per sekolah aktif (format ekspor data sekolah, dengan NIK tetap
+ * terenkripsi seperti di database). Folder yang lebih tua dari
  * SIAKAD_BACKUP_HARI hari dihapus.
  *
  * Kalau penyimpanan luar diatur (SIAKAD_BACKUP_S3_BUCKET), folder hari ini
@@ -61,7 +62,8 @@ class Backup
         if ($sekolah) {
             foreach (Sekolah::where('aktif', true)->orderBy('id')->get() as $s) {
                 try {
-                    $file[] = $this->ekspor->buat($s, $folder.'/sekolah-'.$s->slug.'.zip');
+                    // NIK tetap terenkripsi: file ini disimpan berhari-hari di server.
+                    $file[] = $this->ekspor->buat($s, $folder.'/sekolah-'.$s->slug.'.zip', dekripsi: false);
                 } catch (Throwable $e) {
                     report($e);
                     $gagal[] = $s->slug.': '.$e->getMessage();
