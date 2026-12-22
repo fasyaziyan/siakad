@@ -65,7 +65,7 @@ class NonaktifMasterTest extends TestCase
         $this->actingAs($this->admin, 'user')->get('/kelas/edit/'.self::KELAS_KOSONG)->assertOk()->assertSee('Guru Baru');
         $this->actingAs($this->admin, 'user')->post('/kelas/update/'.self::KELAS_KOSONG, [
             'nama_kelas' => 'Z', 'id_wali' => self::GURU_BARU, 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM,
-        ])->assertSessionHasNoErrors();
+        ])->assertSessionHasNoErrors()->assertRedirect(route('kelas.index'));
 
         // Tapi guru nonaktif tidak bisa dipilih jadi wali kelas lain.
         $this->actingAs($this->admin, 'user')->post('/kelas/update/'.self::KELAS, [
