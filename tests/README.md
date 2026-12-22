@@ -44,6 +44,7 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | File | Isi |
 |---|---|
 | `AuthTest` | Login admin, guru, wali kelas dan siswa, password salah, tamu diarahkan ke login, logout |
+| `FormAdminTest` | Form admin: nama dan password wajib, password minimal 8 karakter, akun sendiri tidak bisa dihapus, admin lain bisa |
 | `HalamanTest` | Halaman utama tiap role terbuka (200), plus isi rapot siswa dan daftar siswa perlu perhatian |
 | `DataTablesTest` | Semua endpoint ajax DataTables membalas JSON dengan jumlah baris yang benar |
 | `CetakPdfTest` | 3 PDF: rapot oleh siswa, rapot oleh wali kelas, absensi kelas |
