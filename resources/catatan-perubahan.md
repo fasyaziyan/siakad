@@ -1,3 +1,17 @@
+## Versi 1.4.2
+
+Perbaikan kecil. Tidak ada migration.
+
+**Rapor**
+- Sekolah demo sekarang punya catatan wali dan jumlah sakit, izin dan alpa di semua rapor, jadi Penerbitan Rapor menunjukkan kelas yang lengkap. Penyebabnya: baris rapot yang baru dibuat tidak bisa langsung diubah lagi; sekarang bisa.
+
+**Jadwal input nilai**
+- Dashboard guru menampilkan jadwal sebagai "21 Desember 2026, 11.00", bukan angka mentah.
+- Jadwal sekolah demo dibuat dalam jam sekolah (WIB), seperti jadwal dari form.
+
+**Input nilai**
+- Tabel input nilai dengan tiga tujuan pembelajaran muat di layar laptop 1366 px, jadi kolom deskripsi tidak terpotong.
+
 ## Versi 1.4.1
 
 Perbaikan dari audit versi 1.4.0. Tidak ada migration.
