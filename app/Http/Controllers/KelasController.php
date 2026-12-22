@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HapusDataMaster;
 use App\Support\WaktuSekolah;
 
 use App\Http\Requests\UpdateKelasRequest;
@@ -21,6 +22,8 @@ use App\Support\IdMaster;
 
 class KelasController extends Controller
 {
+    use HapusDataMaster;
+
     public function index(Request $request)
     {
         if ($request->ajax()) {
@@ -116,9 +119,9 @@ class KelasController extends Controller
         return back()->with('status_master', $aktif ? 'Kelas diaktifkan lagi.' : 'Kelas dinonaktifkan.');
     }
 
-    public function destroy(Kelas $kelas){
-        $kelas -> delete();
-        return redirect()->back();
+    public function destroy(Request $request, Kelas $kelas){
+        return $this->hapusDataMaster($request, $kelas, trim("Kelas {$kelas->tingkat?->nama_tingkat} {$kelas->nama_kelas}"),
+            'Kalau kelas ini tidak dipakai lagi, nonaktifkan saja dari halaman ubah kelas.');
     }
 
     public function detail_kelas(Kelas $kelas){
