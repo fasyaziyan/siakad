@@ -7,18 +7,18 @@
         @csrf
         <x-card judul="Tambah jadwal">
             <div class="grid gap-x-6 md:grid-cols-2 2xl:grid-cols-1">
-            <x-input label="Judul" name="judul" penuh />
-            <x-textarea label="Keterangan" name="keterangan" rows="2" penuh />
-            <x-field label="Tanggal mulai">
+            <x-input label="Judul" name="judul" :value="old('judul')" penuh />
+            <x-textarea label="Keterangan" name="keterangan" rows="2" :value="old('keterangan')" penuh />
+            <x-field label="Tanggal mulai" name="tanggal_mulai">
                 <label class="input w-full">
                     <span class="icon-[lucide--calendar] size-4 opacity-50"></span>
-                    <input type="text" class="timepicker" name="tanggal_mulai" autocomplete="off">
+                    <input type="text" class="timepicker" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" autocomplete="off">
                 </label>
             </x-field>
-            <x-field label="Tanggal selesai">
+            <x-field label="Tanggal selesai" name="tanggal_selesai">
                 <label class="input w-full">
                     <span class="icon-[lucide--calendar] size-4 opacity-50"></span>
-                    <input type="text" class="timepicker" name="tanggal_selesai" autocomplete="off">
+                    <input type="text" class="timepicker" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" autocomplete="off">
                 </label>
             </x-field>
             </div>
@@ -89,7 +89,7 @@
                         if (row.status == 'Inactive') {
                             return `<div class="flex items-center justify-center gap-2">
                                         <span class="badge badge-warning badge-soft">Belum aktif</span>
-                                        <button type="button" class="btn btn-ghost btn-xs update" data-id="${row.id}" @if($jadwal == true) disabled title="Masih ada jadwal yang aktif" @endif>Ubah status</button>
+                                        <button type="button" class="btn btn-ghost btn-xs update" data-id="${row.id}" @if($jadwal->isNotEmpty()) disabled title="Masih ada jadwal yang aktif" @endif>Ubah status</button>
                                     </div>`;
                         }
                         return `<div class="flex items-center justify-center gap-2">

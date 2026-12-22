@@ -30,6 +30,12 @@ abstract class TestCase extends BaseTestCase
         $this->folderFoto = sys_get_temp_dir().'/siakad-foto-'.uniqid();
         config(['siakad.foto.folder' => $this->folderFoto]);
 
+        // Jam tes dibekukan pukul 10.00 WIB (03.00 UTC) hari ini, supaya
+        // tanggal UTC yang dipakai tes sama dengan tanggal sekolah. Tanpa ini
+        // tes yang memakai today() gagal kalau dijalankan pukul 17.00-24.00 UTC
+        // (sudah besok di WIB). Tes yang butuh jam lain memakai travelTo().
+        $this->travelTo(now()->utc()->setTime(3, 0));
+
         $this->seedSiakadData();
     }
 
