@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\KurikulumRequest;
 use App\Models\Kurikulum;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use App\Support\IdMaster;
 use App\Support\DataTablesSql;
 
 use Illuminate\Http\Request;
@@ -37,7 +37,7 @@ class KurikulumController extends Controller
 
     public function store(KurikulumRequest $request)
     {
-        $id = IdGenerator::generate(['table' => 'kurikulum', 'field' => 'id_kuri', 'length' => 10, 'prefix' =>'KRK-']);
+        $id = IdMaster::baru('kurikulum', 'id_kuri', 'KRK-', 6);
 
         $tahun_ajaran = $request->tahun_ajaran1.'/'.$request->tahun_ajaran2;
 

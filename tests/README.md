@@ -54,6 +54,7 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `FotoDanPasswordTest` | Input `oldfoto` tidak bisa menghapus file lain, `default.png` tidak ikut terhapus, password awal akun baru acak, perintah `siakad:password-default` |
 | `MigrasiTest` | Baseline membuat semua tabel, tidak mengubah tabel yang sudah ada dan tidak menghapus apa pun saat rollback; unique index menolak nilai dan rapot ganda; migration unique berhenti kalau masih ada baris ganda |
 | `BarisGandaTest` | Perintah `siakad:baris-ganda`: menampilkan baris ganda, `--hapus` menyisakan baris yang terakhir diubah dan menyimpan salinan JSON, bisa dibatalkan |
+| `FormDataMasterTest` | Form data master yang belum dites di file lain. Ubah guru, siswa, kelas, tingkat, mapel dan admin dikirim seperti browser (isian dari halamannya, yang `disabled` tidak ikut) dan ID-nya tidak berubah; tambah guru, kelas (lebih dari dua per tingkat, nama kembar ditolak), tingkat (pilihan menurut jenjang sekolah) dan kurikulum; isian yang ditolak; hapus kelas dan tingkat yang tidak dipakai, admin lain dan jadwal input nilai |
 | `RelasiModelTest` | Relasi `hasMany` di Guru, Kelas, Kurikulum dan Siswa (dulu salah ketik `hashMany`) |
 | `RiwayatRapotTest` | Rapot semester lalu tetap terbuka setelah siswa naik kelas atau kurikulum kelas diganti (siswa, wali kelas dan admin), header dan nama PDF memakai kelas dan semester rapot itu, membuka rapot lama tidak membuat baris kosong, semester lalu hanya bisa dilihat |
 | `RiwayatKelasTest` | Tabel `riwayat_kelas`, pencatatan otomatis saat siswa dibuat, pindah kelas atau kurikulum kelas diganti, dan perintah `siakad:riwayat` (laporan, isi, konflik, baris rapot kosong, aman dijalankan ulang) |
@@ -86,6 +87,5 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 
 Modul rapot lama (`RaportController`, `/rapot`, `/rapot/create*`, `/rapot/cetak`, `/rapot/nilaikurang`), `/coba`, `/mapel/json`, `/spp`, `/staff` dan `/users` sudah dihapus karena rusak dan tidak dipakai lagi. Rapot sekarang lewat menu nilai (admin), wali kelas dan siswa.
 
-- Form tambah/edit/hapus (guru, siswa, kelas, mapel, dst.) belum dites.
 - Hapus tingkat yang masih dipakai kelas ditolak database dan berakhir error 500 (belum diperbaiki).
 

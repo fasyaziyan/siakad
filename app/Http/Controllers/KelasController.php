@@ -18,7 +18,7 @@ use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use App\Support\DataTablesSql;
 use Illuminate\Support\Facades\DB;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use App\Support\IdMaster;
 
 class KelasController extends Controller
 {
@@ -56,7 +56,7 @@ class KelasController extends Controller
 
     public function store(StoreKelasRequest $request)
     {
-        $id = IdGenerator::generate(['table' => 'kelas', 'field' => 'id_kelas', 'length' => 10, 'prefix' =>'KLS-']);
+        $id = IdMaster::baru('kelas', 'id_kelas', 'KLS-', 6);
 
         $kelas = new Kelas;
         $kelas->id_kelas = $id;
@@ -84,7 +84,8 @@ class KelasController extends Controller
             return back()->withInput()->withErrors(['id_kuri' => 'Kelas ini sudah punya nilai di semester sekarang. Ganti semester lewat menu Semester (Tutup semester).']);
         }
 
-        $kelas -> id_kelas = $request->id_kelas;
+        // id_kelas tidak ikut diubah: kolomnya tidak dikirim form (disabled),
+        // dan mengganti kunci akan memutus siswa, mapel dan nilai yang memakainya.
         $kelas->id_wali = $request->id_wali;
         $kelas -> id_tingkat = $request->id_tingkat;
         $kelas -> nama_kelas = $request->nama_kelas;
