@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BisaNonaktif;
 use App\Models\Concerns\MilikSekolah;
+use App\Models\Concerns\PunyaPemakaian;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 
 class Guru extends Authenticatable
 {
-    use BisaNonaktif, MilikSekolah, HasFactory, Notifiable;
+    use BisaNonaktif, MilikSekolah, PunyaPemakaian, HasFactory, Notifiable;
     protected $table = 'guru';
 
     // ID internal: NIP lama untuk guru lama, ULID untuk guru baru. NIP sendiri
@@ -49,4 +50,16 @@ public function kelas(){
 public function detgurus(){
     return $this -> hasMany(Detail_guru::class, 'id_guru', 'id_guru');
 }
+
+    public static function kolomPemakaian(): array
+    {
+        return [
+            'mapel' => ['mapel', 'id_guru'],
+            'kelas sebagai wali' => ['kelas', 'id_wali'],
+            'riwayat wali kelas' => ['riwayat_kelas', 'id_wali'],
+            'ekstrakurikuler' => ['ekstrakurikuler', 'id_pembina'],
+            'kokurikuler' => ['kokurikuler', 'id_koordinator'],
+            'detail guru' => ['detail_guru', 'id_guru'],
+        ];
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HapusDataMaster;
 use App\Support\FotoProfil;
 
 use App\Http\Requests\UpdateGuruRequest;
@@ -21,6 +22,8 @@ use App\Support\PasswordAwal;
 
 class GuruController extends Controller
 {
+    use HapusDataMaster;
+
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
@@ -115,10 +118,10 @@ class GuruController extends Controller
         return back()->with('status_master', $aktif ? 'Guru diaktifkan lagi.' : 'Guru dinonaktifkan. Akunnya tidak bisa login lagi.');
     }
 
-    public function destroy(Guru $guru){
-        FotoProfil::hapus('guru', $guru->foto);
-        $guru->delete();
-        return redirect()->back();
+    public function destroy(Request $request, Guru $guru){
+        return $this->hapusDataMaster($request, $guru, "Guru {$guru->nama_guru}",
+            'Kalau guru ini tidak mengajar lagi, nonaktifkan saja dari halaman ubah guru.',
+            fn () => FotoProfil::hapus('guru', $guru->foto));
     }
     public function profile (Request $request){
         $guru = Auth::guard('guru')->user();

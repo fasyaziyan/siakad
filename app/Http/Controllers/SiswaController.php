@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HapusDataMaster;
 use App\Support\AksesLulus;
 use App\Support\FotoProfil;
 
@@ -25,6 +26,8 @@ use Yajra\DataTables\DataTables;
 
 class SiswaController extends Controller
 {
+    use HapusDataMaster;
+
     public function index(Request $request) {
         if ($request->ajax()) {
             return DataTablesSql::eloquent(
@@ -182,10 +185,10 @@ class SiswaController extends Controller
             ->where('id_kelas', '!=', $siswa->id_kelas)->get();
     }
 
-    public function destroy(Siswa $siswa){
-        FotoProfil::hapus('siswa', $siswa->foto);
-        $siswa->delete();
-        return redirect()->back();
+    public function destroy(Request $request, Siswa $siswa){
+        return $this->hapusDataMaster($request, $siswa, "Siswa {$siswa->nama}",
+            'Kalau siswa ini tidak bersekolah di sini lagi, catat lewat tombol Lulus/Keluar supaya rapornya tetap ada.',
+            fn () => FotoProfil::hapus('siswa', $siswa->foto));
     }
     public function profile (Request $request){
         $siswa = Auth::guard('siswa')->user();
