@@ -67,6 +67,9 @@ mencantumkan nama guru yang mencatat. Disimpan di
 
 - Orang tua (modul akun orang tua) melihat tagihan dan pembayaran anaknya di
   halaman anak, dengan sisa yang belum dibayar, dan bisa membuka kuitansinya.
+- Kalau modul **Notifikasi orang tua** nyala, orang tua mendapat pengingat
+  tagihan yang baru terbit, mendekati atau lewat jatuh tempo. Lihat
+  [notifikasi-ortu.md](notifikasi-ortu.md).
 - Siswa melihat hal yang sama di menu **Tagihan**.
 - Tagihan dan pembayaran yang dibatalkan tidak ditampilkan ke mereka, dan
   kuitansinya tidak bisa dibuka. Kuitansi siswa lain membalas 404.
@@ -114,4 +117,3 @@ Aturannya ada di `App\Services\KeuanganSiswa`.
 - Membayar tagihan langsung dari saldo tabungan.
 - Pembayaran online lewat payment gateway (QRIS atau virtual account), dengan
   uang masuk ke rekening sekolah sendiri.
-- Pengingat tagihan ke orang tua.
