@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\SekolahAktif;
+use App\Support\SidikSandi;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,13 +32,21 @@ class EnsureRole
                     abort(403, 'Akun ini terdaftar di sekolah lain.');
                 }
 
-                // Guru yang dinonaktifkan admin keluar dari sesinya.
-                if ($guard === 'guru' && ! Auth::guard($guard)->user()->aktif) {
+                // Guru atau orang tua yang dinonaktifkan admin, dan akun yang
+                // passwordnya diganti di tempat lain, keluar dari sesinya.
+                $akun = Auth::guard($guard)->user();
+                $pesan = match (true) {
+                    $guard === 'guru' && ! $akun->aktif => 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.',
+                    $guard === 'ortu' && ! $akun->aktif => 'Akun orang tua ini sudah dinonaktifkan. Hubungi admin sekolah.',
+                    ! SidikSandi::cocok($request, $guard, $akun) => 'Password akun ini sudah diganti. Silakan login lagi dengan password yang baru.',
+                    default => null,
+                };
+                if ($pesan !== null) {
                     Auth::guard($guard)->logout();
                     $request->session()->invalidate();
                     $request->session()->regenerateToken();
 
-                    return redirect('/')->with('nonaktif', 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.');
+                    return redirect('/')->with('nonaktif', $pesan);
                 }
 
                 Auth::shouldUse($guard);

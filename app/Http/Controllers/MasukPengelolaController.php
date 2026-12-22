@@ -46,6 +46,7 @@ class MasukPengelolaController extends Controller
         $request->session()->regenerateToken();
 
         Auth::guard('user')->login($admin);
+        \App\Support\SidikSandi::simpan($request, 'user', $admin);
         $request->session()->put(self::SESI, $log->getKey());
 
         return redirect('/dashboard');

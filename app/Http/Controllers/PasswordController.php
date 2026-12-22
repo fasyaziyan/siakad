@@ -50,6 +50,8 @@ class PasswordController extends Controller
         $akun->save();
 
         $request->session()->regenerate();
+        // Sesi ini tetap login; sesi lain akun ini keluar (EnsureRole).
+        \App\Support\SidikSandi::simpan($request, $guard, $akun);
 
         return redirect(LoginController::beranda($guard))->with('success', 'Password berhasil diganti.');
     }
