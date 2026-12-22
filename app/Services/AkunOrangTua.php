@@ -9,7 +9,7 @@ use App\Support\PasswordAwal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use OpenSpout\Common\Entity\Row;
+use App\Support\BarisExcel;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -103,10 +103,10 @@ class AkunOrangTua
         $writer = new Writer();
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setColumnWidthForRange(28, 1, 4);
-        $writer->addRow(Row::fromValuesWithStyle(['Nama', 'Anak', 'Login (nomor HP)', 'Password awal'], new Style(fontBold: true)));
+        $writer->addRow(BarisExcel::dari(['Nama', 'Anak', 'Login (nomor HP)', 'Password awal'], new Style(fontBold: true)));
         $teks = new Style(format: '@');
         foreach ($akun as $a) {
-            $writer->addRow(Row::fromValuesWithStyle([$a['nama'], $a['anak'], $a['login'], $a['password']], $teks));
+            $writer->addRow(BarisExcel::dari([$a['nama'], $a['anak'], $a['login'], $a['password']], $teks));
         }
         $writer->close();
     }
