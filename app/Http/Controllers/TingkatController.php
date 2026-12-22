@@ -50,7 +50,8 @@ class TingkatController extends Controller
     }
 
     public function update(TingkatRequest $request, Tingkat $tingkat){
-        $tingkat->id_tingkat = $request->id_tingkat;
+        // id_tingkat tidak ikut diubah: kolomnya tidak dikirim form (disabled),
+        // dan mengganti kunci akan memutus kelas yang memakainya.
         $tingkat->nama_tingkat = $request->nama_tingkat;
         $tingkat->update();
 

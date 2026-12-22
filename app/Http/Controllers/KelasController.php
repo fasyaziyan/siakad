@@ -81,7 +81,8 @@ class KelasController extends Controller
             return back()->withInput()->withErrors(['id_kuri' => 'Kelas ini sudah punya nilai di semester sekarang. Ganti semester lewat menu Semester (Tutup semester).']);
         }
 
-        $kelas -> id_kelas = $request->id_kelas;
+        // id_kelas tidak ikut diubah: kolomnya tidak dikirim form (disabled),
+        // dan mengganti kunci akan memutus siswa, mapel dan nilai yang memakainya.
         $kelas->id_wali = $request->id_wali;
         $kelas -> id_tingkat = $request->id_tingkat;
         $kelas -> nama_kelas = $request->nama_kelas;
