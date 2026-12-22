@@ -61,7 +61,7 @@ class HomeController extends Controller
         $date = WaktuSekolah::sekarang();
         $date = $date->format('d-M-Y');
 
-        $jadwal = Jadwal::where('status', 'Active')->get();
+        $jadwal = Jadwal::buka()->get();
 
         // Admin sekolah yang belum selesai disiapkan melihat kemajuannya.
         $persiapan = Auth::guard('user')->check() && SekolahAktif::get()

@@ -16,7 +16,7 @@ class EnsureJadwalAktif
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! Jadwal::where('status', 'Active')->exists()) {
+        if (! Jadwal::adaYangBuka()) {
             abort(403, 'Jadwal input nilai sedang ditutup.');
         }
 
