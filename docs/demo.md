@@ -8,6 +8,7 @@ Untuk presentasi ke calon sekolah: satu sekolah contoh, **SMP Contoh Siakad**, d
 - 9 guru, 3 kelas (VII A, VIII A, IX A) dengan wali kelas dan 8 mapel per kelas.
 - 30 siswa dengan nama acak (bukan data orang sungguhan), tiga tujuan pembelajaran per mapel dengan nilai per tujuan dan sumatif akhir semester, nilai akhir dan deskripsi yang terhitung otomatis, dan catatan wali.
 - Presensi 10 hari sekolah terakhir, 2 pengumuman, dan akun orang tua untuk semua siswa.
+- Tagihan SPP tiap bulan semester berjalan dan satu Uang Kegiatan. Sebagian besar siswa lunas; sisanya menjadi contoh tunggakan, cicilan, potongan beasiswa dan pembayaran yang dibatalkan. Siswa demo dan orang tuanya melihat SPP bulan ini belum dibayar.
 - Semua modul menyala dan jadwal input nilai aktif, jadi guru bisa mencoba mengisi nilai. Rapor VII A sudah diterbitkan, jadi siswa dan orang tua kelas itu bisa membukanya; VIII A dan IX A belum, supaya kamu bisa menunjukkan langkah Terbitkan di Penerbitan Rapor.
 - Langganan tanpa batas.
 

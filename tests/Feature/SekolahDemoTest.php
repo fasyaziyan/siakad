@@ -9,6 +9,7 @@ use App\Support\ModulSekolah;
 use App\Support\SekolahAktif;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Sekolah demo untuk presentasi: dibuat, bisa login, direset tanpa menyentuh sekolah lain. */
@@ -31,7 +32,7 @@ class SekolahDemoTest extends TestCase
 
     private function hitung(int $sekolahId): array
     {
-        return collect(['users', 'guru', 'siswa', 'kelas', 'mapel', 'detnilai', 'rapot', 'presensi', 'pengumuman', 'orang_tua', 'riwayat_kelas'])
+        return collect(['users', 'guru', 'siswa', 'kelas', 'mapel', 'detnilai', 'rapot', 'presensi', 'pengumuman', 'orang_tua', 'riwayat_kelas', 'jenis_tagihan'])
             ->mapWithKeys(fn ($t) => [$t => DB::table($t)->where('sekolah_id', $sekolahId)->count()])->all();
     }
 
@@ -54,7 +55,7 @@ class SekolahDemoTest extends TestCase
         $this->assertTrue(ModulSekolah::nyala('ortu', $demo) && ModulSekolah::nyala('presensi', $demo) && ModulSekolah::nyala('pengumuman', $demo));
 
         $n = $this->hitung($demo->id);
-        $this->assertSame(['users' => 1, 'guru' => 9, 'siswa' => 30, 'kelas' => 3, 'mapel' => 24, 'detnilai' => 240, 'rapot' => 30, 'presensi' => 300, 'pengumuman' => 2, 'orang_tua' => 30, 'riwayat_kelas' => 30], $n);
+        $this->assertSame(['users' => 1, 'guru' => 9, 'siswa' => 30, 'kelas' => 3, 'mapel' => 24, 'detnilai' => 240, 'rapot' => 30, 'presensi' => 300, 'pengumuman' => 2, 'orang_tua' => 30, 'riwayat_kelas' => 30, 'jenis_tagihan' => 2], $n);
 
         $this->masuk('admin@demo.siakad')->assertRedirect('/dashboard');
         $this->get(self::HOST_DEMO.'/dashboard')->assertOk()->assertSee('SMP Contoh Siakad');
@@ -97,6 +98,42 @@ class SekolahDemoTest extends TestCase
             ->assertSee('21 Desember 2026, 11.00')
             ->assertSee('22 Desember 2027, 11.00')
             ->assertDontSee('2026-12-21 11:00:00');
+    }
+
+    public static function hariIni(): array
+    {
+        return [
+            'akhir semester ganjil' => ['2026-12-22', 6],
+            'hari pertama semester ganjil' => ['2026-07-01', 1],
+            'awal semester genap' => ['2027-02-03', 2],
+        ];
+    }
+
+    #[DataProvider('hariIni')]
+    public function test_demo_berisi_tagihan_dan_pembayaran_spp(string $tanggal, int $bulan): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse($tanggal.' 04:00:00', 'UTC'));
+        $this->artisan('siakad:demo', ['--password' => 'demo-rahasia-1'])->assertSuccessful();
+        $demo = $this->demo();
+
+        $tagihan = DB::table('tagihan_siswa')->where('sekolah_id', $demo->id)->get();
+        $this->assertCount(30 * ($bulan + 1), $tagihan);
+        $this->assertTrue($tagihan->contains(fn ($t) => $t->potongan > 0));
+        $this->assertTrue($tagihan->contains(fn ($t) => $t->dibayar > 0 && $t->dibayar < $t->nominal - $t->potongan), 'ada cicilan');
+
+        $bayar = DB::table('pembayaran_siswa')->where('sekolah_id', $demo->id)->orderBy('nomor')->get();
+        $this->assertSame(1, $bayar->whereNotNull('dibatalkan_pada')->count());
+        $this->assertSame($bayar->pluck('tanggal')->sort()->values()->all(), $bayar->pluck('tanggal')->all(), 'nomor kuitansi urut tanggal');
+        $this->assertLessThanOrEqual($tanggal, substr($bayar->last()->tanggal, 0, 10), 'tidak ada pembayaran di masa depan');
+        $this->assertSame((int) $tagihan->sum('dibayar'), (int) $bayar->whereNull('dibatalkan_pada')->sum('total'));
+
+        // Laporan bulan ini langsung berisi, dan orang tua melihat SPP yang belum dibayar.
+        $this->masuk('admin@demo.siakad');
+        $this->get(self::HOST_DEMO.'/keuangan/pembayaran')->assertOk()->assertDontSee('Tidak ada pembayaran di tanggal itu.');
+        $this->masuk('081302000001');
+        $anak = DB::table('siswa')->where('sekolah_id', $demo->id)->orderBy('nisn')->value('id_siswa');
+        $this->get(self::HOST_DEMO.'/ortu/anak/'.$anak)->assertOk()->assertSee('Rp 150.000')->assertSee('SPP');
+        $this->assertSame(150000, (int) $tagihan->where('id_siswa', $anak)->sum(fn ($t) => $t->nominal - $t->potongan - $t->dibayar));
     }
 
     public function test_rapot_baru_bisa_langsung_diubah(): void
