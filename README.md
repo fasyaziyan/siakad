@@ -19,8 +19,8 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 - Product page for prospective schools on the main domain (`SIAKAD_HOST_PRODUK`), with screenshots from the demo school and a WhatsApp or email contact button, no prices. See [docs/halaman-produk.md](docs/halaman-produk.md).
 
 **Roles and access**
-- Separate logins and dashboards for **admin**, **teachers** and **students** (multi-guard authentication with role-based access).
-- One login form: students sign in with their NISN, teachers with NIP or email, admins with email; failed attempts are rate-limited. Everyone can change their own password, admins can issue a new one-time password, and accounts with an admin-issued password must change it on first login.
+- Separate logins and dashboards for **admin**, **teachers**, **students** and, when the school turns the module on, **parents** (multi-guard authentication with role-based access).
+- One login form: students sign in with their NISN, teachers with NIP or email, admins with email, parents with their phone number; failed attempts are rate-limited. Everyone can change their own password, admins can issue a new one-time password, and accounts with an admin-issued password must change it on first login.
 - Teachers, classes and subjects that are no longer used are deactivated instead of deleted, so old grades and report cards stay intact.
 - Homeroom teachers (wali kelas) get an extra view for their own class.
 
@@ -46,7 +46,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 ## Tech stack
 
-- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM, Livewire 4
+- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM
 - **Database:** MySQL
 - **Frontend:** Blade components, **Tailwind CSS 4** + **daisyUI 5**, Lucide icons, jQuery, DataTables (server-side via `yajra/laravel-datatables`), bundled with **Vite**
 - **PDF:** `barryvdh/laravel-dompdf`
