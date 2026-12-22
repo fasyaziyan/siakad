@@ -109,14 +109,14 @@
                         <th>Nama Siswa</th>
                         @if ($pakaiTujuan)
                         @foreach ($tujuan as $tp)
-                        <th class="w-28 text-center" title="{{ $tp->deskripsi }}">TP{{ $loop->iteration }}</th>
+                        <th class="w-24 text-center" title="{{ $tp->deskripsi }}">TP{{ $loop->iteration }}</th>
                         @endforeach
-                        <th class="w-28 text-center" title="Sumatif akhir semester">SAS</th>
+                        <th class="w-24 text-center" title="Sumatif akhir semester">SAS</th>
                         <th class="w-24 text-center">Nilai Akhir</th>
                         @else
                         <th class="w-40 text-center">Nilai Akhir</th>
                         @endif
-                        <th class="min-w-72">Deskripsi Capaian</th>
+                        <th class="min-w-64">Deskripsi Capaian</th>
                     </tr>
                 </thead>
                 <tbody>

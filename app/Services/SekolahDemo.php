@@ -21,6 +21,7 @@ use App\Models\TujuanPembelajaran;
 use App\Support\ModulSekolah;
 use App\Support\Penilaian;
 use App\Support\SekolahAktif;
+use App\Support\WaktuSekolah;
 use App\User;
 use Faker\Factory as Faker;
 use Illuminate\Support\Carbon;
@@ -122,7 +123,7 @@ class SekolahDemo
         $faker = Faker::create('id_ID');
         $faker->seed(2027);
         $hash = Hash::make($password);
-        $hariIni = \App\Support\WaktuSekolah::hariIni($sekolah)->toMutable();
+        $hariIni = WaktuSekolah::hariIni($sekolah)->toMutable();
 
         // Semester berjalan: Juli sampai Desember Ganjil, Januari sampai Juni Genap.
         $tahun = $hariIni->month >= 7 ? $hariIni->year : $hariIni->year - 1;
@@ -262,6 +263,11 @@ class SekolahDemo
                 ]);
             }
         }
+        // Jumlah sakit, izin dan alpa ke rapot, seperti saat wali menyimpan presensi.
+        $presensi = app(PresensiHarian::class);
+        foreach ($kelas as $k) {
+            $presensi->rekapKeRapot($k, Siswa::where('id_kelas', $k->id_kelas)->pluck('id_siswa')->map(fn ($id) => (string) $id)->all());
+        }
 
         Pengumuman::create([
             'judul' => 'Pembagian rapor semester',
@@ -282,8 +288,9 @@ class SekolahDemo
             'sekolah_id' => $sekolah->id,
             'judul' => 'Pengisian nilai (demo)',
             'keterangan' => 'Guru bisa mencoba mengisi nilai.',
-            'tanggal_mulai' => now()->subDay(),
-            'tanggal_selesai' => now()->addYear(),
+            // Jadwal disimpan dalam jam sekolah, seperti dari form jadwal.
+            'tanggal_mulai' => WaktuSekolah::sekarang($sekolah)->subDay()->format('Y-m-d H:i:s'),
+            'tanggal_selesai' => WaktuSekolah::sekarang($sekolah)->addYear()->format('Y-m-d H:i:s'),
             'status' => 'Active',
             'created_at' => now(),
             'updated_at' => now(),

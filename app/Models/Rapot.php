@@ -12,7 +12,6 @@ class Rapot extends Model
     protected $primaryKey = 'id';
     protected $table = 'rapot';
     protected $fillable = ['id_siswa', 'id_kuri', 'id_kelas', 'keterangan', 'sakit', 'izin', 'alpa', 'kkm'];
-    public $incrementing = false;
     public function siswa(){
         return $this -> belongsTo(Siswa::class, 'id_siswa');
     }

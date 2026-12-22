@@ -2,8 +2,9 @@
  * Form input nilai guru. Kelas nilai-kosong, nilai-kurang dan is-invalid
  * dipasang Blade (<x-input-nilai>) dan diperbarui resources/js/form-nilai.js.
  */
+/* Kotak nilai ramping supaya tiga TP, SAS dan deskripsi muat di layar laptop. */
 .tabel-nilai input[data-nilai] {
-    @apply text-center tabular-nums;
+    @apply w-20 text-center tabular-nums;
 }
 
 /* Belum dinilai. */
