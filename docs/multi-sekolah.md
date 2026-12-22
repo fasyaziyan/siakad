@@ -41,6 +41,7 @@ Admin sekolah mengatur nama, NPSN, jenjang, naungan, kop rapor dan kepala sekola
 - **Password baru dari admin:** di halaman ubah guru, siswa dan admin lain ada tombol **Buat password baru**. Password ditampilkan sekali. Akun baru dan akun yang passwordnya dibuat admin **wajib ganti password** saat login berikutnya (kolom `harus_ganti_password`); semua halaman lain diarahkan ke Ganti password. Akun yang sudah ada sebelum migration ini tidak dipaksa.
 - **Nonaktif:** guru, kelas dan mapel yang tidak dipakai lagi dinonaktifkan dari halaman ubahnya, bukan dihapus. Data nonaktif hilang dari pilihan form, daftar kerja dan angka dashboard; daftar admin bisa disaring Aktif/Nonaktif/Semua. Nilai dan rapor lama tetap utuh.
   - Guru nonaktif tidak bisa login, dan yang sedang login dikeluarkan. Guru yang masih jadi wali kelas aktif atau mengajar mapel aktif tidak bisa dinonaktifkan sebelum diganti.
+  - Akun orang tua yang dinonaktifkan juga langsung dikeluarkan dari sesinya. Akun apa pun yang passwordnya dibuat ulang admin (atau diganti pemiliknya dari perangkat lain) keluar dari sesi lamanya di request berikutnya dengan pesan untuk login lagi. Ganti password sendiri tidak mengeluarkan sesi yang dipakai saat itu.
   - Kelas yang masih punya siswa aktif tidak bisa dinonaktifkan.
   - Mapel nonaktif tidak muncul di daftar pelajaran guru, tidak bisa diisi nilainya, dan tidak ditambahkan ke rapor baru. Nilai yang sudah ada tetap tampil di rapor.
 

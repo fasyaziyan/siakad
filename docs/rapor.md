@@ -37,7 +37,7 @@ Rollback: `php artisan migrate:rollback --step=1` membuat tabel `kkm` lagi dari 
 
 ## Rincian penilaian, nilai akhir dan deskripsi capaian
 
-Bagian 2 tahap 3. Guru mapel mengisi nilai lebih rinci di halaman input nilai (`/rapot/mapel/{mapel}`), selama jadwal input nilai aktif.
+Bagian 2 tahap 3. Guru mapel mengisi nilai lebih rinci di halaman input nilai (`/rapot/mapel/{mapel}`), selama jadwal input nilai aktif. Jadwal terbuka sendiri saat tanggal mulainya tiba dan tertutup setelah tanggal selesai; admin bisa membukanya lebih awal atau menutupnya di halaman Jadwal Input Nilai.
 
 - **Tujuan pembelajaran (TP)**: kartu di atas tabel nilai. Guru menambah TP satu per satu (paling banyak 12 per mapel per semester, 500 huruf), mengubah teksnya, atau menghapusnya. TP milik satu mapel kelas di semester berjalan; semester baru mulai tanpa TP.
 - **Tanpa TP**, cara lama tetap: guru mengisi nilai akhir langsung, ditambah kolom deskripsi capaian.
