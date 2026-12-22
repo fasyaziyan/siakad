@@ -18,6 +18,8 @@ GitHub Actions (`.github/workflows/tests.yml`) menjalankan semua tes otomatis di
 
 Halaman dites tanpa membaca manifest Vite (`withoutVite()` di `tests/TestCase.php`), kecuali di `AsetViteTest`.
 
+Jam tes dibekukan pukul 10.00 WIB (03.00 UTC) hari ini di `tests/TestCase.php`, supaya `today()` di tes sama dengan tanggal sekolah kapan pun tes dijalankan. Tes yang butuh jam lain memakai `travelTo()`.
+
 Siswa dan guru contoh punya ID internal (`SISWA_1`, `GURU_WALI`, ...) yang sengaja berbeda dari NISN/NIP-nya (`NISN_1`, `NIP_WALI`, ...), supaya kode yang memakai NISN sebagai kunci ketahuan. Data contoh milik satu sekolah, MTs Al Fajar Kandat (slug `mtsalfajar`), yang juga jadi sekolah aktif selama tes dan sekolah yang dibuka request ke `localhost`. Insert lewat `DB::table()` di tes mengisi `'sekolah_id' => $this->sekolahId()` sendiri. Tes multi sekolah menambah sekolah kedua lewat `tests/Concerns/SeedsSekolahLain.php` (`smpn1.siakad.test`).
 
 Setiap tes mulai dari database kosong yang dibuat di `tests/Concerns/BuildsSiakadSchema.php`, lalu diisi data contoh dari `tests/Concerns/SeedsSiakadData.php`:
