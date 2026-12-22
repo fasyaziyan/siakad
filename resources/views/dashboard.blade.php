@@ -23,7 +23,8 @@
         <div>
             <h3 class="font-semibold">{{ $data->judul }}</h3>
             <p class="text-sm">{{ $data->keterangan }}</p>
-            <p class="mt-1 text-sm">Tanggal mulai: <b>{{ $data->tanggal_mulai }}</b> &middot; Tanggal selesai: <b>{{ $data->tanggal_selesai }}</b></p>
+            {{-- Tanggal jadwal disimpan dalam jam sekolah, jadi cukup diformat. --}}
+            <p class="mt-1 text-sm">Dibuka <b>{{ \Illuminate\Support\Carbon::parse($data->tanggal_mulai)->locale('id')->translatedFormat('j F Y, H.i') }}</b> sampai <b>{{ \Illuminate\Support\Carbon::parse($data->tanggal_selesai)->locale('id')->translatedFormat('j F Y, H.i') }}</b></p>
         </div>
     </div>
     @endforeach
