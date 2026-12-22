@@ -4,11 +4,12 @@ namespace App\Models;
 
 use App\Models\Concerns\BisaNonaktif;
 use App\Models\Concerns\MilikSekolah;
+use App\Models\Concerns\PunyaPemakaian;
 use Illuminate\Database\Eloquent\Model;
 
 class Kelas extends Model
 {
-    use BisaNonaktif, MilikSekolah;
+    use BisaNonaktif, MilikSekolah, PunyaPemakaian;
 
     protected $table = 'kelas';
 
@@ -56,4 +57,20 @@ class Kelas extends Model
         return $this -> belongsTo(Kurikulum::class, 'id_kuri' );
     }
 
+    public static function kolomPemakaian(): array
+    {
+        return [
+            'siswa' => ['siswa', 'id_kelas'],
+            'mapel' => ['mapel', 'id_kelas'],
+            'nilai' => ['detnilai', 'id_kelas'],
+            'rapot' => ['rapot', 'id_kelas'],
+            'riwayat kelas siswa' => ['riwayat_kelas', 'id_kelas'],
+            'presensi' => ['presensi', 'id_kelas'],
+            'penerbitan rapor' => ['penerbitan_rapor', 'id_kelas'],
+            'kokurikuler' => ['kokurikuler_kelas', 'id_kelas'],
+            'tagihan' => ['tagihan_siswa', 'id_kelas'],
+            'pengumuman' => ['pengumuman', 'id_kelas'],
+            'detail kelas' => ['detail_kelas', 'id_kelas'],
+        ];
+    }
 }
