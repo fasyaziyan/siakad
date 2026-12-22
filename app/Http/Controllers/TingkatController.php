@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TingkatRequest;
 use App\Models\Tingkat;
 use App\Support\DataTablesSql;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use App\Support\IdMaster;
+use App\Support\KatalogMapel;
+use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
 
 class TingkatController extends Controller
@@ -25,17 +27,19 @@ class TingkatController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $tingkat = Tingkat::count();
-        return view('tingkat.index', compact('tingkat'));
+        $pilihan = $this->pilihan();
+
+        return view('tingkat.index', compact('pilihan'));
     }
 
     public function create(){
-        $tingkat = Tingkat::get();
-        return view('tingkat.create', compact('tingkat'));
+        $pilihan = $this->pilihan();
+
+        return view('tingkat.create', compact('pilihan'));
     }
 
     public function store(TingkatRequest $request){
-        $id = IdGenerator::generate(['table' => 'tingkat', 'field' => 'id_tingkat', 'length' => 8, 'prefix' =>'TKT-']);
+        $id = IdMaster::baru('tingkat', 'id_tingkat', 'TKT-', 4);
 
         $tingkat = new Tingkat;
         $tingkat->id_tingkat = $id;
@@ -46,7 +50,9 @@ class TingkatController extends Controller
     }
 
     public function edit(Request $request, Tingkat $tingkat){
-        return view('tingkat.edit', compact('tingkat'));
+        $pilihan = $this->pilihan($tingkat);
+
+        return view('tingkat.edit', compact('tingkat', 'pilihan'));
     }
 
     public function update(TingkatRequest $request, Tingkat $tingkat){
@@ -56,6 +62,23 @@ class TingkatController extends Controller
         $tingkat->update();
 
         return redirect()->route('tingkat.index')->with('edit', 'Data Berhasil Diubah');
+    }
+
+    /**
+     * Tingkat menurut jenjang sekolah yang belum dibuat. Saat mengubah, nama
+     * tingkat itu sendiri ikut, juga kalau di luar jenjang (data lama).
+     *
+     * @return list<string>
+     */
+    private function pilihan(?Tingkat $tingkat = null): array
+    {
+        $dipakai = Tingkat::when($tingkat, fn ($q) => $q->whereKeyNot($tingkat->id_tingkat))->pluck('nama_tingkat')->all();
+        $semua = KatalogMapel::tingkat(SekolahAktif::get()->jenjang);
+        if ($tingkat && ! in_array($tingkat->nama_tingkat, $semua, true)) {
+            array_unshift($semua, $tingkat->nama_tingkat);
+        }
+
+        return array_values(array_diff($semua, $dipakai));
     }
 
     public function destroy(Tingkat $tingkat){

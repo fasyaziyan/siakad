@@ -54,14 +54,6 @@ class FormDataMasterTest extends TestCase
         ]);
     }
 
-    /** ID kelas, tingkat dan kurikulum baru dibuat paket yang membaca information_schema. */
-    private function butuhMysql(): void
-    {
-        if (DB::getDriverName() === 'sqlite') {
-            $this->markTestSkipped('Hanya di MySQL/MariaDB (ID baru dibuat dari information_schema).');
-        }
-    }
-
     /**
      * Isian yang akan dikirim browser dari form di halaman $halaman yang
      * menuju $tujuan.
@@ -190,8 +182,6 @@ class FormDataMasterTest extends TestCase
 
     public function test_tambah_kelas(): void
     {
-        $this->butuhMysql();
-
         $this->admin()->post('/kelas', $this->formKelas())
             ->assertSessionHasNoErrors()->assertRedirect('/kelas')->assertSessionHas('simpan');
 
@@ -199,13 +189,28 @@ class FormDataMasterTest extends TestCase
         $this->assertSame(2, Kelas::count());
     }
 
-    public function test_tambah_kelas_ketiga_di_tingkat_yang_sama_ditolak(): void
+    public function test_satu_tingkat_boleh_lebih_dari_dua_kelas(): void
+    {
+        foreach (['B', 'C', 'D'] as $nama) {
+            $this->admin()->post('/kelas', $this->formKelas(['nama_kelas' => $nama]))->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(4, Kelas::where('id_tingkat', self::TINGKAT)->count());
+    }
+
+    public function test_nama_kelas_aktif_yang_sama_di_satu_tingkat_ditolak(): void
     {
         $this->buatKelasBaru();
 
-        $this->admin()->post('/kelas', $this->formKelas(['nama_kelas' => 'C']))
-            ->assertSessionHasErrors(['id_tingkat' => 'Tingkat Sudah Mencapai 2 Kelas']);
+        $this->admin()->post('/kelas', $this->formKelas())
+            ->assertSessionHasErrors(['nama_kelas' => 'Kelas dengan nama ini sudah ada di tingkat itu.']);
         $this->assertSame(2, Kelas::count());
+
+        // Tingkat lain, atau kelas lama yang sudah nonaktif, tidak menghalangi.
+        $this->admin()->post('/kelas', $this->formKelas(['id_tingkat' => self::TINGKAT_BARU]))->assertSessionHasNoErrors();
+        DB::table('kelas')->where('id_kelas', self::KELAS_BARU)->update(['aktif' => false]);
+        $this->admin()->post('/kelas', $this->formKelas())->assertSessionHasNoErrors();
+        $this->assertSame(4, Kelas::count());
     }
 
     public function test_hapus_kelas_yang_tidak_dipakai(): void
@@ -222,8 +227,6 @@ class FormDataMasterTest extends TestCase
 
     public function test_tambah_tingkat(): void
     {
-        $this->butuhMysql();
-
         $this->admin()->post('/tingkat', ['nama_tingkat' => 'IX'])
             ->assertSessionHasNoErrors()->assertRedirect('/tingkat')->assertSessionHas('simpan');
 
@@ -231,14 +234,51 @@ class FormDataMasterTest extends TestCase
         $this->assertSame(3, Tingkat::count());
     }
 
-    public function test_nama_tingkat_selain_vii_viii_ix_ditolak(): void
+    public function test_nama_tingkat_di_luar_jenjang_atau_sudah_ada_ditolak(): void
     {
         foreach (['/tingkat', '/tingkat/update/'.self::TINGKAT] as $url) {
-            $this->admin()->post($url, ['nama_tingkat' => 'Tujuh'])
-                ->assertSessionHasErrors(['nama_tingkat' => 'Nama Tingkat harus VII / VIII / IX']);
+            foreach (['Tujuh', 'X'] as $nama) {
+                $this->admin()->post($url, ['nama_tingkat' => $nama])
+                    ->assertSessionHasErrors(['nama_tingkat' => 'Tingkat harus salah satu dari VII, VIII, IX.']);
+            }
+            $this->admin()->post($url, ['nama_tingkat' => 'VIII'])
+                ->assertSessionHasErrors(['nama_tingkat' => 'Tingkat ini sudah ada.']);
         }
 
         $this->assertSame(['VII', 'VIII'], Tingkat::orderBy('id_tingkat')->pluck('nama_tingkat')->all());
+    }
+
+    public static function tingkatPerJenjang(): array
+    {
+        return [
+            'sd' => ['sd', ['I', 'II', 'III', 'IV', 'V', 'VI']],
+            'sma' => ['sma', ['X', 'XI', 'XII']],
+            'smk' => ['smk', ['X', 'XI', 'XII']],
+        ];
+    }
+
+    #[DataProvider('tingkatPerJenjang')]
+    public function test_pilihan_tingkat_mengikuti_jenjang_sekolah(string $jenjang, array $tingkat): void
+    {
+        DB::table('sekolah')->where('id', $this->sekolahId())->update(['jenjang' => $jenjang]);
+
+        foreach ($tingkat as $nama) {
+            $this->admin()->get('/tingkat/create')->assertOk()->assertSee('<option value="'.$nama.'"', false)
+                ->assertDontSee('<option value="IX"', false);
+            $this->admin()->post('/tingkat', ['nama_tingkat' => $nama])->assertSessionHasNoErrors();
+        }
+
+        // Semua tingkat jenjang ini sudah ada: tidak ada lagi yang bisa ditambah.
+        $this->admin()->get('/tingkat')->assertOk()->assertDontSee('Tambah Tingkat');
+
+        // Tingkat lama di luar jenjang tetap bisa disimpan dengan namanya sendiri.
+        $this->admin()->get('/tingkat/edit/'.self::TINGKAT)->assertOk()->assertSee('<option value="VII"', false);
+        $this->admin()->post('/tingkat/update/'.self::TINGKAT, ['nama_tingkat' => 'VII'])->assertSessionHasNoErrors();
+    }
+
+    public function test_tombol_tambah_tingkat_tampil_selama_masih_ada_yang_kurang(): void
+    {
+        $this->admin()->get('/tingkat')->assertOk()->assertSee('Tambah Tingkat');
     }
 
     public function test_hapus_tingkat_yang_tidak_dipakai(): void
@@ -253,8 +293,6 @@ class FormDataMasterTest extends TestCase
 
     public function test_tambah_kurikulum(): void
     {
-        $this->butuhMysql();
-
         $this->admin()->post('/kurikulum', ['tahun_ajaran1' => '2027', 'tahun_ajaran2' => '2028', 'semester' => 'Ganjil'])
             ->assertSessionHasNoErrors()->assertRedirect('/kurikulum')->assertSessionHas('simpan');
 

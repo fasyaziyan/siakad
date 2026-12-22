@@ -2,11 +2,7 @@
 @section('title', 'Siakad | Tingkat')
 @section('content')
 <x-page-header judul="Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Data master', 'Tingkat']">
-    @if($tingkat)
-    <a class="btn btn-primary tingkat" href="#">
-        <span class="icon-[lucide--plus] size-4"></span> Tambah Tingkat
-    </a>
-    @else
+    @if ($pilihan !== [])
     <a class="btn btn-primary create" href="{{ route('tingkat.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Tingkat
     </a>
@@ -65,15 +61,6 @@
         });
     });
 
-</script>
-<script type="module">
-    $(document).on('click', '.tingkat', function () {
-        Swal.fire({
-            icon: 'error',
-            title: 'Tingkat sudah lengkap',
-            text: 'Hanya dapat menambahkan data 3 tingkat.',
-        })
-    });
 </script>
 <x-flash />
 @endsection

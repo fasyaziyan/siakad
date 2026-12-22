@@ -17,7 +17,7 @@ use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use App\Support\DataTablesSql;
 use Illuminate\Support\Facades\DB;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use App\Support\IdMaster;
 
 class KelasController extends Controller
 {
@@ -53,7 +53,7 @@ class KelasController extends Controller
 
     public function store(StoreKelasRequest $request)
     {
-        $id = IdGenerator::generate(['table' => 'kelas', 'field' => 'id_kelas', 'length' => 10, 'prefix' =>'KLS-']);
+        $id = IdMaster::baru('kelas', 'id_kelas', 'KLS-', 6);
 
         $kelas = new Kelas;
         $kelas->id_kelas = $id;
