@@ -6,6 +6,7 @@
         <span class="icon-[lucide--plus] size-4"></span> Tambah Kelas
     </a>
 </x-page-header>
+@include('partials.gagal')
 <x-card judul="Data Kelas">
     <x-slot:aksi>
         <label class="flex items-center gap-2 text-sm text-base-content/70" for="filter_status">Tampilkan</label>
