@@ -66,7 +66,7 @@ class WaliController extends Controller
     public function detail_rapot (Request $request, RapotService $rapot, Siswa $siswa){
         $this->authorize('wali', $siswa);
         $rapot->siapkanBaris($siswa);
-        $jadwal = Jadwal::where('status', 'Active')->get();
+        $jadwal = Jadwal::buka()->get();
         $daftar_semester = $rapot->daftarSemester($siswa);
         return view('wali.detail_rapot', $rapot->semester($siswa, $this->semesterDipilih($request))->toView()
             + compact('siswa', 'jadwal', 'daftar_semester'));
