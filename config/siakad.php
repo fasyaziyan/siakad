@@ -158,7 +158,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Tampil di footer dan halaman Catatan Perubahan. Naikkan setiap rilis dan
-    | tulis perubahannya di docs/catatan-perubahan.md.
+    | tulis perubahannya di resources/catatan-perubahan.md.
     |
     */
 

@@ -5,7 +5,7 @@ Siakad dipakai banyak sekolah dalam **satu aplikasi dan satu database**. Setiap 
 ## Cara kerjanya
 
 - **Tabel `sekolah`**: identitas tiap sekolah (nama, NPSN, jenjang, naungan, kop dan penanda tangan rapor) dan alamat yang membukanya (`slug` untuk subdomain, atau `domain` sendiri).
-- **`sekolah_id` di 16 tabel**: `users`, `guru`, `siswa`, `kurikulum`, `tingkat`, `kelas`, `mapel`, `mata_pelajaran`, `detail_kelas`, `detail_guru`, `kkm`, `rapot`, `detnilai`, `jadwal`, `riwayat_kelas`, `log_kunci_rapot`. Kolomnya wajib diisi dan foreign key ke `sekolah`.
+- **`sekolah_id` di semua tabel data sekolah** (daftarnya di `App\Support\TabelSekolah`). Kolomnya wajib diisi dan foreign key ke `sekolah`. Dua tabel penghubung, `orang_tua_siswa` dan `kokurikuler_kelas`, ikut sekolah tabel induknya.
 - **Sekolah dari alamat** (`App\Http\Middleware\TentukanSekolah`, jalan sebelum login dan route model binding):
   1. subdomain `{slug}.{SIAKAD_DOMAIN}`, misalnya `mtsalfajar.siakad.id`;
   2. domain sekolah sendiri (kolom `sekolah.domain`);
@@ -16,7 +16,7 @@ Siakad dipakai banyak sekolah dalam **satu aplikasi dan satu database**. Setiap 
 - **Saringan otomatis** (`App\Models\Concerns\MilikSekolah`): semua query model, termasuk login, route model binding dan relasi, hanya membaca data sekolah yang dibuka. Data sekolah lain jadi 404. Baris baru otomatis mendapat `sekolah_id` sekolah itu.
 - **Form** hanya menerima kelas, guru, tingkat dan semester milik sekolah itu (`SekolahAktif::exists()`).
 - **Email login** admin dan guru unik per sekolah, jadi sekolah lain boleh memakai email yang sama.
-- **KKM dan jadwal input nilai** per sekolah.
+- **Kriteria penilaian, jadwal input nilai, modul dan bentuk rapor** per sekolah. Lihat [rapor.md](rapor.md) dan [pemakaian-harian.md](pemakaian-harian.md).
 - **Perintah artisan** (`siakad:kunci-rapot`, `siakad:riwayat`, `update:status`, ...) jalan tanpa sekolah aktif dan memproses semua sekolah. Baris baru mendapat `sekolah_id` dari siswa, kelas atau mapel yang ditunjuk.
 
 Kode baru yang memakai `DB::table()` atau `DB::select()` **tidak** disaring otomatis. Pakai model, atau tambahkan `where('sekolah_id', SekolahAktif::id())` sendiri, lalu tambah kasusnya di `tests/Feature/IsolasiSekolahTest.php`.
@@ -125,7 +125,3 @@ Ada lima migration: `2026_12_24_000000_create_sekolah_dan_sekolah_id`, `2026_12_
    Password admin ditampilkan sekali. Sekolahnya terbuka di `smpn1contoh.siakad.id`. Admin sekolah itu lalu mengisi Identitas Sekolah, tingkat, kurikulum, guru, kelas, mapel dan siswa seperti biasa.
 
 Sekolah yang punya domain sendiri: isi **Domain sendiri** di halaman pengelola (misalnya `siakad.smpn1contoh.sch.id`) dan arahkan DNS-nya ke server.
-
-## Belum ada (tahap 1 berikutnya)
-
-- Pengaturan modul, komponen dan template rapor per sekolah.
