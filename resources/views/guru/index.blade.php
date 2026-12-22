@@ -6,6 +6,7 @@
         <span class="icon-[lucide--plus] size-4"></span> Tambah Guru
     </a>
 </x-page-header>
+@include('partials.gagal')
 <x-card judul="Data Guru" :keterangan="$kurang ? 'Sebagian data guru aktif belum lengkap. Pilih di Data untuk melihat siapa saja.' : null">
     <x-slot:aksi>
         @if ($kurang)
