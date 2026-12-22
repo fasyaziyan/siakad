@@ -75,6 +75,47 @@ class SekolahDemoTest extends TestCase
         $this->get(self::HOST_DEMO.'/rapot/mapel/'.$mapel->id_mapel)->assertOk();
     }
 
+    public function test_rapor_demo_lengkap_dan_jadwal_input_dalam_jam_sekolah(): void
+    {
+        // 04.00 UTC = 11.00 WIB.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-22 04:00:00', 'UTC'));
+        $this->artisan('siakad:demo', ['--password' => 'demo-rahasia-1'])->assertSuccessful();
+        $demo = $this->demo();
+
+        // Catatan wali dan jumlah ketidakhadiran terisi di semua rapot, jadi
+        // Penerbitan Rapor menunjukkan kelas yang lengkap.
+        $rapot = DB::table('rapot')->where('sekolah_id', $demo->id)->get();
+        $this->assertCount(30, $rapot);
+        $this->assertTrue($rapot->every(fn ($r) => trim((string) $r->keterangan) !== '' && $r->sakit !== null && $r->izin !== null && $r->alpa !== null));
+
+        // Jadwal input nilai disimpan dalam jam sekolah, seperti dari form jadwal.
+        $jadwal = DB::table('jadwal')->where('sekolah_id', $demo->id)->first();
+        $this->assertSame('2026-12-21 11:00:00', $jadwal->tanggal_mulai);
+
+        $this->masuk('guru1@demo.siakad');
+        $this->get(self::HOST_DEMO.'/dashboard')->assertOk()
+            ->assertSee('21 Desember 2026, 11.00')
+            ->assertSee('22 Desember 2027, 11.00')
+            ->assertDontSee('2026-12-21 11:00:00');
+    }
+
+    public function test_rapot_baru_bisa_langsung_diubah(): void
+    {
+        $this->artisan('siakad:demo', ['--password' => 'demo-rahasia-1'])->assertSuccessful();
+        $demo = $this->demo();
+
+        SekolahAktif::pakai($demo, function () {
+            $siswa = Siswa::first();
+            \App\Models\Rapot::where('id_siswa', $siswa->id_siswa)->delete();
+
+            $rapot = \App\Models\Rapot::firstOrCreate(['id_siswa' => $siswa->id_siswa, 'id_kelas' => $siswa->id_kelas, 'id_kuri' => $siswa->kelas->id_kuri]);
+            $this->assertNotNull($rapot->getKey());
+            $rapot->forceFill(['keterangan' => 'Catatan baru'])->save();
+
+            $this->assertSame('Catatan baru', \App\Models\Rapot::where('id_siswa', $siswa->id_siswa)->value('keterangan'));
+        });
+    }
+
     public function test_reset_mengembalikan_data_demo_tanpa_menyentuh_sekolah_lain(): void
     {
         $this->artisan('siakad:demo', ['--password' => 'demo-rahasia-1'])->assertSuccessful();
