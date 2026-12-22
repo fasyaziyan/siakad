@@ -1,3 +1,26 @@
+## Versi 1.4.1
+
+Perbaikan dari audit versi 1.4.0. Tidak ada migration.
+
+**Keuangan dan tabungan**
+- Jumlah rupiah dengan sen nol, misalnya "150.000,00", sekarang terbaca Rp 150.000. Dulu terbaca Rp 15.000.000. Isian dengan sen selain nol atau titik ribuan yang salah tempat ditolak dan diminta diisi ulang.
+- Pengingat tagihan untuk orang tua menghitung "Total yang belum dibayar" dari semua tagihan yang sudah berlaku, termasuk tunggakan lama yang hari itu tidak disebut.
+
+**Guru**
+- Daftar siswa perlu perhatian di dashboard guru hanya untuk kelas yang dia walikan (semua mapel) atau ajar (mapelnya saja). Guru lain tidak bisa membuka kelas itu.
+
+**Jadwal input nilai**
+- Form tambah jadwal diperiksa: judul dan tanggal wajib, tanggal selesai harus setelah tanggal mulai.
+- Input nilai terbuka sendiri saat tanggal mulai tiba dan tertutup setelah tanggal selesai, tidak menunggu cron.
+- Admin bisa membuka jadwal lebih awal lagi. Dulu tombol Ubah status untuk jadwal yang belum aktif selalu nonaktif.
+
+**Akun dan sesi**
+- Akun orang tua yang dinonaktifkan langsung keluar dari sesinya.
+- Akun yang passwordnya dibuat ulang admin, atau diganti dari perangkat lain, keluar dari sesi lamanya dan diminta login lagi.
+
+**Ekspor Excel**
+- Nama yang diawali tanda "=" di leger dan daftar password tetap ditulis sebagai teks, tidak lagi jadi rumus Excel.
+
 ## Versi 1.4.0
 
 **Notifikasi orang tua (modul baru)**
