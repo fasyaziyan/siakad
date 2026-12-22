@@ -338,28 +338,42 @@ class NilaiController extends Controller
                     ->rawColumns(['action'])
                     ->make(true);
         }
-        $jadwal = Jadwal::where('status', 'Active')->get();
+        $jadwal = Jadwal::buka()->get();
         return view('admin_new.jadwal', compact('jadwal'));
     }
 
     public function store_jadwal (Request $request) {
+        $data = $request->validate([
+            'judul' => 'required|string|max:100',
+            'keterangan' => 'nullable|string|max:255',
+            'tanggal_mulai' => 'required|date',
+            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
+        ], [
+            'judul.required' => 'Judul jadwal wajib diisi.',
+            'judul.max' => 'Judul paling banyak 100 karakter.',
+            'keterangan.max' => 'Keterangan paling banyak 255 karakter.',
+            'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
+            'tanggal_mulai.date' => 'Tanggal mulai tidak dikenal.',
+            'tanggal_selesai.required' => 'Tanggal selesai wajib diisi.',
+            'tanggal_selesai.date' => 'Tanggal selesai tidak dikenal.',
+            'tanggal_selesai.after' => 'Tanggal selesai harus setelah tanggal mulai.',
+        ]);
+
+        // Simpan dalam satu format (jam sekolah), apa pun format isian pemilih tanggal.
         $jadwal = new Jadwal;
-        $jadwal->judul = $request->judul;
-        $jadwal->keterangan = $request->keterangan;
-        $jadwal->tanggal_mulai = $request->tanggal_mulai;
-        $jadwal->tanggal_selesai = $request->tanggal_selesai;
-        $jadwal->status = 'Inactive';
+        $jadwal->judul = $data['judul'];
+        $jadwal->keterangan = $data['keterangan'] ?? null;
+        $jadwal->tanggal_mulai = Carbon::parse($data['tanggal_mulai'])->format('Y-m-d H:i:s');
+        $jadwal->tanggal_selesai = Carbon::parse($data['tanggal_selesai'])->format('Y-m-d H:i:s');
+        $jadwal->status = Jadwal::BELUM;
         $jadwal->save();
-        
+
         return redirect()->route('nilai.jadwal')->with('success', 'Jadwal berhasil ditambahkan');
     }
 
+    /** Buka lebih awal (belum aktif jadi aktif) atau tutup (aktif jadi selesai). */
     public function update_jadwal (Jadwal $jadwal){
-        if ($jadwal->status == 'Inactive') {
-            $jadwal->status = 'Active';
-        } else {
-            $jadwal->status = 'Disabled';
-        }
+        $jadwal->status = $jadwal->status === Jadwal::BELUM ? Jadwal::AKTIF : Jadwal::SELESAI;
         $jadwal->update();
 
         return ;
