@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\Guru;
+use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Mapel;
 use App\Models\MataPelajaran;
 use App\Models\Nilai;
 use App\Models\OrangTua;
+use App\Models\PembayaranSiswa;
 use App\Models\Pengumuman;
 use App\Models\PenerbitanRapor;
 use App\Models\Presensi;
@@ -16,6 +18,7 @@ use App\Models\Rapot;
 use App\Models\RiwayatKelas;
 use App\Models\Sekolah;
 use App\Models\Siswa;
+use App\Models\TagihanSiswa;
 use App\Models\Tingkat;
 use App\Models\TujuanPembelajaran;
 use App\Support\ModulSekolah;
@@ -23,6 +26,7 @@ use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
 use App\User;
+use Carbon\CarbonImmutable;
 use Faker\Factory as Faker;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +37,8 @@ use RuntimeException;
 /**
  * Sekolah demo untuk presentasi ke calon sekolah: SMP Contoh dengan tiga
  * kelas, sembilan guru, tiga puluh siswa (nama acak), nilai, presensi dua
- * minggu, pengumuman dan akun orang tua, semua modul menyala.
+ * minggu, tagihan dan pembayaran SPP, pengumuman dan akun orang tua, semua
+ * modul menyala.
  *
  * Akun demo tidak ditampilkan di mana pun; pengelola membagikannya sendiri.
  * Sekolah demo ditandai pengaturan['demo'] = true, dan hanya sekolah dengan
@@ -300,6 +305,8 @@ class SekolahDemo
         // bisa membukanya; VIII A dan IX A untuk mencoba langkah terbitkan.
         PenerbitanRapor::create(['id_kelas' => $kelas[0]->id_kelas, 'id_kuri' => $kurikulum->id_kuri, 'tanggal' => $hariIni->toDateString(), 'oleh' => 'Admin Demo']);
 
+        $this->isiKeuangan($siswaPertama, CarbonImmutable::parse($hariIni->toDateString()));
+
         app(AkunOrangTua::class)->buatDariSiswa();
         OrangTua::query()->update(['password' => $hash, 'harus_ganti_password' => false]);
 
@@ -312,6 +319,70 @@ class SekolahDemo
             ['peran' => 'Siswa (NISN)', 'login' => $siswaPertama->nisn, 'password' => $password, 'nama' => $siswaPertama->nama],
             ['peran' => 'Orang tua (nomor HP)', 'login' => $ortu?->telepon ?? '-', 'password' => $password, 'nama' => $ortu?->nama ?? '-'],
         ];
+    }
+
+    /**
+     * SPP tiap bulan semester berjalan dan satu tagihan sekali bayar, dengan
+     * pembayarannya. Sebagian besar siswa lunas; sisanya memberi contoh
+     * tunggakan, cicilan, potongan dan pembayaran yang dibatalkan. Siswa demo
+     * belum membayar bulan ini, supaya halaman orang tuanya berisi tagihan.
+     */
+    private function isiKeuangan(Siswa $siswaDemo, CarbonImmutable $hariIni): void
+    {
+        $keuangan = app(KeuanganSiswa::class);
+        $oleh = 'Admin Demo';
+        $awal = $hariIni->setDate($hariIni->year, $hariIni->month >= 7 ? 7 : 1, 1);
+        $bulan = [];
+        for ($b = $awal; $b->lte($hariIni); $b = $b->addMonth()) {
+            $bulan[] = $b;
+        }
+
+        $spp = JenisTagihan::create(['nama' => 'SPP', 'periode' => JenisTagihan::BULANAN, 'nominal' => 150000, 'aktif' => true]);
+        $kegiatan = JenisTagihan::create(['nama' => 'Uang Kegiatan', 'periode' => JenisTagihan::SEKALI, 'nominal' => 200000, 'aktif' => true]);
+        $siswa = Siswa::with('kelas.tingkat')->orderBy('nisn')->get();
+        $keuangan->terbitkan($spp, $siswa, 150000, $bulan, jatuhTempoHari: 10, oleh: $oleh);
+        $keuangan->terbitkan($kegiatan, $siswa, 200000, jatuhTempo: $awal->addDays(19)->toDateString(), oleh: $oleh);
+
+        // Pembayaran dikumpulkan dulu lalu dicatat urut tanggal, supaya nomor
+        // kuitansinya juga urut.
+        $rencana = [];
+        $jumlahBulan = count($bulan);
+        foreach ($siswa as $i => $s) {
+            $pola = $s->is($siswaDemo) ? 'bulan_ini' : match ($i % 10) {
+                6 => 'potongan',
+                7 => 'bulan_ini',
+                8 => 'menunggak',
+                9 => 'cicil',
+                default => 'lunas',
+            };
+            foreach (TagihanSiswa::where('id_siswa', $s->id_siswa)->orderBy('id')->get() as $t) {
+                if ($pola === 'potongan' && $t->bulan) {
+                    $keuangan->ubahPotongan($t, 75000, 'Beasiswa prestasi');
+                    $t->refresh();
+                }
+                $ke = $t->bulan ? $t->bulan->month - $awal->month + 1 : 0;
+                $dibayar = match (true) {
+                    $pola === 'bulan_ini' && $ke >= $jumlahBulan,
+                    $pola === 'menunggak' && $ke >= $jumlahBulan - 1 => 0,
+                    $pola === 'cicil' && $ke === 0 => 100000,
+                    default => $t->sisa(),
+                };
+                if ($dibayar > 0) {
+                    $tanggal = ($t->bulan ? CarbonImmutable::parse($t->bulan->toDateString()) : $awal)->addDays(1 + $i % 9);
+                    $rencana[] = [$tanggal->min($hariIni)->toDateString(), $s, $t, $dibayar, array_keys(PembayaranSiswa::CARA)[$i % 3]];
+                }
+            }
+        }
+        usort($rencana, fn (array $a, array $b) => $a[0] <=> $b[0]);
+
+        foreach ($rencana as $n => [$tanggal, $s, $t, $dibayar, $cara]) {
+            if ($n === count($rencana) - 1) {
+                $salah = $keuangan->bayar($s, [$t->id => $dibayar], $tanggal, $cara, null, $oleh);
+                $keuangan->batalkanPembayaran($salah, 'Salah pilih cara bayar', $oleh);
+                $cara = PembayaranSiswa::TRANSFER;
+            }
+            $keuangan->bayar($s, [$t->id => $dibayar], $tanggal, $cara, null, $oleh);
+        }
     }
 
     /** Nama tanpa gelar (Faker id_ID kadang menambah gelar seperti S.H.). */
