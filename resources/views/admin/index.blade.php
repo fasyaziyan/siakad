@@ -6,6 +6,7 @@
         <span class="icon-[lucide--plus] size-4"></span> Tambah Admin
     </a>
 </x-page-header>
+@include('partials.gagal')
 <x-card judul="Data Admin">
     <table class="table" id="table">
         <thead>
