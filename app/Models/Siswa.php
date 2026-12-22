@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\MilikSekolah;
+use App\Models\Concerns\PunyaPemakaian;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Siswa extends Authenticatable
 {
-    use MilikSekolah, Notifiable;
+    use MilikSekolah, PunyaPemakaian, Notifiable;
     protected $table = 'siswa';
 
     // ID internal: NISN lama untuk siswa lama, ULID untuk siswa baru. NISN
@@ -148,5 +149,27 @@ class Siswa extends Authenticatable
     }
     public function kelas(){
         return $this -> belongsTo(Kelas::class, 'id_kelas');
+    }
+
+    /**
+     * Riwayat kelas dan tautan orang tua tidak dihitung: keduanya ikut dihapus
+     * bersama siswanya (lihat booted()). Notifikasi terhapus sendiri setelah
+     * 180 hari.
+     */
+    public static function kolomPemakaian(): array
+    {
+        return [
+            'nilai' => ['detnilai', 'id_siswa'],
+            'rapot' => ['rapot', 'id_siswa'],
+            'nilai tujuan pembelajaran' => ['nilai_tp', 'id_siswa'],
+            'catatan kunci rapot' => ['log_kunci_rapot', 'id_siswa'],
+            'presensi' => ['presensi', 'id_siswa'],
+            'ekstrakurikuler' => ['anggota_ekskul', 'id_siswa'],
+            'nilai kokurikuler' => ['nilai_kokurikuler', 'id_siswa'],
+            'tagihan' => ['tagihan_siswa', 'id_siswa'],
+            'pembayaran' => ['pembayaran_siswa', 'id_siswa'],
+            'transaksi tabungan' => ['tabungan_siswa', 'id_siswa'],
+            'detail kelas' => ['detail_kelas', 'id_siswa'],
+        ];
     }
 }
