@@ -188,6 +188,7 @@ Route::prefix('keuangan')->name('keuangan.')->middleware(['auth:user,guru,siswa'
     Route::post('/tagihan/{tagihanSiswa}/potongan', [KeuanganController::class, 'potongan'])->whereNumber('tagihanSiswa')->name('potongan');
     Route::post('/tagihan/{tagihanSiswa}/batal', [KeuanganController::class, 'batalTagihan'])->whereNumber('tagihanSiswa')->name('batal_tagihan');
     Route::get('/pembayaran', [KeuanganController::class, 'pembayaran'])->name('pembayaran');
+    Route::get('/pembayaran/excel', [KeuanganController::class, 'unduhPembayaran'])->middleware('catat:unduh_penerimaan')->name('pembayaran.excel');
     Route::get('/pembayaran/{pembayaran}/kuitansi', [KeuanganController::class, 'kuitansi'])->whereNumber('pembayaran')->name('kuitansi');
     Route::post('/pembayaran/{pembayaran}/batal', [KeuanganController::class, 'batalPembayaran'])->whereNumber('pembayaran')->name('batal_pembayaran');
     Route::get('/terbitkan', [KeuanganController::class, 'formTerbitkan'])->name('terbitkan');
