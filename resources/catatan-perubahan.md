@@ -1,3 +1,34 @@
+## Versi 1.5.0
+
+Menu admin baru, halaman Akhir Semester, dan komunikasi dengan orang tua. Tidak ada migration.
+
+**Menu admin**
+- Menu dikelompokkan menurut pekerjaan: Siswa & kelas, Guru & pelajaran, Nilai & rapor, dan Keuangan. Tidak ada fitur yang dihapus dan alamat halaman lama tetap bisa dibuka.
+- Halaman yang jarang diubah pindah ke satu halaman Pengaturan. Kurikulum sekarang tampil sebagai Tahun Ajaran.
+- Tombol Impor Excel ada di halaman Siswa dan Guru.
+
+**Akhir Semester (halaman baru)**
+- Menutup input nilai, menerbitkan rapor, menyiapkan semester berikutnya, menutup semester dan kenaikan kelas ada di satu halaman berurutan.
+- Rapor kelas yang belum lengkap tidak langsung terbit. Admin melihat apa yang kurang, lalu menyetujuinya dulu.
+- Semester tidak bisa ditutup selama input nilai masih dibuka.
+
+**Komunikasi orang tua**
+- Pengumuman untuk orang tua memicu notifikasi 15 menit setelah disimpan, atau pukul 07.00 kalau mulai tampil di hari lain. Butuh modul Notifikasi orang tua.
+- Tombol Ingatkan di menu Keuangan membuka WhatsApp di HP atau komputer petugas dengan rincian tagihan yang sudah terisi. Pesan baru terkirim setelah petugas menekan kirim, dan tanggal terakhir tombolnya ditekan ditampilkan.
+
+**Keuangan**
+- Laporan Penerimaan bisa diunduh ke Excel.
+- Sekolah demo punya contoh tagihan, cicilan, tunggakan dan pembayaran SPP.
+
+**Kelas dan tingkat**
+- Jumlah kelas per tingkat tidak lagi dibatasi dua. Tingkat dipilih menurut jenjang sekolah.
+- Dua kelas aktif di satu tingkat tidak bisa diberi nama yang sama saat menambah kelas.
+- Form Ubah Kelas dan Ubah Tingkat bisa disimpan lagi. Dulu berakhir error.
+
+**Data master dan admin**
+- Guru, siswa dan kelas yang masih dipakai tidak bisa dihapus, dan pesannya menjelaskan alasannya. Dulu berakhir error, atau datanya terhapus sebagian.
+- Password admin baru wajib diisi, minimal 8 karakter, dan admin tidak bisa menghapus akunnya sendiri.
+
 ## Versi 1.4.2
 
 Perbaikan kecil. Tidak ada migration.
