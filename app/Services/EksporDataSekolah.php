@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Sekolah;
 use App\Support\TabelSekolah;
+use App\Support\TampilanSekolah;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,9 @@ class EksporDataSekolah
             }
 
             $foto = $this->foto($zip, $sekolah);
+            if (($logo = TampilanSekolah::untuk($sekolah)->pathLogo()) !== null) {
+                $zip->addFile($logo, 'foto/logo-sekolah.png');
+            }
             $zip->addFromString('README.txt', $this->readme($sekolah, $jumlah, $foto, $dekripsi));
             $zip->close();
         } finally {
@@ -143,6 +147,7 @@ class EksporDataSekolah
             'Isi:',
             '- data/*.csv: satu file per tabel, UTF-8, dipisah koma. Baris pertama nama kolom.',
             '- foto/siswa dan foto/guru: foto profil.',
+            '- foto/logo-sekolah.png: logo sekolah, kalau ada.',
             '',
             'Password dan token login tidak ikut diekspor. '.($dekripsi
                 ? 'NIK siswa sudah didekripsi.'

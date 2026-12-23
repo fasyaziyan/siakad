@@ -51,4 +51,36 @@
         </x-card>
     </div>
 </form>
+
+<form action="{{ route('sekolah.tampilan') }}" method="post" enctype="multipart/form-data" class="mt-6 max-w-4xl">
+    @csrf
+    <x-card judul="Logo dan warna" keterangan="Logo tampil di menu, halaman login, rapor dan kuitansi. Warna dipakai untuk tombol, menu dan halaman login.">
+        <div class="flex flex-wrap items-start gap-6">
+            <img src="{{ $sekolah->logo() }}" alt="Logo saat ini" class="size-20 rounded-box border border-base-300 object-contain p-2">
+            <div class="min-w-64 flex-1">
+                <x-input label="Logo sekolah" name="logo" type="file" accept="image/png,image/jpeg,image/webp" bantuan="PNG, JPG atau WebP, paling besar 2 MB. PNG dengan latar transparan paling rapi." />
+                @if ($tampilan->pathLogo())
+                <label class="label mt-1 cursor-pointer gap-2 text-sm">
+                    <input type="checkbox" name="hapus_logo" value="1" class="checkbox checkbox-sm">
+                    Hapus logo yang sekarang
+                </label>
+                @endif
+            </div>
+        </div>
+        <x-field label="Warna sekolah" name="warna">
+            <div class="flex flex-wrap gap-2">
+                @foreach (\App\Support\TampilanSekolah::WARNA as $kode => $warna)
+                <label class="flex cursor-pointer items-center gap-2 rounded-field border border-base-300 px-3 py-2 text-sm has-checked:border-base-content has-checked:font-semibold">
+                    <input type="radio" name="warna" value="{{ $kode }}" class="radio radio-sm" @checked(old('warna', $tampilan->warna()) === $kode)>
+                    <span class="size-5 rounded-full" style="background: {{ $warna['utama'] }}"></span>
+                    {{ $warna['nama'] }}
+                </label>
+                @endforeach
+            </div>
+        </x-field>
+        <div class="mt-6 flex justify-end border-t border-base-300 pt-6">
+            <button type="submit" class="btn btn-primary">Simpan logo dan warna</button>
+        </div>
+    </x-card>
+</form>
 @endsection

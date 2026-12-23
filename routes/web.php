@@ -169,6 +169,9 @@ Route::middleware(['auth:ortu', 'role:ortu', 'modul:ortu'])->prefix('ortu')->nam
     });
 });
 
+// Logo sekolah untuk menu dan halaman login (tanpa login).
+Route::get('/logo-sekolah', [SekolahController::class, 'logo'])->name('sekolah.logo');
+
 // Manifest aplikasi web halaman orang tua (tanpa login, isinya hanya nama sekolah).
 Route::get('/ortu/manifest.webmanifest', [NotifikasiOrtuController::class, 'manifest'])
     ->middleware(['modul:ortu', 'modul:notifikasi'])->name('ortu.manifest');
@@ -350,6 +353,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
     // Identitas sekolah yang sedang dibuka (nama, kop dan kepala sekolah di rapor).
     Route::get('/pengaturan-sekolah', [SekolahController::class, 'edit'])->name('sekolah.edit');
     Route::post('/pengaturan-sekolah', [SekolahController::class, 'update'])->name('sekolah.update');
+    Route::post('/pengaturan-sekolah/tampilan', [SekolahController::class, 'tampilan'])->name('sekolah.tampilan');
 
     // Kriteria ketercapaian (bawaan dan per mata pelajaran) dan batas predikat.
     Route::get('/pengaturan-penilaian', [PenilaianController::class, 'edit'])->name('penilaian.edit');
