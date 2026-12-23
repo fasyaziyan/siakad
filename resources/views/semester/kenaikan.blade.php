@@ -1,7 +1,11 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kenaikan Kelas')
 @section('content')
-<x-page-header judul="Kenaikan Kelas" icon="icon-[lucide--trending-up]" :breadcrumb="['Pengaturan', 'Semester', 'Kenaikan Kelas']" />
+<x-page-header judul="Kenaikan Kelas" icon="icon-[lucide--trending-up]" :breadcrumb="['Nilai & rapor', 'Akhir Semester', 'Kenaikan Kelas']">
+    <a href="{{ route('semester.index') }}" class="btn btn-ghost">
+        <span class="icon-[lucide--arrow-left] size-4"></span> Akhir Semester
+    </a>
+</x-page-header>
 @include('layout._pesan')
 <x-card class="mb-6">
     <p>Kenaikan kelas memindahkan siswa ke kelas barunya di semester berjalan

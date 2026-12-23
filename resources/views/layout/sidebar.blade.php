@@ -87,35 +87,22 @@
             '' => [
                 ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
             ],
-            'Data master' => [
-                ['Guru', 'guru.index', 'icon-[lucide--contact-round]', ['guru.*']],
+            'Siswa & kelas' => [
                 ['Siswa', 'siswa.index', 'icon-[lucide--users-round]', ['siswa.*']],
                 ['Kelas', 'kelas.index', 'icon-[lucide--school]', ['kelas.*']],
+            ],
+            'Guru & pelajaran' => [
+                ['Guru', 'guru.index', 'icon-[lucide--contact-round]', ['guru.*']],
                 ['Mata Pelajaran', 'mata-pelajaran.index', 'icon-[lucide--library]', ['mata-pelajaran.*']],
                 ['Penugasan Mengajar', 'mapel.index', 'icon-[lucide--book-open]', ['mapel.*']],
-                ['Kurikulum', 'kurikulum.index', 'icon-[lucide--layers]', ['kurikulum.*']],
-                ['Tingkat', 'tingkat.index', 'icon-[lucide--chart-no-axes-column]', ['tingkat.*']],
-                ['Impor Excel', 'impor.index', 'icon-[lucide--file-spreadsheet]', ['impor.*']],
             ],
-            'Nilai & Rapot' => [
+            'Nilai & rapor' => [
+                ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
                 ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
-                ['Rapot Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
-                ['Penerbitan Rapor', 'rapor_kelas.index', 'icon-[lucide--send]', ['rapor_kelas.*']],
+                ['Rapor Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
                 ['Ekstrakurikuler', 'ekskul.index', 'icon-[lucide--tent]', ['ekskul.*']],
                 ['Kokurikuler', 'kokurikuler.index', 'icon-[lucide--sprout]', ['kokurikuler.*']],
-                ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
-            ],
-            'Pengaturan' => [
-                ['Persiapan Sekolah', 'persiapan.index', 'icon-[lucide--list-checks]', ['persiapan.*']],
-                ['Identitas Sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', ['sekolah.*']],
-                ['Penilaian', 'penilaian.edit', 'icon-[lucide--sliders-horizontal]', ['penilaian.*']],
-                ['Rapor', 'pengaturan-rapor.edit', 'icon-[lucide--file-cog]', ['pengaturan-rapor.*']],
-                ['Modul', 'modul.edit', 'icon-[lucide--blocks]', ['modul.*']],
-                ['Semester', 'semester.index', 'icon-[lucide--calendar-check]', ['semester.*']],
-                ['Admin', 'admin.index', 'icon-[lucide--shield-user]', ['admin.*']],
-                ['Log Akses Data', 'log-akses.index', 'icon-[lucide--scroll-text]', ['log-akses.*']],
-                ['Langganan', 'langganan.show', 'icon-[lucide--receipt-text]', ['langganan.*']],
-                ['Catatan Perubahan', 'catatan-perubahan', 'icon-[lucide--sparkles]', ['catatan-perubahan']],
+                ['Akhir Semester', 'semester.index', 'icon-[lucide--flag]', ['semester.*', 'rapor_kelas.*']],
             ],
         ];
         if ($modul->pakai('presensi')) {
@@ -125,11 +112,13 @@
             $grup[''][] = ['Pengumuman', 'pengumuman.index', 'icon-[lucide--megaphone]', ['pengumuman.*']];
         }
         if ($modul->pakai('ortu')) {
-            $grup['Data master'][] = ['Akun Orang Tua', 'orang-tua.index', 'icon-[lucide--users]', ['orang-tua.*']];
+            $grup['Siswa & kelas'][] = ['Akun Orang Tua', 'orang-tua.index', 'icon-[lucide--users]', ['orang-tua.*']];
         }
         if ($menuKeuangan !== []) {
-            $grup = array_slice($grup, 0, 3, true) + ['Keuangan' => $menuKeuangan] + array_slice($grup, 3, null, true);
+            // Jenis Tagihan ada di halaman Pengaturan untuk admin.
+            $grup['Keuangan'] = array_values(array_filter($menuKeuangan, fn ($m) => $m[1] !== 'keuangan.jenis.index'));
         }
+        $menuBawah = ['Pengaturan', 'pengaturan.index', 'icon-[lucide--settings]', \App\Support\MenuPengaturan::polaRoute()];
     }
 @endphp
 <aside class="drawer-side z-30">
@@ -156,6 +145,14 @@
             </li>
             @endforeach
             @endforeach
+            @isset($menuBawah)
+            <li class="mt-3 border-t border-base-300 pt-3">
+                <a href="{{ route($menuBawah[1]) }}" @class(['menu-active' => Request::routeIs(...$menuBawah[3])])>
+                    <span class="{{ $menuBawah[2] }} size-[1.1rem]"></span>
+                    {{ $menuBawah[0] }}
+                </a>
+            </li>
+            @endisset
         </ul>
     </div>
 </aside>

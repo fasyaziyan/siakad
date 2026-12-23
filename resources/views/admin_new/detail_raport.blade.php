@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<x-page-header judul="Detail Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & Rapot', 'Rapot Siswa', 'Detail']">
+<x-page-header judul="Detail Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & rapor', 'Rapor Siswa', 'Detail']">
     <a href="{{ route('nilai.show2') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>
@@ -36,7 +36,7 @@
     @else
     <div class="flex items-start gap-3">
         <span class="icon-[lucide--lock-open] mt-0.5 size-5 text-base-content/50"></span>
-        <p>Rapot belum dikunci. Rapot dikunci saat semester ditutup di menu Semester.</p>
+        <p>Rapot belum dikunci. Rapot dikunci saat semester ditutup di halaman Akhir Semester.</p>
     </div>
     @endif
     @if ($log_kunci->isNotEmpty())

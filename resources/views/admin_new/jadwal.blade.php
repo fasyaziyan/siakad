@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Jadwal Input Nilai')
 @section('content')
-<x-page-header judul="Jadwal Input Nilai" icon="icon-[lucide--calendar-clock]" :breadcrumb="['Nilai & Rapot', 'Jadwal Input Nilai']" />
+<x-page-header judul="Jadwal Input Nilai" icon="icon-[lucide--calendar-clock]" :breadcrumb="['Nilai & rapor', 'Jadwal Input Nilai']" />
 <div class="grid gap-6 2xl:grid-cols-3">
     <form action="{{ route('jadwal.store') }}" method="post">
         @csrf

@@ -248,6 +248,9 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/kelas/{kelas}', [MapelController::class, 'simpanKelas'])->name('mapel.simpan_kelas');
     });
 
+    // Kumpulan halaman yang jarang diubah (App\Support\MenuPengaturan).
+    Route::view('/pengaturan', 'pengaturan.index')->name('pengaturan.index');
+
     // Langkah menyiapkan sekolah baru.
     Route::get('/persiapan', [PersiapanController::class, 'index'])->name('persiapan.index');
     Route::post('/persiapan/tingkat', [PersiapanController::class, 'tingkat'])->name('persiapan.tingkat');
@@ -321,10 +324,14 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::post('/reset-password/{siswa}', [PasswordController::class, 'resetSiswa'])->name('siswa.reset_password');
     });
 
-    // Tutup semester (kunci rapot) dan kenaikan kelas.
+    // Halaman Akhir Semester: tutup input nilai, siapkan semester berikutnya,
+    // tutup semester (kunci rapot) dan kenaikan kelas.
     Route::prefix('semester')->group(function () {
         Route::get('/', [SemesterController::class, 'index'])->name('semester.index');
+        Route::post('/tutup-input', [SemesterController::class, 'tutupInput'])->name('semester.tutup_input');
+        Route::post('/siapkan', [SemesterController::class, 'siapkan'])->name('semester.siapkan');
         Route::post('/tutup', [SemesterController::class, 'tutup'])->name('semester.tutup');
+        Route::post('/kenaikan/selesai', [SemesterController::class, 'selesaiKenaikan'])->name('semester.selesai_kenaikan');
         Route::get('/kenaikan', [SemesterController::class, 'kenaikan'])->name('semester.kenaikan');
         Route::post('/kenaikan', [SemesterController::class, 'simpanKenaikan'])->name('semester.simpan_kenaikan');
     });
@@ -349,6 +356,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
 
     // Penerbitan rapor per kelas: rapor tampil ke siswa setelah diterbitkan.
     Route::get('/penerbitan-rapor', [RaporKelasController::class, 'index'])->name('rapor_kelas.index');
+    Route::get('/penerbitan-rapor/{kelas}/periksa', [RaporKelasController::class, 'periksa'])->name('rapor_kelas.periksa');
     Route::post('/penerbitan-rapor/terbitkan', [RaporKelasController::class, 'terbitkan'])->name('rapor_kelas.terbitkan');
     Route::post('/penerbitan-rapor/batalkan', [RaporKelasController::class, 'batalkan'])->name('rapor_kelas.batalkan');
 

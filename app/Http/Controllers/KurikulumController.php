@@ -65,7 +65,7 @@ class KurikulumController extends Controller
         // kurikulum baru untuk semester berikutnya.
         $berubah = $tahun_ajaran !== $kurikulum->tahun_ajaran || $request->semester !== $kurikulum->semester;
         if ($berubah && $kurikulum->sudahDipakai()) {
-            return back()->withInput()->withErrors(['semester' => 'Kurikulum ini sudah dipakai untuk nilai atau rapot, jadi tidak bisa diedit lagi. Untuk semester baru, buat kurikulum baru lewat Tambah Data.']);
+            return back()->withInput()->withErrors(['semester' => 'Semester ini sudah dipakai untuk nilai atau rapot, jadi tidak bisa diedit lagi. Untuk semester baru, buat yang baru lewat Tambah Tahun Ajaran.']);
         }
 
         // id_kuri tidak ikut diubah: form tidak mengirimnya, dan mengganti
@@ -80,7 +80,7 @@ class KurikulumController extends Controller
         $pemakaian = $kurikulum->pemakaian();
         if ($pemakaian !== []) {
             $rincian = collect($pemakaian)->map(fn ($jumlah, $jenis) => "$jumlah $jenis")->implode(', ');
-            $pesan = "Kurikulum {$kurikulum->tahun_ajaran} {$kurikulum->semester} tidak bisa dihapus karena masih dipakai ($rincian).";
+            $pesan = "Semester {$kurikulum->tahun_ajaran} {$kurikulum->semester} tidak bisa dihapus karena masih dipakai ($rincian).";
 
             return $request->expectsJson() || $request->ajax()
                 ? response()->json(['message' => $pesan], 422)

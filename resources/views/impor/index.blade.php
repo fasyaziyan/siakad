@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Impor Excel')
 @section('content')
-<x-page-header judul="Impor dari Excel" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Data master', 'Impor Excel']"
+<x-page-header judul="Impor dari Excel" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Pengaturan', 'Impor Excel']"
     keterangan="Tambahkan banyak guru atau siswa sekaligus dari file Excel." />
 
 @include('layout._pesan')

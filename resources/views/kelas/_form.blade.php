@@ -17,7 +17,7 @@
         @endforeach
     </x-select>
     @if ($kelas && $semester_terkunci)
-    {{-- Kelas sudah punya nilai: semester diganti lewat menu Semester. --}}
+    {{-- Kelas sudah punya nilai: semester diganti lewat halaman Akhir Semester. --}}
     <x-field label="Tahun Ajaran" name="id_kuri">
         <input type="hidden" name="id_kuri" value="{{ $kelas->id_kuri }}">
         <select class="select w-full" disabled>
@@ -27,7 +27,7 @@
             @endif
             @endforeach
         </select>
-        <p class="label whitespace-normal">Kelas ini sudah punya nilai. Ganti semester lewat menu <a class="link link-primary" href="{{ route('semester.index') }}">Semester</a>.</p>
+        <p class="label whitespace-normal">Kelas ini sudah punya nilai. Ganti semester lewat <a class="link link-primary" href="{{ route('semester.index') }}">Akhir Semester</a>.</p>
     </x-field>
     @else
     <x-select label="Tahun Ajaran" name="id_kuri" class="js-example-basic-single">

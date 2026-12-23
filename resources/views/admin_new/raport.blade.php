@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Raport')
 @section('content')
-<x-page-header judul="Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & Rapot', 'Rapot Siswa']" />
+<x-page-header judul="Rapot Siswa" icon="icon-[lucide--file-text]" :breadcrumb="['Nilai & rapor', 'Rapor Siswa']" />
 <div class="grid gap-6 xl:grid-cols-4">
     <x-card judul="Kriteria dan predikat" keterangan="Kriteria ketercapaian diatur per mata pelajaran, dengan kriteria bawaan untuk yang belum diatur.">
         <a href="{{ route('penilaian.edit') }}" class="btn btn-primary btn-sm w-full">

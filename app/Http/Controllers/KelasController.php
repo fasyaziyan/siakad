@@ -81,7 +81,7 @@ class KelasController extends Controller
         // Semester kelas yang sudah punya nilai diganti lewat Tutup semester,
         // supaya rapotnya dikunci dulu.
         if ((string) $request->id_kuri !== (string) $kelas->id_kuri && $this->punyaNilai($kelas)) {
-            return back()->withInput()->withErrors(['id_kuri' => 'Kelas ini sudah punya nilai di semester sekarang. Ganti semester lewat menu Semester (Tutup semester).']);
+            return back()->withInput()->withErrors(['id_kuri' => 'Kelas ini sudah punya nilai di semester sekarang. Ganti semester lewat halaman Akhir Semester (Tutup semester).']);
         }
 
         // id_kelas tidak ikut diubah: kolomnya tidak dikirim form (disabled),

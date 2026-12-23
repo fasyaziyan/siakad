@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kelas')
 @section('content')
-<x-page-header judul="Kelas" icon="icon-[lucide--school]" :breadcrumb="['Data master', 'Kelas']">
+<x-page-header judul="Kelas" icon="icon-[lucide--school]" :breadcrumb="['Siswa & kelas', 'Kelas']">
     <a class="btn btn-primary" href="{{ route('kelas.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Kelas
     </a>

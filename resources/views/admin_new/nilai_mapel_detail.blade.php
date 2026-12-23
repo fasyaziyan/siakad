@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Detail Nilai')
 @section('content')
-<x-page-header judul="Detail Nilai Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & Rapot', 'Nilai per Mapel', 'Detail']">
+<x-page-header judul="Detail Nilai Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & rapor', 'Nilai per Mapel', 'Detail']">
     <a href="{{ route('nilai.mapel') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>

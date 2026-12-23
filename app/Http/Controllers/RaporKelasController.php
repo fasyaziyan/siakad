@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\PenerbitanRapor;
-use App\Models\RiwayatKelas;
+use App\Services\AkhirSemester;
 use App\Services\NotifikasiOrtu;
 use App\Services\RaporKelas;
+use App\Support\WaktuSekolah;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 class RaporKelasController extends Controller
 {
     /** Daftar kelas di satu semester dengan kelengkapan dan status terbitnya. */
-    public function index(Request $request, RaporKelas $raporKelas)
+    public function index(Request $request, AkhirSemester $akhir)
     {
         $kurikulum = Kurikulum::orderByDesc('tahun_ajaran')->orderByDesc('semester')->get();
         $idKuri = $request->query('kuri')
@@ -29,25 +31,17 @@ class RaporKelasController extends Controller
             ?? $kurikulum->first()?->id_kuri;
         abort_if($idKuri !== null && ! $kurikulum->contains('id_kuri', $idKuri), 404);
 
-        $kelas = $idKuri === null ? collect() : Kelas::with('tingkat', 'guru')
-            ->where(function ($q) use ($idKuri) {
-                $q->where(fn ($q) => $q->aktif()->where('id_kuri', $idKuri))
-                    ->orWhereIn('id_kelas', RiwayatKelas::where('id_kuri', $idKuri)->select('id_kelas'));
-            })
-            ->get()
-            ->sortBy(fn ($k) => [$k->tingkat?->nama_tingkat, $k->nama_kelas])
-            ->values();
-        $terbit = PenerbitanRapor::where('id_kuri', $idKuri)->get()->keyBy('id_kelas');
-        $ringkasan = $kelas->mapWithKeys(function (Kelas $k) use ($raporKelas, $idKuri) {
-            $isi = $raporKelas->kelengkapan($k, $idKuri);
+        $kelas = $idKuri === null ? collect() : $akhir->kelas($idKuri);
 
-            return [$k->id_kelas => ['siswa' => $isi->count(), 'lengkap' => $isi->where('lengkap', true)->count()]];
-        });
-
-        return view('rapor_kelas.index', compact('kurikulum', 'idKuri', 'kelas', 'terbit', 'ringkasan'));
+        return view('rapor_kelas.index', compact('kurikulum', 'idKuri', 'kelas'));
     }
 
-    public function terbitkan(Request $request)
+    /**
+     * Terbitkan rapor satu kelas. Kalau ada rapor yang belum lengkap, admin
+     * melihat daftarnya dulu dan harus mencentang bahwa dia tetap ingin
+     * menerbitkannya.
+     */
+    public function terbitkan(Request $request, RaporKelas $raporKelas)
     {
         $data = $request->validate([
             'id_kelas' => 'required|string',
@@ -61,6 +55,17 @@ class RaporKelasController extends Controller
         $kelas = Kelas::findOrFail($data['id_kelas']);
         Kurikulum::findOrFail($data['id_kuri']);
 
+        if (! $request->boolean('tetap') && $raporKelas->kelengkapan($kelas, $data['id_kuri'])->contains('lengkap', false)) {
+            $peringatan = redirect()->route('rapor_kelas.periksa', array_filter([
+                'kelas' => $kelas->id_kelas, 'kuri' => $data['id_kuri'], 'tanggal' => $data['tanggal'], 'dari' => $this->dari($request),
+            ]));
+
+            // Dikirim dari halaman peringatan tanpa mencentang.
+            return $request->has('peringatan')
+                ? $peringatan->withErrors(['tetap' => 'Centang dulu kalau tetap ingin menerbitkan rapor yang belum lengkap.'])
+                : $peringatan;
+        }
+
         $penerbitan = PenerbitanRapor::updateOrCreate(
             ['id_kelas' => $kelas->id_kelas, 'id_kuri' => $data['id_kuri']],
             ['tanggal' => $data['tanggal'], 'oleh' => Auth::guard('user')->user()?->name],
@@ -71,7 +76,7 @@ class RaporKelasController extends Controller
             app(NotifikasiOrtu::class)->raporTerbit($kelas, $data['id_kuri']);
         }
 
-        return redirect()->route('rapor_kelas.index', ['kuri' => $data['id_kuri']])
+        return $this->kembali($request, $data['id_kuri'])
             ->with('success', 'Rapor kelas '.$kelas->nama_kelas.' diterbitkan. Siswa sekarang bisa membukanya.');
     }
 
@@ -82,8 +87,21 @@ class RaporKelasController extends Controller
         PenerbitanRapor::where('id_kelas', $kelas->id_kelas)->where('id_kuri', $data['id_kuri'])->delete();
         app(NotifikasiOrtu::class)->raporDibatalkan($kelas, $data['id_kuri']);
 
-        return redirect()->route('rapor_kelas.index', ['kuri' => $data['id_kuri']])
+        return $this->kembali($request, $data['id_kuri'])
             ->with('success', 'Penerbitan rapor kelas '.$kelas->nama_kelas.' dibatalkan. Siswa tidak bisa membukanya lagi.');
+    }
+
+    /** Peringatan sebelum menerbitkan rapor kelas yang belum lengkap. */
+    public function periksa(Request $request, RaporKelas $raporKelas, Kelas $kelas)
+    {
+        $request->validate(['tanggal' => 'nullable|date']);
+        $idKuri = $this->semester($request, $kelas);
+        $kelas->loadMissing('tingkat', 'guru');
+        $kurang = $raporKelas->rincianKurang($kelas, $idKuri);
+        $tanggal = $request->query('tanggal') ?? WaktuSekolah::hariIni()->toDateString();
+        $dari = $this->dari($request);
+
+        return view('rapor_kelas.periksa', compact('kelas', 'idKuri', 'kurang', 'tanggal', 'dari'));
     }
 
     /** Kelengkapan rapor tiap siswa satu kelas, dengan tombol cetak dan leger. */
@@ -120,6 +138,19 @@ class RaporKelasController extends Controller
         $nama = 'leger-'.str($kelas->tingkat?->nama_tingkat.'-'.$kelas->nama_kelas.'-'.$kurikulum?->tahun_ajaran.'-'.$kurikulum?->semester)->slug().'.xlsx';
 
         return response()->download($path, $nama)->deleteFileAfterSend();
+    }
+
+    /** Halaman asal: Akhir Semester, atau null untuk Penerbitan Rapor. */
+    private function dari(Request $request): ?string
+    {
+        return $request->input('dari') === 'semester' ? 'semester' : null;
+    }
+
+    private function kembali(Request $request, string $idKuri): RedirectResponse
+    {
+        return $this->dari($request) === 'semester'
+            ? redirect()->route('semester.index')
+            : redirect()->route('rapor_kelas.index', ['kuri' => $idKuri]);
     }
 
     /**
