@@ -2,8 +2,40 @@
     Tabel nilai rapot: mapel, kriteria, nilai akhir, predikat, capaian kompetensi
     (deskripsi), jumlah dan rata-rata.
     $koreksi true: nilai bisa diubah admin (input nilai[id_detnilai]).
+    Di layar HP tampil sebagai daftar supaya nilainya terbaca tanpa menggeser
+    tabel, kecuali saat nilainya bisa diubah.
 --}}
-<div class="overflow-x-auto rounded-box border border-base-300">
+@unless ($koreksi ?? false)
+<div class="rounded-box border border-base-300 md:hidden">
+    <ul class="divide-y divide-base-300">
+        @forelse ($nilai as $data)
+        <li class="p-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="font-medium">{{ $data->nama_mapel }}</p>
+                    <p class="text-sm text-base-content/60">Kriteria {{ $data->kriteria }} · Predikat {{ $data->predikat ?? '-' }}</p>
+                </div>
+                @if ($data->nilai == null)
+                <span class="badge badge-error badge-soft badge-sm">Kosong</span>
+                @else
+                <span @class(['rounded-field px-2 py-1 text-lg font-semibold tabular-nums', 'text-warning-content bg-warning/15' => $data->nilai < $data->kriteria])>{{ $data->nilai }}</span>
+                @endif
+            </div>
+            @if ($data->deskripsi_capaian)
+            <p class="mt-2 text-sm text-base-content/80">{{ $data->deskripsi_capaian }}</p>
+            @endif
+        </li>
+        @empty
+        <li class="p-6 text-center text-base-content/50">Belum ada nilai untuk semester ini.</li>
+        @endforelse
+    </ul>
+    <dl class="grid grid-cols-2 gap-2 border-t border-base-300 bg-base-200 p-4 text-sm font-semibold">
+        <dt>Jumlah</dt><dd class="text-right tabular-nums">{{ $total }}</dd>
+        <dt>Rata-rata</dt><dd class="text-right tabular-nums">{{ $rata_rata }}</dd>
+    </dl>
+</div>
+@endunless
+<div @class(['overflow-x-auto rounded-box border border-base-300', 'hidden md:block' => ! ($koreksi ?? false)])>
     <table class="table">
         <thead class="bg-base-200">
             <tr>

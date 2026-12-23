@@ -37,5 +37,6 @@ Perintah ini hanya mau menghapus sekolah yang ditandai sebagai sekolah demo (dib
 
 ## Catatan
 
+- Notifikasi pengumuman dan rapor baru tampil 15 menit setelah dibuat. Tulis pengumumannya sekitar 20 menit sebelum presentasi kalau mau ditunjukkan di akun orang tua.
 - Sekolah demo ikut terhitung di halaman pengelola dan ikut backup harian, seperti sekolah lain.
 - Kalau pengunjung mengganti password akun demo, akun itu kembali ke `SIAKAD_DEMO_PASSWORD` setelah reset malam berikutnya. Jalankan `php artisan siakad:demo` dengan tangan untuk mereset saat itu juga, misalnya sebelum presentasi.

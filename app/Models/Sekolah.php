@@ -52,6 +52,15 @@ class Sekolah extends Model
         return $this->naungan === 'kemenag';
     }
 
+    /**
+     * Gambar di menu dan halaman login. Lambang Kemenag hanya untuk madrasah;
+     * sekolah lain memakai ikon Siakad.
+     */
+    public function logo(): string
+    {
+        return asset($this->madrasah() ? 'images/Logo.png' : 'images/ikon-192.png');
+    }
+
     /** Jabatan penanda tangan rapor: Kepala Madrasah untuk madrasah. */
     public function jabatanKepala(): string
     {
