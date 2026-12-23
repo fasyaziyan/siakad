@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Penugasan Mengajar" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Penugasan Mengajar']"
+<x-page-header judul="Penugasan Mengajar" icon="icon-[lucide--book-open]" :breadcrumb="['Guru & pelajaran', 'Penugasan Mengajar']"
     keterangan="Mapel yang diajarkan di tiap kelas dan gurunya. Pilihan mapel diambil dari katalog Mata Pelajaran.">
     <a class="btn btn-primary" href="{{ route('mapel.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Mapel

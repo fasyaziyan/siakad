@@ -1,8 +1,12 @@
 @extends('layout.master')
 @section('title', 'Siakad | Penerbitan Rapor')
 @section('content')
-<x-page-header judul="Penerbitan Rapor" icon="icon-[lucide--send]" :breadcrumb="['Nilai & Rapot', 'Penerbitan Rapor']"
-    keterangan="Rapor satu kelas tampil ke siswa setelah diterbitkan, dengan tanggal rapor di atas tanda tangan." />
+<x-page-header judul="Penerbitan Rapor" icon="icon-[lucide--send]" :breadcrumb="['Nilai & rapor', 'Akhir Semester', 'Penerbitan Rapor']"
+    keterangan="Rapor satu kelas tampil ke siswa setelah diterbitkan, dengan tanggal rapor di atas tanda tangan.">
+    <a href="{{ route('semester.index') }}" class="btn btn-ghost">
+        <span class="icon-[lucide--arrow-left] size-4"></span> Akhir Semester
+    </a>
+</x-page-header>
 
 @include('layout._pesan')
 
@@ -31,17 +35,17 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($kelas as $k)
+                @foreach ($kelas as $baris)
                 @php
-                    $r = $ringkasan[$k->id_kelas];
-                    $p = $terbit[$k->id_kelas] ?? null;
+                    $k = $baris->kelas;
+                    $p = $baris->terbit;
                 @endphp
                 <tr>
                     <td class="font-medium">{{ $k->tingkat?->nama_tingkat }} - {{ $k->nama_kelas }}</td>
                     <td>{{ $k->guru?->nama_guru ?? '-' }}</td>
                     <td class="text-center">
-                        <span @class(['badge badge-soft', 'badge-success' => $r['siswa'] > 0 && $r['lengkap'] === $r['siswa'], 'badge-warning' => $r['lengkap'] < $r['siswa']])>
-                            {{ $r['lengkap'] }} / {{ $r['siswa'] }} siswa
+                        <span @class(['badge badge-soft', 'badge-success' => $baris->siswa > 0 && $baris->lengkap === $baris->siswa, 'badge-warning' => $baris->lengkap < $baris->siswa])>
+                            {{ $baris->lengkap }} / {{ $baris->siswa }} siswa
                         </span>
                     </td>
                     <td>

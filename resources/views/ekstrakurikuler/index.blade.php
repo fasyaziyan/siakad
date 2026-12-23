@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Ekstrakurikuler')
 @section('content')
-<x-page-header judul="Ekstrakurikuler" icon="icon-[lucide--tent]" :breadcrumb="['Nilai & Rapot', 'Ekstrakurikuler']"
+<x-page-header judul="Ekstrakurikuler" icon="icon-[lucide--tent]" :breadcrumb="['Nilai & rapor', 'Ekstrakurikuler']"
     keterangan="Kegiatan ekstrakurikuler, pembina dan anggotanya. Predikat dan keterangan anggota tampil di rapor.">
     <a class="btn btn-primary" href="{{ route('ekskul.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Ekstrakurikuler

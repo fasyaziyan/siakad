@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Tingkat')
 @section('content')
-<x-page-header judul="Tambah Data Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Data master', 'Tingkat', 'Tambah Data Tingkat']" />
+<x-page-header judul="Tambah Data Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Pengaturan', 'Tingkat', 'Tambah Data Tingkat']" />
 <form action="{{ route('tingkat.store') }}" method="post">
     @csrf
     <x-card class="max-w-xl">

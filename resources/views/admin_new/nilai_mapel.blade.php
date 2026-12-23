@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Nilai & Raport')
 @section('content')
-<x-page-header judul="Nilai Siswa per Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & Rapot', 'Nilai per Mapel']" />
+<x-page-header judul="Nilai Siswa per Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & rapor', 'Nilai per Mapel']" />
 <x-card judul="Mata pelajaran" keterangan="Pilih kelas untuk melihat mapel dan nilainya.">
     <x-slot:aksi>
         <select class="select select-sm w-44" id="id_kelas" aria-label="Pilih kelas">

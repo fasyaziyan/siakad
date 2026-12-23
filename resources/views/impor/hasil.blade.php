@@ -4,7 +4,7 @@
 @php
     $nama = \App\Services\Impor\ImporData::JENIS[$jenis];
 @endphp
-<x-page-header :judul="'Impor '.$nama.' Selesai'" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Data master', 'Impor Excel', 'Selesai']" />
+<x-page-header :judul="'Impor '.$nama.' Selesai'" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Pengaturan', 'Impor Excel', 'Selesai']" />
 
 @if ($akun === null)
 <x-card class="max-w-3xl">

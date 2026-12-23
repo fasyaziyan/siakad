@@ -63,7 +63,7 @@ Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel dan kolo
 
 Bagian 3 tahap 3.
 
-- **Nilai & Rapot → Ekstrakurikuler** (`/ekstrakurikuler`, admin): daftar kegiatan dengan pembina (guru) dan tanda **Wajib** (Permendikdasmen 13/2025 mewajibkan sekolah menyediakan minimal Pramuka). Nama unik per sekolah (huruf besar/kecil diabaikan). Kegiatan yang sudah punya anggota tidak bisa dihapus; nonaktifkan saja.
+- **Nilai & rapor → Ekstrakurikuler** (`/ekstrakurikuler`, admin): daftar kegiatan dengan pembina (guru) dan tanda **Wajib** (Permendikdasmen 13/2025 mewajibkan sekolah menyediakan minimal Pramuka). Nama unik per sekolah (huruf besar/kecil diabaikan). Kegiatan yang sudah punya anggota tidak bisa dihapus; nonaktifkan saja.
 - **Anggota** (`/ekstrakurikuler/anggota/{id}`): siswa aktif yang ikut di semester berjalan, ditambah per kelas sekaligus atau dipilih satu per satu. Tiap anggota diberi predikat (Sangat Baik, Baik, Cukup, Kurang) dan keterangan, atau dikeluarkan. Semester anggota adalah semester kelas siswa saat ditambahkan, jadi setelah tutup semester daftar anggota mulai kosong lagi.
 - **Guru pembina** mendapat menu **Ekstrakurikuler** (`/ekskul-saya`) dan bisa mengisi anggota, predikat dan keterangan kegiatan yang dia bina, selama jadwal input nilai aktif (di luar jadwal hanya bisa melihat). Admin bisa kapan saja. Guru lain tidak bisa membuka kegiatan yang bukan binaannya.
 - **Rapor**: halaman rapor admin, wali kelas dan siswa punya tabel Ekstrakurikuler, dan cetak rapor punya bagian **C. Ekstrakurikuler** (kegiatan, predikat, keterangan; kegiatan wajib di atas).
@@ -85,7 +85,7 @@ Rollback: `php artisan migrate:rollback --step=1` menghapus kedua tabel.
 
 Bagian 4 tahap 3. Kokurikuler menggantikan P5 sejak tahun ajaran 2025/2026 dan dinilai dengan deskripsi per siswa.
 
-- **Nilai & Rapot → Kokurikuler** (`/kokurikuler`, admin): kegiatan per semester dengan nama, tema, koordinator (guru), kelas peserta, dan dimensi yang dinilai. Pilihannya delapan dimensi profil lulusan (Keimanan dan Ketakwaan terhadap Tuhan YME, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi); madrasah juga mendapat Panca Cinta (Cinta Allah dan Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri dan Sesama, Cinta Tanah Air). Kegiatan yang sudah punya nilai tidak bisa dihapus atau dipindah semester.
+- **Nilai & rapor → Kokurikuler** (`/kokurikuler`, admin): kegiatan per semester dengan nama, tema, koordinator (guru), kelas peserta, dan dimensi yang dinilai. Pilihannya delapan dimensi profil lulusan (Keimanan dan Ketakwaan terhadap Tuhan YME, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi); madrasah juga mendapat Panca Cinta (Cinta Allah dan Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri dan Sesama, Cinta Tanah Air). Kegiatan yang sudah punya nilai tidak bisa dihapus atau dipindah semester.
 - **Nilai** (`/kokurikuler/nilai/{id}`): peserta adalah siswa aktif di kelas peserta yang semesternya sama dengan kegiatan. Tiap siswa diberi capaian per dimensi: MB (Mulai Berkembang), SB (Sedang Berkembang), BSH (Berkembang Sesuai Harapan), SAB (Sangat Berkembang), dan deskripsi. Deskripsi yang dikosongkan dibuat otomatis dari dimensi dengan capaian tertinggi dan terendah ("Ananda sangat berkembang dalam dimensi … Masih mulai berkembang dalam dimensi …"). Siswa yang semua capaian dan deskripsinya dikosongkan dihapus nilainya.
 - **Guru koordinator** mendapat menu **Kokurikuler** (`/kokurikuler-saya`) dan mengisi capaian selama jadwal input nilai aktif (di luar jadwal hanya melihat). Admin bisa kapan saja.
 - **Rapor**: halaman rapor menampilkan kegiatan dan deskripsinya; cetak rapor punya bagian **B. Kokurikuler** di antara A. Intrakurikuler dan C. Ekstrakurikuler (urutan rapor Kurikulum Merdeka).
@@ -135,11 +135,23 @@ Tanpa migrasi.
 1. `git pull`, `php artisan optimize:clear`.
 2. Buka Pengaturan → Rapor dan sesuaikan dengan rapor sekolah.
 
+## Akhir Semester
+
+**Nilai & rapor → Akhir Semester** (`/semester`, admin) mengurutkan pekerjaan di akhir semester. Status tiap langkah dihitung dari data (`App\Services\AkhirSemester`), dan langkah berikutnya terbuka setelah yang sebelumnya selesai:
+
+1. **Input nilai ditutup.** Selesai kalau tidak ada jadwal input nilai yang terbuka. Tombol **Tutup input nilai** menutup semua jadwal yang sedang terbuka.
+2. **Periksa dan terbitkan rapor.** Tiap kelas dengan jumlah rapor yang lengkap dan status terbitnya. Sekolah yang tidak membagikan rapor lewat siakad bisa melanjutkan tanpa menerbitkan (`?lewati=1`).
+3. **Siapkan semester berikutnya.** Membuat Genap tahun ajaran yang sama, atau Ganjil tahun ajaran berikutnya.
+4. **Tutup semester.** Mengunci semua rapor lalu memindahkan semua kelas ke semester berikutnya. Ditolak selama input nilai masih dibuka, karena guru akan mengisi nilai semester baru dan siswa yang sudah punya nilai tidak bisa dinaikkan.
+5. **Kenaikan kelas dan kelulusan** (hanya setelah semester Genap). Halaman menampilkan jumlah siswa yang belum dipindahkan per kelas sampai semuanya pindah, admin menekan **Kenaikan kelas sudah selesai** (disimpan di `sekolah.pengaturan.kenaikan_selesai`), atau nilai semester baru mulai diisi.
+
+**Rapor yang belum lengkap** tidak langsung terbit. Admin melihat daftar siswa, bagian yang kosong dan siapa yang mengisinya, lalu harus mencentang bahwa dia tetap ingin menerbitkan. Aturan ini diperiksa di server, jadi berlaku juga dari halaman Penerbitan Rapor.
+
 ## Penerbitan, kelengkapan, cetak satu kelas dan leger
 
 Bagian 5b tahap 3.
 
-- **Nilai & Rapot → Penerbitan Rapor** (`/penerbitan-rapor`, admin): daftar kelas di satu semester dengan wali kelas, jumlah siswa yang rapornya lengkap, dan status terbit. Admin menerbitkan rapor satu kelas dengan tanggal rapor, atau membatalkannya.
+- **Penerbitan Rapor** (`/penerbitan-rapor`, admin; dibuka dari Akhir Semester, tombol **Rapor semester lain**): daftar kelas di satu semester dengan wali kelas, jumlah siswa yang rapornya lengkap, dan status terbit. Admin menerbitkan rapor satu kelas dengan tanggal rapor, atau membatalkannya.
 - **Siswa** hanya melihat rapor semester yang kelasnya sudah diterbitkan, di daftar rapor, halaman rapor maupun cetakannya (yang belum terbit membalas 403). Admin dan wali kelas tetap bisa membuka semua rapor.
 - **Tanggal rapor** dari penerbitan ditulis di atas tanda tangan, setelah tempat dari Pengaturan Rapor ("Kediri, 20 Desember 2026"). Tanpa tempat, baris itu tidak dicetak.
 - **Kelengkapan** (`/rapor-kelas/{kelas}?kuri=`, admin dan wali kelas itu): tiap siswa dengan jumlah nilai akhir yang terisi dari jumlah mapelnya, dan yang belum: nilai, ketidakhadiran, catatan wali, kokurikuler (setiap kegiatan kokurikuler kelas itu). Komponen yang dimatikan di Pengaturan Rapor tidak dihitung.
