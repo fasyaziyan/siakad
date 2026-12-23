@@ -98,7 +98,9 @@ class AkunOrangTuaTest extends TestCase
 
         PenerbitanRapor::create(['id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'tanggal' => today()]);
         $this->actingAs($akun, 'ortu')->get('/ortu/anak/'.self::SISWA_1)->assertSee('2026/2027');
-        $this->actingAs($akun, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/rapor/'.self::KURIKULUM)->assertOk()->assertSee('Matematika');
+        $this->actingAs($akun, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/rapor/'.self::KURIKULUM)->assertOk()->assertSee('Matematika')
+            // Di HP nilainya tampil sebagai daftar, bukan tabel yang harus digeser.
+            ->assertSee('md:hidden', false)->assertSeeInOrder(['Kriteria', 'Predikat']);
         $this->actingAs($akun, 'ortu')->get('/ortu/anak/'.self::SISWA_1.'/rapor/'.self::KURIKULUM.'/cetak')->assertOk()
             ->assertHeader('content-type', 'application/pdf');
 

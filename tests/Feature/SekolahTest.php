@@ -44,6 +44,15 @@ class SekolahTest extends TestCase
         $this->get('/')->assertNotFound();
     }
 
+    public function test_lambang_kemenag_hanya_untuk_madrasah(): void
+    {
+        $this->sekolah->update(['naungan' => 'kemenag']);
+        $this->get('/')->assertSee('images/Logo.png');
+
+        $this->sekolah->update(['naungan' => 'kemendikdasmen']);
+        $this->get('/')->assertDontSee('images/Logo.png')->assertSee('images/ikon-192.png');
+    }
+
     public function test_nama_sekolah_di_menu_dan_footer_dari_pengaturan(): void
     {
         $this->sekolah->update(['nama' => 'MTs Contoh Baru']);

@@ -125,7 +125,7 @@
     <label for="sidebar" aria-label="Tutup menu" class="drawer-overlay"></label>
     <div class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
         <a href="{{ Auth::guard('siswa')->check() ? route('dashboard2') : (Auth::guard('ortu')->check() && ! Auth::guard('user')->check() && ! Auth::guard('guru')->check() ? route('ortu.index') : route('dashboard')) }}" class="flex h-16 shrink-0 items-center gap-3 px-5">
-            <img src="{{ asset('images/Logo.png') }}" alt="" class="h-9 w-auto">
+            <img src="{{ $sekolahIni?->logo() ?? asset('images/ikon-192.png') }}" alt="" class="h-9 w-auto">
             <div class="leading-tight">
                 <div class="font-bold tracking-tight">SIAKAD</div>
                 <div class="text-xs text-base-content/50">{{ $sekolahIni?->nama }}</div>
