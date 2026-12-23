@@ -7,6 +7,7 @@ use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Notifikasi;
 use App\Models\OrangTua;
+use App\Models\Pengumuman;
 use App\Models\Presensi;
 use App\Models\PushOrtu;
 use App\Models\TagihanSiswa;
@@ -24,12 +25,13 @@ use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * Notifikasi untuk orang tua (modul notifikasi, butuh modul ortu).
  *
- * Kejadian di sekolah (rapor terbit, alpa, tagihan) membuat satu baris
+ * Kejadian di sekolah (rapor terbit, alpa, tagihan, pengumuman) membuat satu baris
  * notifikasi per akun orang tua anak itu, dengan kunci supaya kejadian yang
  * sama tidak tercatat dua kali. Baris itu tampil di halaman orang tua, dan
  * kalau orang tua memakai email, siakad:kirim-notifikasi mengirimkannya
@@ -42,6 +44,7 @@ class NotifikasiOrtu
         'rapor' => 'Rapor terbit',
         'alpa' => 'Anak alpa (tidak hadir tanpa keterangan)',
         'tagihan' => 'Tagihan baru dan jatuh tempo',
+        'pengumuman' => 'Pengumuman sekolah',
     ];
 
     /** Pengingat tunggakan dikirim sekian hari setelah jatuh tempo. */
@@ -85,7 +88,9 @@ class NotifikasiOrtu
                 ? PushOrtu::whereIn('id_orang_tua', $ortu->keys()->all())->distinct()->pluck('id_orang_tua')->flip()
                 : collect();
 
-            $baru = 0;
+            $tampil = ($tampil ?? now())->copy()->utc()->toDateTimeString();
+            $dibuat = now()->toDateTimeString();
+            $baris = [];
             foreach ($tautan as $t) {
                 $akun = $ortu->get($t->id_orang_tua);
                 $anak = $siswa->get((string) $t->id_siswa);
@@ -97,21 +102,29 @@ class NotifikasiOrtu
                     continue;
                 }
 
-                $notifikasi = Notifikasi::firstOrCreate(
-                    ['id_orang_tua' => $akun->id, 'kunci' => $data['kunci']],
-                    [
-                        'sekolah_id' => $sekolah->getKey(),
-                        'id_siswa' => $anak->getKey(),
-                        'jenis' => $jenis,
-                        'judul' => mb_substr($data['judul'], 0, 150),
-                        'isi' => mb_substr($data['isi'], 0, 500),
-                        'tautan' => $data['tautan'] ?? null,
-                        'tampil_pada' => $tampil ?? now(),
-                        'email_status' => $akun->pakaiEmail() ? Notifikasi::MENUNGGU : null,
-                        'push_status' => $punyaPush->has($akun->id) ? Notifikasi::MENUNGGU : null,
-                    ],
-                );
-                $baru += $notifikasi->wasRecentlyCreated ? 1 : 0;
+                // Satu akun hanya sekali per kunci, walaupun anaknya beberapa.
+                $baris[$akun->id.'|'.$data['kunci']] ??= [
+                    'sekolah_id' => $sekolah->getKey(),
+                    'id_orang_tua' => $akun->id,
+                    'kunci' => $data['kunci'],
+                    'id_siswa' => $anak->getKey(),
+                    'jenis' => $jenis,
+                    'judul' => mb_substr($data['judul'], 0, 150),
+                    'isi' => mb_substr($data['isi'], 0, 500),
+                    'tautan' => $data['tautan'] ?? null,
+                    'tampil_pada' => $tampil,
+                    'email_status' => $akun->pakaiEmail() ? Notifikasi::MENUNGGU : null,
+                    'push_status' => $punyaPush->has($akun->id) ? Notifikasi::MENUNGGU : null,
+                    'created_at' => $dibuat,
+                    'updated_at' => $dibuat,
+                ];
+            }
+
+            // Sekaligus per 200 baris: pengumuman untuk semua kelas bisa
+            // sampai ke ratusan orang tua. Yang kuncinya sudah ada dilewati.
+            $baru = 0;
+            foreach (array_chunk(array_values($baris), 200) as $sebagian) {
+                $baru += DB::table('notifikasi')->insertOrIgnore($sebagian);
             }
 
             return $baru;
@@ -297,6 +310,80 @@ class NotifikasiOrtu
                 ];
             });
         });
+    }
+
+    public static function kunciPengumuman(Pengumuman $pengumuman): string
+    {
+        return 'pengumuman:'.$pengumuman->getKey();
+    }
+
+    /**
+     * Pengumuman untuk orang tua ditulis: satu notifikasi per akun, juga
+     * kalau anaknya beberapa. Yang mulai tampil hari ini muncul setelah
+     * jeda; yang mulai nanti muncul pagi hari itu pada jam pengingat.
+     * Pengumuman yang masa tampilnya sudah lewat tidak dikabarkan.
+     */
+    public function pengumumanTerbit(Pengumuman $pengumuman): int
+    {
+        $sekolah = SekolahAktif::get();
+        if ($sekolah === null || ! $pengumuman->untuk_ortu || ! $this->aktif($sekolah) || ! ModulSekolah::nyala('pengumuman', $sekolah)) {
+            return 0;
+        }
+        $hariIni = WaktuSekolah::hariIni($sekolah)->toDateString();
+        if ($pengumuman->tampil_sampai !== null && $pengumuman->tampil_sampai->toDateString() < $hariIni) {
+            return 0;
+        }
+        $mulai = $pengumuman->tampil_mulai->toDateString();
+        $tampil = $mulai > $hariIni
+            ? CarbonImmutable::parse($mulai, WaktuSekolah::zona($sekolah))->setTime((int) config('siakad.notifikasi.jam_pengingat', 7), 0)
+            : $this->setelahJeda();
+        $siswa = Siswa::aktif()->when($pengumuman->id_kelas, fn ($q, $kelas) => $q->where('id_kelas', $kelas))->get();
+
+        return $this->kirim($sekolah, $siswa, 'pengumuman', fn () => [
+            'kunci' => self::kunciPengumuman($pengumuman),
+            'judul' => ($pengumuman->penting ? 'Penting: ' : '').$pengumuman->judul,
+            'isi' => Str::limit(trim(preg_replace('/\s+/u', ' ', $pengumuman->isi)), 200),
+            'tautan' => route('ortu.pengumuman', $pengumuman, false),
+        ], $tampil);
+    }
+
+    /**
+     * Pengumuman diubah. Notifikasi yang belum tampil dibuat ulang dengan isi
+     * terbaru. Yang sudah tampil tidak dikirim lagi, supaya memperbaiki salah
+     * ketik tidak mengganggu orang tua dua kali. Kalau sasaran, kelas atau
+     * tanggal mulainya berubah ($sasaranBerubah), orang tua yang baru dituju
+     * diberi tahu dan notifikasi yang tidak lagi dituju dihapus, karena
+     * tautannya tidak bisa dibuka.
+     */
+    public function pengumumanDiubah(Pengumuman $pengumuman, bool $sasaranBerubah): int
+    {
+        $sekolah = SekolahAktif::get();
+        if ($sekolah === null) {
+            return 0;
+        }
+        $kunci = self::kunciPengumuman($pengumuman);
+        $ditarik = $this->tarik($sekolah, [$kunci]);
+        if ($ditarik === 0 && ! $sasaranBerubah) {
+            return 0;
+        }
+        if ($sasaranBerubah) {
+            $belumMulai = $pengumuman->tampil_mulai->toDateString() > WaktuSekolah::hariIni($sekolah)->toDateString();
+            Notifikasi::where('kunci', $kunci)
+                ->when($pengumuman->untuk_ortu && ! $belumMulai, fn ($q) => $q->whereNotIn('id_orang_tua', DB::table('orang_tua_siswa')
+                    ->join('siswa', 'siswa.id_siswa', '=', 'orang_tua_siswa.id_siswa')
+                    ->where('siswa.status', Siswa::AKTIF)
+                    ->when($pengumuman->id_kelas, fn ($q, $kelas) => $q->where('siswa.id_kelas', $kelas))
+                    ->select('orang_tua_siswa.id_orang_tua')))
+                ->delete();
+        }
+
+        return $this->pengumumanTerbit($pengumuman);
+    }
+
+    /** Pengumuman dihapus: notifikasinya ikut dihapus, karena tautannya tidak bisa dibuka lagi. */
+    public function pengumumanDihapus(Pengumuman $pengumuman): int
+    {
+        return Notifikasi::where('kunci', self::kunciPengumuman($pengumuman))->delete();
     }
 
     private function keteranganTempo(TagihanSiswa $t, CarbonImmutable $hariIni): string

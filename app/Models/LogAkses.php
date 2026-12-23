@@ -37,6 +37,7 @@ class LogAkses extends Model
     public const LIHAT_KEUANGAN = 'lihat_keuangan';
     public const CETAK_KUITANSI = 'cetak_kuitansi';
     public const UNDUH_PENERIMAAN = 'unduh_penerimaan';
+    public const PENGINGAT_WA = 'pengingat_wa';
 
     public const AKSI = [
         self::LIHAT_SISWA => 'Melihat data siswa',
@@ -51,6 +52,7 @@ class LogAkses extends Model
         self::LIHAT_KEUANGAN => 'Melihat keuangan siswa',
         self::CETAK_KUITANSI => 'Mencetak kuitansi',
         self::UNDUH_PENERIMAAN => 'Mengunduh laporan penerimaan',
+        self::PENGINGAT_WA => 'Membuka pengingat tagihan di WhatsApp',
     ];
 
     public const PERAN = [

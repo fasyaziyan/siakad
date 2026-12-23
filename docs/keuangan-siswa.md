@@ -66,6 +66,24 @@ memilih bendahara. Guru yang dinonaktifkan kehilangan aksesnya. Kuitansi
 mencantumkan nama guru yang mencatat. Disimpan di
 `sekolah.pengaturan['keuangan']['bendahara']`.
 
+## Pengingat lewat WhatsApp
+
+Di daftar siswa satu kelas dan di halaman keuangan siswa ada tombol **Ingatkan**
+untuk siswa yang punya tagihan harus dibayar. Tombol itu membuka WhatsApp di
+HP atau komputer petugas (`wa.me`), ke nomor orang tua, dengan pesan yang sudah
+berisi rincian dan jumlah tagihan. Petugas bisa mengubah pesannya, dan pesan
+baru terkirim setelah dia menekan kirim. Tidak ada biaya dan tidak ada
+layanan yang perlu didaftarkan.
+
+- Nomornya dari **HP orang tua** di data siswa, atau dari akun orang tuanya.
+- SPP bulan yang belum tiba tidak ikut ditagih.
+- **Diingatkan** menampilkan tanggal terakhir tombol itu ditekan. Siakad tidak
+  bisa tahu apakah pesannya benar-benar dikirim.
+- Di sekolah demo, WhatsApp dibuka tanpa nomor tujuan, karena nomor HP di
+  data demo karangan dan bisa saja milik orang lain.
+- Setiap kali ditekan, tercatat di Log Akses Data, karena nama siswa dan
+  tagihannya dibawa ke WhatsApp.
+
 ## Orang tua dan siswa
 
 - Orang tua (modul akun orang tua) melihat tagihan dan pembayaran anaknya di
