@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use App\Models\TagihanSiswa;
 use App\Services\KeuanganSiswa;
 use App\Services\LaporanPenerimaan;
+use App\Services\PengingatWhatsApp;
 use App\Support\Rupiah;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
@@ -66,7 +67,7 @@ class KeuanganController extends Controller
     }
 
     /** Tunggakan tiap siswa aktif satu kelas. */
-    public function kelas(Kelas $kelas)
+    public function kelas(Kelas $kelas, PengingatWhatsApp $pengingat)
     {
         $siswa = $kelas->siswa()->aktif()->orderBy('nama')->get();
 
@@ -74,11 +75,12 @@ class KeuanganController extends Controller
             'kelas' => $kelas->load('tingkat'),
             'siswa' => $siswa,
             'rekap' => $this->keuangan->rekapPerSiswa($kelas),
+            'wa' => $pengingat->status($siswa),
         ]);
     }
 
     /** Kartu keuangan satu siswa: tagihan, form pembayaran dan riwayat pembayaran. */
-    public function siswa(Siswa $siswa)
+    public function siswa(Siswa $siswa, PengingatWhatsApp $pengingat)
     {
         $tagihan = TagihanSiswa::where('id_siswa', $siswa->getKey())->with('kelas.tingkat')->urut()->get();
         $pembayaran = PembayaranSiswa::where('id_siswa', $siswa->getKey())->with('rincian.tagihan')
@@ -90,7 +92,25 @@ class KeuanganController extends Controller
             'terbuka' => $tagihan->filter(fn (TagihanSiswa $t) => $t->sisa() > 0)->values(),
             'pembayaran' => $pembayaran,
             'hariIni' => WaktuSekolah::hariIni()->toDateString(),
+            'wa' => $pengingat->status(collect([$siswa]))->get($siswa->getKey()),
         ]);
+    }
+
+    /**
+     * Buka WhatsApp di perangkat admin atau bendahara dengan pesan pengingat
+     * tagihan yang sudah terisi. Pesannya baru terkirim setelah dia menekan
+     * kirim di WhatsApp.
+     */
+    public function whatsapp(Siswa $siswa, PengingatWhatsApp $pengingat)
+    {
+        $tautan = $pengingat->tautan($siswa);
+        if ($tautan === null) {
+            return redirect()->route('keuangan.siswa', $siswa)
+                ->withErrors(['whatsapp' => 'Pengingat tidak bisa dibuat: siswa ini tidak punya tagihan yang harus dibayar, atau nomor HP orang tuanya kosong atau salah.']);
+        }
+        LogAkses::catat(LogAkses::PENGINGAT_WA, $siswa);
+
+        return redirect()->away($tautan);
     }
 
     public function bayar(Request $request, Siswa $siswa)
