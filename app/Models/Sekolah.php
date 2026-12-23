@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TampilanSekolah;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -53,12 +54,13 @@ class Sekolah extends Model
     }
 
     /**
-     * Gambar di menu dan halaman login. Lambang Kemenag hanya untuk madrasah;
-     * sekolah lain memakai ikon Siakad.
+     * Gambar di menu dan halaman login: logo yang diunggah sekolah. Tanpa logo,
+     * madrasah memakai lambang Kemenag dan sekolah lain memakai ikon Siakad.
      */
     public function logo(): string
     {
-        return asset($this->madrasah() ? 'images/Logo.png' : 'images/ikon-192.png');
+        return TampilanSekolah::untuk($this)->urlLogo()
+            ?? asset($this->madrasah() ? 'images/Logo.png' : 'images/ikon-192.png');
     }
 
     /** Jabatan penanda tangan rapor: Kepala Madrasah untuk madrasah. */

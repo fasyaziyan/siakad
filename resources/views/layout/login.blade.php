@@ -5,22 +5,26 @@
     <title>SIAKAD</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="{{ asset('images/favicon.ico') }}" />
+    <link rel="icon" href="{{ \App\Support\TampilanSekolah::untuk()->urlLogo() ?? asset('images/favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/login.js'])
+    @if ($css = \App\Support\TampilanSekolah::untuk()->css())
+    {{-- Warna yang dipilih sekolah, menggantikan warna tema di app.css. --}}
+    <style>{!! $css !!}</style>
+    @endif
 </head>
 
 <body class="min-h-screen bg-base-100">
     <div class="grid min-h-screen lg:grid-cols-2">
-        <section class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-12 text-white lg:flex">
+        <section class="relative hidden flex-col justify-between overflow-hidden latar-sekolah p-12 text-white lg:flex">
             <div class="flex items-center gap-3">
                 <img src="{{ $sekolahIni?->logo() ?? asset('images/ikon-192.png') }}" alt="" class="h-11 w-auto rounded-xl bg-white/90 p-1">
                 <span class="text-lg font-semibold">{{ $sekolahIni?->nama }}</span>
             </div>
             <div>
                 <h1 class="text-4xl font-bold leading-tight">Nilai dan rapot siswa,<br>rapi di satu tempat.</h1>
-                <p class="mt-4 max-w-md text-emerald-50/90">Guru mengisi nilai, wali kelas menyusun rapot, dan siswa melihat hasilnya kapan saja.</p>
+                <p class="mt-4 max-w-md text-white/90">Guru mengisi nilai, wali kelas menyusun rapot, dan siswa melihat hasilnya kapan saja.</p>
             </div>
-            <p class="text-sm text-emerald-50/70">Sistem Informasi Akademik E-Rapot</p>
+            <p class="text-sm text-white/70">Sistem Informasi Akademik E-Rapot</p>
             <span class="icon-[lucide--graduation-cap] pointer-events-none absolute -right-16 -bottom-16 size-96 text-white/10"></span>
         </section>
 

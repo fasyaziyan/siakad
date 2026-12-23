@@ -9,6 +9,7 @@ use App\Models\PushOrtu;
 use App\Services\NotifikasiOrtu;
 use App\Support\PengirimPush;
 use App\Support\SekolahAktif;
+use App\Support\TampilanSekolah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -172,7 +173,7 @@ class NotifikasiOrtuController extends Controller
             'scope' => '/',
             'display' => 'standalone',
             'background_color' => '#ffffff',
-            'theme_color' => '#2563eb',
+            'theme_color' => TampilanSekolah::untuk($sekolah)->warnaUtama(),
             'lang' => 'id',
             'icons' => [
                 ['src' => asset('images/ikon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],

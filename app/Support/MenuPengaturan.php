@@ -19,7 +19,7 @@ class MenuPengaturan
         $kelompok = [
             'Sekolah' => [
                 ['Persiapan Sekolah', 'Langkah awal untuk sekolah baru', 'persiapan.index', 'icon-[lucide--list-checks]', 'persiapan.*'],
-                ['Identitas Sekolah', 'Nama, kop, dan kepala sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', 'sekolah.*'],
+                ['Identitas Sekolah', 'Nama, logo, warna, dan kepala sekolah', 'sekolah.edit', 'icon-[lucide--building-2]', 'sekolah.*'],
                 ['Modul', 'Fitur yang dipakai sekolah', 'modul.edit', 'icon-[lucide--blocks]', 'modul.*'],
                 ['Langganan', 'Masa aktif dan tagihan Siakad', 'langganan.show', 'icon-[lucide--receipt-text]', 'langganan.*'],
             ],
