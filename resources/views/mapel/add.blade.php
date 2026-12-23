@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Tambah Data Mapel" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Mata Pelajaran', 'Tambah Data Mapel']" />
+<x-page-header judul="Tambah Data Mapel" icon="icon-[lucide--book-open]" :breadcrumb="['Guru & pelajaran', 'Mata Pelajaran', 'Tambah Data Mapel']" />
 
 <form action="{{ route('mapel.store') }}" method="post">
     @csrf

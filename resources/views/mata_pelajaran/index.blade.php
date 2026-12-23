@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mata Pelajaran')
 @section('content')
-<x-page-header judul="Mata Pelajaran" icon="icon-[lucide--library]" :breadcrumb="['Data master', 'Mata Pelajaran']"
+<x-page-header judul="Mata Pelajaran" icon="icon-[lucide--library]" :breadcrumb="['Guru & pelajaran', 'Mata Pelajaran']"
     keterangan="Daftar mata pelajaran sekolah. Mapel tiap kelas dan gurunya diatur di Penugasan Mengajar.">
     <a class="btn btn-primary" href="{{ route('mata-pelajaran.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Mata Pelajaran

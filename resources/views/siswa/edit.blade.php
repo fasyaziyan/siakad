@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<x-page-header judul="Ubah Data Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Data master', 'Siswa', 'Ubah Data Siswa']">
+<x-page-header judul="Ubah Data Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Siswa & kelas', 'Siswa', 'Ubah Data Siswa']">
     <a href="{{ route('log-akses.index', ['siswa' => $siswa->id_siswa]) }}" class="btn btn-ghost btn-sm">
         <span class="icon-[lucide--scroll-text] size-4"></span> Riwayat akses data
     </a>

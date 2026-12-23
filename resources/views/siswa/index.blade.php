@@ -1,7 +1,10 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<x-page-header judul="Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Data master', 'Siswa']">
+<x-page-header judul="Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Siswa & kelas', 'Siswa']">
+    <a class="btn btn-outline border-base-300" href="{{ route('impor.index') }}">
+        <span class="icon-[lucide--file-spreadsheet] size-4"></span> Impor Excel
+    </a>
     <a class="btn btn-primary" href="{{ route('siswa.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Siswa
     </a>

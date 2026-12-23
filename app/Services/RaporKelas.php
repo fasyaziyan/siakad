@@ -107,6 +107,49 @@ class RaporKelas
     }
 
     /**
+     * Siswa yang rapornya belum lengkap, dengan nama mapel yang nilainya
+     * belum terisi dan siapa yang mengisi tiap bagian.
+     *
+     * @return Collection<int, object{siswa: Siswa, bagian: list<array{0: string, 1: string}>}>
+     */
+    public function rincianKurang(Kelas $kelas, string $idKuri): Collection
+    {
+        $belum = $this->kelengkapan($kelas, $idKuri)->where('lengkap', false)->values();
+        $nilai = Nilai::where('id_kelas', $kelas->id_kelas)->where('id_kuri', $idKuri)
+            ->whereIn('id_siswa', $belum->map(fn ($b) => $b->siswa->id_siswa))->get()->groupBy('id_siswa');
+        $mapel = Mapel::with('guru')->whereIn('id_mapel', $nilai->flatten(1)->pluck('id_mapel')->unique())->get()->keyBy('id_mapel');
+        // Mapel yang baris nilainya belum dibuat hanya diketahui untuk semester sekarang.
+        $mapelKelas = $kelas->id_kuri === $idKuri ? Mapel::aktif()->with('guru')->where('id_kelas', $kelas->id_kelas)->orderBy('nama_mapel')->get() : collect();
+        $wali = 'Wali kelas'.($kelas->guru ? ', '.$kelas->guru->nama_guru : '');
+
+        return $belum->map(function ($b) use ($nilai, $mapel, $mapelKelas, $wali) {
+            $baris = collect($nilai->get($b->siswa->id_siswa));
+            $mapelKosong = $baris->whereNull('nilai')->map(fn (Nilai $n) => $mapel->get($n->id_mapel))->filter()
+                ->merge($mapelKelas->whereNotIn('id_mapel', $baris->pluck('id_mapel')))
+                ->unique('id_mapel');
+
+            $bagian = [];
+            foreach ($b->kurang as $kurang) {
+                if (str_starts_with($kurang, 'Nilai ') && $mapelKosong->isNotEmpty()) {
+                    foreach ($mapelKosong as $satu) {
+                        $bagian[] = ['Nilai '.$satu->nama_mapel, $satu->guru?->nama_guru ?? 'Guru mapel'];
+                    }
+
+                    continue;
+                }
+                $bagian[] = match ($kurang) {
+                    'Belum ada mata pelajaran' => [$kurang, 'Admin, di Penugasan Mengajar'],
+                    'Ketidakhadiran', 'Catatan wali' => [$kurang, $wali],
+                    'Kokurikuler' => [$kurang, 'Koordinator kokurikuler'],
+                    default => [$kurang, 'Guru mapel'],
+                };
+            }
+
+            return (object) ['siswa' => $b->siswa, 'bagian' => $bagian];
+        });
+    }
+
+    /**
      * Semua rapor kelas itu dalam satu PDF, satu siswa per halaman baru.
      *
      * @param  Collection<int, Siswa>  $siswa

@@ -23,4 +23,13 @@ class Tingkat extends Model
             $tingkat->id_tingkat ??= (string) \Illuminate\Support\Str::ulid();
         });
     }
+
+    /** Urutan tingkat: I sampai XII (atau 1 sampai 12), lalu nama lain. Dulu IX tampil sebelum VII. */
+    public function urutan(): int
+    {
+        $nama = mb_strtoupper(trim((string) $this->nama_tingkat));
+        $romawi = array_search($nama, ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'], true);
+
+        return $romawi !== false ? $romawi + 1 : (ctype_digit($nama) ? (int) $nama : 99);
+    }
 }

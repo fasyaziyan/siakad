@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kelas')
 @section('content')
-<x-page-header judul="Ubah Data Kelas" icon="icon-[lucide--school]" :breadcrumb="['Data master', 'Kelas', 'Ubah Data Kelas']" />
+<x-page-header judul="Ubah Data Kelas" icon="icon-[lucide--school]" :breadcrumb="['Siswa & kelas', 'Kelas', 'Ubah Data Kelas']" />
 
 <form action="{{ route('kelas.update', $kelas->id_kelas) }}" method="post">
     @csrf

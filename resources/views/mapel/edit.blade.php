@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Mapel')
 @section('content')
-<x-page-header judul="Ubah Data Mapel" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Mata Pelajaran', 'Ubah Data Mapel']" />
+<x-page-header judul="Ubah Data Mapel" icon="icon-[lucide--book-open]" :breadcrumb="['Guru & pelajaran', 'Mata Pelajaran', 'Ubah Data Mapel']" />
 
 <form action="{{ route('mapel.update', $mapel->id_mapel) }}" method="post">
     @csrf

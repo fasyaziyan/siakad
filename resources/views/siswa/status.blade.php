@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Lulus atau Keluar')
 @section('content')
-<x-page-header judul="Lulus atau Keluar" icon="icon-[lucide--graduation-cap]" :breadcrumb="['Data master', 'Siswa', 'Lulus atau Keluar']" />
+<x-page-header judul="Lulus atau Keluar" icon="icon-[lucide--graduation-cap]" :breadcrumb="['Siswa & kelas', 'Siswa', 'Lulus atau Keluar']" />
 @include('layout._pesan')
 <x-card class="max-w-2xl">
     <div class="space-y-3">

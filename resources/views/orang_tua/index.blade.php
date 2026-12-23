@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Akun Orang Tua')
 @section('content')
-<x-page-header judul="Akun Orang Tua" icon="icon-[lucide--users]" :breadcrumb="['Data master', 'Akun Orang Tua']"
+<x-page-header judul="Akun Orang Tua" icon="icon-[lucide--users]" :breadcrumb="['Siswa & kelas', 'Akun Orang Tua']"
     keterangan="Orang tua login dengan nomor HP untuk melihat rapor anak yang sudah terbit, presensi dan pengumuman.">
     <a href="{{ route('orang-tua.create') }}" class="btn btn-primary">
         <span class="icon-[lucide--plus] size-4"></span> Tambah akun

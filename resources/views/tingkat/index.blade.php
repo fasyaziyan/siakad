@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Tingkat')
 @section('content')
-<x-page-header judul="Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Data master', 'Tingkat']">
+<x-page-header judul="Tingkat" icon="icon-[lucide--chart-no-axes-column]" :breadcrumb="['Pengaturan', 'Tingkat']">
     @if ($pilihan !== [])
     <a class="btn btn-primary create" href="{{ route('tingkat.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Tingkat

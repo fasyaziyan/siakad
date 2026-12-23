@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kokurikuler')
 @section('content')
-<x-page-header judul="Kokurikuler" icon="icon-[lucide--sprout]" :breadcrumb="['Nilai & Rapot', 'Kokurikuler']"
+<x-page-header judul="Kokurikuler" icon="icon-[lucide--sprout]" :breadcrumb="['Nilai & rapor', 'Kokurikuler']"
     keterangan="Kegiatan kokurikuler tiap semester, kelas pesertanya dan dimensi yang dinilai. Deskripsi capaian tiap siswa tampil di rapor.">
     <a class="btn btn-primary" href="{{ route('kokurikuler.create') }}">
         <span class="icon-[lucide--plus] size-4"></span> Tambah Kegiatan

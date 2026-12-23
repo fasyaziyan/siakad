@@ -1,12 +1,13 @@
 @extends('layout.master')
-@section('title', 'Siakad | Kurikulum')
+@section('title', 'Siakad | Tahun Ajaran')
 @section('content')
-<x-page-header judul="Kurikulum" icon="icon-[lucide--layers]" :breadcrumb="['Data master', 'Kurikulum']">
+<x-page-header judul="Tahun Ajaran" icon="icon-[lucide--layers]" :breadcrumb="['Pengaturan', 'Tahun Ajaran']"
+    keterangan="Daftar tahun ajaran dan semester. Sebelumnya bernama Kurikulum.">
     <a class="btn btn-primary" href="{{ route('kurikulum.create') }}">
-        <span class="icon-[lucide--plus] size-4"></span> Tambah Kurikulum
+        <span class="icon-[lucide--plus] size-4"></span> Tambah Tahun Ajaran
     </a>
 </x-page-header>
-<x-card judul="Data Kurikulum">
+<x-card judul="Tahun Ajaran">
     <table class="table" id="table">
         <thead>
             <tr>

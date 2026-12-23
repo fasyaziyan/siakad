@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kokurikuler')
 @section('content')
-<x-page-header judul="Tambah Kegiatan Kokurikuler" icon="icon-[lucide--sprout]" :breadcrumb="['Nilai & Rapot', 'Kokurikuler', 'Tambah']" />
+<x-page-header judul="Tambah Kegiatan Kokurikuler" icon="icon-[lucide--sprout]" :breadcrumb="['Nilai & rapor', 'Kokurikuler', 'Tambah']" />
 
 <form action="{{ route('kokurikuler.store') }}" method="post">
     @csrf

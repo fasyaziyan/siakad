@@ -7,7 +7,7 @@
     $tampil = $jenis === 'siswa' ? ['nisn', 'nama', 'jenis_kelamin', 'tanggal_lahir', 'kelas', 'nis'] : ['nama_guru', 'jenis_kelamin', 'email', 'nip', 'nuptk'];
     $salah = $baris->count() - $siap;
 @endphp
-<x-page-header :judul="'Pratinjau Impor '.$nama" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Data master', 'Impor Excel', 'Pratinjau']" />
+<x-page-header :judul="'Pratinjau Impor '.$nama" icon="icon-[lucide--file-spreadsheet]" :breadcrumb="['Pengaturan', 'Impor Excel', 'Pratinjau']" />
 
 <div class="mb-6 grid max-w-3xl gap-4 sm:grid-cols-3">
     <x-stat label="Baris di file" :nilai="$baris->count()" icon="icon-[lucide--rows-3]" />

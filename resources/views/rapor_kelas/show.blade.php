@@ -6,8 +6,8 @@
     $semester = trim($kurikulum?->tahun_ajaran.' '.$kurikulum?->semester);
     $lengkap = $kelengkapan->where('lengkap', true)->count();
 @endphp
-<x-page-header :judul="'Rapor '.$namaKelas" icon="icon-[lucide--list-checks]" :breadcrumb="[$admin ? 'Penerbitan Rapor' : 'Wali kelas', 'Kelengkapan']" :keterangan="$semester">
-    <a href="{{ $admin ? route('rapor_kelas.index', ['kuri' => $idKuri]) : route('wali.index_rapot') }}" class="btn btn-ghost">
+<x-page-header :judul="'Rapor '.$namaKelas" icon="icon-[lucide--list-checks]" :breadcrumb="[$admin ? 'Akhir Semester' : 'Wali kelas', 'Kelengkapan']" :keterangan="$semester">
+    <a href="{{ $admin ? (request('dari') === 'semester' ? route('semester.index') : route('rapor_kelas.index', ['kuri' => $idKuri])) : route('wali.index_rapot') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>
     <a href="{{ route('rapor_kelas.leger', ['kelas' => $kelas->id_kelas, 'kuri' => $idKuri]) }}" class="btn btn-outline border-base-300">

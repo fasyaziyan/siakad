@@ -296,6 +296,8 @@ class IsolasiSekolahTest extends TestCase
         $sebelum = $this->dataSekolahB();
         DB::table('kurikulum')->insert(['sekolah_id' => $this->sekolahId(), 'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap', 'created_at' => now(), 'updated_at' => now()]);
 
+        // Menutup input nilai hanya menutup jadwal sekolah sendiri.
+        $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/tutup-input')->assertSessionHas('success');
         // Semester sekolah B tidak bisa dipakai sebagai asal atau tujuan.
         $this->actingAs($this->admin, 'user')->post(self::HOST_A.'/semester/tutup', [
             'asal' => self::B_KURIKULUM, 'tujuan' => 'KRK-000002', 'konfirmasi' => '1',
