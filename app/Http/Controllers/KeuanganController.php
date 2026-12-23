@@ -9,6 +9,7 @@ use App\Models\PembayaranSiswa;
 use App\Models\Siswa;
 use App\Models\TagihanSiswa;
 use App\Services\KeuanganSiswa;
+use App\Services\LaporanPenerimaan;
 use App\Support\Rupiah;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
@@ -217,31 +218,53 @@ class KeuanganController extends Controller
     }
 
     /** Laporan penerimaan: pembayaran di antara dua tanggal, dengan jumlah per cara bayar. */
-    public function pembayaran(Request $request)
+    public function pembayaran(Request $request, LaporanPenerimaan $laporan)
+    {
+        [$dari, $sampai] = $this->rentang($request);
+        $pembayaran = $laporan->pembayaran($dari, $sampai);
+        $perCara = $laporan->perCara($pembayaran);
+
+        return view('keuangan.pembayaran', [
+            'pembayaran' => $pembayaran,
+            'dari' => $dari,
+            'sampai' => $sampai,
+            'total' => $perCara->sum(),
+            'perCara' => $perCara,
+        ]);
+    }
+
+    /** Laporan penerimaan yang sama sebagai file Excel. */
+    public function unduhPembayaran(Request $request, LaporanPenerimaan $laporan)
+    {
+        [$dari, $sampai] = $this->rentang($request);
+        $path = tempnam(sys_get_temp_dir(), 'penerimaan');
+        $laporan->excel($dari, $sampai, $path);
+
+        return response()->download($path, "penerimaan-$dari-sampai-$sampai.xlsx", [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
+    }
+
+    /**
+     * Rentang tanggal laporan (?dari=&sampai=). Bawaannya awal bulan ini
+     * sampai hari ini; yang terbalik ditukar.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function rentang(Request $request): array
     {
         $hariIni = WaktuSekolah::hariIni();
         $data = $request->validate([
             'dari' => 'nullable|date_format:Y-m-d',
             'sampai' => 'nullable|date_format:Y-m-d',
         ]);
-        $dari = $data['dari'] ?? $hariIni->startOfMonth()->toDateString();
-        $sampai = $data['sampai'] ?? $hariIni->toDateString();
-        if ($sampai < $dari) {
-            [$dari, $sampai] = [$sampai, $dari];
-        }
+        $rentang = [
+            $data['dari'] ?? $hariIni->startOfMonth()->toDateString(),
+            $data['sampai'] ?? $hariIni->toDateString(),
+        ];
+        sort($rentang);
 
-        $pembayaran = PembayaranSiswa::with('siswa.kelas.tingkat')
-            ->whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)
-            ->orderBy('tanggal')->orderBy('id')->get();
-        $berlaku = $pembayaran->reject(fn (PembayaranSiswa $p) => $p->batal());
-
-        return view('keuangan.pembayaran', [
-            'pembayaran' => $pembayaran,
-            'dari' => $dari,
-            'sampai' => $sampai,
-            'total' => $berlaku->sum('total'),
-            'perCara' => $berlaku->groupBy('cara')->map->sum('total'),
-        ]);
+        return $rentang;
     }
 
     public function formTerbitkan()
