@@ -397,6 +397,45 @@ class KeuanganSiswaTest extends TestCase
         return [$budi, $batal, $milikSiti];
     }
 
+    public function test_unduh_laporan_penerimaan_excel(): void
+    {
+        $this->siapkanPembayaran();
+        DB::table('siswa')->where('id_siswa', self::SISWA_1)->update(['nama' => '=1+1']);
+
+        $this->admin()->get('/keuangan/pembayaran?dari=2027-02-01&sampai=2027-02-11')->assertOk()
+            ->assertSee('/keuangan/pembayaran/excel?dari=2027-02-01&amp;sampai=2027-02-11', false);
+        $response = $this->admin()->get('/keuangan/pembayaran/excel?dari=2027-02-01&sampai=2027-02-11')
+            ->assertOk()->assertDownload('penerimaan-2027-02-01-sampai-2027-02-11.xlsx');
+        $file = $response->getFile()->getPathname();
+
+        $zip = new \ZipArchive();
+        $zip->open($file);
+        $this->assertStringNotContainsString('<f>', (string) $zip->getFromName('xl/worksheets/sheet1.xml'), 'nama tidak jadi rumus');
+        $zip->close();
+
+        $reader = new \OpenSpout\Reader\XLSX\Reader();
+        $reader->open($file);
+        $baris = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $baris[] = $row->toArray();
+            }
+        }
+        $reader->close();
+
+        $data = collect($baris)->filter(fn ($b) => str_starts_with((string) ($b[2] ?? ''), 'KW-'))->values();
+        $this->assertCount(2, $data, 'pembayaran 12 Februari di luar rentang');
+        $this->assertSame(['10-02-2027', 'KW-2027-00001', self::NISN_1], array_slice($data[0], 1, 3));
+        $this->assertSame(['VII A', 'SPP Januari 2027', 'Tunai', 'Admin Sekolah', 150000], array_slice($data[0], 5, 5));
+        $this->assertSame(['', 'Dibatalkan (Rp 20.000): Salah ketik'], array_slice($data[1], 9, 2));
+        $jumlah = collect($baris)->first(fn ($b) => ($b[7] ?? null) === 'Jumlah diterima');
+        $this->assertSame(150000, $jumlah[9]);
+
+        $this->assertSame(1, LogAkses::where('aksi', LogAkses::UNDUH_PENERIMAAN)->count());
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->guru, 'guru')->get('/keuangan/pembayaran/excel')->assertForbidden();
+    }
+
     public function test_guru_bendahara_membuka_keuangan_tanpa_akses_admin_lain(): void
     {
         $this->nyalakan();

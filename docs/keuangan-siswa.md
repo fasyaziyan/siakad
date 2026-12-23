@@ -52,7 +52,10 @@ tabungan siswa.
      lagi, kuitansinya bertanda DIBATALKAN, dan sisa tagihannya kembali.
 5. **Penerimaan**: semua pembayaran di antara dua tanggal dengan jumlah per
    cara bayar, untuk laporan bendahara. Pembayaran yang dibatalkan tetap
-   tampil tapi tidak dijumlah.
+   tampil tapi tidak dijumlah. **Unduh Excel** mengunduh laporan untuk tanggal
+   yang sedang ditampilkan, dengan nama tagihan yang dibayar. Di file itu
+   jumlah pembayaran yang dibatalkan dikosongkan dan alasannya ditulis di
+   kolom Keterangan. Unduhan dicatat di log akses.
 
 ## Bendahara
 

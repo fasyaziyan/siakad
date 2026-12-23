@@ -12,6 +12,7 @@
     <x-input type="date" label="Sampai" name="sampai" :value="$sampai" />
     <button class="btn btn-primary mb-1">Tampilkan</button>
     <button type="button" class="btn btn-ghost mb-1" onclick="window.print()"><span class="icon-[lucide--printer] size-4"></span> Cetak</button>
+    <a href="{{ route('keuangan.pembayaran.excel', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn btn-ghost mb-1"><span class="icon-[lucide--file-spreadsheet] size-4"></span> Unduh Excel</a>
 </form>
 
 <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
