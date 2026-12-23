@@ -184,6 +184,7 @@ Route::prefix('keuangan')->name('keuangan.')->middleware(['auth:user,guru,siswa'
     Route::get('/', [KeuanganController::class, 'index'])->name('index');
     Route::get('/kelas/{kelas}', [KeuanganController::class, 'kelas'])->name('kelas');
     Route::get('/siswa/{siswa}', [KeuanganController::class, 'siswa'])->middleware('catat:lihat_keuangan,siswa')->name('siswa');
+    Route::get('/siswa/{siswa}/whatsapp', [KeuanganController::class, 'whatsapp'])->name('whatsapp');
     Route::post('/siswa/{siswa}/bayar', [KeuanganController::class, 'bayar'])->name('bayar');
     Route::post('/tagihan/{tagihanSiswa}/potongan', [KeuanganController::class, 'potongan'])->whereNumber('tagihanSiswa')->name('potongan');
     Route::post('/tagihan/{tagihanSiswa}/batal', [KeuanganController::class, 'batalTagihan'])->whereNumber('tagihanSiswa')->name('batal_tagihan');

@@ -19,7 +19,9 @@
             </label>
             @endforeach
         </div>
-        <p class="label whitespace-normal">Orang tua membacanya kalau modul akun orang tua dinyalakan.</p>
+        <p class="label whitespace-normal">{{ app(\App\Services\NotifikasiOrtu::class)->aktif()
+            ? 'Orang tua membacanya di akunnya dan mendapat notifikasi. Mengubah isi pengumuman yang sudah tampil tidak mengirim notifikasi lagi.'
+            : 'Orang tua membacanya kalau modul akun orang tua dinyalakan.' }}</p>
     </x-field>
     <x-select label="Kelas" name="id_kelas" bantuan="Untuk siswa dan orang tua kelas itu saja. Guru tetap membacanya.">
         <option value="">Semua kelas</option>

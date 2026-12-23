@@ -544,4 +544,52 @@ class KeuanganSiswaTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertSame(50000, $jan->fresh()->dibayar);
     }
+
+    public function test_pengingat_tagihan_lewat_whatsapp(): void
+    {
+        $this->nyalakan();
+        $this->terbitkanSpp($this->spp());
+        DB::table('siswa')->where('id_siswa', self::SISWA_1)->update(['telepon_ortu' => '+62 812-3456-7890']);
+        DB::table('siswa')->where('id_siswa', self::SISWA_2)->update(['telepon_ortu' => null]);
+
+        $this->admin()->get('/keuangan/kelas/'.self::KELAS)->assertOk()
+            ->assertSee('/keuangan/siswa/'.self::SISWA_1.'/whatsapp')->assertDontSee('/keuangan/siswa/'.self::SISWA_2.'/whatsapp')
+            ->assertSee('Belum ada HP orang tua')->assertDontSee('Diingatkan');
+
+        $tujuan = $this->admin()->get('/keuangan/siswa/'.self::SISWA_1.'/whatsapp')->assertRedirect()->headers->get('Location');
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $tujuan);
+        $pesan = rawurldecode(substr($tujuan, strpos($tujuan, '?text=') + 6));
+        $this->assertStringContainsString('Budi Santoso (VII A)', $pesan);
+        $this->assertStringContainsString('SPP Januari 2027: Rp 150.000 (jatuh tempo 10-01-2027)', $pesan);
+        // SPP Maret belum tiba bulannya, jadi tidak ditagih.
+        $this->assertStringNotContainsString('Maret', $pesan);
+        $this->assertStringContainsString('Jumlah: Rp 300.000', $pesan);
+
+        $this->assertDatabaseHas('log_akses', ['aksi' => 'pengingat_wa', 'subjek_id' => self::SISWA_1]);
+        $this->admin()->get('/keuangan/kelas/'.self::KELAS)->assertSee('Diingatkan 15-02-2027');
+
+        // Sekolah demo: nomornya karangan, jadi WhatsApp dibuka tanpa nomor.
+        $asli = $this->sekolah->pengaturan;
+        $this->sekolah->forceFill(['pengaturan' => $asli + ['demo' => true]])->save();
+        $this->assertStringStartsWith('https://wa.me/?text=', $this->admin()->get('/keuangan/siswa/'.self::SISWA_1.'/whatsapp')->headers->get('Location'));
+        $this->sekolah->forceFill(['pengaturan' => $asli])->save();
+
+        // Tanpa nomor: tidak membuka WhatsApp. Nomor dari akun orang tua dipakai kalau data siswa kosong.
+        $this->admin()->get('/keuangan/siswa/'.self::SISWA_2.'/whatsapp')->assertRedirect('/keuangan/siswa/'.self::SISWA_2)->assertSessionHasErrors('whatsapp');
+        $akun = OrangTua::create(['nama' => 'Ayah Siti', 'telepon' => '081299998888', 'password' => 'x', 'aktif' => true]);
+        $akun->anak()->sync([self::SISWA_2]);
+        $this->assertStringStartsWith('https://wa.me/6281299998888?', $this->admin()->get('/keuangan/siswa/'.self::SISWA_2.'/whatsapp')->headers->get('Location'));
+
+        // Lunas atau belum ada yang harus dibayar: tombolnya hilang.
+        TagihanSiswa::query()->update(['dibayar' => 150000]);
+        $this->admin()->get('/keuangan/siswa/'.self::SISWA_1)->assertOk()->assertDontSee('/whatsapp');
+    }
+
+    public function test_pengingat_whatsapp_hanya_untuk_admin_dan_bendahara(): void
+    {
+        $this->nyalakan();
+        $this->terbitkanSpp($this->spp());
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->wali, 'guru')->get('/keuangan/siswa/'.self::SISWA_1.'/whatsapp')->assertForbidden();
+    }
 }
