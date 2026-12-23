@@ -204,6 +204,12 @@ trait SeedsSiakadData
         ]);
     }
 
+    /** Tutup jadwal input nilai, syarat sebelum tutup semester. */
+    protected function tutupInputNilai(): void
+    {
+        DB::table('jadwal')->where('sekolah_id', $this->sekolah->id)->update(['status' => 'Disabled']);
+    }
+
     /** Tambah mata pelajaran ke katalog sekolah pertama; mengembalikan id-nya. */
     protected function mataPelajaranBaru(string $nama, string $kode, int $urutan = 500): int
     {

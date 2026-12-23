@@ -151,7 +151,7 @@ class SiswaController extends Controller
     }
     /**
      * Pindah kelas di semester yang sama (misalnya salah kelas atau pindah di
-     * tengah semester). Naik kelas ke semester baru lewat menu Semester.
+     * tengah semester). Naik kelas ke semester baru lewat halaman Akhir Semester.
      */
     public function pindah(Siswa $siswa){
         abort_unless($siswa->isAktif(), 422, 'Siswa ini sudah lulus atau keluar. Batalkan dulu dari menu Lulus/Keluar.');

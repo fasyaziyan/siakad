@@ -1,7 +1,7 @@
 @extends('layout.master')
-@section('title', 'Siakad | Kurikulum')
+@section('title', 'Siakad | Tahun Ajaran')
 @section('content')
-<x-page-header judul="Tambah Data Kurikulum" icon="icon-[lucide--layers]" :breadcrumb="['Data master', 'Kurikulum', 'Tambah Data Kurikulum']" />
+<x-page-header judul="Tambah Tahun Ajaran" icon="icon-[lucide--layers]" :breadcrumb="['Pengaturan', 'Tahun Ajaran', 'Tambah Tahun Ajaran']" />
 
 <form action="{{ route('kurikulum.store') }}" method="post">
     @csrf

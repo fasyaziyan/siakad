@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Kelas')
 @section('content')
-<x-page-header :judul="'Detail Kelas '.$kelas->tingkat->nama_tingkat.' - '.$kelas->nama_kelas" icon="icon-[lucide--school]" :breadcrumb="['Data master', 'Kelas', 'Detail']">
+<x-page-header :judul="'Detail Kelas '.$kelas->tingkat->nama_tingkat.' - '.$kelas->nama_kelas" icon="icon-[lucide--school]" :breadcrumb="['Siswa & kelas', 'Kelas', 'Detail']">
     <a href="{{ route('kelas.index') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>

@@ -15,8 +15,8 @@ Sekolah baru dari halaman pengelola mulai dari langkah 1 setelah admin pertamany
 
 ## Mata pelajaran (katalog) dan penugasan mengajar
 
-- **Data master → Mata Pelajaran** (`/mata-pelajaran`): katalog mata pelajaran sekolah. Tiap baris punya kode singkat (misalnya `MTK`), nama, kelompok (Umum, Agama, Muatan lokal, Pilihan) dan urutan di rapor. Kode dan nama unik per sekolah; kode boleh dikosongkan dan dibuat otomatis dari nama. Mata pelajaran yang tidak diajarkan lagi dinonaktifkan; yang masih dipakai kelas tidak bisa dihapus.
-- **Data master → Penugasan Mengajar** (`/mapel`): mata pelajaran di tiap kelas dengan gurunya. Satu mata pelajaran hanya sekali di satu kelas. Tombol kelas di bagian **Atur per kelas** (atau ikon buku di daftar Kelas) membuka satu halaman untuk satu kelas: centang mapel yang diajarkan dan pilih gurunya, lalu Simpan. Mapel yang tidak dicentang lagi dinonaktifkan kalau sudah punya nilai, dan dihapus kalau belum. **Salin dari kelas** mengisi centang dan guru dari kelas lain (belum tersimpan sampai Simpan ditekan).
+- **Guru & pelajaran → Mata Pelajaran** (`/mata-pelajaran`): katalog mata pelajaran sekolah. Tiap baris punya kode singkat (misalnya `MTK`), nama, kelompok (Umum, Agama, Muatan lokal, Pilihan) dan urutan di rapor. Kode dan nama unik per sekolah; kode boleh dikosongkan dan dibuat otomatis dari nama. Mata pelajaran yang tidak diajarkan lagi dinonaktifkan; yang masih dipakai kelas tidak bisa dihapus.
+- **Guru & pelajaran → Penugasan Mengajar** (`/mapel`): mata pelajaran di tiap kelas dengan gurunya. Satu mata pelajaran hanya sekali di satu kelas. Tombol kelas di bagian **Atur per kelas** (atau ikon buku di daftar Kelas) membuka satu halaman untuk satu kelas: centang mapel yang diajarkan dan pilih gurunya, lalu Simpan. Mapel yang tidak dicentang lagi dinonaktifkan kalau sudah punya nilai, dan dihapus kalau belum. **Salin dari kelas** mengisi centang dan guru dari kelas lain (belum tersimpan sampai Simpan ditekan).
 - Nama mapel di kelas selalu sama dengan nama di katalog. Mengganti nama di katalog mengganti nama di semua kelas; rapor yang sudah dikunci tetap memakai nama yang disalin saat dikunci.
 - Rapor menampilkan kode mata pelajaran (dulu ID mapel) dan mengurutkan mapel menurut urutan katalog.
 - Mapel baru mendapat ID ULID. Mapel lama tetap memakai ID `MPL-…`.
@@ -33,7 +33,7 @@ Sekolah baru dari halaman pengelola mulai dari langkah 1 setelah admin pertamany
 
 ## Impor guru dan siswa dari Excel
 
-- **Data master → Impor Excel** (`/impor`): unduh template guru atau siswa (.xlsx), isi, lalu unggah. Siakad menampilkan pratinjau: jumlah baris, yang siap disimpan, dan kesalahan per baris (aturan sama dengan form tambah, ditambah NISN, NIS, email, NIP dan NUPTK yang dobel di dalam file). Hanya baris tanpa kesalahan yang disimpan setelah admin menekan Simpan.
+- **Impor Excel** (`/impor`, dari tombol di halaman Siswa dan Guru, atau di Pengaturan): unduh template guru atau siswa (.xlsx), isi, lalu unggah. Siakad menampilkan pratinjau: jumlah baris, yang siap disimpan, dan kesalahan per baris (aturan sama dengan form tambah, ditambah NISN, NIS, email, NIP dan NUPTK yang dobel di dalam file). Hanya baris tanpa kesalahan yang disimpan setelah admin menekan Simpan.
 - Kolom template: siswa (NISN, Nama, Jenis Kelamin, Tempat dan Tanggal Lahir, Agama, Alamat, Telepon, Nama Ayah, Nama Ibu, Kelas, lalu yang boleh kosong: NIS, NIK, Tanggal Masuk, HP Orang Tua, Email) dan guru (Nama, Jenis Kelamin, Tempat dan Tanggal Lahir, Agama, Pendidikan, Alamat, Telepon, Email, lalu NIP dan NUPTK). Sheet **Petunjuk** di template menjelaskan isinya.
 - Kolom **Kelas** diisi tingkat dan nama kelas seperti di siakad (`VII A`; spasi, tanda minus dan huruf besar/kecil diabaikan). Kelasnya harus sudah dibuat dan aktif.
 - Jenis kelamin boleh `L`/`P` atau `Laki-laki`/`Perempuan`. Tanggal boleh sel tanggal Excel atau teks seperti `01-05-2013`, `01/05/2013` atau `2013-05-01`.

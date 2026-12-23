@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Siswa')
 @section('content')
-<x-page-header judul="Tambah Data Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Data master', 'Siswa', 'Tambah Data Siswa']" />
+<x-page-header judul="Tambah Data Siswa" icon="icon-[lucide--users-round]" :breadcrumb="['Siswa & kelas', 'Siswa', 'Tambah Data Siswa']" />
 
 <form action="{{ route('siswa.store') }}" method="post" enctype="multipart/form-data">
     @csrf

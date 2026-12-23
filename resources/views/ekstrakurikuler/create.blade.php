@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Ekstrakurikuler')
 @section('content')
-<x-page-header judul="Tambah Ekstrakurikuler" icon="icon-[lucide--tent]" :breadcrumb="['Nilai & Rapot', 'Ekstrakurikuler', 'Tambah']" />
+<x-page-header judul="Tambah Ekstrakurikuler" icon="icon-[lucide--tent]" :breadcrumb="['Nilai & rapor', 'Ekstrakurikuler', 'Tambah']" />
 
 <form action="{{ route('ekskul.store') }}" method="post">
     @csrf

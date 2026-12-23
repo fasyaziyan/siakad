@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
 
 use App\Models\Kelas;
@@ -9,6 +10,7 @@ use App\Models\Kurikulum;
 use App\Models\Nilai;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
+use App\Services\AkhirSemester;
 use App\Services\KunciRapot;
 use App\Services\StatusSiswa;
 use Illuminate\Http\Request;
@@ -16,7 +18,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Tutup semester dan kenaikan kelas (admin).
+ * Halaman Akhir Semester (langkahnya dihitung App\Services\AkhirSemester),
+ * tutup semester dan kenaikan kelas (admin).
  *
  * Urutan di akhir tahun ajaran: tutup semester dulu (rapot semester lama
  * dikunci dan semua kelas pindah ke semester baru, siswa tetap di kelasnya),
@@ -28,36 +31,104 @@ class SemesterController extends Controller
     /** Pilihan tujuan di halaman kenaikan kelas untuk siswa yang lulus. */
     private const LULUS = 'lulus';
 
-    public function index(KunciRapot $kunci)
+    /**
+     * Halaman Akhir Semester: langkah berurutan untuk semester berjalan.
+     * ?lewati=1 membuka langkah 3 dan 4 walaupun belum semua rapor terbit,
+     * untuk sekolah yang tidak membagikan rapor lewat siakad.
+     */
+    public function index(Request $request, AkhirSemester $akhir)
     {
-        $aktif = $kunci->semesterAktif();
-        $semester = Kurikulum::whereIn('id_kuri', $aktif)->get()->map(function (Kurikulum $kurikulum) {
-            $kelas = Kelas::where('id_kuri', $kurikulum->id_kuri)->pluck('id_kelas');
+        if ($menunggu = $akhir->kenaikanMenunggu()) {
+            return view('semester.menunggu_kenaikan', ['menunggu' => $menunggu]);
+        }
 
-            return (object) [
-                'kurikulum' => $kurikulum,
-                'kelas' => $kelas->count(),
-                'siswa' => Siswa::aktif()->whereIn('id_kelas', $kelas)->count(),
-                'terkunci' => RiwayatKelas::where('id_kuri', $kurikulum->id_kuri)->whereNotNull('dikunci_at')->count(),
-            ];
-        });
+        $berjalan = $akhir->semesterBerjalan();
+        $semester = $berjalan->first();
+        if ($semester === null) {
+            return view('semester.index', ['semester' => null, 'berjalan' => $berjalan]);
+        }
 
-        // Semester tujuan: kurikulum yang belum punya nilai.
-        $tujuan = Kurikulum::orderBy('tahun_ajaran')->orderBy('semester')->get()
-            ->reject(fn (Kurikulum $k) => $aktif->contains($k->id_kuri) || $kunci->cekTujuan(null, $k->id_kuri) !== null)
-            ->values();
+        $kelas = $akhir->kelas($semester->id_kuri);
+        $wajib = $kelas->where('siswa', '>', 0);
+        $terbit = $wajib->whereNotNull('terbit')->count();
+        $inputTerbuka = $akhir->inputTerbuka();
+        $selesai = [
+            1 => $inputTerbuka === null,
+            2 => $wajib->isNotEmpty() && $terbit === $wajib->count(),
+            3 => $akhir->sudahDisiapkan($semester),
+        ];
+        $lewati = $request->boolean('lewati');
+        $terbuka = [
+            1 => true,
+            2 => $selesai[1],
+            3 => $selesai[1] && ($selesai[2] || $lewati),
+            4 => $selesai[1] && ($selesai[2] || $lewati) && $selesai[3],
+        ];
 
-        return view('semester.index', compact('semester', 'tujuan'));
+        return view('semester.index', [
+            'semester' => $semester,
+            'berjalan' => $berjalan,
+            'kelas' => $kelas,
+            'jumlahKelas' => $wajib->count(),
+            'terbit' => $terbit,
+            'inputTerbuka' => $inputTerbuka,
+            'jadwalTerakhir' => $akhir->jadwalTerakhir(),
+            'selesai' => $selesai,
+            'terbuka' => $terbuka,
+            'lewati' => $lewati,
+            'berikutnya' => $akhir->berikutnya($semester),
+            'tujuan' => $akhir->tujuan($semester),
+            'adaNilai' => Nilai::where('id_kuri', $semester->id_kuri)->whereNotNull('nilai')->exists(),
+        ]);
     }
 
-    public function tutup(Request $request, KunciRapot $kunci)
+    /** Langkah 1: tutup input nilai guru sekarang juga. */
+    public function tutupInput(AkhirSemester $akhir)
+    {
+        $akhir->tutupInput();
+
+        return redirect()->route('semester.index')->with('success', 'Input nilai ditutup. Guru tidak bisa mengubah nilai sampai ada jadwal baru.');
+    }
+
+    /** Langkah 3: buat semester berikutnya. */
+    public function siapkan(Request $request, AkhirSemester $akhir)
+    {
+        $asal = $akhir->semesterBerjalan()->firstWhere('id_kuri', $request->input('asal'));
+        abort_if($asal === null, 404);
+        $baru = $akhir->siapkan($asal);
+        $kembali = redirect()->route('semester.index', $request->boolean('lewati') ? ['lewati' => 1] : []);
+
+        return $baru === null
+            ? $kembali->withErrors(['asal' => 'Semester setelah '.$asal->tahun_ajaran.' '.$asal->semester.' tidak bisa dibuat otomatis. Buat lewat Pengaturan, Tahun Ajaran.'])
+            : $kembali->with('success', "Semester {$baru->semester} {$baru->tahun_ajaran} siap dipakai.");
+    }
+
+    /** Langkah 4: tutup semester. */
+    public function tutup(Request $request, KunciRapot $kunci, AkhirSemester $akhir)
     {
         $request->validate(['konfirmasi' => 'accepted'], ['konfirmasi.accepted' => 'Centang konfirmasi dulu.']);
+        // Jadwal yang masih terbuka akan membuka nilai semester baru, dan
+        // siswa yang sudah punya nilai tidak bisa dinaikkan.
+        if ($akhir->inputTerbuka() !== null) {
+            return back()->withErrors(['asal' => 'Input nilai masih dibuka. Tutup input nilai dulu.']);
+        }
 
+        $asal = Kurikulum::find($request->input('asal'));
         $hasil = $kunci->tutupSemester($request->input('asal'), $request->input('tujuan'), Auth::guard('user')->user()?->name);
 
         return redirect()->route('semester.index')->with('success',
-            "Semester ditutup: {$hasil['dikunci']} rapot dikunci, {$hasil['kelas']} kelas pindah ke semester baru.");
+            "Semester ditutup: {$hasil['dikunci']} rapot dikunci, {$hasil['kelas']} kelas pindah ke semester baru."
+            .($asal?->semester === 'Genap' ? ' Lanjutkan dengan kenaikan kelas.' : ''));
+    }
+
+    /** Langkah 5 selesai: siswa yang tersisa memang tetap di kelasnya. */
+    public function selesaiKenaikan(AkhirSemester $akhir)
+    {
+        if ($menunggu = $akhir->kenaikanMenunggu()) {
+            $akhir->tandaiKenaikanSelesai(SekolahAktif::get(), $menunggu->sekarang);
+        }
+
+        return redirect()->route('semester.index')->with('success', 'Kenaikan kelas selesai.');
     }
 
     public function kenaikan(Request $request, KunciRapot $kunci)
@@ -65,7 +136,7 @@ class SemesterController extends Controller
         $aktif = $kunci->semesterAktif();
         // Kelas nonaktif tidak punya siswa aktif dan bukan tujuan kenaikan.
         $kelas = Kelas::aktif()->with('tingkat')->whereIn('id_kuri', $aktif)->get()
-            ->sortBy(fn (Kelas $k) => [$k->tingkat?->nama_tingkat, $k->nama_kelas])->values();
+            ->sortBy(fn (Kelas $k) => [$k->tingkat?->urutan() ?? 99, $k->tingkat?->nama_tingkat, $k->nama_kelas])->values();
         $asal = $kelas->firstWhere('id_kelas', $request->query('kelas'));
 
         $siswa = collect();

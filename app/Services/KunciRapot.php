@@ -200,7 +200,7 @@ class KunciRapot
         }
         if (Nilai::where('id_kuri', $tujuan)->whereNotNull('nilai')->exists()
             || RiwayatKelas::where('id_kuri', $tujuan)->whereNotNull('dikunci_at')->exists()) {
-            return 'Semester tujuan sudah pernah dipakai dan punya nilai. Buat kurikulum baru di menu Kurikulum untuk semester berikutnya.';
+            return 'Semester tujuan sudah pernah dipakai dan punya nilai. Buat semester berikutnya di halaman Akhir Semester.';
         }
 
         return null;

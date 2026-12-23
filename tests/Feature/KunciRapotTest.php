@@ -41,6 +41,7 @@ class KunciRapotTest extends TestCase
     private function tutupSemester(): void
     {
         $this->buatSemesterBaru();
+        $this->tutupInputNilai();
         $this->actingAs($this->admin, 'user')
             ->post('/semester/tutup', ['asal' => self::KURIKULUM, 'tujuan' => self::KURIKULUM_2, 'konfirmasi' => '1'])
             ->assertRedirect(route('semester.index'))
@@ -175,6 +176,7 @@ class KunciRapotTest extends TestCase
             'id_mapel' => self::MAPEL_MTK, 'nilai' => 60, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
+        $this->tutupInputNilai();
         $this->actingAs($this->admin, 'user')->from('/semester')
             ->post('/semester/tutup', ['asal' => self::KURIKULUM, 'tujuan' => self::KURIKULUM_2, 'konfirmasi' => '1'])
             ->assertRedirect('/semester')
@@ -205,8 +207,8 @@ class KunciRapotTest extends TestCase
 
         $this->actingAs($this->admin, 'user')->get('/semester')
             ->assertOk()
-            ->assertSee('2026/2027 Ganjil')
-            ->assertSee('<option value="'.self::KURIKULUM_2.'">2026/2027 Genap</option>', false);
+            ->assertSee('Semester Ganjil 2026/2027')
+            ->assertSee('Semester Genap 2026/2027 siap dipakai.');
     }
 
     public function test_guru_tidak_bisa_mengisi_nilai_rapot_yang_dikunci(): void

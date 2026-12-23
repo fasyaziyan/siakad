@@ -1,7 +1,7 @@
 @extends('layout.master')
 @section('title', 'Siakad | Guru')
 @section('content')
-<x-page-header judul="Ubah Data Guru" icon="icon-[lucide--contact-round]" :breadcrumb="['Data master', 'Guru', 'Ubah Data Guru']" />
+<x-page-header judul="Ubah Data Guru" icon="icon-[lucide--contact-round]" :breadcrumb="['Guru & pelajaran', 'Guru', 'Ubah Data Guru']" />
 
 <form action="{{ route('guru.update', $guru->id_guru) }}" method="post" enctype="multipart/form-data">
     @csrf

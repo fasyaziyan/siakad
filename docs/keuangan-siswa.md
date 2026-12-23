@@ -16,7 +16,7 @@ tabungan siswa.
 
 ## Alur
 
-1. **Jenis Tagihan**: buat jenis yang dipungut sekolah. Periode *bulanan*
+1. **Jenis Tagihan** (admin: di halaman Pengaturan; bendahara: di menu Keuangan): buat jenis yang dipungut sekolah. Periode *bulanan*
    untuk SPP (diterbitkan per bulan), *sekali* untuk daftar ulang, seragam,
    buku. Nominal bawaan bisa diubah saat menerbitkan. Jenis yang tidak
    dipakai lagi dinonaktifkan, tidak dihapus.
@@ -59,7 +59,7 @@ tabungan siswa.
 
 ## Bendahara
 
-Admin mencentang guru yang menjadi bendahara di **Keuangan → Jenis Tagihan**
+Admin mencentang guru yang menjadi bendahara di **Pengaturan → Jenis Tagihan**
 (bagian Bendahara, hanya tampil untuk admin). Guru bendahara mendapat menu
 Keuangan yang sama dengan admin, tapi tidak menu admin lain, dan tidak bisa
 memilih bendahara. Guru yang dinonaktifkan kehilangan aksesnya. Kuitansi

@@ -31,6 +31,7 @@ class LulusKeluarTest extends TestCase
             'sekolah_id' => $this->sekolahId(), 'id_kuri' => self::KURIKULUM_2, 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => $now, 'updated_at' => $now,
         ]);
+        $this->tutupInputNilai();
         $this->actingAs($this->admin, 'user')
             ->post('/semester/tutup', ['asal' => self::KURIKULUM, 'tujuan' => self::KURIKULUM_2, 'konfirmasi' => '1'])
             ->assertSessionHas('success');
@@ -260,7 +261,8 @@ class LulusKeluarTest extends TestCase
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
 
-        // Catatan tidak bisa diubah lagi.
+        // Catatan tidak bisa diubah lagi, walaupun input nilai semester baru dibuka.
+        DB::table('jadwal')->update(['status' => 'Active']);
         $this->actingAs($this->wali, 'guru')
             ->post('/wali/catatan', ['id_siswa' => self::SISWA_1, 'keterangan' => 'Baru', 'sakit' => 0, 'izin' => 0, 'alpa' => 0])
             ->assertStatus(422);

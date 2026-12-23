@@ -141,6 +141,7 @@ class EkstrakurikulerTest extends TestCase
             'sekolah_id' => $this->sekolahId(), 'id_kuri' => 'KRK-000002', 'tahun_ajaran' => '2026/2027', 'semester' => 'Genap',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        $this->tutupInputNilai();
         $this->actingAs($this->admin, 'user')
             ->post('/semester/tutup', ['asal' => self::KURIKULUM, 'tujuan' => 'KRK-000002', 'konfirmasi' => '1'])
             ->assertSessionHas('success');

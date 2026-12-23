@@ -4,7 +4,7 @@
 @php
     $nama = trim(($kelas->tingkat?->nama_tingkat ?? '').' '.$kelas->nama_kelas);
 @endphp
-<x-page-header :judul="'Mapel Kelas '.$nama" icon="icon-[lucide--book-open]" :breadcrumb="['Data master', 'Penugasan Mengajar', $nama]"
+<x-page-header :judul="'Mapel Kelas '.$nama" icon="icon-[lucide--book-open]" :breadcrumb="['Guru & pelajaran', 'Penugasan Mengajar', $nama]"
     keterangan="Centang mapel yang diajarkan di kelas ini dan pilih gurunya.">
     <a class="btn btn-ghost" href="{{ route('mapel.index') }}">Kembali</a>
 </x-page-header>

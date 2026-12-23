@@ -1,13 +1,13 @@
 @extends('layout.master')
 @section('title', 'Siakad | Pindah Kelas')
 @section('content')
-<x-page-header judul="Pindah Kelas" icon="icon-[lucide--arrow-right-left]" :breadcrumb="['Data master', 'Siswa', 'Pindah Kelas']" />
+<x-page-header judul="Pindah Kelas" icon="icon-[lucide--arrow-right-left]" :breadcrumb="['Siswa & kelas', 'Siswa', 'Pindah Kelas']" />
 @include('layout._pesan')
 <x-card class="max-w-2xl">
     <p><b>{{ $siswa->nama }}</b> ({{ $siswa->nisn }}), sekarang di kelas
         {{ $siswa->kelas?->tingkat?->nama_tingkat }} - {{ $siswa->kelas?->nama_kelas }},
         semester {{ $siswa->kelas?->kurikulum?->tahun_ajaran }} {{ $siswa->kelas?->kurikulum?->semester }}.</p>
-    <p class="text-sm text-base-content/70">Pindah kelas di sini hanya ke kelas lain di semester yang sama. Untuk naik kelas di akhir tahun ajaran, pakai menu <a class="link link-primary" href="{{ route('semester.index') }}">Semester</a>.</p>
+    <p class="text-sm text-base-content/70">Pindah kelas di sini hanya ke kelas lain di semester yang sama. Untuk naik kelas di akhir tahun ajaran, buka <a class="link link-primary" href="{{ route('semester.index') }}">Akhir Semester</a>.</p>
     @if ($nilai_terisi > 0)
     <div role="alert" class="alert alert-warning alert-soft mt-2">
         <span class="icon-[lucide--triangle-alert] size-5"></span>
