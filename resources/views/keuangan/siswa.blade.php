@@ -4,6 +4,7 @@
 @php($rp = fn ($n) => \App\Support\Rupiah::format((int) $n))
 <x-page-header :judul="$siswa->nama" icon="icon-[lucide--wallet]" :breadcrumb="['Keuangan', 'Siswa']"
     :keterangan="'NISN '.$siswa->nisn.' · '.($siswa->kelas ? $siswa->kelas->tingkat?->nama_tingkat.' - '.$siswa->kelas->nama_kelas : 'tanpa kelas').($siswa->isAktif() ? '' : ' · '.$siswa->namaStatus())">
+    @include('keuangan._whatsapp', ['s' => $siswa, 'w' => $wa])
     @if ($siswa->kelas && $siswa->isAktif())
     <a href="{{ route('keuangan.kelas', $siswa->kelas) }}" class="btn btn-ghost"><span class="icon-[lucide--arrow-left] size-4"></span> Kelas</a>
     @endif

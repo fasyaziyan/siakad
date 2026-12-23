@@ -7,9 +7,12 @@ use App\Mail\NotifikasiOrtuMail;
 use App\Models\Notifikasi;
 use App\Models\OrangTua;
 use App\Models\PenerbitanRapor;
+use App\Models\Pengumuman;
 use App\Services\NotifikasiOrtu;
 use App\Support\ModulSekolah;
 use App\Support\SekolahAktif;
+use App\Support\WaktuSekolah;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -267,6 +270,109 @@ class NotifikasiOrtuTest extends TestCase
         $this->travel(200)->days();
         SekolahAktif::set(null);
         $this->artisan('model:prune', ['--model' => [Notifikasi::class]])->assertSuccessful();
+        $this->assertSame(0, Notifikasi::count());
+    }
+
+    private function tulisPengumuman(array $isi = [])
+    {
+        return $this->actingAs($this->admin, 'user')->post('/pengumuman', $isi + [
+            'judul' => 'Libur semester', 'isi' => "Libur mulai Senin.\nMasuk lagi 4 Januari.", 'sasaran' => ['untuk_ortu'],
+            'tampil_mulai' => WaktuSekolah::hariIni()->toDateString(),
+        ])->assertRedirect('/pengumuman')->assertSessionHasNoErrors();
+    }
+
+    private function ubahPengumuman(array $isi = []): void
+    {
+        $p = Pengumuman::sole();
+        $this->actingAs($this->admin, 'user')->post('/pengumuman/update/'.$p->id, $isi + [
+            'judul' => $p->judul, 'isi' => $p->isi, 'sasaran' => ['untuk_ortu'], 'tampil_mulai' => $p->tampil_mulai->toDateString(), 'id_kelas' => $p->id_kelas,
+        ])->assertRedirect('/pengumuman')->assertSessionHasNoErrors();
+    }
+
+    public function test_pengumuman_untuk_orang_tua_memberi_satu_notifikasi_per_akun(): void
+    {
+        $this->nyalakan(['ortu' => true, 'notifikasi' => true, 'pengumuman' => true]);
+        $ibu = $this->ortu('081234567890', [self::SISWA_1, self::SISWA_2]);
+        $menolak = $this->ortu('081234567891', [self::SISWA_2]);
+        $menolak->forceFill(['notifikasi' => ['jenis' => ['pengumuman' => false]]])->save();
+
+        $this->tulisPengumuman()->assertSessionHas('success', fn ($p) => str_contains($p, '1 akun orang tua akan diberi tahu.'));
+
+        $n = Notifikasi::sole();
+        $this->assertSame($ibu->id, $n->id_orang_tua);
+        $this->assertSame('Libur semester', $n->judul);
+        $this->assertSame('Libur mulai Senin. Masuk lagi 4 Januari.', $n->isi);
+        $this->assertTrue($n->tampil_pada->equalTo(now()->addMinutes(15)));
+
+        // Bisa dibuka setelah jeda.
+        $this->travel(20)->minutes();
+        auth()->guard('user')->logout();
+        $this->actingAs($ibu, 'ortu')->get('/ortu/notifikasi/'.$n->id.'/buka')->assertRedirect($n->tautan);
+        $this->get($n->tautan)->assertOk()->assertSee('Libur semester');
+    }
+
+    public function test_pengumuman_tanpa_sasaran_orang_tua_atau_tanpa_modul_tidak_mengabarkan(): void
+    {
+        $this->ortu();
+        $this->nyalakan(['ortu' => true, 'notifikasi' => true, 'pengumuman' => true]);
+        $this->tulisPengumuman(['sasaran' => ['untuk_guru', 'untuk_siswa']]);
+        $this->tulisPengumuman(['tampil_mulai' => '2020-01-01', 'tampil_sampai' => '2020-01-05']);
+        $this->nyalakan(['ortu' => true, 'notifikasi' => false, 'pengumuman' => true]);
+        $this->tulisPengumuman();
+        $this->assertSame(0, Notifikasi::count());
+    }
+
+    public function test_pengumuman_yang_mulai_nanti_dikabarkan_pagi_hari_itu(): void
+    {
+        $this->nyalakan(['ortu' => true, 'notifikasi' => true, 'pengumuman' => true]);
+        $this->ortu();
+        $lusa = WaktuSekolah::hariIni()->addDays(2);
+        $this->tulisPengumuman(['tampil_mulai' => $lusa->toDateString()]);
+
+        // 07.00 WIB = 00.00 UTC.
+        $this->assertSame($lusa->toDateString().' 00:00:00', Notifikasi::sole()->tampil_pada->toDateTimeString());
+    }
+
+    public function test_mengubah_dan_menghapus_pengumuman(): void
+    {
+        $this->nyalakan(['ortu' => true, 'notifikasi' => true, 'pengumuman' => true]);
+        $ibu = $this->ortu();
+        $this->tulisPengumuman();
+
+        // Belum tampil: isinya ikut diperbarui.
+        $this->ubahPengumuman(['judul' => 'Libur akhir semester']);
+        $this->assertSame('Libur akhir semester', Notifikasi::sole()->judul);
+
+        // Sudah tampil: perbaikan salah ketik tidak dikirim lagi.
+        $this->travel(20)->minutes();
+        $this->ubahPengumuman(['judul' => 'Libur semester ganjil']);
+        $this->assertSame('Libur akhir semester', Notifikasi::sole()->judul);
+
+        // Kelas berubah: hanya orang tua yang masih dituju.
+        $n = ['sekolah_id' => $this->sekolahId(), 'created_at' => now(), 'updated_at' => now()];
+        DB::table('kelas')->insert($n + ['id_kelas' => 'KLS-000009', 'nama_kelas' => 'B', 'id_tingkat' => self::TINGKAT, 'id_kuri' => self::KURIKULUM, 'id_wali' => self::GURU_WALI]);
+        DB::table('siswa')->where('id_siswa', self::SISWA_2)->update(['id_kelas' => 'KLS-000009']);
+        $ayahSiti = $this->ortu('081234567891', [self::SISWA_2]);
+        $this->ubahPengumuman(['id_kelas' => 'KLS-000009']);
+        $this->assertSame([$ayahSiti->id], Notifikasi::pluck('id_orang_tua')->all());
+
+        $this->ubahPengumuman(['id_kelas' => null]);
+        $this->assertEqualsCanonicalizing([$ibu->id, $ayahSiti->id], Notifikasi::pluck('id_orang_tua')->all());
+
+        $this->travel(20)->minutes();
+        $this->actingAs($this->admin, 'user')->post('/pengumuman/delete/'.Pengumuman::sole()->id);
+        $this->assertSame(0, Notifikasi::count());
+    }
+
+    public function test_memperbaiki_pengumuman_lama_tidak_mengabarkan_orang_tua(): void
+    {
+        $this->nyalakan(['ortu' => true, 'notifikasi' => false, 'pengumuman' => true]);
+        $this->ortu();
+        $this->tulisPengumuman();
+        $this->nyalakan(['notifikasi' => true]);
+
+        $this->ubahPengumuman(['judul' => 'Judul diperbaiki']);
+
         $this->assertSame(0, Notifikasi::count());
     }
 }

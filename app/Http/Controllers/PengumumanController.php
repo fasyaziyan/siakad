@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kelas;
 use App\Models\Pengumuman;
+use App\Services\NotifikasiOrtu;
 use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,12 +28,14 @@ class PengumumanController extends Controller
         return view('pengumuman.create', ['pengumuman' => null, 'kelas' => $this->pilihanKelas()]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, NotifikasiOrtu $notifikasi)
     {
         $data = $this->validasi($request);
-        Pengumuman::create($data + ['oleh' => Auth::guard('user')->user()?->name]);
+        $pengumuman = Pengumuman::create($data + ['oleh' => Auth::guard('user')->user()?->name]);
+        $jumlah = $notifikasi->pengumumanTerbit($pengumuman);
 
-        return redirect()->route('pengumuman.index')->with('success', "Pengumuman \"{$data['judul']}\" disimpan.");
+        return redirect()->route('pengumuman.index')->with('success', "Pengumuman \"{$data['judul']}\" disimpan."
+            .($jumlah > 0 ? " $jumlah akun orang tua akan diberi tahu." : ''));
     }
 
     public function edit(Pengumuman $pengumuman)
@@ -40,15 +43,17 @@ class PengumumanController extends Controller
         return view('pengumuman.edit', ['pengumuman' => $pengumuman, 'kelas' => $this->pilihanKelas($pengumuman->id_kelas)]);
     }
 
-    public function update(Request $request, Pengumuman $pengumuman)
+    public function update(Request $request, Pengumuman $pengumuman, NotifikasiOrtu $notifikasi)
     {
         $pengumuman->update($this->validasi($request, $pengumuman));
+        $notifikasi->pengumumanDiubah($pengumuman, $pengumuman->wasChanged(['untuk_ortu', 'id_kelas', 'tampil_mulai']));
 
         return redirect()->route('pengumuman.index')->with('success', "Pengumuman \"{$pengumuman->judul}\" diubah.");
     }
 
-    public function destroy(Pengumuman $pengumuman)
+    public function destroy(Pengumuman $pengumuman, NotifikasiOrtu $notifikasi)
     {
+        $notifikasi->pengumumanDihapus($pengumuman);
         $pengumuman->delete();
 
         return redirect()->route('pengumuman.index')->with('success', "Pengumuman \"{$pengumuman->judul}\" dihapus.");

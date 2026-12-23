@@ -39,7 +39,8 @@
                         @if (($r->sisa ?? 0) > 0) {{ $rp($r->sisa) }} @else <span class="badge badge-success badge-soft badge-sm">Lunas</span> @endif
                     </td>
                     <td @class(['text-right tabular-nums', 'text-warning' => ($r->lewat ?? 0) > 0])>{{ $rp($r->lewat ?? 0) }}</td>
-                    <td class="text-right">
+                    <td class="text-right whitespace-nowrap">
+                        @include('keuangan._whatsapp', ['s' => $s, 'w' => $wa->get($s->id_siswa)])
                         <a href="{{ route('keuangan.siswa', $s) }}" class="btn btn-ghost btn-sm"><span class="icon-[lucide--hand-coins] size-4"></span> Buka</a>
                     </td>
                 </tr>

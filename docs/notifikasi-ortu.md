@@ -2,7 +2,7 @@
 
 Modul **Notifikasi orang tua** (Pengaturan → Modul). Butuh modul **Akun orang tua**: tanpa itu modul ini tidak berlaku.
 
-Orang tua diberi tahu kejadian penting tentang anaknya. Notifikasi selalu tampil di halaman orang tua (lonceng di atas dan menu **Notifikasi**), dan bisa juga muncul di HP orang tua (web push) dan dikirim ke email. Semuanya gratis: tidak ada penyedia berbayar yang wajib dipakai. Notifikasi WhatsApp resmi berbayar per pesan, jadi belum ada di sini.
+Orang tua diberi tahu kejadian penting tentang anaknya. Notifikasi selalu tampil di halaman orang tua (lonceng di atas dan menu **Notifikasi**), dan bisa juga muncul di HP orang tua (web push) dan dikirim ke email. Semuanya gratis: tidak ada penyedia berbayar yang wajib dipakai. Notifikasi WhatsApp resmi berbayar per pesan, jadi belum ada di sini; untuk tagihan ada tombol pengingat yang membuka WhatsApp milik petugas (lihat `docs/keuangan-siswa.md`).
 
 ## Yang memicu notifikasi
 
@@ -11,10 +11,13 @@ Orang tua diberi tahu kejadian penting tentang anaknya. Notifikasi selalu tampil
 | Rapor terbit | Admin menerbitkan rapor satu kelas (Penerbitan Rapor) | Rapor anak semester itu sudah bisa dibuka, dengan tautan ke rapornya |
 | Alpa | Presensi harian anak disimpan dengan status A (modul presensi) | Anak tercatat tidak hadir tanpa keterangan pada hari itu, dan saran menghubungi wali kelas kalau keliru |
 | Tagihan | Tiap hari pukul 07.00 waktu sekolah (modul keuangan) | Satu notifikasi per anak berisi tagihan yang baru terbit, mulai berlaku bulan ini, jatuh tempo 3 hari lagi atau hari ini, atau lewat jatuh tempo 1, 7, 14 atau 30 hari, dengan sisanya. Totalnya mencakup semua tagihan anak itu yang sudah berlaku (bulannya sudah tiba) dan belum lunas, termasuk tunggakan lama yang hari itu tidak disebut |
+| Pengumuman | Admin menulis pengumuman dengan sasaran orang tua (modul pengumuman) | Judul dan awal isi pengumuman, dengan tautan ke pengumumannya. Satu notifikasi per akun, juga kalau anaknya beberapa |
 
 Notifikasi rapor baru tampil dan dikirim **15 menit** setelah diterbitkan (`SIAKAD_NOTIFIKASI_TUNDA_MENIT`). Kalau penerbitan dibatalkan dalam jeda itu, notifikasinya ditarik dan orang tua tidak pernah melihatnya. Menerbitkan ulang kelas yang sama (misalnya mengganti tanggal rapor) tidak mengirim notifikasi kedua.
 
 Notifikasi alpa juga memakai jeda yang sama. Kalau guru mengubah alpa menjadi hadir, sakit atau izin, atau menghapus presensi hari itu, dalam jeda itu, notifikasinya ditarik. Setelah tampil, notifikasi tidak ditarik lagi; orang tua bisa melihat presensi terbaru di halaman anak. Presensi yang diisi belakangan untuk tanggal sebelum kemarin tidak dikabarkan, supaya orang tua tidak menerima kabar alpa minggu lalu.
+
+Notifikasi pengumuman juga memakai jeda itu; pengumuman yang mulai tampil di hari lain muncul pukul `SIAKAD_NOTIFIKASI_JAM` pada hari itu. Pengumuman yang diubah sebelum notifikasinya tampil memakai isi terbaru. Setelah tampil, perubahan isi tidak dikirim lagi; kalau kelas, sasaran atau tanggal mulainya berubah, hanya orang tua yang baru dituju yang diberi tahu. Menghapus pengumuman menghapus notifikasinya.
 
 Pengingat tagihan dibuat oleh `php artisan siakad:pengingat-tagihan`, terjadwal tiap jam. Tiap sekolah diproses sekali sehari pada jam `SIAKAD_NOTIFIKASI_JAM` (bawaan 7) menurut zona waktu sekolah itu, jadi sekolah WITA dan WIT juga menerimanya pukul 07.00 waktu setempat. Tagihan lunas atau dibatalkan tidak diingatkan, dan tagihan tanpa jatuh tempo hanya diberitahukan saat terbit atau saat bulannya tiba. SPP yang diterbitkan untuk beberapa bulan sekaligus diberitahukan per bulan, pada tanggal 1. Untuk menjalankan sekarang (misalnya mencoba): `php artisan siakad:pengingat-tagihan --sekarang --sekolah=slug`. Menjalankan ulang di hari yang sama tidak mengirim dua kali.
 

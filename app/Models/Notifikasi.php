@@ -65,6 +65,7 @@ class Notifikasi extends Model
         return match ($this->jenis) {
             'rapor' => 'icon-[lucide--book-open-check]',
             'alpa' => 'icon-[lucide--calendar-x-2]',
+            'pengumuman' => 'icon-[lucide--megaphone]',
             'tagihan' => 'icon-[lucide--wallet]',
             default => 'icon-[lucide--bell]',
         };
