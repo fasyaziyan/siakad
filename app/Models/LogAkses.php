@@ -29,6 +29,7 @@ class LogAkses extends Model
     public const TAMBAH_SISWA = 'tambah_siswa';
     public const UBAH_SISWA = 'ubah_siswa';
     public const HAPUS_SISWA = 'hapus_siswa';
+    public const SALINAN_SISWA = 'unduh_salinan_siswa';
     public const LIHAT_RAPOR = 'lihat_rapor';
     public const CETAK_RAPOR = 'cetak_rapor';
     public const CETAK_RAPOR_KELAS = 'cetak_rapor_kelas';
@@ -44,6 +45,7 @@ class LogAkses extends Model
         self::TAMBAH_SISWA => 'Menambah siswa',
         self::UBAH_SISWA => 'Mengubah data siswa',
         self::HAPUS_SISWA => 'Menghapus siswa',
+        self::SALINAN_SISWA => 'Mengunduh salinan data siswa',
         self::LIHAT_RAPOR => 'Melihat rapor',
         self::CETAK_RAPOR => 'Mencetak rapor',
         self::CETAK_RAPOR_KELAS => 'Mencetak rapor satu kelas',

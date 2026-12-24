@@ -5,6 +5,9 @@
     <a href="{{ route('log-akses.index', ['siswa' => $siswa->id_siswa]) }}" class="btn btn-ghost btn-sm">
         <span class="icon-[lucide--scroll-text] size-4"></span> Riwayat akses data
     </a>
+    <a href="{{ route('siswa.salinan', $siswa->id_siswa) }}" class="btn btn-ghost btn-sm">
+        <span class="icon-[lucide--download] size-4"></span> Unduh salinan data
+    </a>
 </x-page-header>
 
 <form action="{{ route('siswa.update', $siswa->id_siswa) }}" method="post" enctype="multipart/form-data">

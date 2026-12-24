@@ -35,7 +35,7 @@ Dulu foto disimpan di `public/img/siswa/` dan `public/img/guru/`, yang bisa dibu
 
 ## Log akses data
 
-Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, membuka atau mencetak rapor, membuka leger kelas, atau mengunduh daftar password awal**, aplikasi mencatat siapa, kapan, dari alamat IP mana dan data siswa atau kelas mana (tabel `log_akses`). Isi datanya tidak dicatat: untuk perubahan hanya nama kolomnya, misalnya "Kolom: alamat, nik".
+Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, membuka atau mencetak rapor, membuka leger kelas, mengunduh salinan data siswa, atau mengunduh daftar password awal**, aplikasi mencatat siapa, kapan, dari alamat IP mana dan data siswa atau kelas mana (tabel `log_akses`). Isi datanya tidak dicatat: untuk perubahan hanya nama kolomnya, misalnya "Kolom: alamat, nik".
 
 - Admin sekolah membacanya di **Pengaturan → Log Akses Data**, dan dari tombol **Riwayat akses data** di halaman ubah siswa (log untuk satu siswa).
 - Bantuan dari pengelola siakad (masuk sebagai admin) ditandai "dibantu pengelola siakad".
@@ -44,6 +44,19 @@ Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, 
 - Log yang lebih tua dari `SIAKAD_LOG_AKSES_HARI` hari (bawaan 365) dihapus tiap malam pukul 01.30 WIB oleh `php artisan model:prune`, yang dijalankan scheduler. Pastikan cron scheduler sudah jalan di server (`* * * * * cd /path/siakad && php artisan schedule:run >> /dev/null 2>&1`).
 
 Halaman yang mencatat akses diberi middleware `catat:aksi,parameter` di `routes/web.php`. Halaman baru yang membuka data pribadi siswa sebaiknya diberi middleware ini juga.
+
+## Salinan data satu siswa
+
+Siswa dan orang tua berhak meminta salinan datanya, dan sekolah menanggapinya paling lambat 3 x 24 jam. Admin sekolah membuka halaman ubah siswa (juga untuk siswa lulus atau keluar) lalu menekan **Unduh salinan data**. Hasilnya satu ZIP:
+
+- `data-siswa.xlsx`: data diri (termasuk NIK), riwayat kelas, nilai, rapor, ekstrakurikuler, kokurikuler, presensi, tagihan, pembayaran, tabungan dan riwayat akses.
+- Foto profil dan `BACA-DULU.txt`.
+
+Password, akun dan notifikasi orang tua tidak ikut, karena peminta bisa jadi orang tua yang lain. Riwayat akses hanya menyebut peran, tanpa nama petugas dan alamat IP. Nilai dan rapor yang belum diterbitkan ikut dengan tanda "Belum" di kolom **Rapor diterbitkan**.
+
+Sebelum menyerahkannya, periksa bukti identitas peminta dan baca isinya, terutama nilai yang belum diterbitkan dan kolom catatan. Serahkan lewat jalur yang aman, lalu hapus salinan di komputer sekolah. Setiap unduhan tercatat di Log Akses Data.
+
+Isinya dibuat oleh `App\Services\SalinanDataSiswa`. Tabel baru dengan kolom `id_siswa` wajib ditambahkan di sana (tesnya akan gagal kalau lupa). Salinan data untuk guru belum ada tombolnya.
 
 ## Ekspor data sekolah
 

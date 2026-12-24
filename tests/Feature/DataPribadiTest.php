@@ -5,7 +5,11 @@ namespace Tests\Feature;
 use App\Models\LogAkses;
 use App\Models\LogPengelola;
 use App\Models\Pengelola;
+use App\Models\Presensi;
 use App\Models\Siswa;
+use App\Models\TabunganSiswa;
+use App\Models\TagihanSiswa;
+use App\Services\SalinanDataSiswa;
 use App\Support\SekolahAktif;
 use App\Support\TabelSekolah;
 use Illuminate\Support\Facades\Artisan;
@@ -13,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use OpenSpout\Reader\XLSX\Reader;
 use Tests\Concerns\SeedsSekolahLain;
 use Tests\TestCase;
 use ZipArchive;
@@ -146,6 +151,75 @@ class DataPribadiTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/log-akses/penyedia')->assertForbidden();
+    }
+
+    public function test_semua_tabel_siswa_ada_di_salinan_atau_sengaja_tidak_ikut(): void
+    {
+        $dikenal = array_merge(SalinanDataSiswa::TABEL, array_keys(SalinanDataSiswa::TIDAK_IKUT));
+        foreach (Schema::getTableListing(schemaQualified: false) as $tabel) {
+            if (Schema::hasColumn($tabel, 'id_siswa')) {
+                $this->assertContains($tabel, $dikenal, "Tabel {$tabel} belum ada di App\\Services\\SalinanDataSiswa");
+            }
+        }
+    }
+
+    public function test_admin_mengunduh_salinan_data_satu_siswa(): void
+    {
+        File::ensureDirectoryExists($this->folderFoto.'/siswa');
+        file_put_contents($this->folderFoto.'/siswa/a.jpg', 'foto siswa a');
+        SekolahAktif::pakai($this->sekolah, function () {
+            Siswa::findOrFail(self::SISWA_1)->forceFill(['nik' => '3571010101110009', 'foto' => 'a.jpg'])->save();
+            Presensi::create(['id_siswa' => self::SISWA_1, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'tanggal' => '2026-12-01', 'status' => 'S', 'keterangan' => 'Surat dokter']);
+            Presensi::create(['id_siswa' => self::SISWA_2, 'id_kelas' => self::KELAS, 'id_kuri' => self::KURIKULUM, 'tanggal' => '2026-12-01', 'status' => 'I', 'keterangan' => 'Milik siswa lain']);
+            TagihanSiswa::create(['id_siswa' => self::SISWA_1, 'nama' => 'SPP Desember', 'nominal' => 150000, 'potongan' => 0]);
+            TabunganSiswa::create(['id_siswa' => self::SISWA_1, 'nomor' => 'TB-1', 'tanggal' => '2026-12-02', 'jenis' => 'setor', 'jumlah' => 25000]);
+        });
+
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/siswa/edit/'.self::SISWA_1)->assertOk()->assertSee('/siswa/salinan/'.self::SISWA_1, false);
+        $response = $this->get(self::HOST_A.'/siswa/salinan/'.self::SISWA_1)->assertOk()->assertDownload();
+        $path = $response->baseResponse->getFile()->getPathname();
+
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($path));
+        $this->assertSame('foto siswa a', $zip->getFromName('foto.jpg'));
+        $this->assertStringContainsString('Salinan data', $zip->getFromName('BACA-DULU.txt'));
+        $excel = $this->publicDir.'/salinan.xlsx';
+        file_put_contents($excel, $zip->getFromName('data-siswa.xlsx'));
+        $zip->close();
+
+        $isi = [];
+        $reader = new Reader();
+        $reader->open($excel);
+        foreach ($reader->getSheetIterator() as $lembar) {
+            foreach ($lembar->getRowIterator() as $baris) {
+                $isi[$lembar->getName()][] = $baris->toArray();
+            }
+        }
+        $reader->close();
+
+        $this->assertContains(['NIK', '3571010101110009'], $isi['Data diri']);
+        $this->assertSame(['01-12-2026', 'Sakit', 'Surat dokter'], [$isi['Presensi'][1][0], $isi['Presensi'][1][2], $isi['Presensi'][1][3]]);
+        $this->assertCount(2, $isi['Presensi']);
+        $this->assertSame('SPP Desember', $isi['Tagihan'][1][0]);
+        $this->assertSame(25000, $isi['Tabungan'][1][3]);
+        foreach (['Nilai', 'Rapor', 'Riwayat akses'] as $lembar) {
+            $this->assertArrayHasKey($lembar, $isi);
+        }
+        $semua = json_encode($isi);
+        $this->assertStringNotContainsString('$2y$', $semua);
+        $this->assertStringNotContainsString('127.0.0.1', $semua);
+
+        $this->assertSame('unduh_salinan_siswa', $this->logA()->latest('id')->value('aksi'));
+    }
+
+    public function test_salinan_data_hanya_untuk_admin_sekolah_itu(): void
+    {
+        $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/siswa/salinan/'.self::SISWA_1)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->siswa, 'siswa')->get(self::HOST_A.'/siswa/salinan/'.self::SISWA_1)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/siswa/salinan/'.self::B_SISWA)->assertNotFound();
+        $this->assertSame(0, $this->logA()->where('aksi', 'unduh_salinan_siswa')->count());
     }
 
     public function test_log_lama_dihapus_otomatis(): void

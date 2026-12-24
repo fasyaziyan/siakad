@@ -18,10 +18,12 @@ use App\Services\KunciRapot;
 use App\Models\PenerbitanRapor;
 use App\Services\RapotData;
 use App\Services\RapotService;
+use App\Services\SalinanDataSiswa;
 use App\Services\StatusSiswa;
 use App\Support\DataTablesSql;
 use App\Support\KelengkapanData;
 use App\Support\PasswordAwal;
+use Illuminate\Support\Str;
 use Yajra\DataTables\DataTables;
 
 class SiswaController extends Controller
@@ -121,6 +123,17 @@ class SiswaController extends Controller
     public function edit(Request $request, Siswa $siswa){
         $kelas = Kelas::untukPilihan($siswa->id_kelas)->with('tingkat')->get();
         return view('siswa.edit', compact('siswa', 'kelas'));
+    }
+
+    /** Salinan semua data satu siswa, untuk siswa atau orang tua yang memintanya (UU PDP). */
+    public function salinan(SalinanDataSiswa $salinan, Siswa $siswa)
+    {
+        $nama = Str::slug((string) $siswa->nama) ?: 'siswa';
+
+        return response()->download($salinan->buat($siswa), "data-{$nama}.zip", [
+            'Content-Type' => 'application/zip',
+            'Cache-Control' => 'no-store, private',
+        ])->deleteFileAfterSend();
     }
 
     public function update(UpdateSiswaRequest $request, Siswa $siswa){
