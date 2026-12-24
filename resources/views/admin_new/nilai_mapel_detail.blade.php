@@ -2,6 +2,11 @@
 @section('title', 'Siakad | Detail Nilai')
 @section('content')
 <x-page-header judul="Detail Nilai Mata Pelajaran" icon="icon-[lucide--clipboard-check]" :breadcrumb="['Nilai & rapor', 'Nilai per Mapel', 'Detail']">
+    @unless (\App\Support\SekolahAktif::get()?->madrasah())
+    <a href="{{ route('erapor.index', $mapel) }}" class="btn btn-outline">
+        <span class="icon-[lucide--file-spreadsheet] size-4"></span> Isi format e-Rapor
+    </a>
+    @endunless
     <a href="{{ route('nilai.mapel') }}" class="btn btn-ghost">
         <span class="icon-[lucide--arrow-left] size-4"></span> Kembali
     </a>

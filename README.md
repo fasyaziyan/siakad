@@ -32,6 +32,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 **Grades and report cards**
 - Teachers enter grades per subject for their classes.
 - Mastery criteria (kriteria ketercapaian) per subject with a school default, and grade bands (A to D) set per school. See [docs/rapor.md](docs/rapor.md).
+- Fills the grade import sheet downloaded from e-Rapor, not yet tested with a real e-Rapor file. See [docs/e-rapor.md](docs/e-rapor.md).
 - Learning objectives (tujuan pembelajaran), end-of-semester summative scores, final grades weighted per school, and achievement descriptions generated from the highest and lowest objectives.
 - Co-curricular projects (kokurikuler) per semester with the graduate-profile dimensions (plus Panca Cinta for madrasahs) and generated descriptions.
 - Report card publishing per class (students see a semester's report card only after the admin publishes it, with the report date), a completeness check per student, one PDF for a whole class, and a class grade ledger in Excel.
