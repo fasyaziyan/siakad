@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\LogPengelola;
 use App\Models\Sekolah;
 use App\Services\EksporDataSekolah;
 use Illuminate\Console\Command;
@@ -26,6 +27,7 @@ class EksporSekolahCommand extends Command
         }
 
         $path = $ekspor->buat($sekolah, $this->option('ke') ?: null);
+        LogPengelola::catat(LogPengelola::EKSPOR_DATA, $sekolah, ['keterangan' => basename($path).' (dari terminal server)']);
         $this->info("Data {$sekolah->nama} diekspor ke {$path}");
         $this->line('File ini berisi data pribadi siswa. Simpan di tempat yang aman.');
 

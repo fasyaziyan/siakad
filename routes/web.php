@@ -342,6 +342,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
 
     // Log akses data pribadi siswa (siapa melihat, mengubah, mencetak).
     Route::get('/log-akses', [LogAksesController::class, 'index'])->name('log-akses.index');
+    Route::get('/log-akses/penyedia', [LogAksesController::class, 'penyedia'])->name('log-akses.penyedia');
 
     // Yang baru di siakad, per versi.
     Route::get('/catatan-perubahan', CatatanPerubahanController::class)->name('catatan-perubahan');

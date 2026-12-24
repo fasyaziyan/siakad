@@ -38,7 +38,7 @@ Persetujuan bisa ditarik lewat sekolah. Sekolah akan menjelaskan akibatnya bagi 
 - **Siswa:** data, rapor yang sudah diterbitkan, presensi, tagihan dan tabungannya sendiri.
 - **Orang tua atau wali,** kalau sekolah memakai akun orang tua: foto, rapor yang sudah diterbitkan, presensi, tagihan dan tabungan anaknya.
 - **Siswa lulus atau keluar dan orang tuanya:** rapor yang sudah diterbitkan, selama masa yang ditetapkan sekolah.
-- **Kami:** hanya sejauh diperlukan untuk bantuan teknis, pemeliharaan, cadangan data dan keamanan. Setiap kali kami masuk sebagai admin sekolah, waktu dan alasannya dicatat. Sekolah bisa meminta catatan itu kepada kami.
+- **Kami:** hanya sejauh diperlukan untuk bantuan teknis, pemeliharaan, cadangan data dan keamanan. Setiap kali kami masuk sebagai admin sekolah, waktu dan alasannya dicatat. Admin sekolah bisa melihat catatan itu di aplikasi.
 
 Data setiap sekolah terpisah dari sekolah lain.
 

@@ -73,7 +73,7 @@
                 <option value="{{ $a->id }}" @selected((int) old('user_id') === $a->id)>{{ $a->name }} ({{ $a->email }})</option>
                 @endforeach
             </x-select>
-            <x-input label="Alasan" name="alasan" :value="old('alasan')" placeholder="Misalnya: admin minta bantuan atur semester baru" />
+            <x-input label="Alasan" name="alasan" :value="old('alasan')" placeholder="Misalnya: admin minta bantuan atur semester baru" bantuan="Admin sekolah bisa membaca alasan ini." />
             <div class="flex justify-end">
                 <button type="submit" class="btn btn-primary btn-sm">
                     <span class="icon-[lucide--log-in] size-4"></span> Masuk di tab baru

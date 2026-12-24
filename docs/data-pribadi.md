@@ -39,6 +39,7 @@ Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, 
 
 - Admin sekolah membacanya di **Pengaturan → Log Akses Data**, dan dari tombol **Riwayat akses data** di halaman ubah siswa (log untuk satu siswa).
 - Bantuan dari pengelola siakad (masuk sebagai admin) ditandai "dibantu pengelola siakad".
+- Tombol **Akses oleh penyedia** di halaman itu membuka daftar kapan pengelola siakad masuk sebagai admin (dengan alasannya), mengekspor data sekolah, atau membuat password admin baru. Daftar ini dari log pengelola, hanya untuk sekolah itu, dan tidak ikut terhapus setelah masa simpan log akses. Nama dan alamat IP pengelola tidak ditampilkan. Akses langsung ke server, database atau backup tidak tercatat di aplikasi.
 - Siswa yang membuka datanya sendiri tidak dicatat. Perubahan dari perintah artisan juga tidak.
 - Log yang lebih tua dari `SIAKAD_LOG_AKSES_HARI` hari (bawaan 365) dihapus tiap malam pukul 01.30 WIB oleh `php artisan model:prune`, yang dijalankan scheduler. Pastikan cron scheduler sudah jalan di server (`* * * * * cd /path/siakad && php artisan schedule:run >> /dev/null 2>&1`).
 
@@ -85,7 +86,7 @@ Isi kebijakan ini adalah janji ke sekolah dan orang tua. Sebelum menerbitkan, pa
 - `SIAKAD_PRODUK_EMAIL` dan `SIAKAD_PENAGIH_KONTAK` terisi, karena menjadi kontak pelindungan data.
 - Telepon atau email tiap sekolah terisi di Identitas Sekolah.
 - Data sekolah yang berhenti dihapus paling lambat 30 hari setelah salinannya diserahkan. Aplikasi tidak menghapusnya sendiri, jadi catat tanggalnya.
-- Catatan tindakan pengelola diberikan kalau sekolah memintanya, karena sekolah tidak bisa membukanya sendiri.
+- Alasan masuk sebagai admin ditulis dengan jelas, karena admin sekolah bisa membacanya di **Log Akses Data → Akses oleh penyedia**.
 
 Setelah terbit, tautan **Kebijakan privasi** muncul di bawah form login dan di kaki halaman produk.
 

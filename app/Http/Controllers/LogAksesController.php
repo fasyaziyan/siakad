@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\LogAkses;
+use App\Models\LogPengelola;
 use App\Models\Siswa;
+use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -41,6 +43,14 @@ class LogAksesController extends Controller
             'siswa' => $siswa,
             'saring' => $saring,
             'hari' => LogAkses::hari(),
+        ]);
+    }
+
+    /** Kapan penyedia aplikasi membuka data sekolah ini, dan alasannya. */
+    public function penyedia()
+    {
+        return view('log_akses.penyedia', [
+            'log' => LogPengelola::aksesSekolah(SekolahAktif::id())->with('admin')->latest('id')->paginate(50),
         ]);
     }
 }

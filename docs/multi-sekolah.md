@@ -62,7 +62,7 @@ Pengelola siakad (pemilik produk) mengurus semua sekolah di `/pengelola`, dengan
 - **Buat password baru** untuk admin sekolah yang lupa password (ditampilkan sekali).
 - **Masuk sebagai admin sekolah** untuk membantu: pilih akun admin dan tulis alasannya. Pengelola dibawa ke alamat sekolah lewat tautan sekali pakai yang berlaku 5 menit (hanya hash-nya yang disimpan). Selama itu ada spanduk kuning di atas halaman sekolah; tombol **Selesai** (atau logout biasa) mencatat kapan bantuan berakhir. Sesi pengelola sendiri tidak pernah dibawa ke alamat sekolah.
 - **Ekspor dan hapus data sekolah:** semua data satu sekolah dalam satu ZIP, dan hapus semua data sekolah yang sudah dihentikan. Lihat [data-pribadi.md](data-pribadi.md).
-- **Log:** semua tindakan di atas, termasuk login pengelola, tercatat di tabel `log_pengelola` dan terlihat di menu Log dan halaman tiap sekolah.
+- **Log:** semua tindakan di atas, termasuk login pengelola, tercatat di tabel `log_pengelola` dan terlihat di menu Log dan halaman tiap sekolah. Admin sekolah hanya melihat tindakan yang membuka data sekolahnya (masuk sebagai admin, ekspor, password admin baru), lihat [data-pribadi.md](data-pribadi.md).
 
 Akun pengelola dibuat dari terminal saja:
 
