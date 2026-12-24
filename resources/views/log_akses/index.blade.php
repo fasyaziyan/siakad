@@ -2,7 +2,9 @@
 @section('title', 'Siakad | Log Akses Data')
 @section('content')
 <x-page-header judul="Log Akses Data" icon="icon-[lucide--scroll-text]" :breadcrumb="['Pengaturan', 'Log Akses Data']"
-    keterangan="Siapa melihat, mengubah, mencetak atau mengunduh data siswa. Isi data tidak dicatat, hanya kolom yang berubah. Log disimpan {{ $hari }} hari." />
+    keterangan="Siapa melihat, mengubah, mencetak atau mengunduh data siswa. Isi data tidak dicatat, hanya kolom yang berubah. Log disimpan {{ $hari }} hari.">
+    <a href="{{ route('log-akses.penyedia') }}" class="btn btn-outline btn-sm">Akses oleh penyedia</a>
+</x-page-header>
 
 @include('layout._pesan')
 

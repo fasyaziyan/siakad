@@ -126,6 +126,28 @@ class DataPribadiTest extends TestCase
         $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/log-akses')->assertForbidden();
     }
 
+    public function test_admin_melihat_akses_penyedia_ke_sekolahnya_saja(): void
+    {
+        $catat = fn (string $aksi, $sekolah, array $data = []) => LogPengelola::catat($aksi, $sekolah, $data);
+        $catat(LogPengelola::MASUK_ADMIN, $this->sekolah, ['user_id' => $this->admin->id, 'alasan' => 'Bantu atur semester', 'mulai_at' => now(), 'selesai_at' => now()]);
+        $catat(LogPengelola::MASUK_ADMIN, $this->sekolah, ['user_id' => $this->admin->id, 'alasan' => 'Tautan tidak jadi dipakai']);
+        $catat(LogPengelola::MASUK_ADMIN, $this->sekolahB, ['alasan' => 'Urusan sekolah lain', 'mulai_at' => now()]);
+        $catat(LogPengelola::HENTIKAN, $this->sekolah, ['alasan' => 'Catatan internal tagihan']);
+        $this->artisan('siakad:ekspor-sekolah', ['slug' => $this->sekolah->slug, '--ke' => $this->publicDir.'/a.zip'])->assertSuccessful();
+
+        $this->actingAs($this->admin, 'user')->get(self::HOST_A.'/log-akses')->assertOk()->assertSee('/log-akses/penyedia', false);
+        $this->get(self::HOST_A.'/log-akses/penyedia')->assertOk()
+            ->assertSee('Bantu atur semester')
+            ->assertSee('Mengekspor data sekolah')
+            ->assertDontSee('Tautan tidak jadi dipakai')
+            ->assertDontSee('Urusan sekolah lain')
+            ->assertDontSee('Catatan internal tagihan')
+            ->assertDontSee($this->pengelola->email);
+
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->wali, 'guru')->get(self::HOST_A.'/log-akses/penyedia')->assertForbidden();
+    }
+
     public function test_log_lama_dihapus_otomatis(): void
     {
         config(['siakad.log_akses_hari' => 90]);

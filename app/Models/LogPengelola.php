@@ -45,6 +45,9 @@ class LogPengelola extends Model
         self::DUA_LANGKAH => 'Mengaktifkan verifikasi dua langkah',
     ];
 
+    /** Tindakan yang membuka data sekolah, terlihat oleh admin sekolah itu. */
+    public const TERLIHAT_SEKOLAH = [self::MASUK_ADMIN, self::EKSPOR_DATA, self::PASSWORD_ADMIN];
+
     /** Tautan masuk sebagai admin berlaku sebentar dan hanya sekali. */
     public const MENIT_TOKEN = 5;
 
@@ -75,6 +78,17 @@ class LogPengelola extends Model
     public function admin()
     {
         return $this->belongsTo(User::class, 'user_id')->withoutGlobalScopes();
+    }
+
+    /**
+     * Akses penyedia ke data satu sekolah, untuk admin sekolah itu. Tautan
+     * masuk yang tidak pernah dipakai tidak ikut, karena datanya tidak dibuka.
+     */
+    public function scopeAksesSekolah($query, int $sekolahId)
+    {
+        return $query->where('sekolah_id', $sekolahId)
+            ->whereIn('aksi', self::TERLIHAT_SEKOLAH)
+            ->where(fn ($q) => $q->where('aksi', '!=', self::MASUK_ADMIN)->orWhereNotNull('mulai_at'));
     }
 
     public function namaAksi(): string
