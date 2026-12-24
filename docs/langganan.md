@@ -4,7 +4,7 @@ Langganan dibayar manual (transfer atau QRIS) dan dikonfirmasi pengelola di hala
 
 ## Masa langganan
 
-Setiap sekolah punya **Berlaku sampai** (`sekolah.langganan_sampai`) dan **Paket** (teks bebas, misalnya "Dasar, s.d. 300 siswa"). Keduanya diatur di kartu **Langganan** halaman sekolah di `/pengelola`.
+Setiap sekolah punya **Berlaku sampai** (`sekolah.langganan_sampai`) dan **Paket** (`sekolah.paket`). Keduanya diatur di kartu **Langganan** halaman sekolah di `/pengelola`.
 
 | Status | Kapan | Yang terjadi |
 | --- | --- | --- |
@@ -17,6 +17,20 @@ Setiap sekolah punya **Berlaku sampai** (`sekolah.langganan_sampai`) dan **Paket
 Begitu **Berlaku sampai** diperpanjang (langsung, atau dengan menandai tagihan lunas), sekolah kembali normal saat itu juga.
 
 Menghentikan sekolah sepenuhnya (alamatnya menolak semua akses) tetap lewat tombol **Hentikan sekolah**, terpisah dari langganan.
+
+## Paket
+
+| Paket | Modul yang bisa dinyalakan |
+| --- | --- |
+| Rapor (`rapor`) | Pengumuman dan agenda |
+| Lengkap (`lengkap`) | Semua modul |
+| Belum dipilih, atau teks bebas lama | Semua modul |
+
+Fitur inti (data siswa, guru dan kelas, nilai, rapor, Akhir Semester, impor Excel, logo dan warna) ada di semua paket. Daftar modul tiap paket ada di `App\Support\Paket`.
+
+Admin sekolah tetap menyalakan modulnya sendiri di **Pengaturan → Modul**; modul di luar paket tampil tapi tidak bisa dinyalakan. Begitu paket diturunkan ke Rapor, modul di luar paket langsung mati (menunya hilang, halamannya 404, orang tua tidak bisa login). Datanya dan pilihan modulnya tetap tersimpan, dan aktif lagi begitu paket dinaikkan.
+
+Batas jumlah siswa per harga tidak dijaga aplikasi: cocokkan dengan jumlah siswa di halaman sekolah saat membuat tagihan.
 
 ## Tagihan
 

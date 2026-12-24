@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LogPengelola;
 use App\Models\Sekolah;
 use App\Models\Tagihan;
+use App\Support\Paket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,8 @@ class TagihanController extends Controller
     public function langganan(Request $request, Sekolah $sekolah)
     {
         $data = $request->validate([
-            'paket' => 'nullable|string|max:100',
+            // Teks bebas lama boleh dikirim ulang selama belum diganti.
+            'paket' => ['nullable', 'string', Rule::in(array_filter([...array_keys(Paket::NAMA), $sekolah->paket]))],
             'langganan_sampai' => 'nullable|date',
         ], [], ['langganan_sampai' => 'berlaku sampai']);
 
@@ -139,6 +141,6 @@ class TagihanController extends Controller
 
     private function ringkas(Sekolah $sekolah): string
     {
-        return 'Paket: '.($sekolah->paket ?: '-').', sampai: '.($sekolah->langganan_sampai?->format('d-m-Y') ?? 'tanpa batas');
+        return 'Paket: '.(Paket::nama($sekolah->paket) ?? '-').', sampai: '.($sekolah->langganan_sampai?->format('d-m-Y') ?? 'tanpa batas');
     }
 }

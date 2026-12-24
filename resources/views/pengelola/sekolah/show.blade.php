@@ -135,8 +135,18 @@
             <form action="{{ route('pengelola.sekolah.langganan', $sekolah) }}" method="post" class="mt-4 grid gap-3 sm:grid-cols-2">
                 @csrf
                 @method('PUT')
-                <x-input label="Paket" name="paket" :value="old('paket', $sekolah->paket)" placeholder="Misalnya: Dasar, s.d. 300 siswa" />
+                @php($paket = old('paket', $sekolah->paket))
+                <x-select label="Paket" name="paket">
+                    <option value="">Belum dipilih (semua modul)</option>
+                    @foreach (\App\Support\Paket::NAMA as $kunci => $nama)
+                    <option value="{{ $kunci }}" @selected($paket === $kunci)>{{ $nama }}</option>
+                    @endforeach
+                    @if ($sekolah->paket && ! isset(\App\Support\Paket::NAMA[$sekolah->paket]))
+                    <option value="{{ $sekolah->paket }}" @selected($paket === $sekolah->paket)>{{ $sekolah->paket }} (lama, semua modul)</option>
+                    @endif
+                </x-select>
                 <x-input label="Berlaku sampai (kosong: tanpa batas)" name="langganan_sampai" type="date" :value="old('langganan_sampai', $sekolah->langganan_sampai?->toDateString())" />
+                <p class="sm:col-span-2 text-xs text-base-content/60">Modul paket Rapor: {{ \App\Support\Paket::namaModul('rapor') }}. Paket Lengkap: semua modul. Modul di luar paket langsung mati di sekolah, termasuk login orang tua. Datanya tetap tersimpan dan muncul lagi kalau paketnya dinaikkan.</p>
                 <div class="sm:col-span-2 flex justify-end">
                     <button type="submit" class="btn btn-sm">Simpan langganan</button>
                 </div>

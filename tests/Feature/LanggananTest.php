@@ -123,7 +123,7 @@ class LanggananTest extends TestCase
         $url = self::PENGELOLA.'/pengelola/sekolah/'.$this->sekolahB->id;
         $this->travelTo('2027-01-10 09:00');
 
-        $this->actingAs($this->pengelola, 'pengelola')->put($url.'/langganan', ['paket' => 'Dasar', 'langganan_sampai' => '2027-01-31'])
+        $this->actingAs($this->pengelola, 'pengelola')->put($url.'/langganan', ['paket' => 'lengkap', 'langganan_sampai' => '2027-01-31'])
             ->assertRedirect();
         $this->assertSame('2027-01-31', $this->sekolahB->fresh()->langganan_sampai->toDateString());
 

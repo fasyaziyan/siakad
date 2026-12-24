@@ -85,6 +85,7 @@ DB_CONNECTION=mysql DB_DATABASE=siakad_test DB_USERNAME=... DB_PASSWORD=... php 
 | `AkhirSemesterTest` | Langkah Akhir Semester terbuka berurutan, semester berikutnya dibuat sekali, tutup semester ditolak selama input nilai dibuka, peringatan rapor belum lengkap (nama mapel dan pengisinya, wajib dicentang), kenaikan kelas menunggu setelah Genap ditutup |
 | `NotifikasiOrtuTest`, `KeuanganSiswaTest` (tambahan) | Pengumuman mengabarkan orang tua sekali per akun, sesuai sasaran, jeda dan tanggal mulai; mengubah dan menghapusnya; pengingat tagihan lewat WhatsApp: nomor, isi pesan, log akses, dan tanpa nomor di sekolah demo |
 | `MenuAdminTest` | Menu samping admin menurut pekerjaan dan modul, semua halaman di Pengaturan terbuka dan menandai menunya, tombol Impor Excel di halaman Siswa dan Guru |
+| `PaketTest` | Paket langganan: Rapor hanya boleh modul pengumuman, tanpa paket atau teks lama semua modul boleh, pilihan modul kembali saat paket naik, admin tidak bisa menyalakan modul di luar paket, pengelola memilih paket dari daftar |
 | `AsetViteTest` | Manifest Vite di `public/build` berisi semua entry dan filenya ada, semua halaman tiap role dan halaman login memuat aset Vite (bukan CDN atau salinan lama di `public/`), semua `<script>` di view bertipe `module` |
 | `RupiahTest` (Unit) | Isian rupiah di form keuangan dan tabungan: titik ribuan, "Rp", sen nol (`150.000,00`) dibaca 150000; sen selain nol, titik ribuan salah tempat, minus dan huruf ditolak |
 

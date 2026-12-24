@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\NotifikasiOrtu;
 use App\Support\ModulSekolah;
+use App\Support\Paket;
 use App\Support\SekolahAktif;
 use Illuminate\Http\Request;
 
@@ -17,7 +18,9 @@ class ModulController extends Controller
             ? app(NotifikasiOrtu::class)->ringkasan(SekolahAktif::get())
             : null;
 
-        return view('modul.edit', compact('modul', 'ringkasanNotifikasi'));
+        $sekolah = SekolahAktif::get();
+
+        return view('modul.edit', compact('modul', 'ringkasanNotifikasi', 'sekolah'));
     }
 
     public function update(Request $request)
@@ -27,12 +30,17 @@ class ModulController extends Controller
             'modul.*' => 'boolean',
         ]);
 
-        // Kotak yang tidak dicentang tidak terkirim: dianggap mati.
+        $sekolah = SekolahAktif::get();
+
+        // Kotak yang tidak dicentang tidak terkirim: dianggap mati. Modul di luar
+        // paket tidak disentuh, supaya pilihannya kembali kalau paketnya naik.
         $isi = [];
         foreach (array_keys(ModulSekolah::MODUL) as $modul) {
-            $isi[$modul] = (bool) ($data['modul'][$modul] ?? false);
+            if (Paket::termasuk($modul, $sekolah)) {
+                $isi[$modul] = (bool) ($data['modul'][$modul] ?? false);
+            }
         }
-        ModulSekolah::simpan(SekolahAktif::get(), $isi);
+        ModulSekolah::simpan($sekolah, $isi);
 
         return redirect()->route('modul.edit')->with('success', 'Modul sekolah disimpan.');
     }
