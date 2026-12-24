@@ -58,7 +58,7 @@ Dipakai saat sekolah meminta salinan datanya, atau saat sekolah berhenti berlang
 
 ## Hapus data sekolah
 
-Untuk sekolah yang sudah berhenti dan tidak memerlukan datanya lagi:
+Untuk sekolah yang sudah berhenti, paling lambat 30 hari setelah salinan datanya diserahkan:
 
 1. Ekspor datanya dulu dan serahkan ke sekolah.
 2. Hentikan sekolah di halaman pengelola (kalau belum).
@@ -70,13 +70,22 @@ Daftar tabel yang diekspor dan dihapus ada di `App\Support\TabelSekolah`. Tabel 
 
 ## Halaman kebijakan privasi
 
-`/privasi` menampilkan kebijakan privasi dari `resources/privasi.md` di alamat setiap sekolah (dengan nama sekolah itu) dan di halaman produk. Penyedia dan kontaknya diambil dari `SIAKAD_PENAGIH_NAMA`, `SIAKAD_PRODUK_EMAIL`, `SIAKAD_PENAGIH_KONTAK` dan `SIAKAD_PENAGIH_ALAMAT`, dan masa simpan cadangan dari `SIAKAD_BACKUP_HARI` dan `SIAKAD_BACKUP_LUAR_HARI`.
+`/privasi` menampilkan kebijakan privasi dari `resources/privasi.md` di alamat setiap sekolah (dengan nama sekolah itu) dan di halaman produk. Penyedia dan kontaknya diambil dari `SIAKAD_PENAGIH_NAMA`, `SIAKAD_PRODUK_EMAIL`, `SIAKAD_PENAGIH_KONTAK` dan `SIAKAD_PENAGIH_ALAMAT`, dan masa simpan dari `SIAKAD_BACKUP_HARI`, `SIAKAD_BACKUP_LUAR_HARI`, `SIAKAD_LOG_AKSES_HARI` dan `SIAKAD_NOTIFIKASI_SIMPAN_HARI`. Kontak sekolah diambil dari Pengaturan → Identitas Sekolah (telepon, email, alamat).
 
 Teksnya masih templat. Selama `SIAKAD_PRIVASI_TERBIT` belum `true`, `/privasi` membalas 404 dan tautannya tidak muncul. Langkah menerbitkan:
 
 1. Buka pratinjaunya di menu **Privasi** halaman pengelola (`/pengelola/privasi`).
-2. Minta ahli hukum memeriksanya, lalu ubah `resources/privasi.md` kalau perlu. Kata yang diawali titik dua (`:sekolah`, `:penyedia`, `:kontak`, `:tanggal`, `:hari_cadangan`, `:produk`) diganti otomatis.
+2. Minta ahli hukum memeriksanya, lalu ubah `resources/privasi.md` kalau perlu. Kata yang diawali titik dua (`:sekolah`, `:kontak_sekolah`, `:penyedia`, `:kontak`, `:tanggal`, `:hari_cadangan`, `:hari_log_akses`, `:hari_notifikasi`, `:produk`) diganti otomatis.
 3. Isi `.env`: `SIAKAD_PRIVASI_TERBIT=true` dan `SIAKAD_PRIVASI_TANGGAL=2027-01-15` (tanggal terakhir diperbarui), lalu `php artisan config:cache`.
+
+Isi kebijakan ini adalah janji ke sekolah dan orang tua. Sebelum menerbitkan, pastikan:
+
+- Server aplikasi dan database benar-benar di Indonesia.
+- Penyedia hosting, email dan penyimpanan cadangan, beserta negaranya, tertulis di perjanjian dengan tiap sekolah.
+- `SIAKAD_PRODUK_EMAIL` dan `SIAKAD_PENAGIH_KONTAK` terisi, karena menjadi kontak pelindungan data.
+- Telepon atau email tiap sekolah terisi di Identitas Sekolah.
+- Data sekolah yang berhenti dihapus paling lambat 30 hari setelah salinannya diserahkan. Aplikasi tidak menghapusnya sendiri, jadi catat tanggalnya.
+- Catatan tindakan pengelola diberikan kalau sekolah memintanya, karena sekolah tidak bisa membukanya sendiri.
 
 Setelah terbit, tautan **Kebijakan privasi** muncul di bawah form login dan di kaki halaman produk.
 

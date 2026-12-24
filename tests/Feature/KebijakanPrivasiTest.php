@@ -32,6 +32,8 @@ class KebijakanPrivasiTest extends TestCase
     public function test_setelah_terbit_tampil_dengan_nama_sekolah_dan_kontak(): void
     {
         $this->terbitkan();
+        config(['siakad.log_akses_hari' => 200, 'siakad.notifikasi.simpan_hari' => 90]);
+        $this->sekolah->forceFill(['telepon' => '0354-123456', 'email' => 'tu@sekolah.test', 'alamat' => 'Jl. Contoh 1'])->save();
 
         $this->get('/')->assertOk()->assertSee('Kebijakan privasi')->assertSee(route('privasi'), false);
         $this->get('/privasi')->assertOk()
@@ -40,9 +42,13 @@ class KebijakanPrivasiTest extends TestCase
             ->assertSee('Terakhir diperbarui: 15 Januari 2027')
             ->assertSee('disediakan oleh Fasya Tech')
             ->assertSeeText('Fasya Tech, halo@siakad.test, 0812-0000-0000.')
-            ->assertSee('paling lama 30 hari')
+            ->assertSee('masa simpan cadangan, yaitu 30 hari')
+            ->assertSee('paling lambat 30 hari setelah salinan itu diserahkan')
+            ->assertSeeText('Catatan akses data siswa: 200 hari.')
+            ->assertSeeText('Notifikasi orang tua: 90 hari.')
+            ->assertSeeText('Permintaan tentang data Anda: '.$this->sekolah->nama.', 0354-123456, tu@sekolah.test, Jl. Contoh 1.')
             ->assertSee('<h2>Hak Anda</h2>', false)
-            ->assertDontSee(':sekolah')
+            ->assertDontSeeText([':sekolah', ':kontak', ':hari_', ':penyedia', ':produk', ':tanggal'])
             ->assertDontSee('Pratinjau');
 
         // Tamu yang sudah login pun bisa membukanya.
@@ -67,7 +73,8 @@ class KebijakanPrivasiTest extends TestCase
         ]);
 
         $this->get('http://siakad.test/')->assertOk()->assertSee('Kebijakan privasi');
-        $this->get('http://siakad.test/privasi')->assertOk()->assertSee('dipakai sekolah');
+        $this->get('http://siakad.test/privasi')->assertOk()->assertSee('dipakai sekolah')
+            ->assertSeeText('hubungi sekolah masing-masing');
 
         config(['siakad.privasi.terbit' => false]);
         $this->get('http://siakad.test/privasi')->assertNotFound();
