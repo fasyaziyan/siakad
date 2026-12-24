@@ -204,6 +204,13 @@ Untuk server MTs Al Fajar yang masih memakai kode 2022. 24 migration jalan sekal
    sudo chown -R www-data:www-data storage bootstrap/cache
    ```
 
+   Kalau folder di server di-clone sebelum 24 Desember 2026, `git pull` gagal karena riwayat repo sudah ditulis ulang (data-pribadi.md, **Riwayat git**). Cek dulu dengan `git status` bahwa tidak ada perubahan kode di server yang perlu disimpan, karena perintah kedua membuangnya. Lalu ganti `git pull` dengan:
+
+   ```bash
+   git fetch origin
+   git reset --hard origin/master
+   ```
+
 6. Tambahkan setelan baru ke `.env` (lihat **Setelan .env untuk produksi**; `APP_KEY` tetap yang lama), lalu:
 
    ```bash
@@ -227,7 +234,7 @@ Untuk server MTs Al Fajar yang masih memakai kode 2022. 24 migration jalan sekal
 8. Buat akun pengelola: `sudo -u www-data php artisan siakad:pengelola --nama="Ziyan" --email=EMAIL_KAMU`.
 9. Pasang cron sebagai user web (**Cron scheduler**), lalu `php artisan up` dan jalankan **Cek setelah deploy**.
 
-**Kalau gagal:** `php artisan down`, pulihkan database dari backup (`mysql -u USER -p NAMA_DATABASE < siakad-sebelum-upgrade-TANGGAL.sql`), kembalikan kode lama (`git checkout 14922b8` atau commit yang tadinya dipakai, `composer install`), arahkan nginx ke PHP lama, kembalikan `.env` dan foto, lalu `php artisan up`. Jangan memakai `migrate:rollback` untuk upgrade sebesar ini.
+**Kalau gagal:** `php artisan down`, pulihkan database dari backup (`mysql -u USER -p NAMA_DATABASE < siakad-sebelum-upgrade-TANGGAL.sql`), kembalikan kode lama (`git checkout 3d0ff76` atau commit yang tadinya dipakai, `composer install`), arahkan nginx ke PHP lama, kembalikan `.env` dan foto, lalu `php artisan up`. Jangan memakai `migrate:rollback` untuk upgrade sebesar ini.
 
 ## Deploy berikutnya
 
