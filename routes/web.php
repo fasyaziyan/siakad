@@ -317,6 +317,7 @@ Route::middleware(['auth:user,guru,siswa', 'role:user'])->group(function () {
         Route::get('/create', [SiswaController::class, 'create'])->name('siswa.create');
         Route::post('/', [SiswaController::class, 'store'])->name('siswa.store');
         Route::get('/edit/{siswa}', [SiswaController::class, 'edit'])->middleware('catat:lihat_siswa,siswa')->name('siswa.edit');
+        Route::get('/salinan/{siswa}', [SiswaController::class, 'salinan'])->middleware('catat:unduh_salinan_siswa,siswa')->name('siswa.salinan');
         Route::post('/update/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
         Route::post('/delete/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
         Route::get('/pindah/{siswa}', [SiswaController::class, 'pindah'])->name('siswa.pindah');
