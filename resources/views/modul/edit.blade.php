@@ -11,10 +11,14 @@
     <x-card judul="Modul" class="max-w-3xl">
         <div class="grid gap-5">
             @foreach (\App\Support\ModulSekolah::MODUL as $kunci => $judul)
+            @php($termasuk = \App\Support\Paket::termasuk($kunci, $sekolah))
             <label class="flex items-start gap-3">
-                <input type="checkbox" class="toggle toggle-primary mt-0.5" name="modul[{{ $kunci }}]" value="1" @checked($modul->pakai($kunci))>
+                <input type="checkbox" class="toggle toggle-primary mt-0.5" name="modul[{{ $kunci }}]" value="1" @checked($modul->pakai($kunci)) @disabled(! $termasuk)>
                 <span>
                     <span class="font-medium">{{ $judul }}</span>
+                    @unless ($termasuk)
+                    <span class="badge badge-soft badge-sm">Tidak termasuk paket {{ \App\Support\Paket::nama($sekolah->paket) }}</span>
+                    @endunless
                     <span class="block text-sm text-base-content/60">{{ \App\Support\ModulSekolah::KETERANGAN[$kunci] }}</span>
                     @if ($kunci === 'presensi')
                     <span class="mt-1 block text-sm text-warning">Sebaiknya dinyalakan di awal semester. Begitu presensi satu kelas mulai diisi, angka sakit, izin dan alpa yang sudah diketik wali di semester ini diganti hitungan presensi.</span>
@@ -40,6 +44,9 @@
             </label>
             @endforeach
         </div>
+        @if ($sekolah->paket === \App\Support\Paket::RAPOR)
+        <p class="mt-6 text-sm text-base-content/60">Untuk memakai modul lain, hubungi pengelola siakad untuk pindah ke paket Lengkap.</p>
+        @endif
         <div class="mt-6 flex justify-end border-t border-base-300 pt-6">
             <button type="submit" class="btn btn-primary">Simpan</button>
         </div>

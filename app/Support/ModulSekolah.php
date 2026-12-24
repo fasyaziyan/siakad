@@ -21,7 +21,8 @@ use App\Models\Sekolah;
  *   orang tua, di HP (web push) dan lewat email. Hanya berlaku kalau modul ortu juga nyala.
  *
  * Semua modul bawaannya mati, supaya sekolah yang sudah berjalan tidak
- * berubah sampai admin menyalakannya.
+ * berubah sampai admin menyalakannya. Modul yang bisa dinyalakan mengikuti
+ * paket langganan sekolah (lihat Paket).
  */
 final class ModulSekolah
 {
@@ -47,12 +48,19 @@ final class ModulSekolah
     {
     }
 
-    /** Modul sekolah itu; tanpa sekolah: sekolah aktif. */
+    /**
+     * Modul yang berlaku di sekolah itu; tanpa sekolah: sekolah aktif. Modul di
+     * luar paket langganannya mati, tapi pilihannya tetap tersimpan.
+     */
     public static function untuk(?Sekolah $sekolah = null): self
     {
         $sekolah ??= SekolahAktif::get();
 
-        return self::dari($sekolah?->pengaturan['modul'] ?? []);
+        return self::dari(array_filter(
+            $sekolah?->pengaturan['modul'] ?? [],
+            fn (string $modul) => Paket::termasuk($modul, $sekolah),
+            ARRAY_FILTER_USE_KEY,
+        ));
     }
 
     public static function dari(array $data): self
