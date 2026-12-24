@@ -34,6 +34,7 @@ class LogAkses extends Model
     public const CETAK_RAPOR = 'cetak_rapor';
     public const CETAK_RAPOR_KELAS = 'cetak_rapor_kelas';
     public const LEGER = 'unduh_leger';
+    public const UNDUH_ERAPOR = 'unduh_erapor';
     public const UNDUH_PASSWORD = 'unduh_password';
     public const LIHAT_KEUANGAN = 'lihat_keuangan';
     public const CETAK_KUITANSI = 'cetak_kuitansi';
@@ -50,6 +51,7 @@ class LogAkses extends Model
         self::CETAK_RAPOR => 'Mencetak rapor',
         self::CETAK_RAPOR_KELAS => 'Mencetak rapor satu kelas',
         self::LEGER => 'Membuka leger kelas',
+        self::UNDUH_ERAPOR => 'Mengunduh nilai untuk e-Rapor',
         self::UNDUH_PASSWORD => 'Mengunduh daftar password awal',
         self::LIHAT_KEUANGAN => 'Melihat keuangan siswa',
         self::CETAK_KUITANSI => 'Mencetak kuitansi',

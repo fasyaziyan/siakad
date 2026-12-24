@@ -18,6 +18,7 @@
         "league/flysystem-aws-s3-v3": "^3.0",
         "minishlink/web-push": "^9.0",
         "openspout/openspout": "^5.3",
+        "phpoffice/phpspreadsheet": "^5.13",
         "yajra/laravel-datatables-oracle": "^13.3"
     },
     "require-dev": {

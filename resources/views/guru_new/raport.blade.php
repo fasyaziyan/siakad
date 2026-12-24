@@ -15,7 +15,7 @@
                 <th class="w-12 text-center">No</th>
                 <th>Mata Pelajaran</th>
                 <th class="text-center">Kelas</th>
-                <th class="w-40 text-center">Aksi</th>
+                <th class="w-64 text-center">Aksi</th>
             </tr>
         </thead>
     </table>
@@ -59,7 +59,10 @@
                     @else
                     <button type="button" class="btn btn-sm" disabled>Input Nilai</button>
                     @endif
-                    `.replace(':id_mapel', encodeURIComponent(row.id_mapel));
+                    @unless (\App\Support\SekolahAktif::get()?->madrasah())
+                    <a href="{{ route('erapor.index', ':id_mapel') }}" class="btn btn-ghost btn-sm" title="Isi format nilai dari e-Rapor"><span class="icon-[lucide--file-spreadsheet] size-4"></span>e-Rapor</a>
+                    @endunless
+                    `.replaceAll(':id_mapel', encodeURIComponent(row.id_mapel));
                 }
             }]
         });

@@ -59,7 +59,7 @@
             '' => [
                 ['Dashboard', 'dashboard', 'icon-[lucide--layout-dashboard]', ['dashboard', 'home']],
                 ['Profil', 'profile.gur', 'icon-[lucide--user-round]', ['profile.gur', 'password.edit']],
-                ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show']],
+                ['Daftar Pelajaran', 'raport.mapel', 'icon-[lucide--book-open]', ['raport.mapel', 'nilai.show', 'erapor.index', 'erapor.pratinjau']],
             ],
         ];
         if (DB::table('ekstrakurikuler')->where('id_pembina', $idGuru)->where('aktif', true)->exists()) {
@@ -98,7 +98,7 @@
             ],
             'Nilai & rapor' => [
                 ['Jadwal Input Nilai', 'nilai.jadwal', 'icon-[lucide--calendar-clock]', ['nilai.jadwal']],
-                ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail']],
+                ['Nilai per Mapel', 'nilai.mapel', 'icon-[lucide--clipboard-check]', ['nilai.mapel', 'nilai.showmapel', 'nilai.showmapel_detail', 'erapor.index', 'erapor.pratinjau']],
                 ['Rapor Siswa', 'nilai.show2', 'icon-[lucide--file-text]', ['nilai.show2', 'nilai.showadmin']],
                 ['Ekstrakurikuler', 'ekskul.index', 'icon-[lucide--tent]', ['ekskul.*']],
                 ['Kokurikuler', 'kokurikuler.index', 'icon-[lucide--sprout]', ['kokurikuler.*']],

@@ -6,6 +6,7 @@ use App\Http\Controllers\EkstrakurikulerController;
 use App\Http\Controllers\FotoController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ERaporController;
 use App\Http\Controllers\ImporController;
 use App\Http\Controllers\JenisTagihanController;
 use App\Http\Controllers\KeuanganController;
@@ -124,6 +125,17 @@ Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('rapor-kel
     Route::get('/{kelas}', [RaporKelasController::class, 'show'])->name('show');
     Route::get('/{kelas}/cetak', [RaporKelasController::class, 'cetak'])->middleware('catat:cetak_rapor_kelas,kelas')->name('cetak');
     Route::get('/{kelas}/leger', [RaporKelasController::class, 'leger'])->middleware('catat:unduh_leger,kelas')->name('leger');
+});
+
+// Admin dan guru mapel: mengisi format nilai dari e-Rapor. Guru hanya mapel
+// yang dia ajar (dicek di controller). Tidak bergantung pada jadwal input
+// nilai, karena nilai hanya dibaca.
+Route::middleware(['auth:user,guru,siswa', 'role:user,guru'])->prefix('erapor')->name('erapor.')->group(function () {
+    Route::get('/{mapel}', [ERaporController::class, 'index'])->name('index');
+    Route::post('/{mapel}', [ERaporController::class, 'unggah'])->name('unggah');
+    Route::get('/{mapel}/{token}', [ERaporController::class, 'pratinjau'])->name('pratinjau');
+    Route::post('/{mapel}/{token}', [ERaporController::class, 'pasangkan'])->name('pasangkan');
+    Route::get('/{mapel}/{token}/unduh', [ERaporController::class, 'unduh'])->name('unduh');
 });
 
 // Presensi harian (modul presensi): admin semua kelas, wali kelas kelasnya,

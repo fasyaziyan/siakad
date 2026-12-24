@@ -15,4 +15,10 @@ class MapelPolicy
     {
         return $mapel->aktif && $this->samaNip($guru, $mapel->id_guru);
     }
+
+    /** Mengisi format e-Rapor hanya membaca nilai, jadi mapel nonaktif dari semester lalu juga boleh. */
+    public function eksporNilai(Guru $guru, Mapel $mapel): bool
+    {
+        return $this->samaNip($guru, $mapel->id_guru);
+    }
 }
