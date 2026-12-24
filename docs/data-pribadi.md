@@ -31,7 +31,7 @@ Browser boleh menyimpan foto itu sehari, proxy dan CDN tidak (`Cache-Control: pr
 
 Dulu foto disimpan di `public/img/siswa/` dan `public/img/guru/`, yang bisa dibuka siapa pun yang tahu alamatnya, dan 35 foto lama ikut ter-commit di repo. Kedua folder itu sekarang di `.gitignore` dan sudah dikeluarkan dari git. Foto yang masih ada di sana tetap tampil sampai dipindah dengan `php artisan siakad:pindah-foto` (lihat **Deploy foto** di bawah).
 
-**Riwayat git:** mengeluarkan foto dari git tidak menghapusnya dari commit lama. Siapa pun yang meng-clone repo publik ini masih bisa mengambil foto itu dari riwayatnya, sampai riwayat repo ditulis ulang (misalnya `git filter-repo --path public/img/siswa --path public/img/guru --invert-paths` lalu force-push) atau repo dijadikan privat. Keduanya keputusan pemilik repo.
+**Riwayat git:** pada 24 Desember 2026 riwayat semua branch ditulis ulang tanpa kedua folder itu, jadi clone baru dari branch mana pun tidak lagi membawa foto. Nomor commit sebelum tanggal itu berubah. Commit lama di pull request lama masih tersimpan di GitHub sampai GitHub Support menghapusnya. Clone dari sebelum tanggal itu masih berisi foto: clone ulang, dan jangan push atau merge branch lamanya, karena fotonya ikut kembali.
 
 ## Log akses data
 
