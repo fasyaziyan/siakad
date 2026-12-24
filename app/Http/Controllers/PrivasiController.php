@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LogAkses;
+use App\Models\Sekolah;
 use App\Support\SekolahAktif;
 use Illuminate\Support\Str;
 
@@ -26,7 +28,7 @@ class PrivasiController extends Controller
     {
         abort_unless(self::terbit(), 404);
 
-        return view('privasi', ['isi' => self::isi(SekolahAktif::get()?->nama), 'pratinjau' => false]);
+        return view('privasi', ['isi' => self::isi(SekolahAktif::get()), 'pratinjau' => false]);
     }
 
     /** Pratinjau untuk pengelola, juga sebelum terbit. */
@@ -35,8 +37,8 @@ class PrivasiController extends Controller
         return view('privasi', ['isi' => self::isi(null), 'pratinjau' => true]);
     }
 
-    /** Isi kebijakan dalam HTML. */
-    public static function isi(?string $sekolah): string
+    /** Isi kebijakan dalam HTML. Tanpa sekolah (halaman produk, pratinjau) kontak sekolahnya umum. */
+    public static function isi(?Sekolah $sekolah): string
     {
         $path = resource_path('privasi.md');
         $produk = (string) (config('siakad.produk.nama') ?: 'Siakad');
@@ -47,15 +49,23 @@ class PrivasiController extends Controller
             config('siakad.penagih.kontak'),
             config('siakad.penagih.alamat'),
         ])->map(fn ($v) => trim((string) $v))->filter()->unique()->implode(', ');
+        $kontakSekolah = $sekolah === null
+            ? 'hubungi sekolah masing-masing'
+            : collect([$sekolah->nama, $sekolah->telepon, $sekolah->email, $sekolah->alamat])
+                ->map(fn ($v) => trim((string) $v))->filter()->implode(', ');
         $tanggal = config('siakad.privasi.tanggal');
 
         $teks = strtr(is_file($path) ? (string) file_get_contents($path) : '', [
             ':produk' => $produk,
             ':penyedia' => $penyedia,
-            ':sekolah' => $sekolah ?: 'sekolah',
+            ':sekolah' => $sekolah?->nama ?: 'sekolah',
+            ':kontak_sekolah' => $kontakSekolah.'.',
             ':kontak' => $kontak.'.',
             ':tanggal' => $tanggal ? \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('j F Y') : '-',
             ':hari_cadangan' => (string) max((int) config('siakad.backup.hari', 14), (int) config('siakad.backup.luar_hari', 30)),
+            ':hari_log_akses' => (string) LogAkses::hari(),
+            // Paling sedikit 30 hari, sama dengan Notifikasi::prunable().
+            ':hari_notifikasi' => (string) max(30, (int) config('siakad.notifikasi.simpan_hari', 180)),
         ]);
 
         return Str::markdown($teks, ['html_input' => 'escape', 'allow_unsafe_links' => false]);

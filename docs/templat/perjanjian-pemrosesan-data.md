@@ -53,7 +53,7 @@ Prosesor Data hanya memproses data untuk: menyimpan dan menampilkan data akademi
 
 1. Data disimpan selama Pengendali Data berlangganan Aplikasi.
 2. Atas permintaan Pengendali Data, atau saat langganan berakhir, Prosesor Data menyerahkan salinan seluruh data dalam format yang dapat dibaca umum (CSV) paling lambat [14] hari kerja.
-3. Paling lambat [30] hari setelah langganan berakhir dan salinan data diserahkan, Prosesor Data menghapus seluruh data dari Aplikasi. Data dalam cadangan terhapus dengan sendirinya paling lambat [jumlah] hari kemudian.
+3. Paling lambat 30 hari setelah langganan berakhir dan salinan data diserahkan, Prosesor Data menghapus seluruh data dari Aplikasi. Data dalam cadangan terhapus dengan sendirinya paling lambat [jumlah] hari kemudian.
 4. Log akses data disimpan [365] hari, lalu dihapus otomatis.
 
 ## Pasal 8. Audit
