@@ -47,7 +47,7 @@ Built as my Diploma (D3) final project at Politeknik Negeri Malang and tested wi
 
 ## Tech stack
 
-- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM
+- **Backend:** PHP 8.4+, Laravel 13, Eloquent ORM
 - **Database:** MySQL
 - **Frontend:** Blade components, **Tailwind CSS 4** + **daisyUI 5**, Lucide icons, jQuery, DataTables (server-side via `yajra/laravel-datatables`), bundled with **Vite**
 - **PDF:** `barryvdh/laravel-dompdf`
@@ -67,7 +67,7 @@ php artisan serve
 
 Then open `http://localhost:8000` and log in with the admin email and the password printed by `siakad:sekolah-baru`.
 
-Deploying to a real server (PHP 8.3, nginx, cron, HTTPS, upgrading the 2022 version): see [docs/deploy.md](docs/deploy.md).
+Deploying to a real server (PHP 8.4, nginx, cron, HTTPS, upgrading the 2022 version): see [docs/deploy.md](docs/deploy.md).
 
 ## Frontend assets
 

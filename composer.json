@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "barryvdh/laravel-dompdf": "^3.1",
         "fakerphp/faker": "^1.24",
         "guzzlehttp/guzzle": "^7.9",
@@ -17,7 +17,7 @@
         "laravel/tinker": "^3.2",
         "league/flysystem-aws-s3-v3": "^3.0",
         "minishlink/web-push": "^9.0",
-        "openspout/openspout": "^5.3",
+        "openspout/openspout": "^5.16.1",
         "phpoffice/phpspreadsheet": "^5.13",
         "yajra/laravel-datatables-oracle": "^13.3"
     },

@@ -132,8 +132,10 @@ class RaporKelasTest extends TestCase
         }
         $reader->close();
 
-        $this->assertSame(['LEGER NILAI'], $baris[0]);
-        $this->assertSame(['Kelas', 'VII - A'], $baris[1]);
+        // Pembaca mengisi baris pendek dengan sel kosong sampai selebar lembar.
+        $terisi = fn (array $b) => array_filter($b, fn ($v) => $v !== '');
+        $this->assertSame(['LEGER NILAI'], $terisi($baris[0]));
+        $this->assertSame(['Kelas', 'VII - A'], $terisi($baris[1]));
         // Baris kosong di bawah judul dilewati pembaca.
         $kepala = $baris[3];
         $this->assertSame(['No', 'NISN', 'Nama'], array_slice($kepala, 0, 3));
