@@ -26,6 +26,7 @@ use App\Support\Penilaian;
 use App\Support\SekolahAktif;
 use App\Support\WaktuSekolah;
 use App\User;
+use App\Support\TampilanSekolah;
 use Carbon\CarbonImmutable;
 use Faker\Factory as Faker;
 use Illuminate\Support\Carbon;
@@ -86,6 +87,7 @@ class SekolahDemo
 
         if ($sekolah) {
             $this->hapus->kosongkan($sekolah);
+            TampilanSekolah::hapusLogo($sekolah);
             $sekolah->forceFill(['pengaturan' => ['demo' => true], 'aktif' => true, 'langganan_sampai' => null])->save();
         } else {
             $sekolah = new Sekolah([
