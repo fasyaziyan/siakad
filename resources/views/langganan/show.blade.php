@@ -13,7 +13,7 @@
             <dd><span class="badge {{ $langganan->warna() }} badge-soft">{{ $langganan->nama() }}</span></dd>
             @if ($sekolah->paket)
             <dt class="text-base-content/60">Paket</dt>
-            <dd>{{ $sekolah->paket }}</dd>
+            <dd>{{ \App\Support\Paket::nama($sekolah->paket) }}</dd>
             @endif
             <dt class="text-base-content/60">Berlaku sampai</dt>
             <dd>{{ $langganan->sampai?->translatedFormat('j F Y') ?? 'Tanpa batas' }}</dd>
