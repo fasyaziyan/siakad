@@ -27,6 +27,9 @@
     <div class="kop">
         <table>
             <tr>
+                @if ($logo = \App\Support\TampilanSekolah::untuk($sekolah)->logoCetak())
+                <td style="width: 56px"><img src="{{ $logo }}" alt="" style="max-width: 48px; max-height: 44px;"></td>
+                @endif
                 <td>
                     <div class="nama">{{ $sekolah?->nama }}</div>
                     @if ($sekolah?->alamat)<div class="kecil">{{ $sekolah->alamat }}</div>@endif

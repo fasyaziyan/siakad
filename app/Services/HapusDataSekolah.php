@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Sekolah;
 use App\Support\TabelSekolah;
+use App\Support\TampilanSekolah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -28,6 +29,7 @@ class HapusDataSekolah
 
         $id = $sekolah->getKey();
         $foto = $this->daftarFoto($id);
+        $logo = TampilanSekolah::untuk($sekolah)->pathLogo();
 
         $jumlah = DB::transaction(function () use ($id) {
             $jumlah = $this->hapusBaris($id);
@@ -37,6 +39,9 @@ class HapusDataSekolah
         });
 
         $this->hapusFoto($foto);
+        if ($logo !== null) {
+            @unlink($logo);
+        }
 
         return $jumlah;
     }

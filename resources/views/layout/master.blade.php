@@ -6,18 +6,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title')</title>
-    <link rel="shortcut icon" href="{{ asset('images/favicon.ico') }}" />
+    <link rel="icon" href="{{ \App\Support\TampilanSekolah::untuk()->urlLogo() ?? asset('images/favicon.ico') }}">
     @if (Auth::guard('ortu')->check() && \App\Support\PengirimPush::aktif() && app(\App\Services\NotifikasiOrtu::class)->aktif())
     {{-- Halaman orang tua bisa ditambahkan ke layar utama HP untuk notifikasi (docs/notifikasi-ortu.md). --}}
     <link rel="manifest" href="{{ route('ortu.manifest') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/ikon-192.png') }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="{{ \App\Support\TampilanSekolah::untuk()->warnaUtama() }}">
     @endif
 
     {{-- Tailwind CSS 4 + daisyUI 5 dan library JS, dibundel Vite (npm run build). --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($css = \App\Support\TampilanSekolah::untuk()->css())
+    {{-- Warna yang dipilih sekolah, menggantikan warna tema di app.css. --}}
+    <style>{!! $css !!}</style>
+    @endif
 </head>
 
 <body class="min-h-screen">

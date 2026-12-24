@@ -34,6 +34,12 @@ NISN dan NIP bukan kunci lagi (migration `2026_12_25_000000_id_internal_siswa_gu
 
 Admin sekolah mengatur nama, NPSN, jenjang, naungan, kop rapor dan kepala sekolah di menu **Pengaturan → Identitas Sekolah**. Isinya dipakai di menu samping, halaman login, footer, lembar absen dan cetak rapor. Rapor madrasah (naungan Kemenag) memakai jabatan **Kepala Madrasah**. NIP kepala sekolah dicetak kalau diisi.
 
+Di halaman yang sama, kartu **Logo dan warna** mengatur tampilan sekolah (`App\Support\TampilanSekolah`, disimpan di `sekolah.pengaturan['tampilan']`):
+
+- **Logo** (PNG, JPG atau WebP, paling besar 2 MB) tampil di menu, halaman login, tab browser, cetak rapor, kuitansi dan bukti tabungan. Tanpa logo, madrasah memakai lambang Kemenag dan sekolah lain ikon Siakad, dan cetakan tidak memakai gambar. Logo diperkecil dan disimpan sebagai PNG di `storage/app/foto/logo/` (atau `SIAKAD_FOTO_FOLDER`), lalu dibuka lewat `/logo-sekolah` tanpa login, karena halaman login menampilkannya.
+- **Warna** dipilih dari tujuh warna tetap, supaya tulisan putih di tombol selalu terbaca. Warna baru ditambah di `TampilanSekolah::WARNA`; kontrasnya dengan putih minimal 4,5 banding 1.
+- Ikon aplikasi dan notifikasi di HP orang tua tetap ikon Siakad.
+
 ## Login, password dan data nonaktif
 
 - **Login** dari satu form: siswa dengan **NISN**, guru dengan **NIP** atau email, admin dengan email. Email siswa boleh kosong. Percobaan yang salah dibatasi 5 kali per menit untuk tiap akun dan alamat IP. Logout hanya lewat tombol (POST).

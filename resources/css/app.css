@@ -69,6 +69,11 @@
     }
 }
 
+/* Latar halaman login, sambutan dan profil. Warnanya mengikuti pilihan sekolah (App\Support\TampilanSekolah). */
+@utility latar-sekolah {
+    background-image: linear-gradient(to bottom right, var(--latar-gelap, #047857), var(--latar-tengah, #059669), var(--latar-terang, #14b8a6));
+}
+
 /* SweetAlert2 memakai warna dan sudut daisyUI. */
 .swal2-popup {
     border-radius: var(--radius-box) !important;

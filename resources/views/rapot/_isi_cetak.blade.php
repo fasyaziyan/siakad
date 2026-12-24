@@ -1,5 +1,8 @@
 {{-- Isi satu rapor siswa; dipakai cetak satu siswa dan cetak satu kelas. --}}
     {{-- Kop rapor dari Pengaturan Sekolah. --}}
+    @if ($logo = \App\Support\TampilanSekolah::untuk()->logoCetak())
+    <div style="position: relative; height: 0;"><img src="{{ $logo }}" alt="" style="position: absolute; top: 0; left: 0; max-width: 80px; max-height: 64px;"></div>
+    @endif
     <p align="center"><b>
             @if ($sekolahIni?->instansi_induk)
             {{ $sekolahIni->instansi_induk }}

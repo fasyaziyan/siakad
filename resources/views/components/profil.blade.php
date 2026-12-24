@@ -4,7 +4,7 @@
     $data berisi label => nilai. Slot berisi tombol di kartu atas.
 --}}
 <div class="overflow-hidden rounded-box border border-base-300 bg-base-100">
-    <div class="relative flex flex-wrap items-center gap-5 bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-6 text-white sm:p-8">
+    <div class="relative flex flex-wrap items-center gap-5 latar-sekolah p-6 text-white sm:p-8">
         <div class="avatar @if (! $foto) avatar-placeholder @endif">
             <div class="size-24 rounded-full bg-white/20 ring-4 ring-white/60">
                 @if ($foto)
@@ -17,7 +17,7 @@
         <div class="flex-1">
             <h2 class="text-2xl font-bold">{{ $nama }}</h2>
             @if ($keterangan)
-            <p class="text-emerald-50/90">{{ $keterangan }}</p>
+            <p class="text-white/90">{{ $keterangan }}</p>
             @endif
         </div>
         @if ($slot->isNotEmpty())
