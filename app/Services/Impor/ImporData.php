@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use LengthException;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Comment\TextRun;
 use App\Support\BarisExcel;
@@ -37,6 +38,12 @@ class ImporData
     public const JENIS = ['siswa' => 'Siswa', 'guru' => 'Guru'];
 
     public const MAKS_BARIS = 1000;
+
+    /** Kolom setelah ini tidak dibaca. Template paling lebar hanya 16 kolom. */
+    private const MAKS_KOLOM_DIBACA = 100;
+
+    /** Pembacaan berhenti di sini, supaya file rusak tidak menghabiskan memori. */
+    private const MAKS_BARIS_DIBACA = 5000;
 
     /**
      * Kolom template per jenis: kunci => [judul di Excel, wajib, contoh/keterangan].
@@ -135,6 +142,8 @@ class ImporData
 
         try {
             $mentah = $this->bacaBaris($path);
+        } catch (LengthException) {
+            return ['baris' => [], 'galat' => 'File berisi lebih dari '.self::MAKS_BARIS_DIBACA.' baris. Paling banyak '.self::MAKS_BARIS.' baris sekali impor; bagi jadi beberapa file.'];
         } catch (Throwable) {
             return ['baris' => [], 'galat' => 'File tidak bisa dibaca. Pastikan formatnya Excel (.xlsx), misalnya dari template siakad.'];
         }
@@ -225,11 +234,10 @@ class ImporData
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $row) {
-                    $hasil[] = array_map(fn (Cell $c) => $c->getValue(), $row->cells);
-                    if (count($hasil) > self::MAKS_BARIS + 50) {
-                        // Cukup untuk tahu filenya terlalu besar.
-                        $hasil[] = [];
+                    if (count($hasil) >= self::MAKS_BARIS_DIBACA) {
+                        throw new LengthException('Terlalu banyak baris.');
                     }
+                    $hasil[] = array_map(fn (Cell $c) => $c->getValue(), array_slice($row->cells, 0, self::MAKS_KOLOM_DIBACA));
                 }
                 break; // hanya sheet pertama
             }

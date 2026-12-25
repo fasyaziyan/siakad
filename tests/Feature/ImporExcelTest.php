@@ -107,6 +107,35 @@ class ImporExcelTest extends TestCase
         $this->assertSame('Rina Kartika', $hasil['baris'][0]['data']['nama']);
     }
 
+    /** Lembar yang mengaku selebar XFD membuat setiap baris berisi 16.384 sel. */
+    public function test_impor_hanya_menyimpan_kolom_yang_diperlukan(): void
+    {
+        $file = $this->file([self::JUDUL_SISWA, $this->siswa()]);
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($file->getPathname()));
+        $xml = preg_replace('/<dimension[^>]*>/', '', $zip->getFromName('xl/worksheets/sheet1.xml'));
+        $xml = preg_replace('/<sheetData>/', '<dimension ref="A1:XFD900"/><sheetData>', $xml, 1, $jumlah);
+        $this->assertSame(1, $jumlah);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $xml);
+        $zip->close();
+
+        $layanan = app(ImporData::class);
+        $mentah = (new \ReflectionMethod($layanan, 'bacaBaris'))->invoke($layanan, $file->getPathname());
+
+        $this->assertSame([100, 100], array_map('count', $mentah));
+        $this->assertSame('Rina Kartika', $layanan->baca('siswa', $file->getPathname())['baris'][0]['data']['nama']);
+    }
+
+    public function test_pembacaan_berhenti_kalau_baris_terlalu_banyak(): void
+    {
+        $file = $this->file(array_merge([self::JUDUL_SISWA], array_fill(0, 5000, ['0012399001'])));
+
+        $hasil = app(ImporData::class)->baca('siswa', $file->getPathname());
+
+        $this->assertSame([], $hasil['baris']);
+        $this->assertStringContainsString('lebih dari 5000 baris', $hasil['galat']);
+    }
+
     public function test_hanya_admin_yang_bisa_impor(): void
     {
         $this->actingAs($this->wali, 'guru')->get('/impor')->assertForbidden();
