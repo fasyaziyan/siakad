@@ -46,7 +46,7 @@ Notifikasi muncul di HP seperti notifikasi aplikasi, lewat layanan push bawaan b
 
    `SIAKAD_PUSH_KONTAK` wajib `mailto:` atau `https://`; layanan push memakainya untuk menghubungi pengirim kalau ada masalah. Jangan ganti kuncinya setelah dipakai: semua HP harus menyalakan notifikasi lagi.
 2. `php artisan config:cache`. Situs harus HTTPS (browser menolak push di http, kecuali localhost).
-3. Pasang ekstensi PHP `gmp` (Ubuntu: `apt install php8.3-gmp`, lalu restart php-fpm). Tanpa itu tetap jalan, tapi enkripsi tiap notifikasi jauh lebih lambat.
+3. Pasang ekstensi PHP `gmp` (Ubuntu: `apt install php8.4-gmp`, lalu restart php-fpm). Tanpa itu tetap jalan, tapi enkripsi tiap notifikasi jauh lebih lambat.
 
 Orang tua menyalakannya sendiri di halaman **Notifikasi** dengan tombol **Nyalakan di HP ini**, lalu mengizinkan notifikasi di browser. Satu akun bisa di beberapa HP; **Matikan di semua HP** mencabut semuanya (misalnya HP hilang). Kalau satu HP dipakai bergantian, notifikasinya ikut akun yang terakhir menyalakan.
 

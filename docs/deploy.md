@@ -1,6 +1,6 @@
 # Deploy ke server
 
-Panduan ini sudah dicoba dari awal sampai akhir di server tiruan (Ubuntu, nginx, PHP-FPM 8.3, MariaDB 10.11): instal baru dari nol, dan upgrade database siakad versi 2022 (92 siswa, 14 guru, 920 nilai) ke versi ini. Langkah per fitur dan rollback-nya tetap ada di dokumen fiturnya; dokumen ini merangkum urutannya.
+Panduan ini sudah dicoba dari awal sampai akhir di server tiruan (Ubuntu, nginx, PHP-FPM 8.3, MariaDB 10.11): instal baru dari nol, dan upgrade database siakad versi 2022 (92 siswa, 14 guru, 920 nilai) ke versi ini. Langkah per fitur dan rollback-nya tetap ada di dokumen fiturnya; dokumen ini merangkum urutannya. Sejak itu PHP minimal naik ke 8.4 (dibutuhkan versi aman OpenSpout, pembaca Excel); perintah di bawah sudah memakai 8.4.
 
 - Server baru, belum ada data: **Instal baru**.
 - Server MTs Al Fajar yang masih memakai kode lama: **Upgrade dari versi lama**.
@@ -8,13 +8,13 @@ Panduan ini sudah dicoba dari awal sampai akhir di server tiruan (Ubuntu, nginx,
 
 ## Kebutuhan server
 
-- PHP **8.3** atau lebih baru dengan ekstensi `mbstring`, `xml`, `zip`, `gd`, `curl`, `intl`, `mysql` (di Ubuntu: `php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-zip php8.3-gd php8.3-curl php8.3-intl`). Cek dengan `php -v` dan `composer check-platform-reqs --no-dev`.
+- PHP **8.4** atau lebih baru dengan ekstensi `mbstring`, `xml`, `zip`, `gd`, `curl`, `intl`, `mysql` (di Ubuntu: `php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml php8.4-zip php8.4-gd php8.4-curl php8.4-intl`). Cek dengan `php -v` dan `composer check-platform-reqs --no-dev`.
 - MySQL 8.0 atau MariaDB 10.11, plus `mysqldump` (paket `mariadb-client` atau `mysql-client`) untuk backup harian.
 - Composer 2, git, unzip.
 - nginx (atau Apache) dan cron.
 - Node **tidak** perlu: hasil build CSS dan JS (`public/build`) ikut di repo.
 
-Kode versi 2022 memakai Laravel 8 dan PHP 7.x/8.0. Kalau server lama masih PHP di bawah 8.3, pasang PHP 8.3 **di samping** PHP lama (di Ubuntu lewat PPA `ondrej/php`), jangan menghapus yang lama: kode lama masih perlu PHP lama kalau harus rollback. Setelah itu arahkan nginx ke socket PHP 8.3 (`/run/php/php8.3-fpm.sock`) dan pakai `php8.3` untuk artisan, composer dan cron.
+Kode versi 2022 memakai Laravel 8 dan PHP 7.x/8.0. Kalau server lama masih PHP di bawah 8.4, pasang PHP 8.4 **di samping** PHP lama (di Ubuntu lewat PPA `ondrej/php`), jangan menghapus yang lama: kode lama masih perlu PHP lama kalau harus rollback. Setelah itu arahkan nginx ke socket PHP 8.4 (`/run/php/php8.4-fpm.sock`) dan pakai `php8.4` untuk artisan, composer dan cron.
 
 ## User dan hak akses folder
 
@@ -95,7 +95,7 @@ server {
 
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
     }
 
     location ~ /\.(?!well-known) {
@@ -106,7 +106,7 @@ server {
 
 - Sertifikat untuk `*.siakad.id` harus sertifikat wildcard. Let's Encrypt memberikannya hanya lewat tantangan DNS (`certbot certonly --manual --preferred-challenges dns -d siakad.id -d '*.siakad.id'`, atau plugin DNS penyedia domainnya).
 - DNS: satu record `A` untuk `siakad.id` dan satu untuk `*.siakad.id` ke IP server.
-- Di `php.ini` PHP-FPM, naikkan `upload_max_filesize` ke `4M` (bawaannya 2M, pas di batas foto) lalu `sudo systemctl reload php8.3-fpm`.
+- Di `php.ini` PHP-FPM, naikkan `upload_max_filesize` ke `4M` (bawaannya 2M, pas di batas foto) lalu `sudo systemctl reload php8.4-fpm`.
 
 Cek: `curl -I https://siakad.id/.env` harus 403 atau 404, dan `https://siakad.id/up` harus 200.
 
@@ -131,7 +131,7 @@ Satu baris di crontab user web (`sudo crontab -u www-data -e`):
 * * * * * cd /var/www/siakad && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Ganti `php` dengan `php8.3` kalau server punya beberapa versi PHP. Cek jadwalnya dengan zona waktu siakad:
+Ganti `php` dengan `php8.4` kalau server punya beberapa versi PHP. Cek jadwalnya dengan zona waktu siakad:
 
 ```bash
 php artisan schedule:list --timezone=Asia/Jakarta
@@ -195,7 +195,7 @@ Untuk server MTs Al Fajar yang masih memakai kode 2022. 24 migration jalan sekal
    ```
 
 3. **Cek kolom lama `n_tik`:** `SELECT COUNT(*) FROM rapot WHERE TRIM(COALESCE(n_tik, '')) <> '';` harus 0. Kalau tidak, lihat multi-sekolah.md langkah 2.
-4. Pastikan PHP 8.3 sudah terpasang (**Kebutuhan server**). Lalu `php artisan down`.
+4. Pastikan PHP 8.4 sudah terpasang (**Kebutuhan server**). Lalu `php artisan down`.
 5. Ambil kode baru:
 
    ```bash

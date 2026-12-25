@@ -14,6 +14,7 @@ use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 use Tests\Concerns\SeedsSekolahLain;
 use Tests\TestCase;
+use ZipArchive;
 
 /**
  * Impor guru dan siswa dari Excel: template, pratinjau dengan kesalahan per
@@ -81,6 +82,29 @@ class ImporExcelTest extends TestCase
         $this->assertSame(self::JUDUL_SISWA, $sheets['Siswa'][0]);
         $this->assertArrayHasKey('Petunjuk', $sheets);
         $this->actingAs($this->admin, 'user')->get('/impor/lain/template')->assertNotFound();
+    }
+
+    /**
+     * GHSA-84qc-g7hh-cwgg: atribut spans yang sangat besar di file kecil dulu
+     * membuat pembaca Excel kehabisan memori (fatal error, tidak bisa ditangkap).
+     */
+    public function test_file_dengan_spans_raksasa_tidak_menghabiskan_memori(): void
+    {
+        $file = $this->file([self::JUDUL_SISWA, $this->siswa()]);
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($file->getPathname()));
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $xml = preg_replace('/<dimension[^>]*>/', '', $xml);
+        $xml = preg_replace('/ spans="[^"]*"/', '', $xml);
+        $xml = preg_replace('/<row /', '<row spans="1:1000000000" ', $xml, -1, $jumlah);
+        $this->assertSame(2, $jumlah);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $xml);
+        $zip->close();
+
+        $hasil = app(ImporData::class)->baca('siswa', $file->getPathname());
+
+        $this->assertNull($hasil['galat']);
+        $this->assertSame('Rina Kartika', $hasil['baris'][0]['data']['nama']);
     }
 
     public function test_hanya_admin_yang_bisa_impor(): void

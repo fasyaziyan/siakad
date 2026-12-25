@@ -48,7 +48,7 @@ Sekolah baru dari halaman pengelola mulai dari langkah 1 setelah admin pertamany
 Migration: `2026_12_28_000000_create_mata_pelajaran` dan `2026_12_29_000000_kelengkapan_data_siswa_guru` (hanya menambah kolom kosong dan index unik NIS dan NUPTK per sekolah). Yang pertama membuat tabel `mata_pelajaran` dan kolom `mapel.id_mata_pelajaran`, lalu memindahkan mapel yang sudah ada ke katalog: mapel dengan nama yang sama di satu sekolah (huruf besar/kecil, spasi dan tanda baca diabaikan, jadi `Al-Qur'an Hadis` dan `Al Quran Hadis` jadi satu) menjadi satu mata pelajaran, dengan ejaan yang paling sering dipakai. Kode, kelompok dan urutan ditebak dari nama. Tidak ada mapel, nilai atau rapor yang dihapus.
 
 1. Backup database (`mysqldump`, seperti di multi-sekolah.md).
-2. Cek ekstensi PHP untuk impor Excel: `php -m | grep -E "^(zip|xmlreader|dom)$"` harus menampilkan ketiganya. Kalau `zip` belum ada, pasang dulu (misalnya `sudo apt install php8.3-zip`, lalu restart PHP-FPM).
+2. Cek ekstensi PHP untuk impor Excel: `php -m | grep -E "^(zip|xmlreader|dom)$"` harus menampilkan ketiganya. Kalau `zip` belum ada, pasang dulu (misalnya `sudo apt install php8.4-zip`, lalu restart PHP-FPM).
 3. `php artisan down`, `git pull`, `composer install --no-dev --optimize-autoloader`.
 4. `php artisan migrate --force`, lalu `php artisan optimize:clear`.
 5. `php artisan up`. Login sebagai admin, buka **Mata Pelajaran**, dan rapikan kode, kelompok dan urutannya. Cek juga apakah ada dua mata pelajaran yang sebenarnya sama tapi ditulis berbeda (misalnya `IPA` dan `Ilmu Pengetahuan Alam`); kalau ada, pindahkan mapel di kelasnya ke salah satu lewat Penugasan Mengajar (ubah mapel), lalu nonaktifkan atau hapus yang lain.
