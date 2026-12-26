@@ -44,7 +44,7 @@ Data setiap sekolah terpisah dari sekolah lain.
 
 ## Pihak lain yang membantu layanan
 
-Server aplikasi dan database berada di Indonesia. Dengan persetujuan tertulis sekolah, kami bisa memakai penyedia hosting, penyedia email untuk mengirim notifikasi, dan penyedia penyimpanan untuk salinan cadangan. Salinan cadangan dienkripsi sebelum dikirim ke penyimpanan itu. Nama penyedia dan negara tempat datanya disimpan bisa ditanyakan ke sekolah atau kami.
+Dengan persetujuan tertulis sekolah, server aplikasi, database dan salinan cadangan disimpan di :hosting, di Indonesia. Salinan cadangan dienkripsi sebelum dikirim ke penyimpanan itu. :email_notifikasi
 
 Dua fitur memakai layanan yang dapat memproses data di luar Indonesia:
 
@@ -63,7 +63,9 @@ Koneksi terenkripsi (HTTPS), password tersimpan sebagai hash, NIK tersimpan tere
 - **Notifikasi orang tua:** :hari_notifikasi hari.
 - **Catatan akses data siswa:** :hari_log_akses hari.
 - **Catatan error:** 90 hari.
-- **Catatan tindakan kami dan tagihan langganan sekolah:** selama diperlukan untuk pertanggungjawaban dan kewajiban hukum.
+- **Catatan tindakan kami,** misalnya saat masuk sebagai admin sekolah atau mengekspor data: :hari_log_pengelola hari.
+- **Catatan server,** berisi alamat IP dan halaman yang dibuka: :hari_log_server hari.
+- **Tagihan langganan sekolah:** 10 tahun, sesuai kewajiban penyimpanan dokumen pembukuan.
 
 Saat berhenti berlangganan, sekolah bisa meminta salinan seluruh datanya. Data dihapus dari aplikasi paling lambat 30 hari setelah salinan itu diserahkan, lalu ikut terhapus dari cadangan setelah masa simpan cadangan, yaitu :hari_cadangan hari, habis.
 
@@ -85,7 +87,7 @@ Data yang wajib disimpan sekolah, misalnya arsip rapor atau bukti pembayaran, mu
 
 ## Kalau terjadi kebocoran data
 
-Kami memberi tahu sekolah pada kesempatan pertama. Sekolah memberi tahu pemilik data dan lembaga yang berwenang secara tertulis paling lambat 3 x 24 jam, termasuk data yang terdampak, waktu dan cara kejadiannya, dan upaya penanganannya.
+Kami memberi tahu sekolah paling lambat 24 jam sejak kami mengetahuinya. Sekolah memberi tahu pemilik data dan lembaga yang berwenang secara tertulis paling lambat 3 x 24 jam, termasuk data yang terdampak, waktu dan cara kejadiannya, dan upaya penanganannya.
 
 ## Perubahan kebijakan
 

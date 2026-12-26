@@ -39,7 +39,7 @@ Setiap kali seseorang **melihat data lengkap siswa, mengubah atau menghapusnya, 
 
 - Admin sekolah membacanya di **Pengaturan → Log Akses Data**, dan dari tombol **Riwayat akses data** di halaman ubah siswa (log untuk satu siswa).
 - Bantuan dari pengelola siakad (masuk sebagai admin) ditandai "dibantu pengelola siakad".
-- Tombol **Akses oleh penyedia** di halaman itu membuka daftar kapan pengelola siakad masuk sebagai admin (dengan alasannya), mengekspor data sekolah, atau membuat password admin baru. Daftar ini dari log pengelola, hanya untuk sekolah itu, dan tidak ikut terhapus setelah masa simpan log akses. Nama dan alamat IP pengelola tidak ditampilkan. Akses langsung ke server, database atau backup tidak tercatat di aplikasi.
+- Tombol **Akses oleh penyedia** di halaman itu membuka daftar kapan pengelola siakad masuk sebagai admin (dengan alasannya), mengekspor data sekolah, atau membuat password admin baru. Daftar ini dari log pengelola, hanya untuk sekolah itu, dan disimpan `SIAKAD_LOG_PENGELOLA_HARI` hari (bawaan 730, paling sedikit 365), bukan mengikuti masa simpan log akses. Nama dan alamat IP pengelola tidak ditampilkan. Akses langsung ke server, database atau backup tidak tercatat di aplikasi.
 - Siswa yang membuka datanya sendiri tidak dicatat. Perubahan dari perintah artisan juga tidak.
 - Log yang lebih tua dari `SIAKAD_LOG_AKSES_HARI` hari (bawaan 365) dihapus tiap malam pukul 01.30 WIB oleh `php artisan model:prune`, yang dijalankan scheduler. Pastikan cron scheduler sudah jalan di server (`* * * * * cd /path/siakad && php artisan schedule:run >> /dev/null 2>&1`).
 
@@ -84,17 +84,18 @@ Daftar tabel yang diekspor dan dihapus ada di `App\Support\TabelSekolah`. Tabel 
 
 ## Halaman kebijakan privasi
 
-`/privasi` menampilkan kebijakan privasi dari `resources/privasi.md` di alamat setiap sekolah (dengan nama sekolah itu) dan di halaman produk. Penyedia dan kontaknya diambil dari `SIAKAD_PENAGIH_NAMA`, `SIAKAD_PRODUK_EMAIL`, `SIAKAD_PENAGIH_KONTAK` dan `SIAKAD_PENAGIH_ALAMAT`, dan masa simpan dari `SIAKAD_BACKUP_HARI`, `SIAKAD_BACKUP_LUAR_HARI`, `SIAKAD_LOG_AKSES_HARI` dan `SIAKAD_NOTIFIKASI_SIMPAN_HARI`. Kontak sekolah diambil dari Pengaturan → Identitas Sekolah (telepon, email, alamat).
+`/privasi` menampilkan kebijakan privasi dari `resources/privasi.md` di alamat setiap sekolah (dengan nama sekolah itu) dan di halaman produk. Penyedia dan kontaknya diambil dari `SIAKAD_PENAGIH_NAMA`, `SIAKAD_PRODUK_EMAIL`, `SIAKAD_PENAGIH_KONTAK` dan `SIAKAD_PENAGIH_ALAMAT`, dan masa simpan dari `SIAKAD_BACKUP_HARI`, `SIAKAD_BACKUP_LUAR_HARI`, `SIAKAD_LOG_AKSES_HARI`, `SIAKAD_LOG_PENGELOLA_HARI`, `SIAKAD_LOG_SERVER_HARI` dan `SIAKAD_NOTIFIKASI_SIMPAN_HARI`. Penyedia hosting dan cadangan diambil dari `SIAKAD_PRIVASI_HOSTING` (bawaan PT Biznet Gio Nusantara), dan kalimat email notifikasi mengikuti `SIAKAD_NOTIFIKASI_EMAIL`. Kontak sekolah diambil dari Pengaturan → Identitas Sekolah (telepon, email, alamat).
 
 Teksnya masih templat. Selama `SIAKAD_PRIVASI_TERBIT` belum `true`, `/privasi` membalas 404 dan tautannya tidak muncul. Langkah menerbitkan:
 
 1. Buka pratinjaunya di menu **Privasi** halaman pengelola (`/pengelola/privasi`).
-2. Minta ahli hukum memeriksanya, lalu ubah `resources/privasi.md` kalau perlu. Kata yang diawali titik dua (`:sekolah`, `:kontak_sekolah`, `:penyedia`, `:kontak`, `:tanggal`, `:hari_cadangan`, `:hari_log_akses`, `:hari_notifikasi`, `:produk`) diganti otomatis.
+2. Minta ahli hukum memeriksanya, lalu ubah `resources/privasi.md` kalau perlu. Kata yang diawali titik dua (`:sekolah`, `:kontak_sekolah`, `:penyedia`, `:kontak`, `:tanggal`, `:hari_cadangan`, `:hari_log_akses`, `:hari_log_pengelola`, `:hari_log_server`, `:hari_notifikasi`, `:hosting`, `:email_notifikasi`, `:produk`) diganti otomatis.
 3. Isi `.env`: `SIAKAD_PRIVASI_TERBIT=true` dan `SIAKAD_PRIVASI_TANGGAL=2027-01-15` (tanggal terakhir diperbarui), lalu `php artisan config:cache`.
 
 Isi kebijakan ini adalah janji ke sekolah dan orang tua. Sebelum menerbitkan, pastikan:
 
-- Server aplikasi dan database benar-benar di Indonesia.
+- Server aplikasi, database dan penyimpanan cadangan benar-benar di Indonesia, di penyedia yang sama dengan `SIAKAD_PRIVASI_HOSTING`.
+- Log server dirotasi sesuai `SIAKAD_LOG_SERVER_HARI` (deploy.md, **Log server**).
 - Penyedia hosting, email dan penyimpanan cadangan, beserta negaranya, tertulis di perjanjian dengan tiap sekolah.
 - `SIAKAD_PRODUK_EMAIL` dan `SIAKAD_PENAGIH_KONTAK` terisi, karena menjadi kontak pelindungan data.
 - Telepon atau email tiap sekolah terisi di Identitas Sekolah.

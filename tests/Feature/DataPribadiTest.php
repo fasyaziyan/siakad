@@ -237,6 +237,20 @@ class DataPribadiTest extends TestCase
         $this->assertSame(1, LogAkses::withoutGlobalScopes()->where('sekolah_id', $this->sekolahB->id)->count());
     }
 
+    public function test_log_pengelola_lama_dihapus_otomatis(): void
+    {
+        config(['siakad.log_pengelola_hari' => 730]);
+        $lama = LogPengelola::create(['aksi' => LogPengelola::EKSPOR_DATA, 'sekolah_id' => $this->sekolah->id]);
+        $lama->forceFill(['created_at' => now()->subDays(731)])->save();
+        $baru = LogPengelola::create(['aksi' => LogPengelola::EKSPOR_DATA, 'sekolah_id' => $this->sekolah->id]);
+        $baru->forceFill(['created_at' => now()->subDays(729)])->save();
+
+        Artisan::call('model:prune', ['--model' => [LogPengelola::class]]);
+
+        $this->assertFalse(LogPengelola::whereKey($lama->id)->exists());
+        $this->assertTrue(LogPengelola::whereKey($baru->id)->exists());
+    }
+
     public function test_semua_tabel_masuk_daftar_ekspor_dan_hapus(): void
     {
         $dikenal = array_merge(TabelSekolah::DENGAN_SEKOLAH_ID, array_keys(TabelSekolah::LEWAT_INDUK), TabelSekolah::BUKAN_DATA_SEKOLAH);

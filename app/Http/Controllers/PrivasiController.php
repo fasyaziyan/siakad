@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LogAkses;
+use App\Models\LogPengelola;
 use App\Models\Sekolah;
 use App\Support\SekolahAktif;
 use Illuminate\Support\Str;
@@ -64,6 +65,12 @@ class PrivasiController extends Controller
             ':tanggal' => $tanggal ? \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('j F Y') : '-',
             ':hari_cadangan' => (string) max((int) config('siakad.backup.hari', 14), (int) config('siakad.backup.luar_hari', 30)),
             ':hari_log_akses' => (string) LogAkses::hari(),
+            ':hari_log_pengelola' => (string) LogPengelola::hari(),
+            ':hari_log_server' => (string) max(1, (int) config('siakad.privasi.log_server_hari', 14)),
+            ':hosting' => trim((string) config('siakad.privasi.hosting')) ?: 'penyedia hosting yang tertulis di perjanjian dengan sekolah',
+            ':email_notifikasi' => config('siakad.notifikasi.email')
+                ? 'Email notifikasi dikirim lewat penyedia email yang tertulis di perjanjian dengan sekolah.'
+                : 'Email notifikasi tidak dikirim.',
             // Paling sedikit 30 hari, sama dengan Notifikasi::prunable().
             ':hari_notifikasi' => (string) max(30, (int) config('siakad.notifikasi.simpan_hari', 180)),
         ]);
