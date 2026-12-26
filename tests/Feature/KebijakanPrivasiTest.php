@@ -32,7 +32,14 @@ class KebijakanPrivasiTest extends TestCase
     public function test_setelah_terbit_tampil_dengan_nama_sekolah_dan_kontak(): void
     {
         $this->terbitkan();
-        config(['siakad.log_akses_hari' => 200, 'siakad.notifikasi.simpan_hari' => 90]);
+        config([
+            'siakad.log_akses_hari' => 200,
+            'siakad.log_pengelola_hari' => 800,
+            'siakad.privasi.hosting' => 'PT Contoh Hosting',
+            'siakad.privasi.log_server_hari' => 10,
+            'siakad.notifikasi.simpan_hari' => 90,
+            'siakad.notifikasi.email' => false,
+        ]);
         $this->sekolah->forceFill(['telepon' => '0354-123456', 'email' => 'tu@sekolah.test', 'alamat' => 'Jl. Contoh 1'])->save();
 
         $this->get('/')->assertOk()->assertSee('Kebijakan privasi')->assertSee(route('privasi'), false);
@@ -46,13 +53,31 @@ class KebijakanPrivasiTest extends TestCase
             ->assertSee('paling lambat 30 hari setelah salinan itu diserahkan')
             ->assertSeeText('Catatan akses data siswa: 200 hari.')
             ->assertSeeText('Notifikasi orang tua: 90 hari.')
+            ->assertSeeText('Catatan tindakan kami, misalnya saat masuk sebagai admin sekolah atau mengekspor data: 800 hari.')
+            ->assertSeeText('Catatan server, berisi alamat IP dan halaman yang dibuka: 10 hari.')
+            ->assertSeeText('Tagihan langganan sekolah: 10 tahun')
+            ->assertSeeText('server aplikasi, database dan salinan cadangan disimpan di PT Contoh Hosting, di Indonesia.')
+            ->assertSeeText('Email notifikasi tidak dikirim.')
+            ->assertSeeText('paling lambat 24 jam sejak kami mengetahuinya')
             ->assertSeeText('Permintaan tentang data Anda: '.$this->sekolah->nama.', 0354-123456, tu@sekolah.test, Jl. Contoh 1.')
             ->assertSee('<h2>Hak Anda</h2>', false)
-            ->assertDontSeeText([':sekolah', ':kontak', ':hari_', ':penyedia', ':produk', ':tanggal'])
+            ->assertDontSeeText([':sekolah', ':kontak', ':hari_', ':penyedia', ':produk', ':tanggal', ':hosting', ':email_'])
             ->assertDontSee('Pratinjau');
 
         // Tamu yang sudah login pun bisa membukanya.
         $this->actingAs($this->siswa, 'siswa')->get('/privasi')->assertOk();
+    }
+
+    public function test_kalimat_email_dan_hosting_mengikuti_pengaturan(): void
+    {
+        $this->terbitkan();
+        config(['siakad.notifikasi.email' => true, 'siakad.privasi.hosting' => '', 'siakad.log_pengelola_hari' => 30]);
+
+        $this->get('/privasi')->assertOk()
+            ->assertSeeText('Email notifikasi dikirim lewat penyedia email yang tertulis di perjanjian dengan sekolah.')
+            ->assertSeeText('disimpan di penyedia hosting yang tertulis di perjanjian dengan sekolah, di Indonesia.')
+            // Log pengelola paling sedikit setahun.
+            ->assertSeeText('mengekspor data: 365 hari.');
     }
 
     public function test_nama_sekolah_tidak_dibaca_sebagai_html(): void

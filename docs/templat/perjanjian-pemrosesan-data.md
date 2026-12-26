@@ -15,7 +15,7 @@ Perjanjian ini dibuat pada [tanggal] oleh dan antara:
 
 ## Pasal 1. Pokok perjanjian
 
-1. Pengendali Data memakai aplikasi sistem informasi akademik siakad ("Aplikasi") yang disediakan dan dioperasikan oleh Prosesor Data, berdasarkan [perjanjian berlangganan / surat penawaran nomor ...].
+1. Pengendali Data memakai aplikasi sistem informasi akademik siakad ("Aplikasi") yang disediakan dan dioperasikan oleh Prosesor Data, berdasarkan [perjanjian berlangganan / surat kesepakatan uji coba nomor ...].
 2. Perjanjian ini mengatur pemrosesan data pribadi oleh Prosesor Data atas nama Pengendali Data dalam rangka penyediaan Aplikasi.
 
 ## Pasal 2. Data yang diproses
@@ -39,26 +39,26 @@ Prosesor Data hanya memproses data untuk: menyimpan dan menampilkan data akademi
 
 1. Memproses data hanya berdasarkan perintah Pengendali Data sebagaimana diatur dalam perjanjian ini.
 2. Menjaga kerahasiaan data dan memastikan setiap orang yang diberi akses oleh Prosesor Data terikat kewajiban kerahasiaan.
-3. Menerapkan langkah keamanan yang wajar, sekurang-kurangnya: koneksi terenkripsi (HTTPS), password tersimpan dalam bentuk hash, NIK tersimpan terenkripsi, pemisahan data antar sekolah, log akses data peserta didik yang dapat dibaca Pengendali Data, dan cadangan data berkala yang salinannya dienkripsi sebelum disimpan di luar server di [nama penyedia penyimpanan, lokasi pusat datanya].
+3. Menerapkan langkah keamanan yang wajar, sekurang-kurangnya: koneksi terenkripsi (HTTPS), password tersimpan dalam bentuk hash, NIK tersimpan terenkripsi, pemisahan data antar sekolah, log akses data peserta didik yang dapat dibaca Pengendali Data, dan cadangan data berkala yang salinannya dienkripsi sebelum disimpan di luar server di PT Biznet Gio Nusantara (NEO Object Storage), pusat data di Indonesia.
 4. Hanya masuk ke akun admin Pengendali Data atas permintaan Pengendali Data untuk keperluan bantuan teknis; setiap akses tersebut dicatat beserta alasannya dan dapat dilihat Pengendali Data di Aplikasi.
-5. Tidak menyerahkan data kepada pihak ketiga, kecuali penyedia infrastruktur yang disebut dalam Lampiran ([penyedia server/hosting, lokasi server]) atau atas kewajiban hukum.
+5. Tidak menyerahkan data kepada pihak ketiga, kecuali penyedia infrastruktur yang disebut dalam Lampiran (PT Biznet Gio Nusantara, pusat data di Indonesia) atau atas kewajiban hukum.
 6. Membantu Pengendali Data memenuhi permintaan subjek data dan kewajiban UU PDP lainnya.
 
 ## Pasal 6. Kegagalan pelindungan data
 
-1. Prosesor Data memberi tahu Pengendali Data secara tertulis tanpa penundaan, paling lambat [24 jam] sejak mengetahui terjadinya kegagalan pelindungan data pribadi, dengan keterangan data yang terdampak, waktu dan cara kejadian, serta langkah penanganan.
+1. Prosesor Data memberi tahu Pengendali Data secara tertulis tanpa penundaan, paling lambat 24 jam sejak mengetahui terjadinya kegagalan pelindungan data pribadi, dengan keterangan data yang terdampak, waktu dan cara kejadian, serta langkah penanganan.
 2. Para pihak bekerja sama agar pemberitahuan kepada subjek data dan lembaga dapat dilakukan dalam batas waktu yang diwajibkan UU PDP (paling lambat 3 x 24 jam).
 
 ## Pasal 7. Penyimpanan, pengembalian dan penghapusan
 
 1. Data disimpan selama Pengendali Data berlangganan Aplikasi.
-2. Atas permintaan Pengendali Data, atau saat langganan berakhir, Prosesor Data menyerahkan salinan seluruh data dalam format yang dapat dibaca umum (CSV) paling lambat [14] hari kerja.
-3. Paling lambat 30 hari setelah langganan berakhir dan salinan data diserahkan, Prosesor Data menghapus seluruh data dari Aplikasi. Data dalam cadangan terhapus dengan sendirinya paling lambat [jumlah] hari kemudian.
-4. Log akses data disimpan [365] hari, lalu dihapus otomatis.
+2. Atas permintaan Pengendali Data, atau saat langganan berakhir, Prosesor Data menyerahkan salinan seluruh data dalam format yang dapat dibaca umum (CSV) paling lambat 14 hari kerja.
+3. Paling lambat 30 hari setelah langganan berakhir dan salinan data diserahkan, Prosesor Data menghapus seluruh data dari Aplikasi. Data dalam cadangan terhapus dengan sendirinya paling lambat 30 hari kemudian.
+4. Log akses data disimpan 365 hari dan catatan tindakan Prosesor Data (log pengelola) 2 tahun, lalu dihapus otomatis. Log server disimpan paling lama 14 hari.
 
 ## Pasal 8. Audit
 
-Pengendali Data berhak meminta keterangan tertulis tentang langkah keamanan yang diterapkan Prosesor Data, paling banyak [satu] kali setahun, atau setelah terjadi kegagalan pelindungan data.
+Pengendali Data berhak meminta keterangan tertulis tentang langkah keamanan yang diterapkan Prosesor Data, paling banyak satu kali setahun, atau setelah terjadi kegagalan pelindungan data.
 
 ## Pasal 9. Jangka waktu
 
@@ -66,7 +66,7 @@ Perjanjian ini berlaku sejak ditandatangani sampai seluruh data dihapus sesuai P
 
 ## Pasal 10. Penyelesaian perselisihan
 
-[Musyawarah, lalu pengadilan negeri ... / arbitrase]
+Musyawarah, lalu pengadilan negeri [di wilayah Pengendali Data / arbitrase]
 
 Dibuat dalam dua rangkap bermeterai cukup, masing-masing berkekuatan hukum yang sama.
 
@@ -74,4 +74,4 @@ Dibuat dalam dua rangkap bermeterai cukup, masing-masing berkekuatan hukum yang 
 | --- | --- |
 | [nama, jabatan] | [nama, jabatan] |
 
-**Lampiran:** penyedia infrastruktur dan lokasi server: [nama penyedia, kota/negara].
+**Lampiran:** penyedia infrastruktur dan lokasi server: PT Biznet Gio Nusantara, server aplikasi, database dan penyimpanan cadangan terenkripsi, pusat data di Indonesia. Email notifikasi: [tidak dipakai / nama penyedia, negara].

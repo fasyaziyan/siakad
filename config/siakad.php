@@ -130,6 +130,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Lama log pengelola disimpan
+    |--------------------------------------------------------------------------
+    |
+    | Catatan tindakan pengelola (tabel log_pengelola: masuk sebagai admin,
+    | ekspor, hapus data, tagihan) yang lebih tua dari ini (hari) dihapus
+    | `php artisan model:prune` tiap malam. Bawaan 2 tahun, paling sedikit
+    | 365 hari. Angkanya tampil di kebijakan privasi.
+    |
+    */
+
+    'log_pengelola_hari' => (int) env('SIAKAD_LOG_PENGELOLA_HARI', 730),
+
+    /*
+    |--------------------------------------------------------------------------
     | Backup harian
     |--------------------------------------------------------------------------
     |
@@ -227,11 +241,18 @@ return [
     | SIAKAD_PRIVASI_TERBIT=true dan tanggalnya. Penyedia dan kontak diambil
     | dari SIAKAD_PENAGIH_* dan SIAKAD_PRODUK_EMAIL.
     |
+    | hosting: penyedia server, database dan penyimpanan cadangan, sama
+    | dengan yang tertulis di perjanjian pemrosesan data dengan sekolah.
+    | log_server_hari: lama log nginx, PHP dan SSH di server, yang diatur
+    | lewat logrotate (docs/deploy.md). Angka ini hanya ditampilkan.
+    |
     */
 
     'privasi' => [
         'terbit' => (bool) env('SIAKAD_PRIVASI_TERBIT', false),
         'tanggal' => env('SIAKAD_PRIVASI_TANGGAL'),
+        'hosting' => env('SIAKAD_PRIVASI_HOSTING', 'PT Biznet Gio Nusantara'),
+        'log_server_hari' => (int) env('SIAKAD_LOG_SERVER_HARI', 14),
     ],
 
     /*

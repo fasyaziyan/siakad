@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 
 /**
  * Catatan tindakan pengelola. Tidak memakai MilikSekolah: dibaca di area
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LogPengelola extends Model
 {
+    use Prunable;
+
     protected $table = 'log_pengelola';
 
     public const BUAT_SEKOLAH = 'buat_sekolah';
@@ -63,6 +66,17 @@ class LogPengelola extends Model
         'mulai_at' => 'datetime',
         'selesai_at' => 'datetime',
     ];
+
+    /** Lama catatan disimpan (hari), paling sedikit setahun. */
+    public static function hari(): int
+    {
+        return max(365, (int) config('siakad.log_pengelola_hari', 730));
+    }
+
+    public function prunable()
+    {
+        return static::where('created_at', '<', now()->subDays(static::hari()));
+    }
 
     public function pengelola()
     {

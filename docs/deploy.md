@@ -123,6 +123,27 @@ SIAKAD_PROXY_TEPERCAYA=*                   # siapa pun yang langsung menghubungi
 
 Pakai `*` hanya kalau server tidak bisa dibuka langsung tanpa lewat proxy (firewall hanya menerima IP proxy). Untuk Cloudflare, daftar IP-nya ada di cloudflare.com/ips. Kosongkan kalau tidak ada proxy. Setelah itu `php artisan config:cache`.
 
+## Log server
+
+Kebijakan privasi menjanjikan log nginx, PHP-FPM dan SSH (berisi alamat IP dan halaman yang dibuka) disimpan paling lama `SIAKAD_LOG_SERVER_HARI` hari (bawaan 14). Samakan logrotate di server, misalnya `/etc/logrotate.d/nginx`:
+
+```
+/var/log/nginx/*.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        invoke-rc.d nginx rotate >/dev/null 2>&1 || true
+    endscript
+}
+```
+
+Cek juga `/etc/logrotate.d/php8.4-fpm` dan `/etc/logrotate.d/rsyslog` (untuk `auth.log`), lalu uji dengan `sudo logrotate -d /etc/logrotate.conf`. Kalau angkanya diubah, ubah juga `SIAKAD_LOG_SERVER_HARI`.
+
 ## Cron scheduler
 
 Satu baris di crontab user web (`sudo crontab -u www-data -e`):
